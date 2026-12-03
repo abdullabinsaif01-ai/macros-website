@@ -354,6 +354,22 @@
     <div>© 2026 MACROS Bahrain. All rights reserved.</div>
   </footer>
 
+<!-- MACROS Supabase Connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
+
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+
+  const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  console.log("MACROS Supabase client initialized!");
+</script>
+
 </body>
 </html>
 
