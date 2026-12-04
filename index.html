@@ -4,14 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MACROS Bahrain — delicious, satisfying meals made smarter. Crave More, Regret Less.">
+  <meta name="theme-color" content="#ffffff">
   <title>MACROS | Crave More, Regret Less</title>
-  <meta name="description" content="Fresh, delicious and healthy meals delivered by MACROS Bahrain.">
+
   <style>
     :root {
       --blue: #6B7FFF;
-      --dark: #171923;
-      --muted: #777B89;
-      --light: #F7F8FC;
+      --blue-dark: #5268ed;
+      --ink: #191b27;
+      --muted: #777b89;
+      --light: #f7f8fc;
+      --line: #e9eaf0;
+      --white: #fff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -19,64 +24,99 @@
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: Arial, sans-serif;
-      color: var(--dark);
-      background: white;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--white);
+      line-height: 1.6;
     }
 
-    a { text-decoration: none; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .container {
+      width: min(1160px, 88%);
+      margin: auto;
+    }
 
     nav {
       height: 78px;
-      padding: 0 7%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--line);
+      padding: 0 6%;
+      background: rgba(255,255,255,.96);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     .logo {
-      font-size: 27px;
+      font-size: 25px;
       font-weight: 900;
       letter-spacing: 7px;
     }
 
     .nav-links {
       display: flex;
-      gap: 32px;
       align-items: center;
-      font-size: 14px;
+      gap: 30px;
+      font-size: 13px;
+      font-weight: 600;
     }
 
+    .nav-links a:not(.btn):hover { color: var(--blue); }
+
     .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 8px;
       background: var(--blue);
       color: white;
-      padding: 14px 24px;
-      border-radius: 8px;
-      display: inline-block;
+      font-size: 13px;
       font-weight: 700;
-      border: none;
       cursor: pointer;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      background: var(--blue-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--blue);
+      border: 1px solid var(--blue);
+    }
+
+    .btn-outline:hover {
+      background: var(--blue);
+      color: white;
     }
 
     .hero {
-      min-height: 600px;
       background: var(--light);
-      padding: 90px 8%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 50px;
+      padding: 85px 0;
     }
 
-    .hero-content { max-width: 550px; }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 65px;
+    }
 
     .eyebrow {
       color: var(--blue);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 3px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     h1 {
@@ -88,257 +128,509 @@
 
     h1 span { color: var(--blue); }
 
-    .hero p {
+    .hero-copy {
+      max-width: 490px;
       color: var(--muted);
-      font-size: 17px;
-      line-height: 1.8;
-      margin-bottom: 32px;
+      font-size: 16px;
+      line-height: 1.9;
+      margin-bottom: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .hero-image {
-      width: 45%;
-      min-height: 380px;
-      border-radius: 24px;
-      background: #E6E9F8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100%;
+      height: 420px;
       overflow: hidden;
+      border-radius: 22px;
+      background: #e6e9f8;
     }
 
     .hero-image img {
       width: 100%;
       height: 100%;
-      min-height: 380px;
       object-fit: cover;
     }
 
-    section { padding: 90px 8%; }
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 35px;
+      padding: 23px 5%;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .trust-strip span::before {
+      content: "✓";
+      color: var(--blue);
+      margin-right: 8px;
+    }
+
+    section { padding: 85px 0; }
 
     .section-heading {
       text-align: center;
-      margin-bottom: 45px;
+      max-width: 650px;
+      margin: 0 auto 45px;
     }
 
     .section-heading h2 {
-      font-size: 38px;
-      margin-bottom: 12px;
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1.2;
+      margin-bottom: 13px;
+      letter-spacing: -1px;
     }
 
     .section-heading p {
       color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .plans {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 25px;
-      max-width: 950px;
-      margin: auto;
-    }
-
-    .plan {
-      border: 1px solid #E8E9EF;
-      border-radius: 18px;
-      padding: 35px;
-    }
-
-    .plan.featured {
-      border: 2px solid var(--blue);
-    }
-
-    .plan h3 { font-size: 25px; margin-bottom: 10px; }
-
-    .plan p { color: var(--muted); line-height: 1.7; }
-
-    .price {
-      font-size: 34px;
-      font-weight: 900;
-      margin: 25px 0;
-    }
-
-    .price small {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 400;
-    }
-
-    .plan ul {
-      list-style: none;
-      margin: 25px 0;
-      line-height: 2.5;
       font-size: 14px;
     }
 
-    .plan li::before {
-      content: "✓";
-      color: var(--blue);
-      font-weight: bold;
-      margin-right: 10px;
-    }
-
-    .how {
-      background: var(--light);
-    }
-
-    .steps {
+    .plans-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 25px;
       max-width: 1000px;
       margin: auto;
     }
 
+    .plan-card {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: 32px;
+      background: white;
+    }
+
+    .plan-card.featured {
+      border: 2px solid var(--blue);
+    }
+
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .plan-top h3 { font-size: 25px; }
+
+    .plan-tag {
+      color: var(--blue);
+      background: #f0f2ff;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .plan-description {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 23px;
+    }
+
+    .included {
+      background: var(--light);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 23px;
+      font-size: 13px;
+    }
+
+    .included strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .included span { color: var(--muted); }
+
+    .price-heading {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 23px;
+      font-size: 13px;
+    }
+
+    .price-table th,
+    .price-table td {
+      padding: 12px 7px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .price-table th {
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    .price-table td:last-child,
+    .price-table th:last-child { text-align: right; }
+
+    .price-table td strong { font-size: 15px; }
+
+    .plan-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .plan-actions .btn {
+      width: 100%;
+      padding: 12px 8px;
+      font-size: 11px;
+    }
+
+    .plan-note {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 15px;
+    }
+
+    .how { background: var(--light); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
     .step {
       background: white;
       padding: 30px;
-      border-radius: 15px;
+      border-radius: 14px;
     }
 
     .step-number {
-      color: var(--blue);
       font-size: 30px;
+      color: var(--blue);
       font-weight: 900;
-      margin-bottom: 18px;
+      margin-bottom: 15px;
     }
 
-    .step h3 { margin-bottom: 12px; }
+    .step h3 { font-size: 17px; margin-bottom: 10px; }
 
     .step p {
       color: var(--muted);
-      font-size: 14px;
-      line-height: 1.7;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .menu-section { text-align: center; }
+
+    .menu-preview {
+      max-width: 760px;
+      margin: auto;
+      padding: 38px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--light);
+    }
+
+    .menu-preview h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .menu-preview p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 20px;
     }
 
     .cta {
       text-align: center;
-      background: var(--blue);
       color: white;
+      background: var(--blue);
+      padding: 75px 20px;
     }
 
-    .cta h2 { font-size: 40px; margin-bottom: 18px; }
+    .cta h2 {
+      font-size: clamp(30px, 4vw, 42px);
+      margin-bottom: 12px;
+    }
 
-    .cta p { margin-bottom: 28px; }
+    .cta p {
+      font-size: 14px;
+      margin-bottom: 25px;
+      opacity: .95;
+    }
 
     .cta .btn {
-      background: white;
       color: var(--blue);
+      background: white;
     }
 
     footer {
-      padding: 35px 8%;
+      padding: 35px 6%;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 20px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
     }
 
-    @media(max-width: 750px) {
+    .footer-logo {
+      color: var(--ink);
+      font-weight: 900;
+      letter-spacing: 4px;
+      font-size: 17px;
+    }
+
+    @media(max-width: 800px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 35px; }
+      .hero-image { height: 300px; }
+      .plans-grid { grid-template-columns: 1fr; max-width: 520px; }
+      .steps { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width: 600px) {
+      nav { height: 68px; padding: 0 5%; }
+      .logo { font-size: 21px; letter-spacing: 5px; }
+      .nav-links { gap: 12px; }
       .nav-links a:not(.btn) { display: none; }
-      nav { padding: 0 5%; }
-      .hero { flex-direction: column; padding: 65px 6%; }
-      .hero-image { width: 100%; min-height: 260px; }
-      .hero-image img { min-height: 260px; }
-      section { padding: 65px 6%; }
-      .plans, .steps { grid-template-columns: 1fr; }
-      footer { flex-direction: column; }
+      .nav-links .btn { padding: 10px 14px; font-size: 11px; }
+      .container { width: 90%; }
+      .hero { padding: 65px 0; }
+      section { padding: 65px 0; }
+      .plan-card { padding: 23px 18px; }
+      .trust-strip { gap: 14px 22px; font-size: 10px; }
+      .menu-preview { padding: 27px 18px; }
+      footer { flex-direction: column; text-align: center; }
     }
   </style>
 </head>
+
 <body>
 
   <nav>
     <a href="#" class="logo">MACROS</a>
+
     <div class="nav-links">
       <a href="#plans">Plans</a>
       <a href="#how">How it works</a>
-      <a href="#contact">Contact</a>
+      <a href="#menu">Our menu</a>
+      <a href="login.html">My account</a>
       <a href="#plans" class="btn">Get started</a>
     </div>
   </nav>
 
   <header class="hero">
-    <div class="hero-content">
-      <div class="eyebrow">HEALTHY FOOD. NO COMPROMISE.</div>
-      <h1>Crave More.<br><span>Regret Less.</span></h1>
-      <p>
-        Your favourite meals, reimagined.
-        Delicious, satisfying food made for everyday life.
-        Eat better without giving up what you love.
-      </p>
-      <a href="#plans" class="btn">Explore subscriptions →</a>
-    </div>
+    <div class="container hero-inner">
+      <div>
+        <div class="eyebrow">HEALTHY FOOD. NO COMPROMISE.</div>
+        <h1>Crave More.<br><span>Regret Less.</span></h1>
 
-    <div class="hero-image">
-      <img
-        src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1000"
-        alt="Fresh healthy meal"
-      >
+        <p class="hero-copy">
+          Your favourite meals, reimagined. Delicious, satisfying food
+          made smarter. Eat better without giving up what you love.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#plans" class="btn">Explore our plans →</a>
+          <a href="#how" class="btn btn-outline">How it works</a>
+        </div>
+      </div>
+
+      <div class="hero-image">
+        <img
+          src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1200"
+          alt="Fresh and colourful healthy meal"
+        >
+      </div>
     </div>
   </header>
 
+  <div class="trust-strip">
+    <span>2 Meals Every Day</span>
+    <span>1 Daily Snack</span>
+    <span>Sunday – Thursday</span>
+    <span>Delivery or Pickup</span>
+  </div>
+
   <section id="plans">
-    <div class="section-heading">
-      <div class="eyebrow">YOUR FOOD. YOUR ROUTINE.</div>
-      <h2>Choose your plan.</h2>
-      <p>Five days of delicious meals, every week.</p>
-    </div>
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">YOUR FOOD. YOUR ROUTINE.</div>
+        <h2>Choose your plan.</h2>
+        <p>Five days of delicious meals every week. Choose the plan that suits you.</p>
+      </div>
 
-    <div class="plans">
-      <article class="plan">
-        <h3>Normal</h3>
-        <p>All your favourite flavours, made smarter.</p>
-        <div class="price">30 BD <small>/ week delivery</small></div>
-        <ul>
-          <li>2 meals every day</li>
-          <li>1 snack every day</li>
-          <li>5 days per week</li>
-          <li>Delivery or pickup options</li>
-        </ul>
-        <a href="#contact" class="btn">Choose Normal</a>
-      </article>
+      <div class="plans-grid">
 
-      <article class="plan featured">
-        <h3>Vegan</h3>
-        <p>Plant-powered meals packed with flavour.</p>
-        <div class="price">45 BD <small>/ week delivery</small></div>
-        <ul>
-          <li>2 meals every day</li>
-          <li>1 snack every day</li>
-          <li>5 days per week</li>
-          <li>Delivery or pickup options</li>
-        </ul>
-        <a href="#contact" class="btn">Choose Vegan</a>
-      </article>
+        <!-- NORMAL PLAN -->
+        <article class="plan-card">
+          <div class="plan-top">
+            <h3>Normal</h3>
+            <span class="plan-tag">CLASSIC</span>
+          </div>
+
+          <p class="plan-description">
+            All your favourite flavours, made smarter.
+          </p>
+
+          <div class="included">
+            <strong>What's included</strong>
+            <span>2 meals + 1 snack per day · 5 days per week</span>
+          </div>
+
+          <div class="price-heading">SUBSCRIPTION PRICES</div>
+
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th>Duration</th>
+                <th>Delivery</th>
+                <th>Pickup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Weekly · 5 days</td>
+                <td><strong>30 BD</strong></td>
+                <td><strong>20 BD</strong></td>
+              </tr>
+              <tr>
+                <td>Monthly · 20 days</td>
+                <td><strong>75 BD</strong></td>
+                <td><strong>65 BD</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="plan-actions">
+            <a class="btn" href="login.html?plan=normal&period=weekly&fulfillment=delivery">Weekly Delivery</a>
+            <a class="btn btn-outline" href="login.html?plan=normal&period=weekly&fulfillment=pickup">Weekly Pickup</a>
+            <a class="btn" href="login.html?plan=normal&period=monthly&fulfillment=delivery">Monthly Delivery</a>
+            <a class="btn btn-outline" href="login.html?plan=normal&period=monthly&fulfillment=pickup">Monthly Pickup</a>
+          </div>
+
+          <p class="plan-note">
+            Pickup requires selecting an available MACROS pickup station.
+          </p>
+        </article>
+
+        <!-- VEGAN PLAN -->
+        <article class="plan-card featured">
+          <div class="plan-top">
+            <h3>Vegan</h3>
+            <span class="plan-tag">PLANT POWERED</span>
+          </div>
+
+          <p class="plan-description">
+            Plant-powered meals packed with flavour.
+          </p>
+
+          <div class="included">
+            <strong>What's included</strong>
+            <span>2 meals + 1 snack per day · 5 days per week</span>
+          </div>
+
+          <div class="price-heading">SUBSCRIPTION PRICES</div>
+
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th>Duration</th>
+                <th>Delivery</th>
+                <th>Pickup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Weekly · 5 days</td>
+                <td><strong>45 BD</strong></td>
+                <td><strong>35 BD</strong></td>
+              </tr>
+              <tr>
+                <td>Monthly · 20 days</td>
+                <td><strong>110 BD</strong></td>
+                <td><strong>100 BD</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="plan-actions">
+            <a class="btn" href="login.html?plan=vegan&period=weekly&fulfillment=delivery">Weekly Delivery</a>
+            <a class="btn btn-outline" href="login.html?plan=vegan&period=weekly&fulfillment=pickup">Weekly Pickup</a>
+            <a class="btn" href="login.html?plan=vegan&period=monthly&fulfillment=delivery">Monthly Delivery</a>
+            <a class="btn btn-outline" href="login.html?plan=vegan&period=monthly&fulfillment=pickup">Monthly Pickup</a>
+          </div>
+
+          <p class="plan-note">
+            Pickup requires selecting an available MACROS pickup station.
+          </p>
+        </article>
+
+      </div>
     </div>
   </section>
 
   <section class="how" id="how">
-    <div class="section-heading">
-      <div class="eyebrow">SIMPLE BY DESIGN</div>
-      <h2>How it works.</h2>
-      <p>Good food. Made easy.</p>
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">SIMPLE BY DESIGN</div>
+        <h2>How it works.</h2>
+        <p>Good food. Made easy.</p>
+      </div>
+
+      <div class="steps">
+        <article class="step">
+          <div class="step-number">01</div>
+          <h3>Choose your plan</h3>
+          <p>Select Normal or Vegan, then choose your subscription duration and delivery or pickup.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-number">02</div>
+          <h3>Choose your meals</h3>
+          <p>Once your payment is approved and the menu is published, select your meals and daily snack.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-number">03</div>
+          <h3>Enjoy your food</h3>
+          <p>Receive your meals at your delivery address or collect them from your chosen pickup station.</p>
+        </article>
+      </div>
     </div>
+  </section>
 
-    <div class="steps">
-      <div class="step">
-        <div class="step-number">01</div>
-        <h3>Choose your plan</h3>
-        <p>Pick Normal or Vegan, then choose weekly or monthly.</p>
+  <section class="menu-section" id="menu">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">FRESH EVERY WEEK</div>
+        <h2>Something good is cooking.</h2>
+        <p>Our weekly menu is where your favourites meet smarter ingredients.</p>
       </div>
 
-      <div class="step">
-        <div class="step-number">02</div>
-        <h3>Choose your meals</h3>
-        <p>Select your favourite meals and snacks from our weekly menu.</p>
-      </div>
-
-      <div class="step">
-        <div class="step-number">03</div>
-        <h3>Enjoy your food</h3>
-        <p>Get your meals delivered or collect them from your chosen station.</p>
+      <div class="menu-preview">
+        <h3>Your next favourite meal is waiting.</h3>
+        <p>
+          Published weekly menus and available meal choices will appear
+          in your customer account.
+        </p>
+        <a href="login.html" class="btn">Explore your account →</a>
       </div>
     </div>
   </section>
@@ -346,36 +638,40 @@
   <section class="cta" id="contact">
     <h2>Ready to eat better?</h2>
     <p>Make every meal count with MACROS Bahrain.</p>
-    <a href="mailto:hello@macrosbh.com" class="btn">Get in touch</a>
+    <a href="#plans" class="btn">Choose your subscription</a>
   </section>
 
   <footer>
-    <div><strong>MACROS</strong> — Crave More, Regret Less.</div>
-    <div>© 2026 MACROS Bahrain. All rights reserved.</div>
+    <div>
+      <div class="footer-logo">M A C R O S</div>
+      <div>Crave More, Regret Less.</div>
+    </div>
+
+    <div>
+      © 2026 MACROS Bahrain. All rights reserved.
+    </div>
+
+    <div>
+      <a href="mailto:hello@macrosbh.com">Contact us</a>
+    </div>
   </footer>
 
-<!-- MACROS Supabase Connection -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- MACROS Supabase Connection -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
-  const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
+  <script>
+    const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
 
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
 
-  window.macrosSupabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
- window.macrosSupabase
-    .from("menu_weeks")
-    .select("id")
-    .limit(1)
-    .then(({ data, error }) => {
-      console.log("Database test:", { data, error });
-    });
-  console.log("MACROS Supabase client initialized!");
-</script>
+    window.macrosSupabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    console.log("MACROS Supabase connected.");
+  </script>
 
 </body>
 </html>
-
