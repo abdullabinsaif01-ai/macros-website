@@ -1,0 +1,1502 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>MACROS | My Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --blue:#6B7FFF;
+  --blue-light:#f1f3ff;
+  --dark:#222438;
+  --muted:#85899a;
+  --border:#e9eaf0;
+  --bg:#f7f8fc;
+  --green:#23834a;
+  --red:#d34b4b;
+  --orange:#b87519;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:Arial,Helvetica,sans-serif;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+header {
+  height:75px;
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 6%;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo {
+  color:var(--blue);
+  font-weight:900;
+  font-size:24px;
+  letter-spacing:7px;
+  text-decoration:none;
+}
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.header-right span {
+  font-size:13px;
+  color:var(--muted);
+}
+.btn {
+  border:0;
+  border-radius:9px;
+  padding:11px 17px;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  font-size:13px;
+}
+.btn.secondary {
+  background:#f0f1f6;
+  color:var(--dark);
+}
+.btn.danger {
+  background:#fff0f0;
+  color:var(--red);
+}
+.btn:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+main {
+  max-width:1150px;
+  padding:35px 18px 70px;
+  margin:auto;
+}
+.welcome {
+  margin-bottom:25px;
+}
+.welcome h1 {
+  font-size:29px;
+  margin:0 0 8px;
+}
+.welcome p {
+  color:var(--muted);
+  margin:0;
+  font-size:14px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:23px;
+  min-width:0;
+}
+.card.full {grid-column:1/-1}
+.card h2 {
+  font-size:17px;
+  margin:0 0 18px;
+}
+.card h3 {
+  font-size:14px;
+  margin:0 0 10px;
+}
+.muted {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+.big-price {
+  color:var(--blue);
+  font-size:27px;
+  font-weight:900;
+}
+.status {
+  display:inline-block;
+  border-radius:30px;
+  padding:6px 11px;
+  font-size:11px;
+  font-weight:700;
+  text-transform:capitalize;
+  background:#f0f1f5;
+  color:#666;
+}
+.status.active,.status.approved,.status.completed {
+  color:var(--green);
+  background:#eaf7ef;
+}
+.status.pending,.status.requested {
+  color:var(--orange);
+  background:#fff5e5;
+}
+.status.rejected,.status.cancelled,.status.expired {
+  color:var(--red);
+  background:#fff0f0;
+}
+.info-row {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.info-row:last-child {border-bottom:0}
+.info-row span:first-child {color:var(--muted)}
+.info-row strong {text-align:right;overflow-wrap:anywhere}
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:17px;
+}
+.section-title h2 {margin:0}
+.empty {
+  background:#f8f9fc;
+  border-radius:10px;
+  padding:18px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+.delivery-item,.payment-item,.notification-item {
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:15px;
+  margin-bottom:11px;
+}
+.item-top {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  margin-bottom:10px;
+}
+.item-date {font-weight:700;font-size:14px}
+.item-detail {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.8;
+}
+.tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:20px;
+}
+.tab {
+  border:1px solid var(--border);
+  background:#fff;
+  padding:10px 14px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+}
+.tab.active {
+  background:var(--blue-light);
+  color:var(--blue);
+  border-color:#dce1ff;
+}
+.day-card {
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+  margin-bottom:14px;
+}
+.day-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+}
+.day-heading h3 {margin:0}
+.meal-group {margin-top:13px}
+.meal-group-title {
+  font-size:12px;
+  font-weight:800;
+  margin-bottom:9px;
+}
+.meal-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.meal-option {
+  display:block;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  cursor:pointer;
+  font-size:12px;
+  line-height:1.5;
+  min-width:0;
+}
+.meal-option:has(input:checked) {
+  border:2px solid var(--blue);
+  background:var(--blue-light);
+  padding:11px;
+}
+.meal-option input {
+  accent-color:var(--blue);
+  margin:0 5px 0 0;
+}
+.meal-option strong {display:block;margin-top:7px}
+.meal-option small {
+  color:var(--muted);
+  display:block;
+  margin-top:5px;
+  line-height:1.5;
+}
+.selection-count {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:8px;
+}
+.field {margin-bottom:15px}
+.field label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+.field input,.field select {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:white;
+}
+.notification-item.unread {
+  border-color:#dce1ff;
+  background:#f8f9ff;
+}
+.notification-item p {
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
+  margin:7px 0;
+}
+.notification-item small {
+  color:var(--muted);
+  font-size:11px;
+}
+#pageMessage {
+  margin-bottom:17px;
+  font-size:13px;
+  line-height:1.6;
+}
+.success-text {color:var(--green)}
+.error-text {color:var(--red)}
+.loading {color:var(--muted);font-size:13px}
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:25px;
+}
+.hidden {display:none!important}
+@media(max-width:760px) {
+  header {padding:0 16px}
+  .header-right span {display:none}
+  main {padding:25px 12px 50px}
+  .grid {grid-template-columns:1fr}
+  .card.full {grid-column:auto}
+  .welcome h1 {font-size:24px}
+}
+@media(max-width:420px) {
+  .card {padding:17px}
+  .meal-options {grid-template-columns:1fr}
+  .big-price {font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="./" class="logo">MACROS</a>
+  <div class="header-right">
+    <span id="headerName">My account</span>
+    <button class="btn secondary" id="signOutButton">Sign out</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="welcome">
+    <h1>Welcome back, <span id="customerName">Customer</span></h1>
+    <p>Manage your MACROS subscription, meals and deliveries.</p>
+  </div>
+
+  <div id="pageMessage"></div>
+
+  <div class="grid">
+
+    <!-- CUSTOMER PROFILE -->
+    <section class="card">
+      <h2>My details</h2>
+      <div class="info-row"><span>Full name</span><strong id="profileName">—</strong></div>
+      <div class="info-row"><span>Email</span><strong id="profileEmail">—</strong></div>
+      <div class="info-row"><span>Phone</span><strong id="profilePhone">—</strong></div>
+      <div class="info-row"><span>Area</span><strong id="profileArea">—</strong></div>
+      <div class="info-row"><span>Block</span><strong id="profileBlock">—</strong></div>
+      <div class="info-row"><span>Road</span><strong id="profileRoad">—</strong></div>
+      <div class="info-row"><span>Building</span><strong id="profileBuilding">—</strong></div>
+      <div class="info-row"><span>Apartment</span><strong id="profileApartment">—</strong></div>
+      <div class="info-row"><span>Landmark</span><strong id="profileLandmark">—</strong></div>
+      <p class="muted">To change your saved details, please contact MACROS support.</p>
+    </section>
+
+    <!-- SUBSCRIPTION -->
+    <section class="card">
+      <div class="section-title">
+        <h2>My subscription</h2>
+        <span id="subscriptionStatus" class="status">Loading</span>
+      </div>
+
+      <div id="subscriptionContent" class="loading">Loading subscription...</div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section class="card">
+      <h2>Payment history</h2>
+      <div id="paymentsContent" class="loading">Loading payments...</div>
+    </section>
+
+    <!-- PICKUP / DELIVERY INFORMATION -->
+    <section class="card">
+      <h2>Collection and delivery details</h2>
+      <div id="fulfillmentContent" class="loading">Loading details...</div>
+    </section>
+
+    <!-- DELIVERY SCHEDULE -->
+    <section class="card full">
+      <h2>Upcoming deliveries</h2>
+      <div id="deliveriesContent" class="loading">Loading delivery schedule...</div>
+    </section>
+
+    <!-- WEEKLY MEAL SELECTION -->
+    <section class="card full">
+      <div class="section-title">
+        <h2>Choose your meals</h2>
+        <span class="status" id="menuStatus">Loading</span>
+      </div>
+
+      <p class="muted">
+        Choose exactly 2 meals and 1 snack for each service day.
+        Meal selections are available only when your subscription is active,
+        payment is approved and the weekly menu is published.
+      </p>
+
+      <div id="menuContent" class="loading">Loading weekly menu...</div>
+    </section>
+
+    <!-- DELIVERY PREFERENCE -->
+    <section class="card full" id="deliveryPreferenceCard">
+      <h2>Weekly delivery preference</h2>
+      <div id="preferenceContent">
+        <p class="muted">Delivery preferences will appear here when a published menu is available.</p>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="card full">
+      <div class="section-title">
+        <h2>Notifications</h2>
+        <button class="btn secondary" id="markReadButton">Mark all as read</button>
+      </div>
+      <div id="notificationsContent" class="loading">Loading notifications...</div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  MACROS · Crave More, Regret Less.
+</footer>
+
+<script>
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
+
+const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
+const SUPABASE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let profile = null;
+let subscriptions = [];
+let activeSubscription = null;
+let payments = [];
+let deliveries = [];
+let notifications = [];
+let menuWeeks = [];
+let menuItems = [];
+let mealSelections = [];
+let currentMenuWeek = null;
+let currentMenuDates = [];
+let currentPickupStation = null;
+let currentPreference = null;
+let selectionAllowed = false;
+let menuItemsLoaded = false;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function showMessage(text,type="error") {
+  $("pageMessage").textContent = text;
+  $("pageMessage").className =
+    type === "success" ? "success-text" : "error-text";
+}
+
+function clearMessage() {
+  $("pageMessage").textContent = "";
+}
+
+function formatDate(value) {
+  if (!value) return "Not set";
+  const date = new Date(value + "T12:00:00");
+  return date.toLocaleDateString("en-GB",{
+    day:"numeric",
+    month:"short",
+    year:"numeric"
+  });
+}
+
+function formatDateTime(value) {
+  if (!value) return "Not available";
+  return new Date(value).toLocaleString("en-GB",{
+    day:"numeric",
+    month:"short",
+    hour:"numeric",
+    minute:"2-digit"
+  });
+}
+
+function money(value) {
+  return "BHD " + Number(value || 0).toFixed(3);
+}
+
+function statusBadge(value) {
+  const safe = String(value || "unknown").toLowerCase();
+  return `<span class="status ${escapeHTML(safe)}">${escapeHTML(safe.replaceAll("_"," "))}</span>`;
+}
+
+function showEmpty(elementId,text) {
+  $(elementId).innerHTML = `<div class="empty">${escapeHTML(text)}</div>`;
+}
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+async function initialize() {
+  const {data,error} = await db.auth.getSession();
+
+  if (error || !data.session) {
+    location.href = "login.html";
+    return;
+  }
+
+  currentUser = data.session.user;
+
+  await loadDashboard();
+}
+
+$("signOutButton").addEventListener("click",async () => {
+  const {error} = await db.auth.signOut();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  location.href = "login.html";
+});
+
+/* =========================================
+   LOAD DASHBOARD
+========================================= */
+
+async function loadDashboard() {
+  clearMessage();
+
+  const results = await Promise.all([
+    loadProfile(),
+    loadSubscriptions(),
+    loadNotifications()
+  ]);
+
+  if (!activeSubscription && subscriptions.length) {
+    activeSubscription = subscriptions[0];
+  }
+
+  if (activeSubscription) {
+    await Promise.all([
+      loadPayments(),
+      loadDeliveries(),
+      loadFulfillment(),
+      loadMenu()
+    ]);
+  } else {
+    $("subscriptionContent").innerHTML =
+      '<div class="empty">You do not have a subscription yet. Visit the MACROS homepage to choose your package.</div>';
+
+    $("paymentsContent").innerHTML =
+      '<div class="empty">No subscription payment history yet.</div>';
+
+    $("deliveriesContent").innerHTML =
+      '<div class="empty">Your delivery schedule will appear here after your subscription is approved.</div>';
+
+    $("fulfillmentContent").innerHTML =
+      '<div class="empty">Your delivery or pickup information will appear here after subscribing.</div>';
+
+    $("menuContent").innerHTML =
+      '<div class="empty">Meal selection will become available after your subscription is approved and a weekly menu is published.</div>';
+
+    $("preferenceContent").innerHTML =
+      '<p class="muted">No active delivery subscription.</p>';
+  }
+}
+
+/* =========================================
+   CUSTOMER PROFILE
+========================================= */
+
+async function loadProfile() {
+  const {data,error} = await db
+    .from("profiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    showMessage("Unable to load your profile: " + error.message);
+    return;
+  }
+
+  profile = data || {};
+
+  const name = profile.full_name ||
+    currentUser.user_metadata?.full_name ||
+    "Customer";
+
+  $("customerName").textContent = name.split(" ")[0];
+  $("headerName").textContent = name;
+
+  $("profileName").textContent = name;
+  $("profileEmail").textContent = profile.email || currentUser.email || "—";
+  $("profilePhone").textContent = profile.phone || "—";
+  $("profileArea").textContent = profile.delivery_area || "—";
+  $("profileBlock").textContent = profile.block || "—";
+  $("profileRoad").textContent = profile.road || "—";
+  $("profileBuilding").textContent = profile.building || "—";
+  $("profileApartment").textContent = profile.apartment || "—";
+  $("profileLandmark").textContent = profile.landmark || "—";
+}
+
+/* =========================================
+   SUBSCRIPTIONS
+========================================= */
+
+async function loadSubscriptions() {
+  const {data,error} = await db
+    .from("subscriptions")
+    .select("*")
+    .eq("customer_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("subscriptionContent").innerHTML =
+      '<div class="empty">Unable to load subscriptions.</div>';
+    showMessage(error.message);
+    return;
+  }
+
+  subscriptions = data || [];
+
+  const priority = ["active","pending","completed","expired","cancelled"];
+
+  subscriptions.sort((a,b) => {
+    const pa = priority.indexOf(a.status);
+    const pb = priority.indexOf(b.status);
+    return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
+  });
+
+  activeSubscription =
+    subscriptions.find(s => s.status === "active") ||
+    subscriptions.find(s => s.status === "pending") ||
+    subscriptions[0] ||
+    null;
+
+  renderSubscription();
+}
+
+function renderSubscription() {
+  if (!activeSubscription) return;
+
+  const s = activeSubscription;
+
+  $("subscriptionStatus").className =
+    "status " + String(s.status || "").toLowerCase();
+
+  $("subscriptionStatus").textContent =
+    s.status || "Unknown";
+
+  const details = `
+    <div class="big-price">${money(s.price)}</div>
+    <p class="muted">${escapeHTML(s.package_type)} package · ${escapeHTML(s.subscription_period)} subscription</p>
+
+    <div class="info-row"><span>Package</span><strong>${escapeHTML(s.package_type)}</strong></div>
+    <div class="info-row"><span>Period</span><strong>${escapeHTML(s.subscription_period)}</strong></div>
+    <div class="info-row"><span>Meals</span><strong>2 meals + 1 snack daily</strong></div>
+    <div class="info-row"><span>Service days</span><strong>${s.subscription_period === "monthly" ? "20 days" : "5 days"}</strong></div>
+    <div class="info-row"><span>Fulfillment</span><strong>${escapeHTML(s.fulfillment_type)}</strong></div>
+    <div class="info-row"><span>Payment status</span><strong>${statusBadge(s.payment_status)}</strong></div>
+    <div class="info-row"><span>Start date</span><strong>${formatDate(s.start_date)}</strong></div>
+    <div class="info-row"><span>End date</span><strong>${formatDate(s.end_date)}</strong></div>
+  `;
+
+  $("subscriptionContent").innerHTML = details;
+}
+
+/* =========================================
+   PAYMENT HISTORY
+========================================= */
+
+async function loadPayments() {
+  const {data,error} = await db
+    .from("payments")
+    .select("*")
+    .eq("customer_id",currentUser.id)
+    .eq("subscription_id",activeSubscription.id)
+    .order("submitted_at",{ascending:false});
+
+  if (error) {
+    $("paymentsContent").innerHTML =
+      '<div class="empty">Unable to load payment history.</div>';
+    return;
+  }
+
+  payments = data || [];
+  renderPayments();
+}
+
+function renderPayments() {
+  if (!payments.length) {
+    showEmpty("paymentsContent","No payment records found.");
+    return;
+  }
+
+  $("paymentsContent").innerHTML = payments.map(payment => `
+    <div class="payment-item">
+      <div class="item-top">
+        <strong>${money(payment.amount)}</strong>
+        ${statusBadge(payment.status)}
+      </div>
+      <div class="item-detail">
+        Method: ${escapeHTML(payment.payment_method || "—")}<br>
+        Submitted: ${formatDateTime(payment.submitted_at)}
+        ${payment.admin_notes ? `<br>Admin note: ${escapeHTML(payment.admin_notes)}` : ""}
+        ${payment.rejection_reason ? `<br>Rejection reason: ${escapeHTML(payment.rejection_reason)}` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+/* =========================================
+   DELIVERY / PICKUP DETAILS
+========================================= */
+
+async function loadFulfillment() {
+  const s = activeSubscription;
+
+  if (s.fulfillment_type === "pickup") {
+    if (!s.pickup_station_id) {
+      $("fulfillmentContent").innerHTML =
+        '<div class="empty">No pickup station has been assigned.</div>';
+      return;
+    }
+
+    const {data,error} = await db
+      .from("pickup_stations")
+      .select("station_name,address")
+      .eq("id",s.pickup_station_id)
+      .maybeSingle();
+
+    if (error || !data) {
+      $("fulfillmentContent").innerHTML =
+        '<div class="empty">Pickup station information is unavailable.</div>';
+      return;
+    }
+
+    currentPickupStation = data;
+
+    $("fulfillmentContent").innerHTML = `
+      <div class="info-row"><span>Method</span><strong>Pickup</strong></div>
+      <div class="info-row"><span>Station</span><strong>${escapeHTML(data.station_name)}</strong></div>
+      <div class="info-row"><span>Address</span><strong>${escapeHTML(data.address || "—")}</strong></div>
+    `;
+    $("deliveryPreferenceCard").classList.add("hidden");
+    return;
+  }
+
+  $("deliveryPreferenceCard").classList.remove("hidden");
+
+  const address = [
+    profile?.building ? "Building " + profile.building : "",
+    profile?.road ? "Road " + profile.road : "",
+    profile?.block ? "Block " + profile.block : "",
+    profile?.delivery_area || ""
+  ].filter(Boolean).join(", ");
+
+  $("fulfillmentContent").innerHTML = `
+    <div class="info-row"><span>Method</span><strong>Home delivery</strong></div>
+    <div class="info-row"><span>Address</span><strong>${escapeHTML(address || "No saved address")}</strong></div>
+    <div class="info-row"><span>Morning window</span><strong>8 AM – 1 PM</strong></div>
+    <div class="info-row"><span>Evening window</span><strong>4 PM – 9 PM</strong></div>
+    <p class="muted">Your weekly delivery window is selected separately for each published menu week.</p>
+  `;
+}
+
+/* =========================================
+   DELIVERY RECORDS
+========================================= */
+
+async function loadDeliveries() {
+  const {data,error} = await db
+    .from("delivery_records")
+    .select("*")
+    .eq("customer_id",currentUser.id)
+    .eq("subscription_id",activeSubscription.id)
+    .order("service_date",{ascending:true});
+
+  if (error) {
+    $("deliveriesContent").innerHTML =
+      '<div class="empty">Unable to load delivery records.</div>';
+    return;
+  }
+
+  deliveries = data || [];
+  renderDeliveries();
+}
+
+function renderDeliveries() {
+  if (!deliveries.length) {
+    showEmpty(
+      "deliveriesContent",
+      "No delivery records have been generated yet. Your schedule will appear here after your subscription is approved and configured."
+    );
+    return;
+  }
+
+  const today = new Date().toLocaleDateString("en-CA",{
+    timeZone:"Asia/Bahrain"
+  });
+
+  const sorted = [...deliveries].sort((a,b) =>
+    a.service_date.localeCompare(b.service_date)
+  );
+
+  $("deliveriesContent").innerHTML = sorted.map(record => `
+    <div class="delivery-item">
+      <div class="item-top">
+        <div class="item-date">${formatDate(record.service_date)}</div>
+        ${statusBadge(record.status)}
+      </div>
+      <div class="item-detail">
+        ${record.fulfillment_type === "delivery"
+          ? "Home delivery"
+          : "Pickup"}
+        ${record.delivery_window
+          ? `<br>Window: ${escapeHTML(record.delivery_window)}`
+          : ""}
+        ${record.dispatch_date
+          ? `<br>Dispatch date: ${formatDate(record.dispatch_date)}`
+          : ""}
+        ${record.provider_status
+          ? `<br>Delivery update: ${escapeHTML(record.provider_status)}`
+          : ""}
+        ${record.provider_reference
+          ? `<br>Reference: ${escapeHTML(record.provider_reference)}`
+          : ""}
+        ${record.failure_reason
+          ? `<br>Update: ${escapeHTML(record.failure_reason)}`
+          : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+/* =========================================
+   NOTIFICATIONS
+========================================= */
+
+async function loadNotifications() {
+  const {data,error} = await db
+    .from("notifications")
+    .select("*")
+    .eq("customer_id",currentUser.id)
+    .order("created_at",{ascending:false})
+    .limit(30);
+
+  if (error) {
+    $("notificationsContent").innerHTML =
+      '<div class="empty">Unable to load notifications.</div>';
+    return;
+  }
+
+  notifications = data || [];
+  renderNotifications();
+}
+
+function renderNotifications() {
+  if (!notifications.length) {
+    showEmpty("notificationsContent","You have no notifications yet.");
+    return;
+  }
+
+  $("notificationsContent").innerHTML = notifications.map(item => `
+    <div class="notification-item ${item.is_read ? "" : "unread"}">
+      <div class="item-top">
+        <strong>${escapeHTML(item.title)}</strong>
+        ${item.is_read ? "" : '<span class="status pending">New</span>'}
+      </div>
+      <p>${escapeHTML(item.message)}</p>
+      <small>${formatDateTime(item.created_at)}</small>
+    </div>
+  `).join("");
+}
+
+$("markReadButton").addEventListener("click",async () => {
+  const unreadIds = notifications
+    .filter(n => !n.is_read)
+    .map(n => n.id);
+
+  if (!unreadIds.length) {
+    showMessage("All notifications are already read.","success");
+    return;
+  }
+
+  const {error} = await db
+    .from("notifications")
+    .update({is_read:true})
+    .in("id",unreadIds)
+    .eq("customer_id",currentUser.id);
+
+  if (error) {
+    showMessage("Could not update notifications: " + error.message);
+    return;
+  }
+
+  notifications = notifications.map(n => ({...n,is_read:true}));
+  renderNotifications();
+  showMessage("Notifications marked as read.","success");
+});
+
+/* =========================================
+   WEEKLY MENU
+========================================= */
+
+async function loadMenu() {
+  const s = activeSubscription;
+
+  if (
+    s.status !== "active" ||
+    s.payment_status !== "approved" ||
+    !s.start_date ||
+    !s.end_date
+  ) {
+    $("menuStatus").textContent = "Unavailable";
+    $("menuContent").innerHTML =
+      '<div class="empty">Meal selection becomes available after your subscription is active, payment is approved and the subscription dates are set.</div>';
+    $("preferenceContent").innerHTML =
+      '<div class="empty">Your delivery preference will be available after activation.</div>';
+    return;
+  }
+
+  const {data,error} = await db
+    .from("menu_weeks")
+    .select("*")
+    .eq("status","published")
+    .gte("week_end",s.start_date)
+    .lte("week_start",s.end_date)
+    .order("week_start",{ascending:true});
+
+  if (error) {
+    $("menuContent").innerHTML =
+      '<div class="empty">Unable to load published menus: ' + escapeHTML(error.message) + '</div>';
+    return;
+  }
+
+  menuWeeks = data || [];
+
+  if (!menuWeeks.length) {
+    $("menuStatus").textContent = "No published menu";
+    showEmpty("menuContent","There is currently no published menu for your subscription period.");
+    $("preferenceContent").innerHTML =
+      '<p class="muted">A delivery preference can be selected when a menu week is published.</p>';
+    return;
+  }
+
+  currentMenuWeek = menuWeeks[0];
+
+  renderMenuWeekTabs();
+  await loadMenuWeek(currentMenuWeek.id);
+}
+
+function renderMenuWeekTabs() {
+  const tabs = menuWeeks.map(week => `
+    <button
+      class="tab ${week.id === currentMenuWeek.id ? "active" : ""}"
+      data-week="${escapeHTML(week.id)}">
+      ${formatDate(week.week_start)} – ${formatDate(week.week_end)}
+    </button>
+  `).join("");
+
+  $("menuContent").innerHTML = `
+    <div class="tabs">${tabs}</div>
+    <div id="menuWeekContent" class="loading">Loading meals...</div>
+  `;
+
+  document.querySelectorAll("[data-week]").forEach(button => {
+    button.addEventListener("click",async () => {
+      const selected = menuWeeks.find(w => w.id === button.dataset.week);
+      if (!selected) return;
+
+      currentMenuWeek = selected;
+      document.querySelectorAll("[data-week]").forEach(b =>
+        b.classList.toggle("active",b.dataset.week === selected.id)
+      );
+
+      await loadMenuWeek(selected.id);
+    });
+  });
+}
+
+function getMenuDeadline(week) {
+  if (week.selections_reopened) return true;
+  if (!week.selection_deadline) return false;
+  return new Date() <= new Date(week.selection_deadline);
+}
+
+function dateRange(start,end) {
+  const result = [];
+  const cursor = new Date(start + "T12:00:00");
+  const last = new Date(end + "T12:00:00");
+
+  while (cursor <= last) {
+    if (cursor.getDay() >= 0 && cursor.getDay() <= 4) {
+      result.push(
+        cursor.getFullYear() + "-" +
+        String(cursor.getMonth()+1).padStart(2,"0") + "-" +
+        String(cursor.getDate()).padStart(2,"0")
+      );
+    }
+    cursor.setDate(cursor.getDate()+1);
+  }
+  return result;
+}
+
+async function loadMenuWeek(weekId) {
+  currentMenuWeek = menuWeeks.find(w => w.id === weekId);
+  if (!currentMenuWeek) return;
+
+  $("menuStatus").textContent = "Published";
+
+  const week = currentMenuWeek;
+
+  const {data:items,error:itemsError} = await db
+    .from("menu_items")
+    .select("*")
+    .eq("menu_week_id",weekId)
+    .eq("is_available",true)
+    .order("display_order",{ascending:true});
+
+  if (itemsError) {
+    $("menuWeekContent").innerHTML =
+      '<div class="empty">Unable to load menu items.</div>';
+    return;
+  }
+
+  menuItems = items || [];
+
+  if (activeSubscription.package_type === "vegan") {
+    menuItems = menuItems.filter(item =>
+      item.is_vegan === true ||
+      String(item.diet_type || "").toLowerCase() === "vegan"
+    );
+  }
+
+  const dates = dateRange(
+    week.week_start,
+    week.week_end
+  ).filter(date =>
+    date >= activeSubscription.start_date &&
+    date <= activeSubscription.end_date
+  );
+
+  currentMenuDates = dates;
+
+  if (!dates.length) {
+    $("menuWeekContent").innerHTML =
+      '<div class="empty">No service dates fall within this subscription period.</div>';
+    return;
+  }
+
+  const {data:selections,error:selectionError} = await db
+    .from("meal_selections")
+    .select("*")
+    .eq("customer_id",currentUser.id)
+    .eq("subscription_id",activeSubscription.id)
+    .gte("service_date",dates[0])
+    .lte("service_date",dates[dates.length-1]);
+
+  if (selectionError) {
+    $("menuWeekContent").innerHTML =
+      '<div class="empty">Unable to load your saved selections.</div>';
+    return;
+  }
+
+  mealSelections = selections || [];
+
+  const {data:preference,error:preferenceError} = await db
+    .from("weekly_delivery_preferences")
+    .select("*")
+    .eq("customer_id",currentUser.id)
+    .eq("subscription_id",activeSubscription.id)
+    .eq("menu_week_id",weekId)
+    .maybeSingle();
+
+  if (!preferenceError) {
+    currentPreference = preference;
+  }
+
+  renderMealDays();
+  renderDeliveryPreference();
+}
+
+/* =========================================
+   RENDER MEAL SELECTION
+========================================= */
+
+function expectedRotationDay(date,week) {
+  const start = new Date(week.week_start + "T12:00:00");
+  const current = new Date(date + "T12:00:00");
+  const diff = Math.round((current-start)/86400000);
+
+  return ((Number(week.rotation_week)-1)*5) + diff + 1;
+}
+
+function getItemsForDate(date,category) {
+  const rotationDay = expectedRotationDay(date,currentMenuWeek);
+
+  return menuItems.filter(item => {
+    if (item.category !== category) return false;
+
+    if (item.service_date && item.service_date !== date) {
+      return false;
+    }
+
+    if (category !== "snack" &&
+        Number(item.rotation_day) !== rotationDay) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+function selectionsFor(date) {
+  return mealSelections.filter(s => s.service_date === date);
+}
+
+function renderMealDays() {
+  const week = currentMenuWeek;
+  const deadlineOpen = getMenuDeadline(week);
+
+  const editable = deadlineOpen &&
+    activeSubscription.status === "active" &&
+    activeSubscription.payment_status === "approved";
+
+  selectionAllowed = editable;
+
+  const daysHTML = currentMenuDates.map(date => {
+    const selected = selectionsFor(date);
+
+    const mealIds = selected
+      .filter(s => s.category === "meal")
+      .map(s => s.menu_item_id);
+
+    const snackIds = selected
+      .filter(s => s.category === "snack")
+      .map(s => s.menu_item_id);
+
+    const autoAssigned = selected.some(s => s.is_auto_assigned);
+
+    return `
+      <div class="day-card" data-day="${date}">
+        <div class="day-heading">
+          <h3>${formatDate(date)}</h3>
+          ${autoAssigned
+            ? '<span class="status pending">Auto assigned</span>'
+            : `<span class="status">${mealIds.length}/2 meals · ${snackIds.length}/1 snack</span>`}
+        </div>
+
+        ${renderMealGroup(date,"lunch",mealIds,editable && !autoAssigned)}
+        ${renderMealGroup(date,"dinner",mealIds,editable && !autoAssigned)}
+        ${renderMealGroup(date,"snack",snackIds,editable && !autoAssigned)}
+
+        <div class="selection-count">
+          Select any 2 main meals in total (lunch/dinner combined) and 1 snack.
+        </div>
+
+        ${editable && !autoAssigned
+          ? `<button class="btn save-day" data-date="${date}" style="margin-top:13px">Save ${formatDate(date)} selections</button>`
+          : ""}
+      </div>
+    `;
+  }).join("");
+
+  $("menuWeekContent").innerHTML = `
+    <p class="muted">
+      ${editable
+        ? "Your selection window is open. Save each day after choosing your meals."
+        : "The selection window is closed. Contact MACROS if you need assistance."}
+      ${week.selection_deadline
+        ? `<br>Deadline: ${formatDateTime(week.selection_deadline)}`
+        : ""}
+      ${week.selections_reopened ? "<br>Selections have been reopened by MACROS." : ""}
+    </p>
+    ${daysHTML}
+  `;
+
+  document.querySelectorAll(".save-day").forEach(button => {
+    button.addEventListener("click",() =>
+      saveDaySelections(button.dataset.date,button)
+    );
+  });
+}
+
+function renderMealGroup(date,category,selectedIds,editable) {
+  const items = getItemsForDate(date,category);
+
+  if (!items.length) {
+    return `
+      <div class="meal-group">
+        <div class="meal-group-title">${category.toUpperCase()}</div>
+        <div class="empty">No ${category} options available for this day.</div>
+      </div>
+    `;
+  }
+
+  const title = category === "snack"
+    ? "Choose 1 snack"
+    : "Main meal option";
+
+  const options = items.map(item => {
+    const checked = selectedIds.includes(item.id);
+
+    return `
+      <label class="meal-option">
+        <input
+          type="checkbox"
+          class="meal-choice"
+          data-date="${date}"
+          data-category="${category}"
+          data-id="${escapeHTML(item.id)}"
+          ${checked ? "checked" : ""}
+          ${editable ? "" : "disabled"}>
+        <strong>${escapeHTML(item.meal_name)}</strong>
+        ${item.description
+          ? `<small>${escapeHTML(item.description)}</small>`
+          : ""}
+        ${item.calories
+          ? `<small>${escapeHTML(item.calories)} kcal</small>`
+          : ""}
+        ${item.protein
+          ? `<small>Protein: ${escapeHTML(item.protein)} g</small>`
+          : ""}
+      </label>
+    `;
+  }).join("");
+
+  return `
+    <div class="meal-group">
+      <div class="meal-group-title">${category.toUpperCase()} · ${title}</div>
+      <div class="meal-options">${options}</div>
+    </div>
+  `;
+}
+
+/* =========================================
+   SAVE DAILY MEALS
+========================================= */
+
+async function saveDaySelections(date,button) {
+  if (!selectionAllowed) {
+    showMessage("The meal selection window is closed.");
+    return;
+  }
+
+  const dayCard = document.querySelector(`[data-day="${date}"]`);
+  if (!dayCard) return;
+
+  const checked = [...dayCard.querySelectorAll(".meal-choice:checked")];
+
+  const mealChoices = checked.filter(c =>
+    c.dataset.category !== "snack"
+  );
+
+  const snackChoices = checked.filter(c =>
+    c.dataset.category === "snack"
+  );
+
+  if (mealChoices.length !== 2) {
+    showMessage("Please select exactly 2 main meals for " + formatDate(date) + ".");
+    return;
+  }
+
+  if (snackChoices.length !== 1) {
+    showMessage("Please select exactly 1 snack for " + formatDate(date) + ".");
+    return;
+  }
+
+  const desired = [...mealChoices,...snackChoices];
+
+  const existing = selectionsFor(date);
+
+  const desiredIds = desired.map(c => c.dataset.id);
+
+  const existingIds = existing.map(s => s.menu_item_id);
+
+  const toDelete = existing.filter(s =>
+    !desiredIds.includes(s.menu_item_id)
+  );
+
+  const toInsert = desired.filter(c =>
+    !existingIds.includes(c.dataset.id)
+  );
+
+  if (!toDelete.length && !toInsert.length) {
+    showMessage("Your selections for " + formatDate(date) + " are already saved.","success");
+    return;
+  }
+
+  if (existing.some(s => s.is_auto_assigned)) {
+    showMessage("These meals were automatically assigned. Please contact MACROS for changes.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    // Delete replaced selections first so database limits are respected.
+    if (toDelete.length) {
+      const deleteIds = toDelete.map(s => s.id);
+
+      const {error:deleteError} = await db
+        .from("meal_selections")
+        .delete()
+        .in("id",deleteIds)
+        .eq("customer_id",currentUser.id)
+        .eq("subscription_id",activeSubscription.id);
+
+      if (deleteError) throw deleteError;
+    }
+
+    if (toInsert.length) {
+      const rows = toInsert.map(choice => ({
+        customer_id:currentUser.id,
+        subscription_id:activeSubscription.id,
+        menu_item_id:choice.dataset.id,
+        service_date:date,
+        category:choice.dataset.category === "snack" ? "snack" : "meal",
+        is_auto_assigned:false
+      }));
+
+      const {error:insertError} = await db
+        .from("meal_selections")
+        .insert(rows);
+
+      if (insertError) throw insertError;
+    }
+
+    showMessage("Meals saved successfully for " + formatDate(date) + ".","success");
+
+    await loadMenuWeek(currentMenuWeek.id);
+
+  } catch(error) {
+    showMessage("Could not save your meals: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save " + formatDate(date) + " selections";
+  }
+}
+
+/* =========================================
+   WEEKLY DELIVERY PREFERENCE
+========================================= */
+
+function renderDeliveryPreference() {
+  if (activeSubscription.fulfillment_type !== "delivery") {
+    $("deliveryPreferenceCard").classList.add("hidden");
+    return;
+  }
+
+  $("deliveryPreferenceCard").classList.remove("hidden");
+
+  const week = currentMenuWeek;
+  const deadlineOpen = getPreferenceDeadline(week);
+
+  const editable = activeSubscription.status === "active" &&
+    activeSubscription.payment_status === "approved" &&
+    deadlineOpen;
+
+  const selected = currentPreference?.delivery_slot || "";
+
+  $("preferenceContent").innerHTML = `
+    <p class="muted">
+      Choose your delivery window for the week beginning ${formatDate(week.week_start)}.
+      Changes close Friday at 3 PM Bahrain time.
+    </p>
+
+    ${currentPreference
+      ? `<p>Current preference: <strong>${selected === "morning" ? "Morning · 8 AM – 1 PM" : "Evening · 4 PM – 9 PM"}</strong></p>`
+      : '<p class="muted">You have not selected a delivery window for this week.</p>'}
+
+    <div class="field">
+      <label for="deliverySlot">Delivery window</label>
+      <select id="deliverySlot" ${editable ? "" : "disabled"}>
+        <option value="">Choose a window</option>
+        <option value="morning" ${selected === "morning" ? "selected" : ""}>Morning · 8 AM – 1 PM</option>
+        <option value="evening" ${selected === "evening" ? "selected" : ""}>Evening · 4 PM – 9 PM</option>
+      </select>
+    </div>
+
+    ${editable
+      ? '<button class="btn" id="savePreferenceButton">Save delivery preference</button>'
+      : '<p class="muted">The delivery preference window is currently closed.</p>'}
+  `;
+
+  const saveButton = $("savePreferenceButton");
+
+  if (saveButton) {
+    saveButton.addEventListener("click",saveDeliveryPreference);
+  }
+}
+
+function getPreferenceDeadline(week) {
+  const start = new Date(week.week_start + "T12:00:00");
+  start.setDate(start.getDate()-2);
+  start.setHours(15,0,0,0);
+
+  // Convert Bahrain Friday 3 PM to UTC.
+  const deadlineUTC = new Date(
+    Date.UTC(
+      start.getFullYear(),
+      start.getMonth(),
+      start.getDate(),
+      12,
+      0,
+      0
+    )
+  );
+
+  return Date.now() <= deadlineUTC.getTime();
+}
+
+async function saveDeliveryPreference() {
+  const slot = $("deliverySlot").value;
+
+  if (!slot) {
+    showMessage("Please select a delivery window.");
+    return;
+  }
+
+  const button = $("savePreferenceButton");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    if (currentPreference) {
+      const {error} = await db
+        .from("weekly_delivery_preferences")
+        .update({delivery_slot:slot})
+        .eq("id",currentPreference.id)
+        .eq("customer_id",currentUser.id);
+
+      if (error) throw error;
+
+    } else {
+      const {error} = await db
+        .from("weekly_delivery_preferences")
+        .insert({
+          customer_id:currentUser.id,
+          subscription_id:activeSubscription.id,
+          menu_week_id:currentMenuWeek.id,
+          delivery_slot:slot
+        });
+
+      if (error) throw error;
+    }
+
+    showMessage("Your weekly delivery preference has been saved.","success");
+
+    await loadMenuWeek(currentMenuWeek.id);
+
+    await loadDeliveries();
+
+  } catch(error) {
+    showMessage("Could not save delivery preference: " + error.message);
+  } finally {
+    const updatedButton = $("savePreferenceButton");
+    if (updatedButton) {
+      updatedButton.disabled = false;
+      updatedButton.textContent = "Save delivery preference";
+    }
+  }
+}
+
+/* =========================================
+   START
+========================================= */
+
+initialize();
+
+</script>
+</body>
+</html>
