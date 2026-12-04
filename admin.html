@@ -144,6 +144,7 @@ tr:last-child td{border-bottom:0}
 <section class="page active" id="page-overview">
   <h1>Dashboard overview</h1>
   <p class="sub">Your MACROS business at a glance.</p>
+  <div id="dataStatus" class="notice" role="status">Waiting for database connection…</div>
   <div class="stats">
     <div class="stat"><div class="stat-label">REGISTERED CUSTOMERS</div><div class="stat-value" id="statCustomers">—</div></div>
     <div class="stat"><div class="stat-label">ACTIVE SUBSCRIPTIONS</div><div class="stat-value" id="statActive">—</div></div>
@@ -400,28 +401,25 @@ $("refreshBtn").addEventListener("click",loadAll);
    LOAD DATABASE DATA
 ========================================= */
 async function loadAll() {
+  const status=$("dataStatus");
+  if(status) status.textContent="Connecting to Supabase and loading dashboard records…";
   toast("Refreshing dashboard...");
+  const tables = [
+    ["profiles","profiles"],["payments","payments"],["subscriptions","subscriptions"],
+    ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
+    ["pickup stations","pickup_stations"],["notifications","notifications"]
+  ];
   try {
-    const requests = [
-      ["profiles", db.from("profiles").select("*").order("created_at",{ascending:false})],
-      ["payments", db.from("payments").select("*").order("submitted_at",{ascending:false})],
-      ["subscriptions", db.from("subscriptions").select("*").order("created_at",{ascending:false})],
-      ["menu weeks", db.from("menu_weeks").select("*").order("week_start",{ascending:false})],
-      ["menu items", db.from("menu_items").select("*").order("display_order")],
-      ["deliveries", db.from("delivery_records").select("*").order("service_date",{ascending:true})],
-      ["pickup stations", db.from("pickup_stations").select("*").order("station_name")],
-      ["notifications", db.from("notifications").select("*").order("created_at",{ascending:false})]
-    ];
-    const results = await Promise.all(requests.map(async ([name, query]) => {
+    const results = await Promise.all(tables.map(async ([name,table]) => {
       try {
-        const result = await query;
-        return {name, data:result.data || [], error:result.error};
-      } catch (error) {
-        return {name, data:[], error};
+        const {data,error} = await db.from(table).select("*");
+        return {name,data:data||[],error};
+      } catch(error) {
+        return {name,data:[],error};
       }
     }));
-    const errors = results.filter(r=>r.error);
-    const dataFor = name => results.find(r=>r.name===name)?.data || [];
+    const errors=results.filter(r=>r.error);
+    const dataFor=name=>results.find(r=>r.name===name)?.data||[];
     profiles=dataFor("profiles");
     payments=dataFor("payments");
     subscriptions=dataFor("subscriptions");
@@ -431,14 +429,19 @@ async function loadAll() {
     stations=dataFor("pickup stations");
     notifications=dataFor("notifications");
     renderAll();
+    const counts=results.map(r=>r.name+": "+r.data.length).join(" | ");
     if(errors.length) {
-      const details=errors.map(r=>r.name+": "+r.error.message).join(" | ");
-      console.error("Dashboard data errors:", errors);
-      toast("Some sections failed: "+details);
+      const details=errors.map(r=>r.name+": "+(r.error.message||r.error.code||"Unknown error")).join(" | ");
+      console.error("MACROS admin data errors:",errors);
+      if(status) status.textContent="DATABASE ERRORS — "+details+" | Loaded: "+counts;
+      toast("Database errors found. See the status panel on the dashboard.");
     } else {
-      toast("Dashboard updated. Customers: "+profiles.length+" | Payments: "+payments.length+" | Subscriptions: "+subscriptions.length);
+      if(status) status.textContent="Database connected. "+counts;
+      toast("Dashboard data loaded successfully.");
     }
   } catch(error) {
+    console.error("MACROS admin load failed:",error);
+    if(status) status.textContent="DASHBOARD ERROR — "+(error.message||String(error));
     fail(error);
   }
 }
