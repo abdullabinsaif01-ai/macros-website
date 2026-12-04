@@ -366,7 +366,13 @@
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
-
+ window.macrosSupabase
+    .from("menu_weeks")
+    .select("id")
+    .limit(1)
+    .then(({ data, error }) => {
+      console.log("Database test:", { data, error });
+    });
   console.log("MACROS Supabase client initialized!");
 </script>
 
