@@ -4,30 +4,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MACROS | Account</title>
+  <title>MACROS | Customer Account</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      padding: 25px 15px;
       background: #f6f7fb;
       font-family: Arial, sans-serif;
       color: #20212a;
-      padding: 20px;
     }
 
     .card {
       background: white;
       width: 100%;
-      max-width: 420px;
-      padding: 38px;
+      max-width: 600px;
+      padding: 30px;
+      margin: 20px auto;
       border-radius: 18px;
       box-shadow: 0 10px 40px rgba(0,0,0,.06);
     }
@@ -43,23 +43,50 @@
     h1 {
       text-align: center;
       font-size: 25px;
-      margin: 28px 0 8px;
+      margin: 25px 0 8px;
     }
 
     .subtitle {
       text-align: center;
       color: #777;
-      margin-bottom: 28px;
+      margin-bottom: 25px;
       font-size: 14px;
     }
 
-    input {
+    h2 {
+      font-size: 16px;
+      margin: 25px 0 12px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
       width: 100%;
-      padding: 15px;
-      margin-bottom: 14px;
+      padding: 13px;
       border: 1px solid #ddd;
       border-radius: 9px;
-      font-size: 15px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     button {
@@ -74,6 +101,44 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .location-btn {
+      background: #252936;
+      margin: 10px 0;
+    }
+
+    #map {
+      height: 300px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      z-index: 1;
+    }
+
+    .map-help {
+      color: #777;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 8px 0;
+    }
+
+    #coordinates {
+      font-size: 12px;
+      color: #555;
+      margin: 8px 0 15px;
+    }
+
+    #message {
+      margin-top: 16px;
+      font-size: 14px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
     .switch {
       text-align: center;
       margin-top: 22px;
@@ -86,13 +151,6 @@
       cursor: pointer;
     }
 
-    #message {
-      margin-top: 16px;
-      font-size: 14px;
-      text-align: center;
-      line-height: 1.5;
-    }
-
     .back {
       display: block;
       text-align: center;
@@ -101,21 +159,115 @@
       text-decoration: none;
       font-size: 13px;
     }
+
+    @media(max-width: 480px) {
+      .card { padding: 22px 17px; }
+      .grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 
 <body>
   <div class="card">
+
     <div class="logo">MACROS</div>
 
     <h1 id="heading">Welcome back</h1>
     <p class="subtitle" id="subtitle">Log in to your account</p>
 
     <form id="authForm">
-      <input id="name" type="text" placeholder="Full name" style="display:none">
-      <input id="email" type="email" placeholder="Email address" required>
-      <input id="password" type="password" placeholder="Password" required minlength="6">
+
+      <div id="signupFields" style="display:none;">
+
+        <h2>Personal details</h2>
+
+        <div class="field">
+          <label>Full name *</label>
+          <input id="fullName" type="text" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label>Phone number *</label>
+          <input id="phone" type="tel" placeholder="+973" autocomplete="tel">
+        </div>
+
+        <div class="field">
+          <label>Email address *</label>
+          <input id="email" type="email" required autocomplete="email">
+        </div>
+
+        <h2>Delivery address</h2>
+
+        <div class="field">
+          <label>Area *</label>
+          <input id="area" type="text" placeholder="e.g. Riffa">
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Block *</label>
+            <input id="block" type="text">
+          </div>
+
+          <div class="field">
+            <label>Road *</label>
+            <input id="road" type="text">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Building *</label>
+            <input id="building" type="text">
+          </div>
+
+          <div class="field">
+            <label>Apartment / Flat</label>
+            <input id="apartment" type="text">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Landmark</label>
+          <input id="landmark" type="text" placeholder="Nearby shop, mosque, etc.">
+        </div>
+
+        <div class="field">
+          <label>Additional delivery instructions</label>
+          <textarea id="deliveryNotes" placeholder="Any instructions for the delivery driver?"></textarea>
+        </div>
+
+        <h2>Exact delivery location</h2>
+
+        <p class="map-help">
+          Move the map and tap your exact delivery location to place the pin.
+          You can also use your current location.
+        </p>
+
+        <div id="map"></div>
+
+        <button type="button" class="location-btn" id="currentLocation">
+          Use My Current Location
+        </button>
+
+        <p id="coordinates">No location selected yet.</p>
+
+      </div>
+
+      <div id="loginFields">
+        <div class="field">
+          <label>Email address</label>
+          <input id="loginEmail" type="email" required autocomplete="email">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Password *</label>
+        <input id="password" type="password" required minlength="6" autocomplete="current-password">
+      </div>
+
       <button type="submit" id="submitBtn">Log In</button>
+
     </form>
 
     <div id="message"></div>
@@ -126,6 +278,7 @@
     </div>
 
     <a class="back" href="./">← Back to MACROS</a>
+
   </div>
 
   <script>
@@ -135,12 +288,66 @@
     );
 
     let isSignup = false;
+    let selectedLat = null;
+    let selectedLng = null;
+    let map = null;
+    let marker = null;
 
     const form = document.getElementById("authForm");
-    const nameInput = document.getElementById("name");
-    const emailInput = document.getElementById("email");
-    const passwordInput = document.getElementById("password");
     const message = document.getElementById("message");
+    const password = document.getElementById("password");
+
+    const signupFields = document.getElementById("signupFields");
+    const loginFields = document.getElementById("loginFields");
+
+    const signupInputs = [
+      "fullName", "phone", "email", "area",
+      "block", "road", "building"
+    ];
+
+    function showMessage(text, success = false) {
+      message.textContent = text;
+      message.style.color = success ? "#23834a" : "#d33";
+    }
+
+    function setLocation(lat, lng) {
+      selectedLat = lat;
+      selectedLng = lng;
+
+      if (map) {
+        map.setView([lat, lng], 17);
+
+        if (marker) {
+          marker.setLatLng([lat, lng]);
+        } else {
+          marker = L.marker([lat, lng]).addTo(map);
+        }
+      }
+
+      document.getElementById("coordinates").textContent =
+        "Selected location: " +
+        lat.toFixed(6) + ", " + lng.toFixed(6);
+    }
+
+    function initializeMap() {
+      if (map) {
+        setTimeout(() => map.invalidateSize(), 200);
+        return;
+      }
+
+      map = L.map("map").setView([26.2235, 50.5876], 11);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      map.on("click", function(event) {
+        setLocation(event.latlng.lat, event.latlng.lng);
+      });
+
+      setTimeout(() => map.invalidateSize(), 300);
+    }
 
     document.getElementById("switchLink").addEventListener("click", () => {
       isSignup = !isSignup;
@@ -160,59 +367,114 @@
       document.getElementById("switchLink").textContent =
         isSignup ? "Log In" : "Sign Up";
 
-      nameInput.style.display = isSignup ? "block" : "none";
-      nameInput.required = isSignup;
+      signupFields.style.display = isSignup ? "block" : "none";
+      loginFields.style.display = isSignup ? "none" : "block";
+
+      signupInputs.forEach(id => {
+        document.getElementById(id).required = isSignup;
+      });
+
+      password.autocomplete = isSignup ? "new-password" : "current-password";
+
       message.textContent = "";
+
+      if (isSignup) {
+        setTimeout(initializeMap, 100);
+      }
+    });
+
+    document.getElementById("currentLocation").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showMessage("Your browser does not support location services.");
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          setLocation(
+            position.coords.latitude,
+            position.coords.longitude
+          );
+          showMessage("Your location has been selected.", true);
+        },
+        () => {
+          showMessage("Location unavailable. Please select your location on the map.");
+        },
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
     });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
       const button = document.getElementById("submitBtn");
-
       button.disabled = true;
       button.textContent = "Please wait...";
       message.textContent = "";
 
-      let result;
+      try {
+        let result;
 
-      if (isSignup) {
-        result = await client.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: nameInput.value.trim()
-            },
-            emailRedirectTo: "https://abdullabinsaif01-ai.github.io/macros-website/"
+        if (isSignup) {
+          if (selectedLat === null || selectedLng === null) {
+            throw new Error("Please select your delivery location on the map.");
           }
-        });
-      } else {
-        result = await client.auth.signInWithPassword({
-          email,
-          password
-        });
-      }
 
-      button.disabled = false;
-      button.textContent = isSignup ? "Create Account" : "Log In";
+          const fullName = document.getElementById("fullName").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const email = document.getElementById("email").value.trim();
 
-      if (result.error) {
-        message.textContent = result.error.message;
-        message.style.color = "#d33";
-        return;
-      }
+          if (!fullName || !phone || !email) {
+            throw new Error("Please complete all required personal details.");
+          }
 
-      if (isSignup) {
-        message.style.color = "#23834a";
-        message.textContent =
-          "Account created! Please check your email to confirm your account.";
-      } else {
-        message.style.color = "#23834a";
-        message.textContent = "Login successful! Redirecting...";
-        window.location.href = "./";
+          result = await client.auth.signUp({
+            email,
+            password: password.value,
+            options: {
+              data: {
+                full_name: fullName,
+                phone: phone,
+                delivery_area: document.getElementById("area").value.trim(),
+                block: document.getElementById("block").value.trim(),
+                road: document.getElementById("road").value.trim(),
+                building: document.getElementById("building").value.trim(),
+                apartment: document.getElementById("apartment").value.trim(),
+                landmark: document.getElementById("landmark").value.trim(),
+                delivery_notes: document.getElementById("deliveryNotes").value.trim(),
+                latitude: String(selectedLat),
+                longitude: String(selectedLng)
+              },
+              emailRedirectTo: "https://abdullabinsaif01-ai.github.io/macros-website/"
+            }
+          });
+
+        } else {
+          result = await client.auth.signInWithPassword({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: password.value
+          });
+        }
+
+        if (result.error) {
+          throw result.error;
+        }
+
+        if (isSignup) {
+          showMessage(
+            "Account created! Please check your email to confirm your account.",
+            true
+          );
+        } else {
+          showMessage("Login successful! Redirecting...", true);
+          window.location.href = "./";
+        }
+
+      } catch (error) {
+        showMessage(error.message || "Something went wrong. Please try again.");
+      } finally {
+        button.disabled = false;
+        button.textContent = isSignup ? "Create Account" : "Log In";
       }
     });
   </script>
