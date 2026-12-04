@@ -362,7 +362,7 @@
 
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
 
-  const supabase = window.supabase.createClient(
+  window.macrosSupabase = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
