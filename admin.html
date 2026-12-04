@@ -402,21 +402,42 @@ $("refreshBtn").addEventListener("click",loadAll);
 async function loadAll() {
   toast("Refreshing dashboard...");
   try {
-    const results = await Promise.all([
-      db.from("profiles").select("*").order("created_at",{ascending:false}),
-      db.from("payments").select("*").order("submitted_at",{ascending:false}),
-      db.from("subscriptions").select("*").order("created_at",{ascending:false}),
-      db.from("menu_weeks").select("*").order("week_start",{ascending:false}),
-      db.from("menu_items").select("*").order("display_order"),
-      db.from("delivery_records").select("*").order("service_date",{ascending:true}),
-      db.from("pickup_stations").select("*").order("station_name"),
-      db.from("notifications").select("*").order("created_at",{ascending:false})
-    ]);
-    const names=["profiles","payments","subscriptions","menu_weeks","menu_items","delivery_records","pickup_stations","notifications"];
-    results.forEach((r,i)=>{if(r.error) throw new Error(names[i]+": "+r.error.message);});
-    [profiles,payments,subscriptions,menuWeeks,menuItems,deliveries,stations,notifications]=results.map(r=>r.data||[]);
+    const requests = [
+      ["profiles", db.from("profiles").select("*").order("created_at",{ascending:false})],
+      ["payments", db.from("payments").select("*").order("submitted_at",{ascending:false})],
+      ["subscriptions", db.from("subscriptions").select("*").order("created_at",{ascending:false})],
+      ["menu weeks", db.from("menu_weeks").select("*").order("week_start",{ascending:false})],
+      ["menu items", db.from("menu_items").select("*").order("display_order")],
+      ["deliveries", db.from("delivery_records").select("*").order("service_date",{ascending:true})],
+      ["pickup stations", db.from("pickup_stations").select("*").order("station_name")],
+      ["notifications", db.from("notifications").select("*").order("created_at",{ascending:false})]
+    ];
+    const results = await Promise.all(requests.map(async ([name, query]) => {
+      try {
+        const result = await query;
+        return {name, data:result.data || [], error:result.error};
+      } catch (error) {
+        return {name, data:[], error};
+      }
+    }));
+    const errors = results.filter(r=>r.error);
+    const dataFor = name => results.find(r=>r.name===name)?.data || [];
+    profiles=dataFor("profiles");
+    payments=dataFor("payments");
+    subscriptions=dataFor("subscriptions");
+    menuWeeks=dataFor("menu weeks");
+    menuItems=dataFor("menu items");
+    deliveries=dataFor("deliveries");
+    stations=dataFor("pickup stations");
+    notifications=dataFor("notifications");
     renderAll();
-    toast("Dashboard updated.");
+    if(errors.length) {
+      const details=errors.map(r=>r.name+": "+r.error.message).join(" | ");
+      console.error("Dashboard data errors:", errors);
+      toast("Some sections failed: "+details);
+    } else {
+      toast("Dashboard updated. Customers: "+profiles.length+" | Payments: "+payments.length+" | Subscriptions: "+subscriptions.length);
+    }
   } catch(error) {
     fail(error);
   }
