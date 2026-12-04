@@ -1,171 +1,559 @@
 
--- 1. Create a private bucket for payment receipts
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('payment-receipts', 'payment-receipts', false)
-ON CONFLICT (id) DO NOTHING;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>MACROS | Account</title>
 
--- Customers may upload only into their own folder.
-DROP POLICY IF EXISTS "Customers upload own payment receipts"
-ON storage.objects;
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-CREATE POLICY "Customers upload own payment receipts"
-ON storage.objects
-FOR INSERT
-TO authenticated
-WITH CHECK (
-  bucket_id = 'payment-receipts'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+<style>
+:root {
+  --blue:#6B7FFF;
+  --dark:#202230;
+  --muted:#858897;
+  --border:#e9eaf0;
+  --bg:#f7f8fc;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  padding:25px 14px;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:Arial,Helvetica,sans-serif;
+}
+.card {
+  max-width:620px;
+  margin:10px auto;
+  padding:36px;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 12px 40px rgba(0,0,0,.04);
+}
+.logo {
+  text-align:center;
+  font-size:29px;
+  font-weight:900;
+  letter-spacing:8px;
+  color:var(--blue);
+}
+h1 {
+  text-align:center;
+  font-size:26px;
+  margin:25px 0 8px;
+}
+.subtitle {
+  color:var(--muted);
+  text-align:center;
+  font-size:14px;
+  margin-bottom:30px;
+}
+h2 {
+  font-size:16px;
+  margin:25px 0 14px;
+}
+.field {margin-bottom:15px}
+label {
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:7px;
+}
+input,textarea {
+  width:100%;
+  padding:14px;
+  border:1px solid #dedfe6;
+  border-radius:9px;
+  font-size:14px;
+  outline:none;
+  background:#fff;
+}
+input:focus,textarea:focus {
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(107,127,255,.1);
+}
+textarea {min-height:80px;resize:vertical}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+button {
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:9px;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+}
+button:hover {background:#5369ed}
+button:disabled {opacity:.6;cursor:wait}
+.secondary {
+  background:#252936;
+  margin:8px 0;
+}
+.secondary:hover {background:#3d4252}
+#map {
+  height:300px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  margin-top:12px;
+  z-index:1;
+}
+.help {
+  font-size:13px;
+  line-height:1.7;
+  color:var(--muted);
+}
+#coordinates {
+  font-size:12px;
+  color:#555;
+  line-height:1.6;
+}
+#message {
+  margin-top:17px;
+  font-size:13px;
+  line-height:1.7;
+  text-align:center;
+}
+.switch {
+  text-align:center;
+  margin-top:23px;
+  font-size:13px;
+}
+.switch a {
+  color:var(--blue);
+  font-weight:700;
+  cursor:pointer;
+}
+.back {
+  display:block;
+  text-align:center;
+  color:var(--muted);
+  text-decoration:none;
+  font-size:13px;
+  margin-top:25px;
+}
+@media(max-width:500px) {
+  body {padding:10px}
+  .card {padding:25px 18px}
+  .grid {grid-template-columns:1fr}
+  #map {height:270px}
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+  <div class="logo">MACROS</div>
+
+  <h1 id="heading">Welcome back</h1>
+  <p class="subtitle" id="subtitle">Log in to your account</p>
+
+  <form id="authForm">
+
+    <div id="signupFields" hidden>
+
+      <h2>Personal details</h2>
+
+      <div class="field">
+        <label for="fullName">Full name *</label>
+        <input id="fullName" autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number *</label>
+        <input id="phone" type="tel" placeholder="+973" autocomplete="tel">
+      </div>
+
+      <div class="field">
+        <label for="email">Email address *</label>
+        <input id="email" type="email" autocomplete="email">
+      </div>
+
+      <h2>Delivery address</h2>
+
+      <div class="field">
+        <label for="area">Area *</label>
+        <input id="area" placeholder="e.g. Riffa">
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="block">Block *</label>
+          <input id="block">
+        </div>
+        <div class="field">
+          <label for="road">Road *</label>
+          <input id="road">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="building">Building *</label>
+          <input id="building">
+        </div>
+        <div class="field">
+          <label for="apartment">Apartment / Flat</label>
+          <input id="apartment">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="landmark">Landmark</label>
+        <input id="landmark" placeholder="Nearby shop, mosque, etc.">
+      </div>
+
+      <div class="field">
+        <label for="deliveryNotes">Delivery instructions</label>
+        <textarea id="deliveryNotes" placeholder="Additional instructions for the driver"></textarea>
+      </div>
+
+      <h2>Exact location</h2>
+
+      <p class="help">
+        Search your address to find your approximate location.
+        You can move the pin to your exact building.
+      </p>
+
+      <button type="button" class="secondary" id="findAddress">
+        Find My Address on Map
+      </button>
+
+      <div id="map"></div>
+
+      <button type="button" class="secondary" id="currentLocation">
+        Use My Current Location
+      </button>
+
+      <p id="coordinates">No location selected yet.</p>
+
+    </div>
+
+    <div id="loginFields">
+      <div class="field">
+        <label for="loginEmail">Email address *</label>
+        <input id="loginEmail" type="email" required autocomplete="email">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="password">Password *</label>
+      <input id="password" type="password" required minlength="6">
+    </div>
+
+    <button type="submit" id="submitBtn">Log In</button>
+  </form>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <div class="switch">
+    <span id="switchText">Don't have an account?</span>
+    <a href="#" id="switchLink">Sign Up</a>
+  </div>
+
+  <a href="./" class="back">← Back to MACROS</a>
+</div>
+
+<script>
+const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
+const SUPABASE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
--- 2. Secure initial checkout submission
-CREATE OR REPLACE FUNCTION public.submit_initial_subscription(
-  p_subscription_id uuid,
-  p_package_type text,
-  p_subscription_period text,
-  p_fulfillment_type text,
-  p_pickup_station_id uuid,
-  p_payment_method text,
-  p_transaction_reference text,
-  p_receipt_path text,
-  p_receipt_file_name text
-)
-RETURNS uuid
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  v_customer_id uuid;
-  v_price numeric(10,3);
-  v_subscription_id uuid;
-BEGIN
-  v_customer_id := auth.uid();
+const params = new URLSearchParams(location.search);
 
-  IF v_customer_id IS NULL THEN
-    RAISE EXCEPTION 'Please log in first.';
-  END IF;
+const plan = params.get("plan") || "";
+const period = params.get("period") || "";
+const fulfillment = params.get("fulfillment") || "";
 
-  IF p_package_type NOT IN ('normal', 'vegan') THEN
-    RAISE EXCEPTION 'Invalid package.';
-  END IF;
+let isSignup = false;
+let map = null;
+let marker = null;
+let selectedLat = null;
+let selectedLng = null;
 
-  IF p_subscription_period NOT IN ('weekly', 'monthly') THEN
-    RAISE EXCEPTION 'Invalid subscription period.';
-  END IF;
+const form = document.getElementById("authForm");
+const signupFields = document.getElementById("signupFields");
+const loginFields = document.getElementById("loginFields");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+const password = document.getElementById("password");
 
-  IF p_fulfillment_type NOT IN ('delivery', 'pickup') THEN
-    RAISE EXCEPTION 'Invalid fulfillment type.';
-  END IF;
+function notify(text, success=false) {
+  message.textContent = text;
+  message.style.color = success ? "#23834a" : "#d33";
+}
 
-  IF p_payment_method NOT IN ('BenefitPay', 'Bank Transfer') THEN
-    RAISE EXCEPTION 'Invalid payment method.';
-  END IF;
+function nextPage() {
+  if (plan && period && fulfillment) {
+    const query = new URLSearchParams({
+      plan, period, fulfillment
+    });
+    location.href = "checkout.html?" + query.toString();
+  } else {
+    location.href = "./";
+  }
+}
 
-  IF p_receipt_path IS NULL OR
-     split_part(p_receipt_path, '/', 1) <> v_customer_id::text THEN
-    RAISE EXCEPTION 'Invalid receipt upload.';
-  END IF;
+function updateCoordinates() {
+  if (selectedLat === null) return;
+  document.getElementById("coordinates").textContent =
+    "Selected location: " +
+    selectedLat.toFixed(6) + ", " +
+    selectedLng.toFixed(6) +
+    ". You can drag the pin to adjust.";
+}
 
-  IF p_fulfillment_type = 'pickup' THEN
-    IF p_pickup_station_id IS NULL OR NOT EXISTS (
-      SELECT 1
-      FROM pickup_stations
-      WHERE id = p_pickup_station_id
-        AND is_active = true
-    ) THEN
-      RAISE EXCEPTION 'Please select an active pickup station.';
-    END IF;
-  ELSE
-    IF p_pickup_station_id IS NOT NULL THEN
-      RAISE EXCEPTION 'Delivery subscriptions cannot select a pickup station.';
-    END IF;
-  END IF;
+function setLocation(lat,lng) {
+  selectedLat = lat;
+  selectedLng = lng;
 
-  -- Prices are calculated on the server, never trusted from the browser.
-  v_price :=
-    CASE
-      WHEN p_package_type = 'normal'
-       AND p_subscription_period = 'weekly'
-       AND p_fulfillment_type = 'delivery' THEN 30
-      WHEN p_package_type = 'normal'
-       AND p_subscription_period = 'weekly'
-       AND p_fulfillment_type = 'pickup' THEN 20
-      WHEN p_package_type = 'normal'
-       AND p_subscription_period = 'monthly'
-       AND p_fulfillment_type = 'delivery' THEN 75
-      WHEN p_package_type = 'normal'
-       AND p_subscription_period = 'monthly'
-       AND p_fulfillment_type = 'pickup' THEN 65
-      WHEN p_package_type = 'vegan'
-       AND p_subscription_period = 'weekly'
-       AND p_fulfillment_type = 'delivery' THEN 45
-      WHEN p_package_type = 'vegan'
-       AND p_subscription_period = 'weekly'
-       AND p_fulfillment_type = 'pickup' THEN 35
-      WHEN p_package_type = 'vegan'
-       AND p_subscription_period = 'monthly'
-       AND p_fulfillment_type = 'delivery' THEN 110
-      WHEN p_package_type = 'vegan'
-       AND p_subscription_period = 'monthly'
-       AND p_fulfillment_type = 'pickup' THEN 100
-    END;
+  if (!map) return;
 
-  INSERT INTO subscriptions (
-    id,
-    customer_id,
-    package_type,
-    subscription_period,
-    fulfillment_type,
-    pickup_station_id,
-    price,
-    status,
-    payment_status
-  )
-  VALUES (
-    p_subscription_id,
-    v_customer_id,
-    p_package_type,
-    p_subscription_period,
-    p_fulfillment_type,
-    p_pickup_station_id,
-    v_price,
-    'pending',
-    'pending'
-  )
-  RETURNING id INTO v_subscription_id;
+  map.setView([lat,lng],18);
 
-  INSERT INTO payments (
-    customer_id,
-    subscription_id,
-    amount,
-    payment_method,
-    transaction_reference,
-    receipt_url,
-    receipt_file_name,
-    status,
-    submitted_at
-  )
-  VALUES (
-    v_customer_id,
-    v_subscription_id,
-    v_price,
-    p_payment_method,
-    NULLIF(p_transaction_reference, ''),
-    p_receipt_path,
-    p_receipt_file_name,
-    'pending',
-    now()
+  if (!marker) {
+    marker = L.marker([lat,lng], {
+      draggable:true
+    }).addTo(map);
+
+    marker.on("dragend",event => {
+      const p = event.target.getLatLng();
+      selectedLat = p.lat;
+      selectedLng = p.lng;
+      updateCoordinates();
+    });
+  } else {
+    marker.setLatLng([lat,lng]);
+  }
+
+  updateCoordinates();
+}
+
+function initializeMap() {
+  if (map) {
+    setTimeout(() => map.invalidateSize(),200);
+    return;
+  }
+
+  map = L.map("map").setView([26.2235,50.5876],11);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    maxZoom:19,
+    attribution:"&copy; OpenStreetMap contributors"
+  }).addTo(map);
+
+  map.on("click",event => {
+    setLocation(event.latlng.lat,event.latlng.lng);
+  });
+
+  setTimeout(() => map.invalidateSize(),300);
+}
+
+// Switch between login and signup
+document.getElementById("switchLink").addEventListener("click",event => {
+  event.preventDefault();
+
+  isSignup = !isSignup;
+
+  signupFields.hidden = !isSignup;
+  loginFields.hidden = isSignup;
+
+  document.getElementById("heading").textContent =
+    isSignup ? "Create account" : "Welcome back";
+
+  document.getElementById("subtitle").textContent =
+    isSignup ? "Join the MACROS community" : "Log in to your account";
+
+  document.getElementById("submitBtn").textContent =
+    isSignup ? "Create Account" : "Log In";
+
+  document.getElementById("switchText").textContent =
+    isSignup ? "Already have an account?" : "Don't have an account?";
+
+  document.getElementById("switchLink").textContent =
+    isSignup ? "Log In" : "Sign Up";
+
+  document.getElementById("loginEmail").required = !isSignup;
+
+  [
+    "fullName","phone","email","area",
+    "block","road","building"
+  ].forEach(id => {
+    document.getElementById(id).required = isSignup;
+  });
+
+  password.autocomplete = isSignup ? "new-password" : "current-password";
+
+  notify("");
+
+  if (isSignup) {
+    setTimeout(initializeMap,150);
+  }
+});
+
+// Search Bahrain address
+document.getElementById("findAddress").addEventListener("click",async () => {
+  const area = document.getElementById("area").value.trim();
+  const block = document.getElementById("block").value.trim();
+  const road = document.getElementById("road").value.trim();
+  const building = document.getElementById("building").value.trim();
+
+  if (!area) {
+    notify("Please enter your area first.");
+    return;
+  }
+
+  const address = [
+    "Building " + building,
+    "Road " + road,
+    "Block " + block,
+    area,
+    "Bahrain"
+  ].join(", ");
+
+  const button = document.getElementById("findAddress");
+  button.disabled = true;
+  button.textContent = "Searching...";
+
+  try {
+    const url =
+      "https://photon.komoot.io/api/?q=" +
+      encodeURIComponent(address) +
+      "&limit=5&lat=26.2235&lon=50.5876";
+
+    const response = await fetch(url);
+
+    if (!response.ok) throw new Error("Address search unavailable.");
+
+    const data = await response.json();
+
+    const results = (data.features || []).filter(item =>
+      item.properties &&
+      item.properties.country === "Bahrain"
+    );
+
+    if (!results.length) {
+      throw new Error("Address not found. Please select your location manually on the map.");
+    }
+
+    const coords = results[0].geometry.coordinates;
+    setLocation(coords[1],coords[0]);
+
+    notify("Location found approximately. Please check the pin.",true);
+
+  } catch(error) {
+    notify(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Find My Address on Map";
+  }
+});
+
+// GPS location
+document.getElementById("currentLocation").addEventListener("click",() => {
+  if (!navigator.geolocation) {
+    notify("Location services are not supported by your browser.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      setLocation(
+        position.coords.latitude,
+        position.coords.longitude
+      );
+      notify("Your current location has been selected.",true);
+    },
+    () => notify("Location unavailable. Please select the pin manually."),
+    {enableHighAccuracy:true,timeout:15000}
   );
+});
 
-  RETURN v_subscription_id;
-END;
-$$;
+// Login and registration
+form.addEventListener("submit",async event => {
+  event.preventDefault();
 
--- Only authenticated customers may call this function.
-REVOKE ALL ON FUNCTION public.submit_initial_subscription(
-  uuid, text, text, text, uuid, text, text, text, text
-) FROM PUBLIC, anon;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Please wait...";
+  notify("");
 
-GRANT EXECUTE ON FUNCTION public.submit_initial_subscription(
-  uuid, text, text, text, uuid, text, text, text, text
-) TO authenticated;
+  try {
+    let result;
+
+    if (isSignup) {
+      if (selectedLat === null || selectedLng === null) {
+        throw new Error("Please select your location on the map.");
+      }
+
+      result = await db.auth.signUp({
+        email:document.getElementById("email").value.trim(),
+        password:password.value,
+        options:{
+          data:{
+            full_name:document.getElementById("fullName").value.trim(),
+            phone:document.getElementById("phone").value.trim(),
+            delivery_area:document.getElementById("area").value.trim(),
+            block:document.getElementById("block").value.trim(),
+            road:document.getElementById("road").value.trim(),
+            building:document.getElementById("building").value.trim(),
+            apartment:document.getElementById("apartment").value.trim(),
+            landmark:document.getElementById("landmark").value.trim(),
+            delivery_notes:document.getElementById("deliveryNotes").value.trim(),
+            latitude:String(selectedLat),
+            longitude:String(selectedLng)
+          },
+          emailRedirectTo:location.origin + location.pathname + location.search
+        }
+      });
+
+    } else {
+      result = await db.auth.signInWithPassword({
+        email:document.getElementById("loginEmail").value.trim(),
+        password:password.value
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    if (isSignup && !result.data.session) {
+      notify("Account created! Please check your email and confirm your account.",true);
+    } else {
+      notify("Success! Redirecting...",true);
+      setTimeout(nextPage,1000);
+    }
+
+  } catch(error) {
+    notify(error.message || "Something went wrong.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = isSignup ? "Create Account" : "Log In";
+  }
+});
+
+// Handle email confirmation returning to this page
+db.auth.onAuthStateChange((event,session) => {
+  if (event === "SIGNED_IN" && session && plan && period && fulfillment) {
+    nextPage();
+  }
+});
+
+console.log("MACROS account page ready.");
+</script>
+</body>
+</html>
