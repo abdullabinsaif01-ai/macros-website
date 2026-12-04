@@ -1054,9 +1054,18 @@ async function loadMenuWeek(weekId) {
   menuItems = items || [];
 
   if (activeSubscription.package_type === "vegan") {
+    // Vegan subscribers see vegan main meals and the shared vegan snack menu.
     menuItems = menuItems.filter(item =>
+      item.category === "snack" ||
       item.is_vegan === true ||
       String(item.diet_type || "").toLowerCase() === "vegan"
+    );
+  } else {
+    // Normal subscribers see normal main meals and the shared snack menu only.
+    menuItems = menuItems.filter(item =>
+      item.category === "snack" ||
+      (item.is_vegan !== true &&
+       String(item.diet_type || "").toLowerCase() !== "vegan")
     );
   }
 
