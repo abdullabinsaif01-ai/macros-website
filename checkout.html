@@ -1,1 +1,728 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>MACROS | Checkout</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --blue:#6B7FFF;
+  --dark:#202230;
+  --muted:#858897;
+  --border:#e9eaf0;
+  --bg:#f7f8fc;
+  --green:#23834a;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  padding:25px 14px;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:Arial,Helvetica,sans-serif;
+}
+.container {
+  max-width:760px;
+  margin:10px auto;
+}
+.card {
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:28px;
+  margin-bottom:17px;
+  box-shadow:0 8px 30px rgba(0,0,0,.025);
+}
+.logo {
+  text-align:center;
+  font-size:29px;
+  font-weight:900;
+  letter-spacing:8px;
+  color:var(--blue);
+  margin-bottom:12px;
+}
+h1 {
+  text-align:center;
+  font-size:27px;
+  margin:15px 0 8px;
+}
+.subtitle {
+  color:var(--muted);
+  text-align:center;
+  font-size:14px;
+  margin-bottom:27px;
+}
+h2 {
+  font-size:17px;
+  margin:0 0 18px;
+}
+label {
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+.field {margin-bottom:18px}
+select,input {
+  width:100%;
+  padding:14px;
+  border:1px solid #dedfe6;
+  border-radius:9px;
+  background:#fff;
+  font-size:14px;
+  outline:none;
+}
+select:focus,input:focus {
+  border-color:var(--blue);
+}
+.summary {
+  background:#f8f9ff;
+  border:1px solid #e7eaff;
+  border-radius:12px;
+  padding:18px;
+}
+.summary-row {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:11px 0;
+  border-bottom:1px solid #e9eaf0;
+  font-size:14px;
+}
+.summary-row:last-child {border:0}
+.summary-row span:first-child {color:var(--muted)}
+.total {
+  font-size:22px;
+  font-weight:900;
+  color:var(--blue);
+}
+.price-note {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-top:12px;
+}
+.method {
+  border:1px solid var(--border);
+  padding:16px;
+  border-radius:11px;
+  margin-bottom:11px;
+  cursor:pointer;
+}
+.method.selected {
+  border:2px solid var(--blue);
+  background:#f8f9ff;
+}
+.method input {
+  width:auto;
+  margin-right:9px;
+  accent-color:var(--blue);
+}
+.method-title {
+  font-weight:700;
+  font-size:14px;
+}
+.method-description {
+  color:var(--muted);
+  font-size:12px;
+  margin:7px 0 0 25px;
+  line-height:1.6;
+}
+.instructions {
+  background:#f7f8fc;
+  padding:15px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.8;
+  margin-top:13px;
+}
+.instructions strong {color:var(--dark)}
+.help {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+button {
+  width:100%;
+  padding:16px;
+  border:0;
+  border-radius:10px;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  font-size:15px;
+  cursor:pointer;
+}
+button:hover {background:#5268ed}
+button:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+.back {
+  display:block;
+  text-align:center;
+  color:var(--muted);
+  text-decoration:none;
+  font-size:13px;
+  margin:20px 0;
+}
+#message {
+  text-align:center;
+  font-size:13px;
+  line-height:1.7;
+  margin-top:15px;
+}
+.success {
+  display:none;
+  text-align:center;
+  padding:30px 15px;
+}
+.success h2 {color:var(--green)}
+.success p {
+  font-size:14px;
+  color:var(--muted);
+  line-height:1.8;
+}
+.small-link {
+  color:var(--blue);
+  text-decoration:none;
+  font-weight:700;
+}
+@media(max-width:550px) {
+  body {padding:10px}
+  .card {padding:22px 17px}
+  h1 {font-size:23px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="logo">MACROS</div>
+  <h1>Complete Your Subscription</h1>
+  <p class="subtitle">Crave More, Regret Less.</p>
+
+  <div id="checkoutContent">
+
+    <section class="card">
+      <h2>Your subscription</h2>
+
+      <div class="field">
+        <label for="package">Package</label>
+        <select id="package">
+          <option value="normal">Normal</option>
+          <option value="vegan">Vegan</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="period">Subscription period</label>
+        <select id="period">
+          <option value="weekly">Weekly — 5 days</option>
+          <option value="monthly">Monthly — 20 days</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fulfillment">How would you like to receive your meals?</label>
+        <select id="fulfillment">
+          <option value="delivery">Home delivery</option>
+          <option value="pickup">Pickup station</option>
+        </select>
+      </div>
+
+      <div class="field" id="stationField" hidden>
+        <label for="station">Choose your pickup station</label>
+        <select id="station">
+          <option value="">Loading pickup stations...</option>
+        </select>
+        <p class="help">Choose an active MACROS pickup station.</p>
+      </div>
+
+      <div class="summary">
+        <div class="summary-row">
+          <span>Package</span>
+          <strong id="summaryPackage">Normal</strong>
+        </div>
+        <div class="summary-row">
+          <span>Period</span>
+          <strong id="summaryPeriod">Weekly</strong>
+        </div>
+        <div class="summary-row">
+          <span>Meals</span>
+          <strong>2 meals + 1 snack daily</strong>
+        </div>
+        <div class="summary-row">
+          <span>Service days</span>
+          <strong id="summaryDays">5 days</strong>
+        </div>
+        <div class="summary-row">
+          <span>Fulfillment</span>
+          <strong id="summaryFulfillment">Delivery</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total</span>
+          <strong class="total" id="totalPrice">BHD 30.000</strong>
+        </div>
+      </div>
+
+      <p class="price-note">
+        Service days are Sunday to Thursday. Weekly subscriptions cover
+        5 service days; monthly subscriptions cover 20 service days.
+        No automatic recurring charges.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Payment method</h2>
+
+      <label class="method selected" id="benefitLabel">
+        <span class="method-title">
+          <input type="radio" name="paymentMethod" value="BenefitPay" checked>
+          BenefitPay
+        </span>
+        <p class="method-description">
+          Pay using BenefitPay and upload your payment receipt.
+        </p>
+      </label>
+
+      <label class="method" id="bankLabel">
+        <span class="method-title">
+          <input type="radio" name="paymentMethod" value="Bank Transfer">
+          Bank transfer
+        </span>
+        <p class="method-description">
+          Transfer the subscription amount to the MACROS bank account.
+        </p>
+      </label>
+
+      <div class="instructions" id="paymentInstructions">
+        <strong>BenefitPay instructions</strong><br>
+        Please contact MACROS for the official BenefitPay payment details.
+        Do not transfer money until you have confirmed the correct account.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Payment confirmation</h2>
+
+      <div class="field">
+        <label for="transactionReference">Transaction reference (optional)</label>
+        <input
+          id="transactionReference"
+          type="text"
+          placeholder="Enter your payment reference">
+      </div>
+
+      <div class="field">
+        <label for="receipt">Upload payment receipt *</label>
+        <input
+          id="receipt"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          required>
+        <p class="help">
+          Accepted formats: JPG, PNG, WEBP or PDF. Maximum file size: 5 MB.
+        </p>
+      </div>
+
+      <button id="submitOrder" type="button">
+        Submit Subscription
+      </button>
+
+      <div id="message" role="status" aria-live="polite"></div>
+    </section>
+
+  </div>
+
+  <section class="card success" id="successScreen">
+    <h2>Subscription submitted!</h2>
+    <p>
+      Your payment receipt has been submitted successfully.
+      Your subscription is now pending MACROS admin approval.
+    </p>
+    <p id="orderReference"></p>
+    <a href="./" class="small-link">Return to MACROS homepage</a>
+  </section>
+
+  <a href="./" class="back">← Back to MACROS</a>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
+const SUPABASE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// =====================================
+// PAYMENT DETAILS TO CONFIGURE
+// =====================================
+// Replace these messages with your official
+// payment details before accepting real payments.
+
+const BENEFITPAY_INSTRUCTIONS =
+  "Please contact MACROS for the official BenefitPay payment details. Do not transfer money until you have confirmed the correct account.";
+
+const BANK_INSTRUCTIONS =
+  "Please contact MACROS for the official bank account details. Do not transfer money until you have confirmed the correct account.";
+
+// =====================================
+// PAGE ELEMENTS
+// =====================================
+
+const packageSelect = document.getElementById("package");
+const periodSelect = document.getElementById("period");
+const fulfillmentSelect = document.getElementById("fulfillment");
+const stationSelect = document.getElementById("station");
+const stationField = document.getElementById("stationField");
+const receiptInput = document.getElementById("receipt");
+const submitButton = document.getElementById("submitOrder");
+const message = document.getElementById("message");
+
+let currentUser = null;
+let pickupStations = [];
+
+// Prices in BHD
+const prices = {
+  normal: {
+    weekly: {delivery:30, pickup:20},
+    monthly: {delivery:75, pickup:65}
+  },
+  vegan: {
+    weekly: {delivery:45, pickup:35},
+    monthly: {delivery:110, pickup:100}
+  }
+};
+
+function getPrice() {
+  return prices[
+    packageSelect.value
+  ][
+    periodSelect.value
+  ][
+    fulfillmentSelect.value
+  ];
+}
+
+function showMessage(text,success=false) {
+  message.textContent = text;
+  message.style.color = success ? "#23834a" : "#d33";
+}
+
+function formatPrice(amount) {
+  return "BHD " + amount.toFixed(3);
+}
+
+// =====================================
+// READ SUBSCRIPTION FROM URL
+// =====================================
+
+const urlParams = new URLSearchParams(location.search);
+
+const allowedPlans = ["normal","vegan"];
+const allowedPeriods = ["weekly","monthly"];
+const allowedFulfillment = ["delivery","pickup"];
+
+const urlPlan = urlParams.get("plan");
+const urlPeriod = urlParams.get("period");
+const urlFulfillment = urlParams.get("fulfillment");
+
+if (allowedPlans.includes(urlPlan)) {
+  packageSelect.value = urlPlan;
+}
+
+if (allowedPeriods.includes(urlPeriod)) {
+  periodSelect.value = urlPeriod;
+}
+
+if (allowedFulfillment.includes(urlFulfillment)) {
+  fulfillmentSelect.value = urlFulfillment;
+}
+
+// =====================================
+// UPDATE PRICE AND SUMMARY
+// =====================================
+
+function updateSummary() {
+  const packageName =
+    packageSelect.value === "normal" ? "Normal" : "Vegan";
+
+  const periodName =
+    periodSelect.value === "weekly" ? "Weekly" : "Monthly";
+
+  const fulfillmentName =
+    fulfillmentSelect.value === "delivery" ? "Delivery" : "Pickup";
+
+  const days =
+    periodSelect.value === "weekly" ? 5 : 20;
+
+  document.getElementById("summaryPackage").textContent = packageName;
+  document.getElementById("summaryPeriod").textContent = periodName;
+  document.getElementById("summaryDays").textContent = days + " days";
+  document.getElementById("summaryFulfillment").textContent = fulfillmentName;
+
+  document.getElementById("totalPrice").textContent =
+    formatPrice(getPrice());
+
+  stationField.hidden = fulfillmentSelect.value !== "pickup";
+
+  updateStationRequirement();
+}
+
+function updateStationRequirement() {
+  stationSelect.required = fulfillmentSelect.value === "pickup";
+  if (fulfillmentSelect.value === "pickup") {
+    loadPickupStations();
+  }
+}
+
+packageSelect.addEventListener("change",updateSummary);
+periodSelect.addEventListener("change",updateSummary);
+fulfillmentSelect.addEventListener("change",updateSummary);
+
+// =====================================
+// PAYMENT METHOD
+// =====================================
+
+document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
+  input.addEventListener("change",() => {
+    document.getElementById("benefitLabel").classList.toggle(
+      "selected",
+      input.value === "BenefitPay" && input.checked
+    );
+
+    document.getElementById("bankLabel").classList.toggle(
+      "selected",
+      input.value === "Bank Transfer" && input.checked
+    );
+
+    document.getElementById("paymentInstructions").innerHTML =
+      input.value === "BenefitPay"
+        ? "<strong>BenefitPay instructions</strong><br>" + BENEFITPAY_INSTRUCTIONS
+        : "<strong>Bank transfer instructions</strong><br>" + BANK_INSTRUCTIONS;
+  });
+});
+
+// =====================================
+// LOAD ACTIVE PICKUP STATIONS
+// =====================================
+
+let stationsLoaded = false;
+
+async function loadPickupStations() {
+  if (stationsLoaded) return;
+  if (fulfillmentSelect.value !== "pickup") return;
+
+  stationSelect.innerHTML =
+    '<option value="">Loading pickup stations...</option>';
+
+  const {data,error} = await db
+    .from("pickup_stations")
+    .select("id,station_name,address")
+    .eq("is_active",true)
+    .order("station_name");
+
+  if (error) {
+    stationSelect.innerHTML =
+      '<option value="">Unable to load stations</option>';
+    showMessage("Could not load pickup stations: " + error.message);
+    return;
+  }
+
+  pickupStations = data || [];
+  stationsLoaded = true;
+
+  stationSelect.innerHTML = "";
+
+  if (!pickupStations.length) {
+    stationSelect.innerHTML =
+      '<option value="">No active pickup stations available</option>';
+    return;
+  }
+
+  stationSelect.add(new Option("Select a pickup station",""));
+
+  pickupStations.forEach(station => {
+    const description = station.address
+      ? station.station_name + " — " + station.address
+      : station.station_name;
+
+    stationSelect.add(
+      new Option(description,station.id)
+    );
+  });
+}
+
+// =====================================
+// CHECK AUTHENTICATION
+// =====================================
+
+async function initializeCheckout() {
+  const {data,error} = await db.auth.getSession();
+
+  if (error) {
+    showMessage("Unable to verify your account. Please log in again.");
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  if (!currentUser) {
+    const query = new URLSearchParams({
+      plan:packageSelect.value,
+      period:periodSelect.value,
+      fulfillment:fulfillmentSelect.value
+    });
+
+    location.href = "login.html?" + query.toString();
+    return;
+  }
+
+  updateSummary();
+}
+
+// =====================================
+// SUBMIT CHECKOUT
+// =====================================
+
+submitButton.addEventListener("click",async () => {
+  showMessage("");
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+
+  let uploadedPath = null;
+
+  try {
+
+    // Verify customer session
+    const {data:sessionData,error:sessionError} =
+      await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Your session has expired. Please log in again.");
+    }
+
+    currentUser = sessionData.session.user;
+
+    // Validate pickup selection
+    let pickupStationId = null;
+
+    if (fulfillmentSelect.value === "pickup") {
+      pickupStationId = stationSelect.value;
+
+      if (!pickupStationId) {
+        throw new Error("Please select a pickup station.");
+      }
+    }
+
+    // Validate receipt
+    const file = receiptInput.files[0];
+
+    if (!file) {
+      throw new Error("Please upload your payment receipt.");
+    }
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error("Please upload a JPG, PNG, WEBP or PDF receipt.");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Your receipt must be smaller than 5 MB.");
+    }
+
+    // Payment method
+    const paymentMethod = document.querySelector(
+      'input[name="paymentMethod"]:checked'
+    )?.value;
+
+    if (!paymentMethod) {
+      throw new Error("Please select a payment method.");
+    }
+
+    // Upload receipt to customer's private folder
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const safeExtension = /^[a-z0-9]+$/.test(extension)
+      ? extension
+      : "file";
+
+    const uniqueName =
+      crypto.randomUUID() + "." + safeExtension;
+
+    uploadedPath = currentUser.id + "/" + uniqueName;
+
+    const {error:uploadError} = await db.storage
+      .from("payment-receipts")
+      .upload(uploadedPath,file,{
+        cacheControl:"3600",
+        upsert:false,
+        contentType:file.type
+      });
+
+    if (uploadError) {
+      throw new Error("Receipt upload failed: " + uploadError.message);
+    }
+
+    // Submit subscription and payment through secure SQL function
+    const {data:subscriptionId,error:submitError} =
+      await db.rpc("submit_initial_subscription",{
+        p_package_type:packageSelect.value,
+        p_subscription_period:periodSelect.value,
+        p_fulfillment_type:fulfillmentSelect.value,
+        p_pickup_station_id:pickupStationId,
+        p_payment_method:paymentMethod,
+        p_transaction_reference:
+          document.getElementById("transactionReference").value.trim(),
+        p_receipt_path:uploadedPath,
+        p_receipt_file_name:file.name
+      });
+
+    if (submitError) {
+      throw new Error(submitError.message);
+    }
+
+    // Display confirmation
+    document.getElementById("checkoutContent").style.display = "none";
+    document.getElementById("successScreen").style.display = "block";
+
+    document.getElementById("orderReference").textContent =
+      "Subscription reference: " + subscriptionId;
+
+    window.scrollTo({top:0,behavior:"smooth"});
+
+  } catch(error) {
+    showMessage(error.message || "Unable to submit your subscription.");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit Subscription";
+  }
+});
+
+// =====================================
+// START PAGE
+// =====================================
+
+initializeCheckout();
+
+</script>
+</body>
+</html>
+
