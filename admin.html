@@ -1,0 +1,826 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MACROS | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --blue:#6B7FFF;
+  --dark:#202230;
+  --muted:#85899a;
+  --bg:#f5f6fa;
+  --border:#e8e9ef;
+  --green:#198754;
+  --red:#d94848;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--dark)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{height:68px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;letter-spacing:6px;color:var(--blue);font-size:22px}
+.header-right{display:flex;align-items:center;gap:15px;font-size:12px}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+.sidebar{width:225px;background:white;border-right:1px solid var(--border);padding:20px 12px;flex-shrink:0}
+.nav-label{font-size:10px;color:#a0a3af;font-weight:800;letter-spacing:1.5px;padding:12px}
+.nav-btn{width:100%;text-align:left;padding:12px;border:0;border-radius:8px;background:transparent;color:#626678;font-size:13px;font-weight:700;margin-bottom:4px}
+.nav-btn:hover,.nav-btn.active{background:#eef0ff;color:var(--blue)}
+main{padding:28px;width:100%;max-width:1500px;margin:auto;min-width:0}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:25px;margin:0 0 7px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:18px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:700}
+.stat-value{font-size:27px;font-weight:800;margin-top:12px}
+.panel{margin-bottom:20px;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.panel h2{font-size:16px;margin:0}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-size:12px;font-weight:700}
+.btn.secondary{background:#eef0ff;color:var(--blue)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.success{background:#e8f7ef;color:var(--green)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{text-align:left;font-size:11px;color:var(--muted);padding:12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{font-size:12px;padding:13px 10px;border-bottom:1px solid #f0f0f4;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#f0f1f5;color:#65697a;font-size:10px;font-weight:800}
+.badge.green{background:#e8f7ef;color:var(--green)}
+.badge.red{background:#fff0f0;color:var(--red)}
+.badge.blue{background:#eef0ff;color:var(--blue)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.search{padding:10px 12px;border:1px solid var(--border);border-radius:8px;max-width:260px;width:100%;font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:700;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:white;font-size:13px}
+.field textarea{min-height:75px;resize:vertical}
+.notice{padding:12px;border-radius:8px;background:#eef0ff;color:#4c5bc4;font-size:12px;line-height:1.6;margin-bottom:15px}
+#toast{position:fixed;bottom:20px;right:20px;background:#202230;color:white;padding:13px 17px;border-radius:9px;font-size:12px;z-index:50;display:none;max-width:90vw}
+#loginScreen{max-width:420px;margin:10vh auto;background:white;padding:30px;border:1px solid var(--border);border-radius:15px}
+#loginScreen h1{text-align:center}
+#loginScreen .sub{text-align:center}
+#loginMessage{text-align:center;color:var(--red);font-size:12px;margin-top:12px}
+#receiptModal{position:fixed;inset:0;background:#0009;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
+.modal{background:white;border-radius:12px;padding:22px;max-width:550px;width:100%;max-height:85vh;overflow:auto}
+.modal h2{font-size:17px;margin:0 0 15px}
+.modal img{max-width:100%;max-height:65vh;display:block;margin:12px auto}
+.modal a{color:var(--blue);font-size:13px}
+@media(max-width:850px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar{width:65px;padding:12px 6px}
+ .nav-label{display:none}
+ .nav-btn{font-size:0;text-align:center;padding:13px 3px}
+ .nav-btn span{font-size:17px}
+ main{padding:18px 12px}
+}
+@media(max-width:500px){
+ header{padding:0 14px}
+ .logo{font-size:18px}
+ .header-right{gap:7px}
+ .stats{gap:8px}
+ .stat{padding:13px}
+ .stat-value{font-size:22px}
+ .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginScreen">
+  <div class="logo" style="text-align:center;margin-bottom:25px">MACROS</div>
+  <h1>Admin Login</h1>
+  <p class="sub">Sign in using your authorized administrator account.</p>
+  <form id="loginForm">
+    <div class="field">
+      <label>Email address</label>
+      <input id="email" type="email" required autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+    </div>
+    <button class="btn" style="width:100%;padding:14px">Secure login</button>
+  </form>
+  <div id="loginMessage"></div>
+</div>
+
+<div id="adminApp" class="hidden">
+<header>
+  <div class="logo">MACROS</div>
+  <div class="header-right">
+    <span id="adminEmail">Administrator</span>
+    <button class="btn secondary" id="refreshBtn">Refresh</button>
+    <button class="btn danger" id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-btn active" data-page="overview"><span>▦</span> Overview</button>
+  <button class="nav-btn" data-page="payments"><span>◈</span> Payments</button>
+  <button class="nav-btn" data-page="customers"><span>♙</span> Customers</button>
+  <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
+  <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
+  <button class="nav-btn" data-page="deliveries"><span>➜</span> Deliveries</button>
+  <button class="nav-btn" data-page="stations"><span>⌖</span> Pickup stations</button>
+  <button class="nav-btn" data-page="requests"><span>↻</span> Requests</button>
+  <button class="nav-btn" data-page="notifications"><span>♧</span> Notifications</button>
+</aside>
+
+<main>
+
+<section class="page active" id="page-overview">
+  <h1>Dashboard overview</h1>
+  <p class="sub">Your MACROS business at a glance.</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">REGISTERED CUSTOMERS</div><div class="stat-value" id="statCustomers">—</div></div>
+    <div class="stat"><div class="stat-label">ACTIVE SUBSCRIPTIONS</div><div class="stat-value" id="statActive">—</div></div>
+    <div class="stat"><div class="stat-label">PENDING PAYMENTS</div><div class="stat-value" id="statPending">—</div></div>
+    <div class="stat"><div class="stat-label">APPROVED PAYMENT TOTAL</div><div class="stat-value" id="statRevenue">—</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Latest payments awaiting review</h2><button class="btn secondary" data-goto="payments">View all</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody id="overviewPayments"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Upcoming delivery records</h2><button class="btn secondary" data-goto="deliveries">View all</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service date</th><th>Type</th><th>Window</th><th>Status</th></tr></thead><tbody id="overviewDeliveries"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-payments">
+  <h1>Payments</h1>
+  <p class="sub">Review payment receipts and approve or reject customer payments.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Payment records</h2><input class="search" id="paymentSearch" placeholder="Search customer or status"></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Reference</th><th>Receipt</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-customers">
+  <h1>Customers</h1>
+  <p class="sub">Registered customer information and delivery addresses.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer directory</h2><input class="search" id="customerSearch" placeholder="Search name, phone, email or area"></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Address</th><th>Joined</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-subscriptions">
+  <h1>Subscriptions</h1>
+  <p class="sub">Review customer plans, periods and subscription statuses.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>All subscriptions</h2><input class="search" id="subscriptionSearch" placeholder="Search customer or plan"></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Package</th><th>Period</th><th>Fulfillment</th><th>Price</th><th>Payment</th><th>Status</th><th>Dates</th></tr></thead><tbody id="subscriptionsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-menus">
+  <h1>Menu management</h1>
+  <p class="sub">Create menu weeks, publish menus and manage meal options.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Menu weeks</h2><button class="btn" id="addWeekBtn">+ Create menu week</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Week starts</th><th>Week ends</th><th>Rotation</th><th>Status</th><th>Selection deadline</th><th>Actions</th></tr></thead><tbody id="weeksTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Menu items</h2><div class="row"><select class="search" id="menuWeekFilter"><option value="">Select a menu week</option></select><button class="btn" id="addItemBtn">+ Add meal</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Category</th><th>Diet</th><th>Service date</th><th>Calories</th><th>Available</th><th>Actions</th></tr></thead><tbody id="itemsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-deliveries">
+  <h1>Deliveries</h1>
+  <p class="sub">Monitor service dates, delivery windows and fulfillment progress.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Delivery schedule</h2><input class="search" id="deliverySearch" placeholder="Search customer or date"></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service date</th><th>Dispatch date</th><th>Fulfillment</th><th>Window</th><th>Status</th><th>Provider</th><th>Reference</th><th>Actions</th></tr></thead><tbody id="deliveriesTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-stations">
+  <h1>Pickup stations</h1>
+  <p class="sub">Manage locations customers can select for pickup.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Pickup locations</h2><button class="btn" id="addStationBtn">+ Add station</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Station</th><th>Address</th><th>Status</th><th>Actions</th></tr></thead><tbody id="stationsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-requests">
+  <h1>Customer requests</h1>
+  <p class="sub">Review cancellation and renewal requests.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Cancellation requests</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Subscription</th><th>Reason</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody id="cancellationsTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Renewal requests</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Subscription</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody id="renewalsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-notifications">
+  <h1>Notifications</h1>
+  <p class="sub">Send a notification to an individual customer.</p>
+  <div class="panel">
+    <h2 style="margin-bottom:16px">Create notification</h2>
+    <form id="notificationForm">
+      <div class="field"><label>Customer</label><select id="notificationCustomer" required><option value="">Select customer</option></select></div>
+      <div class="field"><label>Title</label><input id="notificationTitle" required maxlength="120"></div>
+      <div class="field"><label>Message</label><textarea id="notificationMessage" required maxlength="1000"></textarea></div>
+      <div class="field"><label>Notification type</label><select id="notificationType"><option value="general">General</option><option value="payment">Payment</option><option value="subscription">Subscription</option><option value="menu">Menu</option><option value="delivery">Delivery</option></select></div>
+      <button class="btn">Send notification</button>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Recent notifications</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Title</th><th>Message</th><th>Type</th><th>Date</th></tr></thead><tbody id="notificationsTable"></tbody></table></div>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<div id="receiptModal">
+  <div class="modal">
+    <div class="panel-head"><h2>Payment receipt</h2><button class="btn danger" id="closeReceipt">Close</button></div>
+    <div id="receiptContent"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
+const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
+const SUPABASE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let profiles = [];
+let payments = [];
+let subscriptions = [];
+let menuWeeks = [];
+let menuItems = [];
+let deliveries = [];
+let stations = [];
+let notifications = [];
+
+const $ = id => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function money(value) {
+  return "BHD " + Number(value || 0).toFixed(3);
+}
+function date(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  return isNaN(d) ? esc(value) : d.toLocaleDateString("en-GB");
+}
+function badge(value) {
+  const v = String(value || "unknown").toLowerCase();
+  let cls = "badge";
+  if (["approved","active","published","delivered","completed","read"].includes(v)) cls += " green";
+  if (["rejected","cancelled","failed","expired"].includes(v)) cls += " red";
+  if (["pending","requested","draft"].includes(v)) cls += " blue";
+  return `<span class="${cls}">${esc(value || "—")}</span>`;
+}
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").style.display = "block";
+  setTimeout(()=>$("toast").style.display="none",3500);
+}
+function fail(error) {
+  console.error(error);
+  toast(error.message || "Something went wrong.");
+}
+function emptyRow(cols,text="No records found") {
+  return `<tr><td colspan="${cols}" class="empty">${esc(text)}</td></tr>`;
+}
+function customerName(id) {
+  const p = profiles.find(x=>x.id===id);
+  return p?.full_name || "Customer";
+}
+function customerEmail(id) {
+  const p = profiles.find(x=>x.id===id);
+  return p?.email || "—";
+}
+function customerAddress(p) {
+  if (!p) return "—";
+  return [p.delivery_area,p.block && "Block "+p.block,p.road && "Road "+p.road,p.building && "Building "+p.building,p.apartment && "Apt "+p.apartment,p.landmark].filter(Boolean).join(", ") || "—";
+}
+
+/* =========================================
+   AUTHENTICATION AND ADMIN SECURITY
+========================================= */
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginMessage").textContent = "Signing in...";
+  try {
+    const {data,error} = await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+    if(error) throw error;
+    await verifyAdmin(data.user);
+  } catch(error) {
+    $("loginMessage").textContent = error.message || "Login failed.";
+  }
+});
+
+async function verifyAdmin(user) {
+  if(!user) {
+    showLogin();
+    return;
+  }
+  const {data,error} = await db.rpc("is_admin");
+  if(error) throw error;
+  if(data !== true) {
+    await db.auth.signOut();
+    showLogin("This account does not have administrator access.");
+    return;
+  }
+  currentUser = user;
+  $("adminEmail").textContent = user.email || "Administrator";
+  $("loginScreen").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
+  await loadAll();
+}
+function showLogin(message="") {
+  $("adminApp").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginMessage").textContent = message;
+}
+async function checkSession() {
+  const {data,error} = await db.auth.getSession();
+  if(error) throw error;
+  if(data.session) await verifyAdmin(data.session.user);
+}
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser = null;
+  showLogin();
+});
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT") showLogin();
+});
+
+/* =========================================
+   NAVIGATION
+========================================= */
+function openPage(name) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  $("page-"+name).classList.add("active");
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
+$("refreshBtn").addEventListener("click",loadAll);
+
+/* =========================================
+   LOAD DATABASE DATA
+========================================= */
+async function loadAll() {
+  toast("Refreshing dashboard...");
+  try {
+    const results = await Promise.all([
+      db.from("profiles").select("*").order("created_at",{ascending:false}),
+      db.from("payments").select("*").order("submitted_at",{ascending:false}),
+      db.from("subscriptions").select("*").order("created_at",{ascending:false}),
+      db.from("menu_weeks").select("*").order("week_start",{ascending:false}),
+      db.from("menu_items").select("*").order("display_order"),
+      db.from("delivery_records").select("*").order("service_date",{ascending:true}),
+      db.from("pickup_stations").select("*").order("station_name"),
+      db.from("notifications").select("*").order("created_at",{ascending:false})
+    ]);
+    const names=["profiles","payments","subscriptions","menu_weeks","menu_items","delivery_records","pickup_stations","notifications"];
+    results.forEach((r,i)=>{if(r.error) throw new Error(names[i]+": "+r.error.message);});
+    [profiles,payments,subscriptions,menuWeeks,menuItems,deliveries,stations,notifications]=results.map(r=>r.data||[]);
+    renderAll();
+    toast("Dashboard updated.");
+  } catch(error) {
+    fail(error);
+  }
+}
+
+function renderAll() {
+  renderOverview();
+  renderPayments();
+  renderCustomers();
+  renderSubscriptions();
+  renderWeeks();
+  renderItems();
+  renderDeliveries();
+  renderStations();
+  renderRequests();
+  renderNotifications();
+  populateCustomerSelect();
+}
+
+/* =========================================
+   OVERVIEW
+========================================= */
+function renderOverview() {
+  $("statCustomers").textContent=profiles.length;
+  $("statActive").textContent=subscriptions.filter(s=>s.status==="active" && s.payment_status==="approved").length;
+  $("statPending").textContent=payments.filter(p=>p.status==="pending").length;
+  const revenue=payments.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount||0),0);
+  $("statRevenue").textContent=money(revenue);
+
+  const pending=payments.filter(p=>p.status==="pending").slice(0,6);
+  $("overviewPayments").innerHTML=pending.length?pending.map(p=>`
+    <tr><td>${esc(customerName(p.customer_id))}</td><td>${money(p.amount)}</td>
+    <td>${esc(p.payment_method)}</td><td>${date(p.submitted_at)}</td><td>${badge(p.status)}</td></tr>
+  `).join(""):emptyRow(5,"No pending payments.");
+
+  const upcoming=deliveries.filter(d=>d.service_date>=new Date().toISOString().slice(0,10)).slice(0,6);
+  $("overviewDeliveries").innerHTML=upcoming.length?upcoming.map(d=>`
+    <tr><td>${esc(customerName(d.customer_id))}</td><td>${date(d.service_date)}</td>
+    <td>${esc(d.fulfillment_type)}</td><td>${esc(d.delivery_window||"—")}</td><td>${badge(d.status)}</td></tr>
+  `).join(""):emptyRow(5,"No upcoming delivery records.");
+}
+
+/* =========================================
+   PAYMENTS AND RECEIPTS
+========================================= */
+function renderPayments() {
+  const q=($("paymentSearch").value||"").toLowerCase();
+  const list=payments.filter(p=>
+    (customerName(p.customer_id)+" "+customerEmail(p.customer_id)+" "+p.status+" "+p.payment_method).toLowerCase().includes(q)
+  );
+  $("paymentsTable").innerHTML=list.length?list.map(p=>`
+    <tr>
+      <td>${esc(customerName(p.customer_id))}<br><span class="small">${esc(customerEmail(p.customer_id))}</span></td>
+      <td>${money(p.amount)}</td><td>${esc(p.payment_method||"—")}</td>
+      <td>${esc(p.transaction_reference||"—")}</td>
+      <td><button class="btn secondary" data-receipt="${p.id}">View receipt</button></td>
+      <td>${date(p.submitted_at)}</td><td>${badge(p.status)}</td>
+      <td><div class="actions">
+        ${p.status==="pending"?`
+        <button class="btn success" data-payment-action="approve" data-id="${p.id}">Approve</button>
+        <button class="btn danger" data-payment-action="reject" data-id="${p.id}">Reject</button>`:"—"}
+      </div></td>
+    </tr>
+  `).join(""):emptyRow(8);
+}
+$("paymentSearch").addEventListener("input",renderPayments);
+
+async function showReceipt(id) {
+  const p=payments.find(x=>x.id===id);
+  if(!p) return;
+  $("receiptContent").innerHTML="<p>Loading receipt...</p>";
+  $("receiptModal").style.display="flex";
+  try {
+    let path=p.receipt_url || "";
+    if(path.startsWith("http")) {
+      $("receiptContent").innerHTML=`<p><a href="${esc(path)}" target="_blank" rel="noopener">Open receipt link</a></p>`;
+      return;
+    }
+    if(!path && p.receipt_drive_file_id) {
+      $("receiptContent").innerHTML=`<p>Receipt filename: ${esc(p.receipt_file_name||"")}</p><p>This record uses a Google Drive file ID. Open it through your authorized Drive account.</p>`;
+      return;
+    }
+    path=path.replace(/^\/+/,"").replace(/^payment-receipts\//,"");
+    if(!path) throw new Error("No receipt file is attached to this payment.");
+    const {data,error}=await db.storage.from("payment-receipts").createSignedUrl(path,3600);
+    if(error) throw error;
+    const url=data.signedUrl;
+    const filename=(p.receipt_file_name||path).toLowerCase();
+    if(/\.(png|jpg|jpeg|webp|gif)$/i.test(filename)) {
+      $("receiptContent").innerHTML=`<img src="${esc(url)}" alt="Payment receipt"><p><a href="${esc(url)}" target="_blank" rel="noopener">Open full receipt</a></p>`;
+    } else {
+      $("receiptContent").innerHTML=`<p>${esc(p.receipt_file_name||"Payment receipt")}</p><p><a href="${esc(url)}" target="_blank" rel="noopener">Open or download receipt</a></p>`;
+    }
+  } catch(error) {
+    $("receiptContent").textContent=error.message;
+  }
+}
+$("closeReceipt").addEventListener("click",()=>$("receiptModal").style.display="none");
+
+async function paymentAction(id,action) {
+  const p=payments.find(x=>x.id===id);
+  if(!p || p.status!=="pending") return;
+  let rejection="";
+  if(action==="reject") {
+    rejection=prompt("Enter the reason for rejecting this payment:");
+    if(rejection===null) return;
+    if(!rejection.trim()) {
+      toast("Please enter a rejection reason.");
+      return;
+    }
+  } else if(!confirm("Approve this payment? The database trigger may activate its subscription.")) return;
+
+  const update={
+    status:action==="approve"?"approved":"rejected",
+    reviewed_by:currentUser.id,
+    reviewed_at:new Date().toISOString()
+  };
+  if(action==="approve") update.approved_at=new Date().toISOString();
+  else update.rejection_reason=rejection.trim();
+
+  const {error}=await db.from("payments").update(update).eq("id",id);
+  if(error) return fail(error);
+  toast("Payment "+(action==="approve"?"approved":"rejected")+".");
+  await loadAll();
+}
+
+/* =========================================
+   CUSTOMERS
+========================================= */
+function renderCustomers() {
+  const q=($("customerSearch").value||"").toLowerCase();
+  const list=profiles.filter(p=>
+    [p.full_name,p.email,p.phone,p.delivery_area,p.block,p.road,p.building].join(" ").toLowerCase().includes(q)
+  );
+  $("customersTable").innerHTML=list.length?list.map(p=>`
+    <tr><td><b>${esc(p.full_name)}</b></td><td>${esc(p.email||"—")}</td>
+    <td>${esc(p.phone||"—")}</td><td>${esc(p.delivery_area||"—")}</td>
+    <td>${esc(customerAddress(p))}</td><td>${date(p.created_at)}</td></tr>
+  `).join(""):emptyRow(6);
+}
+$("customerSearch").addEventListener("input",renderCustomers);
+
+/* =========================================
+   SUBSCRIPTIONS
+========================================= */
+function renderSubscriptions() {
+  const q=($("subscriptionSearch").value||"").toLowerCase();
+  const list=subscriptions.filter(s=>
+    (customerName(s.customer_id)+" "+s.package_type+" "+s.subscription_period+" "+s.fulfillment_type+" "+s.status).toLowerCase().includes(q)
+  );
+  $("subscriptionsTable").innerHTML=list.length?list.map(s=>`
+    <tr><td>${esc(customerName(s.customer_id))}</td>
+    <td>${esc(s.package_type)}</td><td>${esc(s.subscription_period)}</td>
+    <td>${esc(s.fulfillment_type)}</td><td>${money(s.price)}</td>
+    <td>${badge(s.payment_status)}</td><td>${badge(s.status)}</td>
+    <td>${date(s.start_date)} – ${date(s.end_date)}</td></tr>
+  `).join(""):emptyRow(8);
+}
+$("subscriptionSearch").addEventListener("input",renderSubscriptions);
+
+/* =========================================
+   MENU WEEKS
+========================================= */
+function renderWeeks() {
+  $("weeksTable").innerHTML=menuWeeks.length?menuWeeks.map(w=>`
+    <tr><td>${date(w.week_start)}</td><td>${date(w.week_end)}</td>
+    <td>${esc(w.rotation_week??"—")}</td><td>${badge(w.status)}</td>
+    <td>${date(w.selection_deadline)}</td>
+    <td><div class="actions">
+      ${w.status!=="published"?`<button class="btn success" data-publish-week="${w.id}">Publish</button>`:""}
+      <button class="btn secondary" data-select-week="${w.id}">View items</button>
+    </div></td></tr>
+  `).join(""):emptyRow(6,"No menu weeks created yet.");
+  const current=$("menuWeekFilter").value;
+  $("menuWeekFilter").innerHTML='<option value="">Select a menu week</option>'+menuWeeks.map(w=>`<option value="${w.id}">${date(w.week_start)} – ${date(w.week_end)} (${esc(w.status)})</option>`).join("");
+  if(menuWeeks.some(w=>w.id===current)) $("menuWeekFilter").value=current;
+}
+$("addWeekBtn").addEventListener("click",async()=>{
+  const start=prompt("Enter the Sunday start date (YYYY-MM-DD):");
+  if(!start) return;
+  const end=prompt("Enter the Thursday end date (YYYY-MM-DD):");
+  if(!end) return;
+  const rotation=Number(prompt("Enter rotation week number (1, 2, 3...):","1"));
+  if(!Number.isInteger(rotation)||rotation<1) return toast("Enter a valid rotation number.");
+  const {error}=await db.from("menu_weeks").insert({
+    week_start:start,week_end:end,rotation_week:rotation,status:"draft"
+  });
+  if(error) return fail(error);
+  toast("Menu week created.");
+  await loadAll();
+});
+async function publishWeek(id) {
+  if(!confirm("Publish this menu week? Customers may be able to view and select meals.")) return;
+  const {error}=await db.from("menu_weeks").update({
+    status:"published",
+    published_at:new Date().toISOString(),
+    selection_deadline:new Date(Date.now()+48*60*60*1000).toISOString()
+  }).eq("id",id);
+  if(error) return fail(error);
+  toast("Menu week published.");
+  await loadAll();
+}
+$("menuWeekFilter").addEventListener("change",renderItems);
+$("addItemBtn").addEventListener("click",async()=>{
+  const weekId=$("menuWeekFilter").value;
+  if(!weekId) return toast("Select a menu week first.");
+  const meal=prompt("Meal name:");
+  if(!meal) return;
+  const category=prompt("Category: lunch, dinner or snack","lunch");
+  if(!["lunch","dinner","snack"].includes((category||"").toLowerCase())) return toast("Use lunch, dinner or snack.");
+  const description=prompt("Meal description (optional):","")||"";
+  const vegan=confirm("Is this meal vegan?");
+  const caloriesInput=prompt("Calories (optional):","");
+  const calories=caloriesInput===""?null:Number(caloriesInput);
+  if(calories!==null&&!Number.isFinite(calories)) return toast("Calories must be a number.");
+  const {error}=await db.from("menu_items").insert({
+    menu_week_id:weekId,
+    meal_name:meal.trim(),
+    category:category.toLowerCase(),
+    description,
+    is_vegan:vegan,
+    diet_type:vegan?"vegan":"normal",
+    is_available:true,
+    calories
+  });
+  if(error) return fail(error);
+  toast("Menu item added.");
+  await loadAll();
+});
+function renderItems() {
+  const id=$("menuWeekFilter").value;
+  const list=menuItems.filter(i=>!id||i.menu_week_id===id);
+  $("itemsTable").innerHTML=list.length?list.map(i=>`
+    <tr><td><b>${esc(i.meal_name)}</b><br><span class="small">${esc(i.description||"")}</span></td>
+    <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
+    <td>${date(i.service_date)}</td><td>${esc(i.calories??"—")}</td>
+    <td>${badge(i.is_available?"Available":"Unavailable")}</td>
+    <td><div class="actions"><button class="btn secondary" data-toggle-item="${i.id}" data-available="${i.is_available}">${i.is_available?"Disable":"Enable"}</button></div></td></tr>
+  `).join(""):emptyRow(7,"No menu items for this selection.");
+}
+
+/* =========================================
+   DELIVERIES
+========================================= */
+function renderDeliveries() {
+  const q=($("deliverySearch").value||"").toLowerCase();
+  const list=deliveries.filter(d=>
+    (customerName(d.customer_id)+" "+d.service_date+" "+d.status+" "+d.fulfillment_type).toLowerCase().includes(q)
+  );
+  $("deliveriesTable").innerHTML=list.length?list.map(d=>`
+    <tr><td>${esc(customerName(d.customer_id))}</td><td>${date(d.service_date)}</td>
+    <td>${date(d.dispatch_date)}</td><td>${esc(d.fulfillment_type)}</td>
+    <td>${esc(d.delivery_window||"—")}</td><td>${badge(d.status)}</td>
+    <td>${esc(d.delivery_provider||"—")}</td><td>${esc(d.provider_reference||"—")}</td>
+    <td><button class="btn secondary" data-edit-delivery="${d.id}">Edit</button></td></tr>
+  `).join(""):emptyRow(9);
+}
+$("deliverySearch").addEventListener("input",renderDeliveries);
+async function editDelivery(id) {
+  const d=deliveries.find(x=>x.id===id);
+  if(!d) return;
+  const status=prompt("Enter delivery status:",d.status||"");
+  if(status===null) return;
+  const provider=prompt("Delivery provider:",d.delivery_provider||"") ;
+  if(provider===null) return;
+  const reference=prompt("Provider reference:",d.provider_reference||"");
+  if(reference===null) return;
+  const notes=prompt("Provider notes:",d.provider_notes||"");
+  if(notes===null) return;
+  const {error}=await db.from("delivery_records").update({
+    status:status.trim(),
+    delivery_provider:provider.trim()||null,
+    provider_reference:reference.trim()||null,
+    provider_notes:notes.trim()||null,
+    updated_at:new Date().toISOString()
+  }).eq("id",id);
+  if(error) return fail(error);
+  toast("Delivery record updated.");
+  await loadAll();
+}
+
+/* =========================================
+   PICKUP STATIONS
+========================================= */
+function renderStations() {
+  $("stationsTable").innerHTML=stations.length?stations.map(s=>`
+    <tr><td><b>${esc(s.station_name)}</b></td><td>${esc(s.address)}</td>
+    <td>${badge(s.is_active?"Active":"Inactive")}</td>
+    <td><button class="btn secondary" data-toggle-station="${s.id}" data-active="${s.is_active}">${s.is_active?"Deactivate":"Activate"}</button></td></tr>
+  `).join(""):emptyRow(4,"No pickup stations yet.");
+}
+$("addStationBtn").addEventListener("click",async()=>{
+  const name=prompt("Pickup station name:");
+  if(!name) return;
+  const address=prompt("Pickup station address:");
+  if(!address) return;
+  const {error}=await db.from("pickup_stations").insert({
+    station_name:name.trim(),address:address.trim(),is_active:true
+  });
+  if(error) return fail(error);
+  toast("Pickup station added.");
+  await loadAll();
+});
+
+/* =========================================
+   CUSTOMER REQUESTS
+========================================= */
+function renderRequests() {
+  const cancels=subscriptions.filter(s=>s.cancellation_request_status==="requested");
+  $("cancellationsTable").innerHTML=cancels.length?cancels.map(s=>`
+    <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period)}</td>
+    <td>${esc(s.cancellation_reason||"—")}</td><td>${date(s.cancellation_requested_at)}</td>
+    <td>${badge(s.cancellation_request_status)}</td>
+    <td><div class="actions"><button class="btn success" data-cancel-action="approved" data-id="${s.id}">Approve</button><button class="btn danger" data-cancel-action="rejected" data-id="${s.id}">Reject</button></div></td></tr>
+  `).join(""):emptyRow(6,"No pending cancellation requests.");
+  const renewals=subscriptions.filter(s=>s.renewal_request_status==="requested");
+  $("renewalsTable").innerHTML=renewals.length?renewals.map(s=>`
+    <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period)}</td>
+    <td>${date(s.renewal_requested_at)}</td><td>${badge(s.renewal_request_status)}</td>
+    <td><span class="small">Review renewal payment workflow</span></td></tr>
+  `).join(""):emptyRow(5,"No pending renewal requests.");
+}
+
+/* =========================================
+   NOTIFICATIONS
+========================================= */
+function populateCustomerSelect() {
+  $("notificationCustomer").innerHTML='<option value="">Select customer</option>'+profiles.map(p=>
+    `<option value="${p.id}">${esc(p.full_name)} — ${esc(p.email||p.phone||"")}</option>`
+  ).join("");
+}
+function renderNotifications() {
+  $("notificationsTable").innerHTML=notifications.length?notifications.slice(0,50).map(n=>`
+    <tr><td>${esc(customerName(n.customer_id))}</td><td>${esc(n.title)}</td>
+    <td>${esc(n.message)}</td><td>${esc(n.notification_type)}</td><td>${date(n.created_at)}</td></tr>
+  `).join(""):emptyRow(5);
+}
+$("notificationForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const customer=$("notificationCustomer").value;
+  if(!customer) return toast("Select a customer.");
+  const {error}=await db.from("notifications").insert({
+    customer_id:customer,
+    title:$("notificationTitle").value.trim(),
+    message:$("notificationMessage").value.trim(),
+    notification_type:$("notificationType").value,
+    is_read:false
+  });
+  if(error) return fail(error);
+  $("notificationForm").reset();
+  toast("Notification sent.");
+  await loadAll();
+});
+
+/* =========================================
+   TABLE ACTIONS
+========================================= */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");
+  if(!b) return;
+
+  if(b.dataset.receipt) return showReceipt(b.dataset.receipt);
+  if(b.dataset.paymentAction) return paymentAction(b.dataset.id,b.dataset.paymentAction);
+  if(b.dataset.publishWeek) return publishWeek(b.dataset.publishWeek);
+  if(b.dataset.selectWeek) {
+    $("menuWeekFilter").value=b.dataset.selectWeek;
+    openPage("menus");
+    renderItems();
+    return;
+  }
+  if(b.dataset.toggleItem) {
+    const available=b.dataset.available==="true";
+    const {error}=await db.from("menu_items").update({is_available:!available}).eq("id",b.dataset.toggleItem);
+    if(error) return fail(error);
+    toast("Menu item updated.");
+    return loadAll();
+  }
+  if(b.dataset.editDelivery) return editDelivery(b.dataset.editDelivery);
+  if(b.dataset.toggleStation) {
+    const active=b.dataset.active==="true";
+    const {error}=await db.from("pickup_stations").update({is_active:!active}).eq("id",b.dataset.toggleStation);
+    if(error) return fail(error);
+    toast("Pickup station updated.");
+    return loadAll();
+  }
+  if(b.dataset.cancelAction) {
+    const status=b.dataset.cancelAction;
+    if(!confirm("Set cancellation request to "+status+"?")) return;
+    const {error}=await db.from("subscriptions").update({
+      cancellation_request_status:status
+    }).eq("id",b.dataset.id);
+    if(error) return fail(error);
+    toast("Cancellation request updated.");
+    return loadAll();
+  }
+});
+
+/* =========================================
+   STARTUP
+========================================= */
+checkSession().catch(error=>{
+  console.error(error);
+  showLogin(error.message||"Unable to verify administrator access.");
+});
+</script>
+</body>
+</html>
