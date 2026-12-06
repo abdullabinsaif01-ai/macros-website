@@ -225,6 +225,7 @@ tr:hover td{background:#fcfcff}
   <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
   <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
   <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
+  <button class="nav-btn" data-page="promos"><span>%</span> Promo codes</button>
   <button class="nav-btn" data-page="deliveries"><span>➜</span> Deliveries</button>
   <button class="nav-btn" data-page="stations"><span>⌖</span> Pickup stations</button>
   <button class="nav-btn" data-page="requests"><span>↻</span> Requests</button>
@@ -288,6 +289,39 @@ tr:hover td{background:#fcfcff}
   <div class="panel">
     <div class="panel-head"><h2>Most selected menu items</h2><span class="small">All recorded customer selections</span></div>
     <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Menu item</th><th>Category</th><th>Selections</th><th>Share</th><th>Popularity</th></tr></thead><tbody id="popularityTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-promos">
+  <h1>Promo codes</h1>
+  <p class="sub">Create and manage discounts. New codes are inactive until you activate them.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Create a promo code</h2></div>
+    <form id="promoForm">
+      <div class="form-grid">
+        <div class="field"><label for="promoCode">PROMO CODE</label><input id="promoCode" maxlength="40" placeholder="e.g. WELCOME10" required></div>
+        <div class="field"><label for="promoType">DISCOUNT TYPE</label><select id="promoType"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed amount (BHD)</option></select></div>
+        <div class="field"><label for="promoValue">DISCOUNT VALUE</label><input id="promoValue" type="number" min="0.001" step="0.001" required></div>
+        <div class="field"><label for="promoMinimum">MINIMUM SUBSCRIPTION (BHD)</label><input id="promoMinimum" type="number" min="0" step="0.001" value="0"></div>
+        <div class="field"><label for="promoLimit">MAXIMUM USES (blank = unlimited)</label><input id="promoLimit" type="number" min="1" step="1" placeholder="Unlimited"></div>
+        <div class="field"><label for="promoExpiry">EXPIRY DATE (OPTIONAL)</label><input id="promoExpiry" type="date"></div>
+      </div>
+      <div class="row" style="margin:5px 0 15px">
+        <label><input type="checkbox" id="promoWeekly" checked> Weekly</label>
+        <label><input type="checkbox" id="promoMonthly" checked> Monthly</label>
+        <label><input type="checkbox" id="promoFirst"> First-time customers only</label>
+        <label><input type="checkbox" id="promoActive"> Activate immediately</label>
+      </div>
+      <button class="btn" type="submit">Create promo code</button>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Existing promo codes</h2><button class="btn secondary" id="refreshPromos">Refresh</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Discount</th><th>Eligibility</th><th>Usage</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="promoTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Promo redemptions</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Customer</th><th>Discount</th><th>Subscription</th><th>Redeemed</th></tr></thead><tbody id="promoRedemptions"></tbody></table></div>
   </div>
 </section>
 
@@ -534,7 +568,7 @@ function openPage(name) {
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   $("page-"+name).classList.add("active");
 }
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();}));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
 $("refreshBtn").addEventListener("click",loadAll);
 
@@ -608,6 +642,48 @@ function renderAll() {
   renderPopularity();
   populateCustomerSelect();
 }
+
+
+// PROMO CODE MANAGEMENT
+let promoRows=[];
+async function loadPromos(){
+  const {data,error}=await db.from("promo_codes").select("*").order("created_at",{ascending:false});
+  if(error){toast("Unable to load promo codes: "+error.message);return;}
+  promoRows=data||[];
+  $("promoTable").innerHTML=promoRows.length?promoRows.map(p=>`<tr>
+    <td><b>${esc(p.code)}</b></td>
+    <td>${p.discount_type==="percentage"?Number(p.discount_value)+"%":money(p.discount_value)}</td>
+    <td>${esc((p.applicable_periods||[]).join(", "))}${p.first_time_only?" · First-time":""}<br><small>Minimum ${money(p.min_order_amount)}</small></td>
+    <td>${p.usage_count}${p.max_uses===null?" / ∞":" / "+p.max_uses}</td>
+    <td>${p.expires_at?date(p.expires_at):"No expiry"}</td>
+    <td>${badge(p.is_active?"active":"inactive")}</td>
+    <td><div class="actions"><button class="btn secondary" onclick="togglePromo('${p.id}',${!p.is_active})">${p.is_active?"Deactivate":"Activate"}</button><button class="btn danger" onclick="deletePromo('${p.id}')">Delete</button></div></td>
+  </tr>`).join(""):emptyRow(7,"No promo codes created yet.");
+  const {data:redemptions,error:redError}=await db.from("promo_code_redemptions").select("*").order("redeemed_at",{ascending:false}).limit(100);
+  if(redError){$("promoRedemptions").innerHTML=emptyRow(5,"Redemption history unavailable.");return;}
+  $("promoRedemptions").innerHTML=(redemptions||[]).length?redemptions.map(r=>`<tr><td>${esc(promoRows.find(p=>p.id===r.promo_code_id)?.code||"—")}</td><td>${esc(customerName(r.customer_id))}</td><td>${money(r.discount_amount)}</td><td>${esc(r.subscription_id)}</td><td>${date(r.redeemed_at)}</td></tr>`).join(""):emptyRow(5,"No redemptions yet.");
+}
+async function togglePromo(id,active){
+ const {error}=await db.from("promo_codes").update({is_active:active,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){toast(error.message);return;}toast(active?"Promo code activated.":"Promo code deactivated.");loadPromos();
+}
+async function deletePromo(id){
+ if(!confirm("Delete this promo code? Existing redemption records will remain protected."))return;
+ const {error}=await db.from("promo_codes").delete().eq("id",id);
+ if(error){toast(error.message);return;}toast("Promo code deleted.");loadPromos();
+}
+$("promoForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const periods=[];if($("promoWeekly").checked)periods.push("weekly");if($("promoMonthly").checked)periods.push("monthly");
+ if(!periods.length){toast("Select at least one subscription period.");return;}
+ const value=Number($("promoValue").value);
+ if($("promoType").value==="percentage"&&value>100){toast("Percentage discount cannot exceed 100%.");return;}
+ const payload={code:$("promoCode").value.trim().toUpperCase(),discount_type:$("promoType").value,discount_value:value,min_order_amount:Number($("promoMinimum").value||0),applicable_periods:periods,first_time_only:$("promoFirst").checked,max_uses:$("promoLimit").value?Number($("promoLimit").value):null,expires_at:$("promoExpiry").value?new Date($("promoExpiry").value+"T23:59:59").toISOString():null,is_active:$("promoActive").checked};
+ const {error}=await db.from("promo_codes").insert(payload);
+ if(error){toast("Could not create promo code: "+error.message);return;}
+ $("promoForm").reset();$("promoWeekly").checked=true;$("promoMonthly").checked=true;$("promoMinimum").value="0";toast("Promo code created.");loadPromos();
+});
+$("refreshPromos").addEventListener("click",loadPromos);
 
 /* =========================================
    OVERVIEW
