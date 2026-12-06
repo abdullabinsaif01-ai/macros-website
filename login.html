@@ -483,7 +483,7 @@ const plan = params.get("plan");
 const period = params.get("period");
 const fulfillment = params.get("fulfillment");
 
-const validPlan = ["normal","vegan"].includes(plan);
+const validPlan = plan === "normal";
 const validPeriod = ["weekly","monthly"].includes(period);
 const validFulfillment = ["delivery","pickup"].includes(fulfillment);
 
