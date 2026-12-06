@@ -276,6 +276,7 @@ button{min-height:49px;border-radius:11px}
           <option value="delivery">Home delivery</option>
           <option value="pickup">Pickup station</option>
         </select>
+        <p class="help" id="pickupExplanation" hidden>Pickup means you collect your prepared meals yourself from the MACROS pickup station you select below, on your scheduled service days. No home delivery is included with this option.</p>
       </div>
 
       <div class="field" id="stationField" hidden>
@@ -511,6 +512,7 @@ function updateSummary() {
     formatPrice(getPrice());
 
   stationField.hidden = fulfillmentSelect.value !== "pickup";
+  document.getElementById("pickupExplanation").hidden = fulfillmentSelect.value !== "pickup";
 
   updateStationRequirement();
 }
