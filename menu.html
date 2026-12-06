@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Explore the Menu | MACROS Bahrain</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#6578f5;--dark:#202438;--muted:#73798d;--border:#e7e9f1;--bg:#f7f8fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+a{text-decoration:none;color:inherit}header{height:70px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 max(6%,calc((100% - 1160px)/2))}
+.logo{font-size:22px;font-weight:900;letter-spacing:5px;color:var(--blue)}.header-link{font-size:13px;font-weight:700;color:var(--blue)}
+main{width:min(1160px,90%);margin:0 auto;padding:48px 0 80px}
+.intro{text-align:center;margin-bottom:30px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--blue);margin-bottom:10px}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.5px;margin:0 0 10px}.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:30px 0 22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{border:1px solid var(--border);background:#fff;color:var(--muted);padding:10px 15px;border-radius:30px;font-size:12px;font-weight:700;cursor:pointer}
+.filter.active{background:var(--blue);border-color:var(--blue);color:#fff}
+select{border:1px solid var(--border);border-radius:10px;padding:11px 14px;background:#fff;color:var(--dark);font:inherit;font-size:12px;min-width:190px}
+.count{font-size:12px;color:var(--muted);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.meal{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgba(32,36,56,.04)}
+.photo{height:210px;background:#f0f1f5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.placeholder{font-size:11px;color:#9a9eaa;text-align:center;padding:18px;line-height:1.6}
+.details{padding:17px}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.tag{font-size:9px;font-weight:800;letter-spacing:.5px;padding:5px 8px;border-radius:20px;background:#f0f2ff;color:#5367df;text-transform:uppercase}
+.tag.vegan{background:#edf7ef;color:#28794a}
+h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 12px}
+.ingredients{border-top:1px solid var(--border);padding-top:11px;font-size:11px;line-height:1.6;color:var(--muted)}
+.ingredients strong{color:var(--dark);display:block;margin-bottom:3px;font-size:10px}
+.nutrition{display:flex;gap:12px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--muted)}
+.empty,.loading{grid-column:1/-1;text-align:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:35px;color:var(--muted);font-size:13px}
+.bottom{text-align:center;margin-top:42px;padding:30px 20px;background:#fff;border:1px solid var(--border);border-radius:16px}
+.bottom h3{margin:0 0 8px;font-size:20px}.bottom p{color:var(--muted);font-size:13px;margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;padding:13px 22px;border-radius:10px;font-size:13px;font-weight:800}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding-top:34px}.grid{grid-template-columns:1fr}.photo{height:230px}.toolbar{align-items:stretch}.filters{display:grid;grid-template-columns:repeat(3,1fr)}.filter{padding:10px 5px}.toolbar select{width:100%}header{padding:0 5%}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="./">MACROS</a><a class="header-link" href="login.html">Create account / Log in</a></header>
+<main>
+<section class="intro"><div class="eyebrow">GOOD FOOD. MADE SIMPLE.</div><h1>Explore our meals.</h1><p>Take a look at the meals and ingredients on our published menus.<br>No account needed to browse.</p></section>
+<div class="toolbar">
+ <div class="filters" id="filters">
+  <button class="filter active" data-filter="all">All options</button>
+  <button class="filter" data-filter="lunch">Main meals</button>
+  <button class="filter" data-filter="snack">Snacks</button>
+  <button class="filter" data-filter="normal">Normal</button>
+  <button class="filter" data-filter="vegan">Vegan</button>
+ </div>
+ <select id="weekSelect" aria-label="Choose published menu week"><option value="all">All published weeks</option></select>
+</div>
+<div class="count" id="count">Loading menu…</div>
+<div class="grid" id="mealGrid"><div class="loading">Loading published meals…</div></div>
+<section class="bottom"><h3>Found your favourites?</h3><p>Create an account to subscribe and choose your meals.</p><a class="btn" href="login.html#signup">Create your account</a></section>
+</main>
+<script>
+const SUPABASE_URL="https://bzgrctwyhionpxahckie.supabase.co";
+const SUPABASE_KEY="sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let meals=[],activeFilter="all";
+const grid=document.getElementById("mealGrid"),weekSelect=document.getElementById("weekSelect"),count=document.getElementById("count");
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function formatDate(value){return new Date(value+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
+function render(){
+ let rows=meals.filter(m=>{
+  const type=(m.diet_type||"normal").toLowerCase();
+  const cat=(m.category||"").toLowerCase();
+  const filterOK=activeFilter==="all"||(activeFilter==="normal"?(type==="normal"||type==="both"):activeFilter==="vegan"?(type==="vegan"||m.is_vegan===true):cat===activeFilter);
+  const weekOK=weekSelect.value==="all"||m.menu_week_id===weekSelect.value;
+  return filterOK&&weekOK;
+ });
+ count.textContent=rows.length+" menu options";
+ if(!rows.length){grid.innerHTML='<div class="empty">No meals are available for this filter yet. Try another category or menu week.</div>';return;}
+ grid.innerHTML=rows.map(m=>{
+  const vegan=(m.diet_type||"").toLowerCase()==="vegan"||m.is_vegan===true;
+  const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=&quot;placeholder&quot;>Meal photo coming soon</div>\'">':'<div class="placeholder">Meal photo coming soon</div>';
+  const macros=[m.calories!=null?esc(m.calories)+" kcal":null,m.protein!=null?esc(m.protein)+"g protein":null].filter(Boolean).join(" · ");
+  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag '+(vegan?"vegan":"")+'">'+(vegan?"Vegan":"Normal")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition">'+macros+'</div>':'')+'</div></article>';
+ }).join("");
+}
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
+weekSelect.addEventListener("change",render);
+async function load(){
+ try{
+  const {data:weeks,error:weekError}=await db.from("menu_weeks").select("id,week_start,week_end").eq("status","published").order("week_start");
+  if(weekError)throw weekError;
+  (weeks||[]).forEach(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=formatDate(w.week_start)+" – "+formatDate(w.week_end);weekSelect.appendChild(o);});
+  if(!weeks||!weeks.length){meals=[];render();return;}
+  const {data,error}=await db.from("menu_items").select("id,menu_week_id,meal_name,description,category,ingredients,allergens,calories,protein,image_url,is_available,is_vegan,diet_type,display_order").in("menu_week_id",weeks.map(w=>w.id)).eq("is_available",true).order("display_order",{ascending:true});
+  if(error)throw error;
+  meals=data||[];render();
+ }catch(error){console.error(error);count.textContent="Unable to load the menu";grid.innerHTML='<div class="empty">We could not load the published menu right now. Please try again shortly.</div>';}
+}
+load();
+</script>
+</body>
+</html>
