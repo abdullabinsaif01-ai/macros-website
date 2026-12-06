@@ -217,7 +217,6 @@ button:disabled {
         <label for="package">Package</label>
         <select id="package">
           <option value="normal">Normal</option>
-          <option value="vegan">Vegan</option>
         </select>
       </div>
 
@@ -398,10 +397,6 @@ const prices = {
     weekly: {delivery:30, pickup:20},
     monthly: {delivery:75, pickup:65}
   },
-  vegan: {
-    weekly: {delivery:45, pickup:35},
-    monthly: {delivery:110, pickup:100}
-  }
 };
 
 function getPrice() {
@@ -429,7 +424,7 @@ function formatPrice(amount) {
 
 const urlParams = new URLSearchParams(location.search);
 
-const allowedPlans = ["normal","vegan"];
+const allowedPlans = ["normal"];
 const allowedPeriods = ["weekly","monthly"];
 const allowedFulfillment = ["delivery","pickup"];
 
@@ -454,8 +449,7 @@ if (allowedFulfillment.includes(urlFulfillment)) {
 // =====================================
 
 function updateSummary() {
-  const packageName =
-    packageSelect.value === "normal" ? "Normal" : "Vegan";
+  const packageName = "Normal";
 
   const periodName =
     periodSelect.value === "weekly" ? "Weekly" : "Monthly";
