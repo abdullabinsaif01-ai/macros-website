@@ -389,6 +389,7 @@ footer{padding:28px}
 .meal-option small{font-size:11px}
 .meal-option .meal-ingredients{margin-top:8px;padding-top:8px;border-top:1px solid #eef0f5;color:#73798d}
 .meal-option .meal-macros{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;color:#596078;font-size:10px;font-weight:700}
+.nutrition-summary{margin:12px 0 4px;padding:13px 15px;border:1px solid #e5e9ff;background:#f7f8ff;border-radius:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.nutrition-summary strong{font-size:13px;color:var(--dark)}.nutrition-summary span{font-size:12px;color:#596078}.nutrition-summary .nutrition-total{color:var(--blue-dark);font-weight:800}.week-nutrition{margin:15px 0 20px;padding:17px 18px;background:#202438;color:#fff;border-radius:14px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.week-nutrition h3{font-size:14px;margin:0 0 5px}.week-nutrition p{font-size:11px;color:#c8cce0;margin:0}.week-nutrition-stats{display:flex;gap:18px;flex-wrap:wrap}.week-nutrition-stats span{font-size:12px;color:#e4e7f5}.week-nutrition-stats strong{display:block;font-size:20px;color:#fff;margin-bottom:2px}.nutrition-note{font-size:10px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 @media(max-width:520px){.meal-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.meal-option .meal-photo,.meal-option .meal-photo-placeholder{height:118px}.meal-option .meal-option-body{padding:10px}.meal-option strong{font-size:12px}}
 
 </style>
@@ -1359,6 +1360,12 @@ function renderMealDays() {
         <div class="selection-count">
           Select any 2 main meals in total (lunch/dinner combined) and 1 snack.
         </div>
+        <div class="nutrition-summary" data-day-nutrition="${date}">
+          <strong>Daily nutrition</strong>
+          <span class="nutrition-total" data-day-calories>0 kcal</span>
+          <span data-day-protein>Protein: 0g</span>
+          <span data-day-progress>0 / 3 selected</span>
+        </div>
 
         ${editable && !autoAssigned
           ? `<button class="btn save-day" data-date="${date}" style="margin-top:13px">Save ${formatDate(date)} selections</button>`
@@ -1368,6 +1375,15 @@ function renderMealDays() {
   }).join("");
 
   $("menuWeekContent").innerHTML = `
+    <div class="week-nutrition" id="weekNutritionSummary">
+      <div><h3>Your package nutrition</h3><p>Live totals from the meals selected in this menu week.</p></div>
+      <div class="week-nutrition-stats">
+        <span><strong data-week-calories>0</strong>kcal total</span>
+        <span><strong data-week-average>0</strong>kcal / day</span>
+        <span><strong data-week-protein>0g</strong>protein total</span>
+      </div>
+    </div>
+    <p class="nutrition-note">Nutrition figures are estimates and may vary with actual ingredients and portion weights. Totals update as you select meals and snacks.</p>
     <p class="muted">
       ${editable
         ? "Your selection window is open. Save each day after choosing your meals."
@@ -1385,6 +1401,34 @@ function renderMealDays() {
       saveDaySelections(button.dataset.date,button)
     );
   });
+  document.querySelectorAll(".meal-choice").forEach(input => input.addEventListener("change",updateNutritionSummary));
+  updateNutritionSummary();
+}
+
+function updateNutritionSummary() {
+  if (!$("weekNutritionSummary")) return;
+  let weekCalories = 0;
+  let weekProtein = 0;
+  currentMenuDates.forEach(date => {
+    const dayCard = document.querySelector(`[data-day="${date}"]`);
+    if (!dayCard) return;
+    const chosen = [...dayCard.querySelectorAll(".meal-choice:checked")]
+      .map(input => menuItems.find(item => item.id === input.dataset.id)).filter(Boolean);
+    const calories = chosen.reduce((sum,item) => sum + Number(item.calories || 0),0);
+    const protein = chosen.reduce((sum,item) => sum + Number(item.protein || 0),0);
+    weekCalories += calories;
+    weekProtein += protein;
+    const caloriesEl = dayCard.querySelector("[data-day-calories]");
+    const proteinEl = dayCard.querySelector("[data-day-protein]");
+    const progressEl = dayCard.querySelector("[data-day-progress]");
+    if (caloriesEl) caloriesEl.textContent = calories.toLocaleString("en-US") + " kcal";
+    if (proteinEl) proteinEl.textContent = "Protein: " + (Math.round(protein*10)/10) + "g";
+    if (progressEl) progressEl.textContent = chosen.length + " / 3 selected";
+  });
+  const dayCount = currentMenuDates.length || 1;
+  $("weekNutritionSummary").querySelector("[data-week-calories]").textContent = weekCalories.toLocaleString("en-US");
+  $("weekNutritionSummary").querySelector("[data-week-average]").textContent = Math.round(weekCalories/dayCount).toLocaleString("en-US");
+  $("weekNutritionSummary").querySelector("[data-week-protein]").textContent = (Math.round(weekProtein*10)/10) + "g";
 }
 
 function renderMealGroup(date,category,selectedIds,editable) {
