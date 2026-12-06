@@ -1405,7 +1405,8 @@ function renderMealGroup(date,category,selectedIds,editable) {
 
   const options = items.map(item => {
     const checked = selectedIds.includes(item.id);
-    const imageUrl = /^https?:\\/\\//i.test(String(item.image_url || "")) ? item.image_url : "";
+    const rawImageUrl = String(item.image_url || "");
+    const imageUrl = (rawImageUrl.startsWith("https://") || rawImageUrl.startsWith("http://")) ? rawImageUrl : "";
     const photo = imageUrl
       ? `<img class="meal-photo" src="${escapeHTML(imageUrl)}" alt="${escapeHTML(item.meal_name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="meal-photo-placeholder" style="display:none"><span>🍽️</span>Photo unavailable</div>`
       : `<div class="meal-photo-placeholder"><span>🍽️</span>Photo coming soon</div>`;

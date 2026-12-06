@@ -943,7 +943,7 @@ document.addEventListener("click",async e=>{
     const entered=prompt("Paste a public HTTPS image URL for "+item.meal_name+". Leave blank to remove the photo:",item.image_url||"");
     if(entered===null) return;
     const imageUrl=entered.trim();
-    if(imageUrl && !/^https?:\\/\\//i.test(imageUrl)) return toast("Please use a valid HTTPS or HTTP image URL.");
+    if(imageUrl && !(imageUrl.startsWith("https://") || imageUrl.startsWith("http://"))) return toast("Please use a valid HTTPS or HTTP image URL.");
     const {error}=await db.from("menu_items").update({image_url:imageUrl||null}).eq("id",item.id);
     if(error) return fail(error);
     toast(imageUrl?"Meal photo saved.":"Meal photo removed.");
