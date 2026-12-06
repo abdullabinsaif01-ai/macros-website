@@ -618,6 +618,10 @@ document.getElementById("switchToLogin").addEventListener("click",e => {
   showLogin();
 });
 
+if (location.hash === "#signup") {
+  showSignup();
+}
+
 /* =========================================
    LOGIN
 ========================================= */
