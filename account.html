@@ -353,6 +353,7 @@ footer {
     <!-- CUSTOMER PROFILE -->
     <section class="card">
       <h2>My details</h2>
+      <div class="info-row"><span>Customer reference</span><strong id="customerReference">Assigning...</strong></div>
       <div class="info-row"><span>Full name</span><strong id="profileName">—</strong></div>
       <div class="info-row"><span>Email</span><strong id="profileEmail">—</strong></div>
       <div class="info-row"><span>Phone</span><strong id="profilePhone">—</strong></div>
@@ -363,6 +364,25 @@ footer {
       <div class="info-row"><span>Apartment</span><strong id="profileApartment">—</strong></div>
       <div class="info-row"><span>Landmark</span><strong id="profileLandmark">—</strong></div>
       <p class="muted">To change your saved details, please contact MACROS support.</p>
+    </section>
+
+    <!-- TASTE PROFILE -->
+    <section class="card full">
+      <h2>Your food preferences</h2>
+      <p class="muted">Tell us what you enjoy. MACROS will highlight menu choices that better match your taste. Recommendations are suggestions; you remain in control of every selection.</p>
+      <form id="tasteProfileForm">
+        <div class="grid">
+          <div class="field"><label for="tasteProteins">Favourite proteins (comma separated)</label><input id="tasteProteins" placeholder="Chicken, beef, fish, tofu"></div>
+          <div class="field"><label for="tasteCuisines">Favourite cuisines</label><input id="tasteCuisines" placeholder="Arabic, Italian, Mexican, Asian"></div>
+          <div class="field"><label for="tasteFlavors">Flavours you enjoy</label><input id="tasteFlavors" placeholder="Garlic, spicy, lemon, smoky"></div>
+          <div class="field"><label for="tasteDislikes">Ingredients you dislike or want to avoid</label><input id="tasteDislikes" placeholder="Mushrooms, olives, coriander"></div>
+          <div class="field"><label for="tasteTextures">Preferred textures</label><input id="tasteTextures" placeholder="Crispy, grilled, creamy"></div>
+          <div class="field"><label for="tasteSpice">Spice preference</label><select id="tasteSpice"><option value="no_preference">No preference</option><option value="mild">Mild</option><option value="medium">Medium</option><option value="hot">Hot</option></select></div>
+        </div>
+        <div class="field"><label for="tasteNotes">Anything else we should know? (optional)</label><input id="tasteNotes" placeholder="Your favourite dishes or other food preferences"></div>
+        <button class="btn" type="submit" id="saveTasteButton">Save my preferences</button>
+        <span id="tasteSavedMessage" class="muted"></span>
+      </form>
     </section>
 
     <!-- SUBSCRIPTION -->
@@ -448,6 +468,7 @@ const db = window.supabase.createClient(
 
 let currentUser = null;
 let profile = null;
+let currentTastePreferences = null;
 let subscriptions = [];
 let activeSubscription = null;
 let payments = [];
@@ -556,7 +577,8 @@ async function loadDashboard() {
   const results = await Promise.all([
     loadProfile(),
     loadSubscriptions(),
-    loadNotifications()
+    loadNotifications(),
+    loadTastePreferences()
   ]);
 
   if (!activeSubscription && subscriptions.length) {
@@ -616,6 +638,7 @@ async function loadProfile() {
   $("customerName").textContent = name.split(" ")[0];
   $("headerName").textContent = name;
 
+  $("customerReference").textContent = profile.customer_ref || "Pending";
   $("profileName").textContent = name;
   $("profileEmail").textContent = profile.email || currentUser.email || "—";
   $("profilePhone").textContent = profile.phone || "—";
@@ -625,6 +648,82 @@ async function loadProfile() {
   $("profileBuilding").textContent = profile.building || "—";
   $("profileApartment").textContent = profile.apartment || "—";
   $("profileLandmark").textContent = profile.landmark || "—";
+}
+
+/* =========================================
+   CUSTOMER TASTE PROFILE
+========================================= */
+function splitTasteInput(id) {
+  return $(id).value.split(",").map(v=>v.trim()).filter(Boolean);
+}
+
+async function loadTastePreferences() {
+  const {data,error}=await db.from("customer_taste_preferences")
+    .select("*").eq("customer_id",currentUser.id).maybeSingle();
+  if(error) { console.error("Taste preferences:",error); return; }
+  currentTastePreferences=data||null;
+  const p=currentTastePreferences||{};
+  $("tasteProteins").value=(p.favorite_proteins||[]).join(", ");
+  $("tasteCuisines").value=(p.favorite_cuisines||[]).join(", ");
+  $("tasteFlavors").value=(p.preferred_flavors||[]).join(", ");
+  $("tasteDislikes").value=(p.disliked_ingredients||[]).join(", ");
+  $("tasteTextures").value=(p.texture_preferences||[]).join(", ");
+  $("tasteSpice").value=p.preferred_spice_level||"no_preference";
+  $("tasteNotes").value=p.additional_notes||"";
+}
+
+$("tasteProfileForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("saveTasteButton");
+  button.disabled=true;
+  button.textContent="Saving...";
+  const payload={
+    customer_id:currentUser.id,
+    favorite_proteins:splitTasteInput("tasteProteins"),
+    favorite_cuisines:splitTasteInput("tasteCuisines"),
+    preferred_flavors:splitTasteInput("tasteFlavors"),
+    disliked_ingredients:splitTasteInput("tasteDislikes"),
+    texture_preferences:splitTasteInput("tasteTextures"),
+    preferred_spice_level:$("tasteSpice").value,
+    additional_notes:$("tasteNotes").value.trim()||null,
+    updated_at:new Date().toISOString()
+  };
+  const {data,error}=await db.from("customer_taste_preferences")
+    .upsert(payload,{onConflict:"customer_id"}).select().single();
+  if(error) {
+    showMessage("Could not save food preferences: "+error.message);
+  } else {
+    currentTastePreferences=data;
+    $("tasteSavedMessage").textContent="Preferences saved. Your recommendations have been updated.";
+    $("tasteSavedMessage").className="success-text";
+    if(currentMenuWeek) await loadMenuWeek(currentMenuWeek.id);
+  }
+  button.disabled=false;
+  button.textContent="Save my preferences";
+});
+
+function recommendationScore(item) {
+  const p=currentTastePreferences;
+  if(!p) return 0;
+  const text=[item.meal_name,item.description,item.ingredients].join(" ").toLowerCase();
+  let score=0;
+  const matches=(values,weight)=>{
+    (values||[]).forEach(value=>{
+      const term=String(value).trim().toLowerCase();
+      if(term.length>1 && text.includes(term)) score+=weight;
+    });
+  };
+  matches(p.favorite_proteins,4);
+  matches(p.favorite_cuisines,3);
+  matches(p.preferred_flavors,2);
+  matches(p.texture_preferences,2);
+  return score;
+}
+
+function hasDislikedIngredient(item) {
+  const text=[item.meal_name,item.description,item.ingredients].join(" ").toLowerCase();
+  return (currentTastePreferences?.disliked_ingredients||[])
+    .some(value=>String(value).trim().length>1 && text.includes(String(value).trim().toLowerCase()));
 }
 
 /* =========================================
@@ -1220,7 +1319,7 @@ function renderMealDays() {
 }
 
 function renderMealGroup(date,category,selectedIds,editable) {
-  const items = getItemsForDate(date,category);
+  const items = getItemsForDate(date,category).sort((a,b)=>recommendationScore(b)-recommendationScore(a));
 
   if (!items.length) {
     return `
@@ -1249,6 +1348,8 @@ function renderMealGroup(date,category,selectedIds,editable) {
           ${checked ? "checked" : ""}
           ${editable ? "" : "disabled"}>
         <strong>${escapeHTML(item.meal_name)}</strong>
+        ${recommendationScore(item)>0 ? '<small class="success-text">Recommended for your taste</small>' : ""}
+        ${hasDislikedIngredient(item) ? '<small class="error-text">Contains an ingredient you marked to avoid</small>' : ""}
         ${item.description
           ? `<small>${escapeHTML(item.description)}</small>`
           : ""}
