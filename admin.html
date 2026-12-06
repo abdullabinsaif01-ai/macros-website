@@ -170,6 +170,18 @@ tr:hover td{background:#fcfcff}
 .menu-photo-thumb{width:76px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#f1f2f8}
 .photo-missing{display:inline-flex;width:76px;height:58px;border-radius:8px;background:#f1f2f8;color:#858ba0;align-items:center;justify-content:center;font-size:10px}
 
+
+.prep-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:16px 0}
+.prep-toolbar .field{margin:0;min-width:210px}
+.prep-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.prep-summary .stat{padding:16px}
+.prep-summary .stat-value{font-size:24px;margin-top:7px}
+.prep-qty{width:105px;min-height:38px;padding:7px 9px;border:1px solid var(--border);border-radius:8px}
+.prep-save{display:flex;justify-content:flex-end;margin-top:14px}
+.popularity-bar{height:8px;background:#eef0ff;border-radius:99px;overflow:hidden;min-width:90px}
+.popularity-bar span{display:block;height:100%;background:var(--blue);border-radius:99px}
+@media(max-width:600px){.prep-summary{grid-template-columns:1fr}.prep-toolbar{align-items:stretch}.prep-toolbar .field{width:100%}.prep-qty{width:85px}}
+
 </style>
 </head>
 
@@ -211,6 +223,8 @@ tr:hover td{background:#fcfcff}
   <button class="nav-btn" data-page="customers"><span>♙</span> Customers</button>
   <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
   <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
+  <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
+  <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
   <button class="nav-btn" data-page="deliveries"><span>➜</span> Deliveries</button>
   <button class="nav-btn" data-page="stations"><span>⌖</span> Pickup stations</button>
   <button class="nav-btn" data-page="requests"><span>↻</span> Requests</button>
@@ -236,6 +250,44 @@ tr:hover td{background:#fcfcff}
   <div class="panel">
     <div class="panel-head"><h2>Upcoming delivery records</h2><button class="btn secondary" data-goto="deliveries">View all</button></div>
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service date</th><th>Type</th><th>Window</th><th>Status</th></tr></thead><tbody id="overviewDeliveries"></tbody></table></div>
+  </div>
+</section>
+
+
+<section class="page" id="page-preparation">
+  <h1>Kitchen preparation</h1>
+  <p class="sub">Daily production quantities are calculated from saved customer meal selections.</p>
+  <div class="prep-toolbar">
+    <div class="field"><label for="prepDate">SERVICE DATE</label><input type="date" id="prepDate"></div>
+    <button class="btn secondary" id="refreshPrepBtn">Refresh quantities</button>
+  </div>
+  <div class="prep-summary">
+    <div class="stat"><div class="stat-label">MEALS & SNACKS REQUIRED</div><div class="stat-value" id="prepRequiredTotal">0</div></div>
+    <div class="stat"><div class="stat-label">DIFFERENT MENU ITEMS</div><div class="stat-value" id="prepItemTotal">0</div></div>
+    <div class="stat"><div class="stat-label">UNITS PREPARED</div><div class="stat-value" id="prepDoneTotal">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Daily kitchen production list</h2><span class="small" id="prepDateLabel"></span></div>
+    <div class="notice">Required quantities count every saved customer selection for the selected service date. Enter the number actually prepared, then save the report to keep a preparation history.</div>
+    <div class="table-wrap"><table><thead><tr><th>Meal / snack</th><th>Category</th><th>Required</th><th>Prepared</th></tr></thead><tbody id="prepTable"></tbody></table></div>
+    <div class="prep-save"><button class="btn" id="savePrepBtn">Save preparation report</button></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Preparation history</h2><span class="small">Previously saved kitchen reports</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Service date</th><th>Meal / snack</th><th>Required</th><th>Prepared</th><th>Recorded</th></tr></thead><tbody id="prepHistoryTable"></tbody></table></div>
+  </div>
+</section>
+<section class="page" id="page-reports">
+  <h1>Meal popularity</h1>
+  <p class="sub">See which menu items customers choose most often. Rankings are based on saved meal selections.</p>
+  <div class="prep-summary">
+    <div class="stat"><div class="stat-label">TOTAL SELECTIONS</div><div class="stat-value" id="popTotalSelections">0</div></div>
+    <div class="stat"><div class="stat-label">DIFFERENT ITEMS CHOSEN</div><div class="stat-value" id="popDistinctItems">0</div></div>
+    <div class="stat"><div class="stat-label">TOP ITEM SELECTIONS</div><div class="stat-value" id="popTopCount">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Most selected menu items</h2><span class="small">All recorded customer selections</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Menu item</th><th>Category</th><th>Selections</th><th>Share</th><th>Popularity</th></tr></thead><tbody id="popularityTable"></tbody></table></div>
   </div>
 </section>
 
@@ -369,6 +421,7 @@ let stations = [];
 let notifications = [];
 let mealSelections = [];
 let tasteProfiles = [];
+let prepLogs = [];
 
 const $ = id => document.getElementById(id);
 
@@ -496,7 +549,7 @@ async function loadAll() {
     ["profiles","profiles"],["payments","payments"],["subscriptions","subscriptions"],
     ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
     ["pickup stations","pickup_stations"],["notifications","notifications"],
-    ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"]
+    ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"]
   ];
   try {
     const results = await Promise.all(tables.map(async ([name,table]) => {
@@ -519,6 +572,7 @@ async function loadAll() {
     notifications=dataFor("notifications");
     mealSelections=dataFor("meal selections");
     tasteProfiles=dataFor("taste profiles");
+    prepLogs=dataFor("preparation logs");
     renderAll();
     const counts=results.map(r=>r.name+": "+r.data.length).join(" | ");
     if(errors.length) {
@@ -550,6 +604,8 @@ function renderAll() {
   renderStations();
   renderRequests();
   renderNotifications();
+  renderPreparation();
+  renderPopularity();
   populateCustomerSelect();
 }
 
@@ -575,6 +631,92 @@ function renderOverview() {
     <td>${esc(d.fulfillment_type)}</td><td>${esc(d.delivery_window||"—")}</td><td>${badge(d.status)}</td></tr>
   `).join(""):emptyRow(5,"No upcoming delivery records.");
 }
+
+
+/* =========================================
+   KITCHEN PREPARATION AND POPULARITY
+========================================= */
+function localISODate(){
+  const d=new Date();
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+function getPrepRows(serviceDate){
+  const counts=new Map();
+  mealSelections.filter(s=>s.service_date===serviceDate).forEach(s=>{
+    const item=menuItems.find(i=>i.id===s.menu_item_id);
+    if(!item) return;
+    const current=counts.get(item.id)||{item:item,required:0};
+    current.required++;
+    counts.set(item.id,current);
+  });
+  return [...counts.values()].sort((a,b)=>
+    String(a.item.category).localeCompare(String(b.item.category))||a.item.meal_name.localeCompare(b.item.meal_name)
+  );
+}
+function renderPreparation(){
+  if(!$("prepDate")) return;
+  if(!$("prepDate").value) $("prepDate").value=localISODate();
+  const selectedDate=$("prepDate").value;
+  const rows=getPrepRows(selectedDate);
+  const saved=new Map(prepLogs.filter(x=>x.service_date===selectedDate).map(x=>[x.menu_item_id,x]));
+  const required=rows.reduce((sum,r)=>sum+r.required,0);
+  const done=rows.reduce((sum,r)=>sum+Number(saved.get(r.item.id)?.prepared_quantity||0),0);
+  $("prepRequiredTotal").textContent=required;
+  $("prepItemTotal").textContent=rows.length;
+  $("prepDoneTotal").textContent=done;
+  $("prepDateLabel").textContent=date(selectedDate);
+  $("prepTable").innerHTML=rows.length?rows.map(r=>{
+    const log=saved.get(r.item.id);
+    return "<tr><td><b>"+esc(r.item.meal_name)+"</b></td><td>"+esc(r.item.category)+"</td><td><b>"+r.required+"</b></td><td><input class=\"prep-qty\" type=\"number\" min=\"0\" step=\"1\" value=\""+Number(log?.prepared_quantity||0)+"\" data-prepared-item=\""+r.item.id+"\" aria-label=\"Prepared quantity for "+esc(r.item.meal_name)+"\"></td></tr>";
+  }).join(""):emptyRow(4,"No customer meal selections are recorded for this service date.");
+  const history=[...prepLogs].sort((a,b)=>b.service_date.localeCompare(a.service_date)||String(b.updated_at||b.created_at).localeCompare(String(a.updated_at||a.created_at)));
+  $("prepHistoryTable").innerHTML=history.length?history.map(x=>"<tr><td>"+date(x.service_date)+"</td><td>"+esc(x.meal_name)+"</td><td>"+Number(x.required_quantity||0)+"</td><td>"+Number(x.prepared_quantity||0)+"</td><td>"+date(x.updated_at||x.created_at)+"</td></tr>").join(""):emptyRow(5,"No preparation reports have been saved yet.");
+}
+async function savePreparation(){
+  const serviceDate=$("prepDate").value;
+  if(!serviceDate) return toast("Choose a service date first.");
+  const rows=getPrepRows(serviceDate);
+  if(!rows.length) return toast("There are no customer selections to save for this date.");
+  try{
+    const records=rows.map(r=>{
+      const input=document.querySelector('[data-prepared-item="'+r.item.id+'"]');
+      const prepared=Number(input?.value);
+      if(!Number.isInteger(prepared)||prepared<0) throw new Error("Prepared quantities must be whole numbers of zero or more.");
+      return {service_date:serviceDate,menu_item_id:r.item.id,meal_name:r.item.meal_name,
+        required_quantity:r.required,prepared_quantity:prepared,recorded_by:currentUser?.id||null,updated_at:new Date().toISOString()};
+    });
+    const {error}=await db.from("meal_prep_logs").upsert(records,{onConflict:"service_date,menu_item_id"});
+    if(error) throw error;
+    const {data,error:readError}=await db.from("meal_prep_logs").select("*");
+    if(readError) throw readError;
+    prepLogs=data||[];
+    renderPreparation();
+    toast("Preparation report saved.");
+  }catch(error){fail(error);}
+}
+function renderPopularity(){
+  const counts=new Map();
+  mealSelections.forEach(s=>{
+    const item=menuItems.find(i=>i.id===s.menu_item_id);
+    if(!item) return;
+    const row=counts.get(item.id)||{item:item,count:0};
+    row.count++;
+    counts.set(item.id,row);
+  });
+  const ranked=[...counts.values()].sort((a,b)=>b.count-a.count||a.item.meal_name.localeCompare(b.item.meal_name));
+  const total=mealSelections.length;
+  $("popTotalSelections").textContent=total;
+  $("popDistinctItems").textContent=ranked.length;
+  $("popTopCount").textContent=ranked[0]?.count||0;
+  const max=ranked[0]?.count||1;
+  $("popularityTable").innerHTML=ranked.length?ranked.slice(0,20).map((r,i)=>{
+    const share=total?(r.count/total*100):0;
+    return "<tr><td><b>#"+(i+1)+"</b></td><td><b>"+esc(r.item.meal_name)+"</b></td><td>"+esc(r.item.category)+"</td><td>"+r.count+"</td><td>"+share.toFixed(1)+"%</td><td><div class=\"popularity-bar\"><span style=\"width:"+(r.count/max*100).toFixed(1)+"%\"></span></div></td></tr>";
+  }).join(""):emptyRow(6,"Popularity statistics will appear after customers select meals.");
+}
+$("prepDate").addEventListener("change",renderPreparation);
+$("refreshPrepBtn").addEventListener("click",renderPreparation);
+$("savePrepBtn").addEventListener("click",savePreparation);
 
 /* =========================================
    PAYMENTS AND RECEIPTS
