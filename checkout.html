@@ -319,6 +319,15 @@ button{min-height:49px;border-radius:11px}
         5 service days; monthly subscriptions cover 20 service days.
         No automatic recurring charges.
       </p>
+      <div style="margin-top:18px;padding:15px;border:1px solid #e7e9f1;border-radius:12px">
+        <h3 style="margin:0 0 10px;font-size:15px">Have a promo code?</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="promoCodeInput" type="text" maxlength="40" placeholder="Enter promo code" autocomplete="off" style="flex:1;min-width:160px;text-transform:uppercase">
+          <button id="applyPromoBtn" type="button" class="btn secondary">Apply</button>
+        </div>
+        <p id="promoMessage" role="status" aria-live="polite" style="font-size:12px;margin:8px 0 0"></p>
+        <div id="discountRow" class="summary-row" hidden><span>Promo discount</span><strong id="discountValue">− BHD 0.000</strong></div>
+      </div>
     </section>
 
     <section class="card">
@@ -491,6 +500,16 @@ if (allowedFulfillment.includes(urlFulfillment)) {
 // UPDATE PRICE AND SUMMARY
 // =====================================
 
+let appliedPromoCode = null;
+let appliedPromoDiscount = 0;
+function clearAppliedPromo() {
+  appliedPromoCode = null;
+  appliedPromoDiscount = 0;
+  const row = document.getElementById("discountRow");
+  if (row) row.hidden = true;
+  const status = document.getElementById("promoMessage");
+  if (status) status.textContent = "";
+}
 function updateSummary() {
   const packageName = "Normal";
 
@@ -509,7 +528,13 @@ function updateSummary() {
   document.getElementById("summaryFulfillment").textContent = fulfillmentName;
 
   document.getElementById("totalPrice").textContent =
-    formatPrice(getPrice());
+    formatPrice(Math.max(0,getPrice()-appliedPromoDiscount));
+  const discountRow = document.getElementById("discountRow");
+  if (discountRow && appliedPromoDiscount > 0) {
+    discountRow.hidden = false;
+    document.getElementById("discountValue").textContent =
+      "− " + formatPrice(appliedPromoDiscount);
+  }
 
   stationField.hidden = fulfillmentSelect.value !== "pickup";
   document.getElementById("pickupExplanation").hidden = fulfillmentSelect.value !== "pickup";
@@ -524,9 +549,37 @@ function updateStationRequirement() {
   }
 }
 
-packageSelect.addEventListener("change",updateSummary);
-periodSelect.addEventListener("change",updateSummary);
-fulfillmentSelect.addEventListener("change",updateSummary);
+packageSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
+periodSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
+fulfillmentSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
+
+document.getElementById("applyPromoBtn").addEventListener("click",async()=>{
+  const code=document.getElementById("promoCodeInput").value.trim().toUpperCase();
+  const status=document.getElementById("promoMessage");
+  const button=document.getElementById("applyPromoBtn");
+  if(!code){status.textContent="Enter a promo code.";status.style.color="#cf4b55";return;}
+  button.disabled=true;button.textContent="Checking…";
+  try {
+    const {data,error}=await db.rpc("validate_promo_code",{
+      p_code:code,p_subscription_period:periodSelect.value,
+      p_fulfillment_type:fulfillmentSelect.value,p_package_type:packageSelect.value
+    });
+    if(error) throw error;
+    if(!data || !data.valid) throw new Error(data?.message || "This promo code cannot be applied.");
+    appliedPromoCode=data.code;
+    appliedPromoDiscount=Number(data.discount || 0);
+    status.textContent="Promo code applied successfully.";
+    status.style.color="#218653";
+    updateSummary();
+  } catch(error) {
+    clearAppliedPromo();
+    status.textContent=error.message || "Unable to validate this code.";
+    status.style.color="#cf4b55";
+    updateSummary();
+  } finally {
+    button.disabled=false;button.textContent="Apply";
+  }
+});
 
 // =====================================
 // PAYMENT METHOD
@@ -721,7 +774,7 @@ submitButton.addEventListener("click",async () => {
 
     // Submit subscription and payment through secure SQL function
     const {data:subscriptionId,error:submitError} =
-      await db.rpc("submit_initial_subscription",{
+      await db.rpc("submit_initial_subscription_with_promo",{
         p_package_type:packageSelect.value,
         p_subscription_period:periodSelect.value,
         p_fulfillment_type:fulfillmentSelect.value,
@@ -730,7 +783,8 @@ submitButton.addEventListener("click",async () => {
         p_transaction_reference:
           document.getElementById("transactionReference").value.trim(),
         p_receipt_path:uploadedPath,
-        p_receipt_file_name:file.name
+        p_receipt_file_name:file.name,
+        p_promo_code:appliedPromoCode
       });
 
     if (submitError) {
