@@ -92,6 +92,80 @@ tr:last-child td{border-bottom:0}
  .stat-value{font-size:22px}
  .form-grid{grid-template-columns:1fr}
 }
+
+/* MACROS CUSTOMER-FIRST DESIGN SYSTEM */
+:root{
+  --blue:#6578f5;--blue-dark:#4f63e8;--blue-light:#f0f2ff;
+  --dark:#202438;--muted:#73798d;--border:#e7e9f1;
+  --bg:#f6f7fb;--green:#218653;--red:#cf4b55;
+  --surface:#fff;--shadow:0 10px 30px rgba(32,36,56,.055);
+  --radius:16px;
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--dark);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{transition:color .18s ease,background .18s ease,border-color .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(101,120,245,.25);outline-offset:2px}
+input,select,textarea{min-height:46px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--dark);transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(101,120,245,.11);outline:0}
+button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:disabled{opacity:.55;cursor:not-allowed}
+.card,.panel,.stat,.plan-card,.step,.menu-preview,.modal{border-color:var(--border);box-shadow:var(--shadow)}
+.btn,.primary,.search-row button{background:var(--blue);border-radius:10px;box-shadow:0 4px 10px rgba(101,120,245,.13)}
+.btn:hover,.primary:hover,.search-row button:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.small,.muted,.sub,.help{color:var(--muted)}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+body{background:#f5f6fb}
+header{height:70px;padding:0 28px;box-shadow:0 2px 12px rgba(32,36,56,.035)}
+.logo{letter-spacing:5px}
+.layout{min-height:calc(100vh - 70px)}
+.sidebar{width:238px;background:#fff;padding:22px 14px;border-right:1px solid var(--border)}
+.nav-label{padding:12px 13px;color:#969bad}
+.nav-btn{border-radius:10px;padding:12px 13px;min-height:44px;margin-bottom:5px;color:#626980}
+.nav-btn span{display:inline-block;width:24px;color:var(--blue);font-size:15px}
+.nav-btn:hover,.nav-btn.active{background:#f0f2ff;color:var(--blue-dark)}
+main{padding:30px 28px;max-width:1600px}
+h1{letter-spacing:-.6px}
+.stats{gap:16px}
+.stat,.panel{border-radius:15px;padding:20px}
+.stat-value{color:var(--dark);letter-spacing:-.5px}
+.panel{margin-bottom:18px}
+.panel-head{margin-bottom:18px}
+.btn{min-height:39px;border-radius:9px}
+.btn.secondary{background:#f0f2ff;color:var(--blue-dark)}
+.table-wrap{border:1px solid #eef0f5;border-radius:11px}
+table{min-width:680px}
+th{background:#fafbfe;padding:14px 12px}
+td{padding:14px 12px;line-height:1.5}
+tr:hover td{background:#fcfcff}
+.badge{padding:6px 9px}
+.search{min-height:42px;border-radius:10px;padding:10px 13px}
+.field input,.field select,.field textarea{min-height:44px;padding:11px 12px;border-radius:9px}
+.notice{border:1px solid #e4e8ff;background:#f3f5ff;border-radius:10px}
+#loginScreen{box-shadow:0 18px 50px rgba(32,36,56,.08);border-radius:18px;padding:32px}
+.modal{border-radius:16px}
+#toast{border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.18)}
+@media(max-width:850px){
+ .layout{display:block}
+ .sidebar{width:100%;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--border);position:sticky;top:70px;z-index:8}
+ .nav-label{display:none}
+ .nav-btn{width:auto;white-space:nowrap;flex:0 0 auto;margin:0;padding:10px 12px;font-size:12px}
+ .nav-btn span{width:auto;margin-right:5px}
+ main{padding:22px 14px}
+}
+@media(max-width:500px){
+ header{padding:0 14px}
+ .header-right{font-size:11px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:13px}
+ .stat-value{font-size:22px}
+ .form-grid{grid-template-columns:1fr}
+ .sidebar{top:70px}
+}
+
 </style>
 </head>
 

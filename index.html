@@ -418,7 +418,55 @@
       .menu-preview { padding: 27px 18px; }
       footer { flex-direction: column; text-align: center; }
     }
-  </style>
+  
+/* MACROS CUSTOMER-FIRST DESIGN SYSTEM */
+:root{
+  --blue:#6578f5;--blue-dark:#4f63e8;--blue-light:#f0f2ff;
+  --dark:#202438;--muted:#73798d;--border:#e7e9f1;
+  --bg:#f6f7fb;--green:#218653;--red:#cf4b55;
+  --surface:#fff;--shadow:0 10px 30px rgba(32,36,56,.055);
+  --radius:16px;
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--dark);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{transition:color .18s ease,background .18s ease,border-color .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(101,120,245,.25);outline-offset:2px}
+input,select,textarea{min-height:46px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--dark);transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(101,120,245,.11);outline:0}
+button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:disabled{opacity:.55;cursor:not-allowed}
+.card,.panel,.stat,.plan-card,.step,.menu-preview,.modal{border-color:var(--border);box-shadow:var(--shadow)}
+.btn,.primary,.search-row button{background:var(--blue);border-radius:10px;box-shadow:0 4px 10px rgba(101,120,245,.13)}
+.btn:hover,.primary:hover,.search-row button:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.small,.muted,.sub,.help{color:var(--muted)}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+body{background:#fff}
+nav{height:72px;backdrop-filter:blur(14px);box-shadow:0 2px 14px rgba(32,36,56,.035)}
+.logo,.footer-logo{color:var(--blue);letter-spacing:5px}
+.hero{background:linear-gradient(135deg,#f6f7ff 0%,#f9faff 55%,#f1f3ff 100%);padding:76px 0}
+h1{letter-spacing:-2.5px}
+.hero-image{border-radius:24px;box-shadow:0 20px 55px rgba(32,36,56,.12)}
+.trust-strip{background:#fff}
+section{padding:76px 0}
+.plans-grid{grid-template-columns:minmax(0,760px);justify-content:center;max-width:100%;gap:18px}
+.plan-card{border-radius:20px;padding:clamp(22px,4vw,34px)}
+.plan-card.featured{border:1px solid var(--border)}
+.plan-tag{background:var(--blue-light);color:var(--blue-dark)}
+.included{background:#f6f7ff;border:1px solid #eceeff;border-radius:12px}
+.plan-actions .btn{min-height:46px;font-size:12px}
+.how{background:#f7f8fc}
+.step{border:1px solid var(--border);border-radius:16px}
+.step-number{font-size:25px}
+.menu-preview{background:#fff;border-radius:18px}
+.cta{background:linear-gradient(115deg,#6578f5,#5268e9)}
+footer{background:#fff;border-top:1px solid var(--border)}
+@media(max-width:600px){nav{height:66px}.hero{padding:55px 0}.hero-image{height:260px}section{padding:56px 0}.plan-actions{grid-template-columns:1fr}.plan-actions .btn{font-size:13px}.trust-strip{padding:18px 5%}}
+
+</style>
 </head>
 
 <body>

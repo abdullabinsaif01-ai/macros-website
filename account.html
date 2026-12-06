@@ -326,6 +326,54 @@ footer {
   .meal-options {grid-template-columns:1fr}
   .big-price {font-size:23px}
 }
+
+/* MACROS CUSTOMER-FIRST DESIGN SYSTEM */
+:root{
+  --blue:#6578f5;--blue-dark:#4f63e8;--blue-light:#f0f2ff;
+  --dark:#202438;--muted:#73798d;--border:#e7e9f1;
+  --bg:#f6f7fb;--green:#218653;--red:#cf4b55;
+  --surface:#fff;--shadow:0 10px 30px rgba(32,36,56,.055);
+  --radius:16px;
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--dark);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{transition:color .18s ease,background .18s ease,border-color .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(101,120,245,.25);outline-offset:2px}
+input,select,textarea{min-height:46px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--dark);transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(101,120,245,.11);outline:0}
+button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:disabled{opacity:.55;cursor:not-allowed}
+.card,.panel,.stat,.plan-card,.step,.menu-preview,.modal{border-color:var(--border);box-shadow:var(--shadow)}
+.btn,.primary,.search-row button{background:var(--blue);border-radius:10px;box-shadow:0 4px 10px rgba(101,120,245,.13)}
+.btn:hover,.primary:hover,.search-row button:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.small,.muted,.sub,.help{color:var(--muted)}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+body{background:#f5f6fb}
+header{height:70px;box-shadow:0 2px 12px rgba(32,36,56,.035);backdrop-filter:blur(12px)}
+.logo{letter-spacing:5px}
+main{padding:32px 18px 65px}
+.welcome{padding:8px 2px 18px}
+.welcome h1{letter-spacing:-.8px}
+.grid{gap:16px}
+.card{border-radius:16px;padding:22px;box-shadow:0 7px 22px rgba(32,36,56,.035)}
+.card h2{letter-spacing:-.2px}
+.info-row{padding:13px 0;line-height:1.5}
+.status{letter-spacing:.1px}
+.empty{background:#f7f8fc;border:1px dashed #e3e6f0;border-radius:12px}
+.delivery-item,.payment-item,.notification-item,.day-card{border-radius:13px}
+.meal-option{border-radius:12px;background:#fff;transition:border-color .16s,background .16s}
+.meal-option:hover{border-color:#c9d0ff}
+.meal-option:has(input:checked){border-color:var(--blue);background:#f4f5ff}
+.field input,.field select{min-height:46px;padding:12px 13px}
+#pageMessage:empty{display:none}
+footer{padding:28px}
+@media(max-width:760px){main{padding:23px 12px 48px}.grid{gap:13px}.card.full{grid-column:auto}}
+@media(max-width:420px){.card{padding:17px}.section-title{align-items:flex-start}.section-title .status{white-space:nowrap}}
+
 </style>
 </head>
 
