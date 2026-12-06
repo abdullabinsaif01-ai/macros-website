@@ -466,6 +466,28 @@ section{padding:76px 0}
 footer{background:#fff;border-top:1px solid var(--border)}
 @media(max-width:600px){nav{height:66px}.hero{padding:55px 0}.hero-image{height:260px}section{padding:56px 0}.plan-actions{grid-template-columns:1fr}.plan-actions .btn{font-size:13px}.trust-strip{padding:18px 5%}}
 
+
+/* CLEAR, DAILY-PRICE SUBSCRIPTION CARDS */
+.pricing-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0 18px}
+.duration-card{border:1px solid var(--border);border-radius:16px;padding:20px;background:#fff;min-width:0}
+.monthly-card{border:1.5px solid var(--blue);background:linear-gradient(180deg,#f8f9ff 0%,#fff 46%)}
+.duration-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.duration-heading h4{font-size:19px;line-height:1.25;color:var(--dark)}
+.duration-heading p{font-size:12px;color:var(--muted);margin-top:3px}
+.duration-label{font-size:9px;font-weight:800;letter-spacing:.8px;padding:6px 9px;border-radius:20px;background:#f0f2f7;color:#697087;white-space:nowrap}
+.duration-label.best-value{background:#e9edff;color:var(--blue-dark)}
+.price-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--border)}
+.price-choice-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.choice-name{font-size:12px;font-weight:700;color:var(--muted)}
+.price-amount{font-size:25px;line-height:1.2;letter-spacing:-.7px;color:var(--dark)}
+.price-amount small{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:700}
+.price-daily{font-size:11px;color:var(--muted)}
+.price-daily b{color:var(--green);font-weight:800}
+.price-action{flex:0 0 auto;min-width:124px;min-height:42px;padding:10px 12px!important;font-size:11px!important;border-radius:10px!important;text-align:center}
+.monthly-saving{margin-top:10px;padding:9px 10px;border-radius:9px;background:#eef8f2;color:#26724b;font-size:10px;line-height:1.5}
+.plan-note{line-height:1.6}
+@media(max-width:700px){.pricing-options{grid-template-columns:1fr}.duration-card{padding:18px}.price-action{min-width:118px}}
+@media(max-width:380px){.price-choice{align-items:flex-start;flex-direction:column}.price-action{width:100%}}
 </style>
 </head>
 
@@ -542,35 +564,61 @@ footer{background:#fff;border-top:1px solid var(--border)}
             <span>2 meals + 1 snack per day · 5 days per week</span>
           </div>
 
-          <div class="price-heading">SUBSCRIPTION PRICES</div>
+          <div class="price-heading">CHOOSE YOUR SUBSCRIPTION</div>
 
-          <table class="price-table">
-            <thead>
-              <tr>
-                <th>Duration</th>
-                <th>Delivery</th>
-                <th>Pickup</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Weekly · 5 days</td>
-                <td><strong>30 BD</strong></td>
-                <td><strong>20 BD</strong></td>
-              </tr>
-              <tr>
-                <td>Monthly · 20 days</td>
-                <td><strong>75 BD</strong></td>
-                <td><strong>65 BD</strong></td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="pricing-options">
+            <section class="duration-card">
+              <div class="duration-heading">
+                <div>
+                  <h4>Weekly</h4>
+                  <p>5 days of meals</p>
+                </div>
+                <span class="duration-label">FLEXIBLE</span>
+              </div>
+              <div class="price-choice">
+                <div class="price-choice-copy">
+                  <span class="choice-name">Delivery</span>
+                  <strong class="price-amount">30 <small>BHD</small></strong>
+                  <span class="price-daily">Just <b>6.000 BHD / day</b></span>
+                </div>
+                <a class="btn price-action" href="login.html?plan=normal&period=weekly&fulfillment=delivery">Choose delivery</a>
+              </div>
+              <div class="price-choice">
+                <div class="price-choice-copy">
+                  <span class="choice-name">Pickup</span>
+                  <strong class="price-amount">20 <small>BHD</small></strong>
+                  <span class="price-daily">Just <b>4.000 BHD / day</b></span>
+                </div>
+                <a class="btn btn-outline price-action" href="login.html?plan=normal&period=weekly&fulfillment=pickup">Choose pickup</a>
+              </div>
+            </section>
 
-          <div class="plan-actions">
-            <a class="btn" href="login.html?plan=normal&period=weekly&fulfillment=delivery">Weekly Delivery</a>
-            <a class="btn btn-outline" href="login.html?plan=normal&period=weekly&fulfillment=pickup">Weekly Pickup</a>
-            <a class="btn" href="login.html?plan=normal&period=monthly&fulfillment=delivery">Monthly Delivery</a>
-            <a class="btn btn-outline" href="login.html?plan=normal&period=monthly&fulfillment=pickup">Monthly Pickup</a>
+            <section class="duration-card monthly-card">
+              <div class="duration-heading">
+                <div>
+                  <h4>Monthly</h4>
+                  <p>20 days of meals</p>
+                </div>
+                <span class="duration-label best-value">BEST VALUE</span>
+              </div>
+              <div class="price-choice">
+                <div class="price-choice-copy">
+                  <span class="choice-name">Delivery</span>
+                  <strong class="price-amount">75 <small>BHD</small></strong>
+                  <span class="price-daily">Just <b>3.750 BHD / day</b></span>
+                </div>
+                <a class="btn price-action" href="login.html?plan=normal&period=monthly&fulfillment=delivery">Choose delivery</a>
+              </div>
+              <div class="price-choice">
+                <div class="price-choice-copy">
+                  <span class="choice-name">Pickup</span>
+                  <strong class="price-amount">65 <small>BHD</small></strong>
+                  <span class="price-daily">Just <b>3.250 BHD / day</b></span>
+                </div>
+                <a class="btn btn-outline price-action" href="login.html?plan=normal&period=monthly&fulfillment=pickup">Choose pickup</a>
+              </div>
+              <p class="monthly-saving">Save up to <strong>45 BHD</strong> compared with four weekly delivery subscriptions.</p>
+            </section>
           </div>
 
           <p class="plan-note">
