@@ -329,7 +329,11 @@ h1{letter-spacing:-.7px}
       </div>
 
       <div class="form-grid">
-
+        <div class="field">
+          <label for="dateOfBirth">Date of birth *</label>
+          <input id="dateOfBirth" type="date" required autocomplete="bday">
+          <p class="small">Used to personalise your customer profile.</p>
+        </div>
         <div class="field">
           <label for="signupPhone">Mobile number *</label>
           <input
@@ -428,6 +432,14 @@ h1{letter-spacing:-.7px}
           id="landmark"
           type="text"
           placeholder="Nearby landmark">
+      </div>
+
+      <hr>
+      <h3 style="font-size:15px;margin:0 0 7px">Food allergies</h3>
+      <p class="small">Tell us about any food allergies so our team can take them into account. Enter “None” if you have no known food allergies.</p>
+      <div class="field">
+        <label for="signupAllergies">Allergies *</label>
+        <textarea id="signupAllergies" placeholder="e.g. peanuts, dairy, shellfish — or None" required></textarea>
       </div>
 
       <div class="field">
@@ -911,6 +923,18 @@ signupForm.addEventListener("submit",async e => {
     const fullName =
       document.getElementById("fullName").value.trim();
 
+    const dateOfBirth =
+      document.getElementById("dateOfBirth").value;
+    const allergies =
+      document.getElementById("signupAllergies").value.trim();
+
+    if (!dateOfBirth || new Date(dateOfBirth + "T00:00:00") > new Date()) {
+      throw new Error("Please enter a valid date of birth.");
+    }
+    if (!allergies) {
+      throw new Error("Please enter your food allergies or write None.");
+    }
+
     const phone =
       document.getElementById("signupPhone").value.trim();
 
@@ -974,6 +998,8 @@ signupForm.addEventListener("submit",async e => {
         data:{
           full_name:fullName,
           phone:phone,
+          date_of_birth:dateOfBirth,
+          allergies:allergies,
           delivery_area:area,
           block:block,
           road:road,

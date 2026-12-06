@@ -405,6 +405,8 @@ footer{padding:28px}
       <div class="info-row"><span>Full name</span><strong id="profileName">—</strong></div>
       <div class="info-row"><span>Email</span><strong id="profileEmail">—</strong></div>
       <div class="info-row"><span>Phone</span><strong id="profilePhone">—</strong></div>
+      <div class="info-row"><span>Date of birth</span><strong id="profileDateOfBirth">—</strong></div>
+      <div class="info-row"><span>Food allergies</span><strong id="profileAllergies">—</strong></div>
       <div class="info-row"><span>Area</span><strong id="profileArea">—</strong></div>
       <div class="info-row"><span>Block</span><strong id="profileBlock">—</strong></div>
       <div class="info-row"><span>Road</span><strong id="profileRoad">—</strong></div>
@@ -690,6 +692,8 @@ async function loadProfile() {
   $("profileName").textContent = name;
   $("profileEmail").textContent = profile.email || currentUser.email || "—";
   $("profilePhone").textContent = profile.phone || "—";
+  $("profileDateOfBirth").textContent = profile.date_of_birth || "—";
+  $("profileAllergies").textContent = profile.allergies || "Not provided";
   $("profileArea").textContent = profile.delivery_area || "—";
   $("profileBlock").textContent = profile.block || "—";
   $("profileRoad").textContent = profile.road || "—";
