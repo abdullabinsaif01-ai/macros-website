@@ -249,7 +249,7 @@ tr:hover td{background:#fcfcff}
   <p class="sub">Registered customer information and delivery addresses.</p>
   <div class="panel">
     <div class="panel-head"><h2>Customer directory</h2><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"></div>
-    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Address</th><th>Joined</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th></tr></thead><tbody id="customersTable"></tbody></table></div>
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Customer meal selections</h2><select class="search" id="selectionWeekFilter"><option value="">All menu weeks</option></select></div>
@@ -662,13 +662,13 @@ async function paymentAction(id,action) {
 function renderCustomers() {
   const q=($("customerSearch").value||"").toLowerCase();
   const list=profiles.filter(p=>
-    [p.customer_ref,p.full_name,p.email,p.phone,p.delivery_area,p.block,p.road,p.building].join(" ").toLowerCase().includes(q)
+    [p.customer_ref,p.full_name,p.email,p.phone,p.date_of_birth,p.allergies,p.delivery_area,p.block,p.road,p.building].join(" ").toLowerCase().includes(q)
   );
   $("customersTable").innerHTML=list.length?list.map(p=>`
     <tr><td><b>${esc(p.customer_ref||"—")}</b></td><td><b>${esc(p.full_name)}</b></td><td>${esc(p.email||"—")}</td>
-    <td>${esc(p.phone||"—")}</td><td>${esc(p.delivery_area||"—")}</td>
+    <td>${esc(p.phone||"—")}</td><td>${esc(p.date_of_birth||"—")}</td><td>${esc(p.allergies||"Not provided")}</td><td>${esc(p.delivery_area||"—")}</td>
     <td>${esc(customerAddress(p))}</td><td>${date(p.created_at)}</td></tr>
-  `).join(""):emptyRow(7);
+  `).join(""):emptyRow(9);
 }
 $("customerSearch").addEventListener("input",renderCustomers);
 
