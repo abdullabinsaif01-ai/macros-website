@@ -174,8 +174,16 @@ tr:last-child td{border-bottom:0}
   <h1>Customers</h1>
   <p class="sub">Registered customer information and delivery addresses.</p>
   <div class="panel">
-    <div class="panel-head"><h2>Customer directory</h2><input class="search" id="customerSearch" placeholder="Search name, phone, email or area"></div>
-    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Address</th><th>Joined</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+    <div class="panel-head"><h2>Customer directory</h2><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Address</th><th>Joined</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer meal selections</h2><select class="search" id="selectionWeekFilter"><option value="">All menu weeks</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer reference</th><th>Customer</th><th>Service date</th><th>Selection</th><th>Meal</th><th>Assignment</th></tr></thead><tbody id="customerSelectionsTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer taste profiles</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Favourite proteins</th><th>Cuisines</th><th>Flavours</th><th>Avoid</th><th>Spice</th></tr></thead><tbody id="tasteProfilesTable"></tbody></table></div>
   </div>
 </section>
 
@@ -281,6 +289,8 @@ let menuItems = [];
 let deliveries = [];
 let stations = [];
 let notifications = [];
+let mealSelections = [];
+let tasteProfiles = [];
 
 const $ = id => document.getElementById(id);
 
@@ -407,7 +417,8 @@ async function loadAll() {
   const tables = [
     ["profiles","profiles"],["payments","payments"],["subscriptions","subscriptions"],
     ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
-    ["pickup stations","pickup_stations"],["notifications","notifications"]
+    ["pickup stations","pickup_stations"],["notifications","notifications"],
+    ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"]
   ];
   try {
     const results = await Promise.all(tables.map(async ([name,table]) => {
@@ -428,6 +439,8 @@ async function loadAll() {
     deliveries=dataFor("deliveries");
     stations=dataFor("pickup stations");
     notifications=dataFor("notifications");
+    mealSelections=dataFor("meal selections");
+    tasteProfiles=dataFor("taste profiles");
     renderAll();
     const counts=results.map(r=>r.name+": "+r.data.length).join(" | ");
     if(errors.length) {
@@ -450,6 +463,8 @@ function renderAll() {
   renderOverview();
   renderPayments();
   renderCustomers();
+  renderCustomerSelections();
+  renderTasteProfiles();
   renderSubscriptions();
   renderWeeks();
   renderItems();
@@ -573,15 +588,48 @@ async function paymentAction(id,action) {
 function renderCustomers() {
   const q=($("customerSearch").value||"").toLowerCase();
   const list=profiles.filter(p=>
-    [p.full_name,p.email,p.phone,p.delivery_area,p.block,p.road,p.building].join(" ").toLowerCase().includes(q)
+    [p.customer_ref,p.full_name,p.email,p.phone,p.delivery_area,p.block,p.road,p.building].join(" ").toLowerCase().includes(q)
   );
   $("customersTable").innerHTML=list.length?list.map(p=>`
-    <tr><td><b>${esc(p.full_name)}</b></td><td>${esc(p.email||"—")}</td>
+    <tr><td><b>${esc(p.customer_ref||"—")}</b></td><td><b>${esc(p.full_name)}</b></td><td>${esc(p.email||"—")}</td>
     <td>${esc(p.phone||"—")}</td><td>${esc(p.delivery_area||"—")}</td>
     <td>${esc(customerAddress(p))}</td><td>${date(p.created_at)}</td></tr>
-  `).join(""):emptyRow(6);
+  `).join(""):emptyRow(7);
 }
 $("customerSearch").addEventListener("input",renderCustomers);
+
+function renderCustomerSelections() {
+  const filter=$("selectionWeekFilter");
+  const current=filter.value;
+  filter.innerHTML='<option value="">All menu weeks</option>'+menuWeeks.map(w=>
+    `<option value="${w.id}">${date(w.week_start)} – ${date(w.week_end)}</option>`
+  ).join("");
+  if(menuWeeks.some(w=>w.id===current)) filter.value=current;
+  const selectedWeek=filter.value;
+  const list=mealSelections.filter(s=>{
+    const item=menuItems.find(i=>i.id===s.menu_item_id);
+    return !selectedWeek || item?.menu_week_id===selectedWeek;
+  }).sort((a,b)=>a.service_date.localeCompare(b.service_date));
+  $("customerSelectionsTable").innerHTML=list.length?list.map(s=>{
+    const p=profiles.find(x=>x.id===s.customer_id);
+    const item=menuItems.find(x=>x.id===s.menu_item_id);
+    return `<tr><td><b>${esc(p?.customer_ref||"—")}</b></td><td>${esc(p?.full_name||"Customer")}</td>
+      <td>${date(s.service_date)}</td><td>${esc(s.category)}</td><td>${esc(item?.meal_name||"Menu item unavailable")}</td>
+      <td>${s.is_auto_assigned?"Auto assigned":"Customer choice"}</td></tr>`;
+  }).join(""):emptyRow(6,"No meal selections have been saved for this filter.");
+}
+$("selectionWeekFilter").addEventListener("change",renderCustomerSelections);
+
+function renderTasteProfiles() {
+  $("tasteProfilesTable").innerHTML=tasteProfiles.length?tasteProfiles.map(t=>{
+    const p=profiles.find(x=>x.id===t.customer_id);
+    const joined=arr=>(arr||[]).map(esc).join(", ")||"—";
+    return `<tr><td><b>${esc(p?.customer_ref||"—")}</b></td><td>${esc(p?.full_name||"Customer")}</td>
+      <td>${joined(t.favorite_proteins)}</td><td>${joined(t.favorite_cuisines)}</td>
+      <td>${joined(t.preferred_flavors)}</td><td>${joined(t.disliked_ingredients)}</td>
+      <td>${esc(t.preferred_spice_level||"—")}</td></tr>`;
+  }).join(""):emptyRow(7,"Customers have not saved taste preferences yet.");
+}
 
 /* =========================================
    SUBSCRIPTIONS
