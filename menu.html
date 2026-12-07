@@ -101,7 +101,7 @@ async function load(){
   if(weekError)throw weekError;
   (weeks||[]).forEach(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=formatDate(w.week_start)+" – "+formatDate(w.week_end);weekSelect.appendChild(o);});
   if(!weeks||!weeks.length){meals=[];render();return;}
-  const {data,error}=await db.from("menu_items").select("id,menu_week_id,meal_name,description,category,ingredients,allergens,calories,protein,image_url,is_available,is_vegan,diet_type,display_order").in("menu_week_id",weeks.map(w=>w.id)).eq("is_available",true).order("display_order",{ascending:true});
+  const {data,error}=await db.from("menu_items").select("id,menu_week_id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,is_available,is_vegan,diet_type,display_order").in("menu_week_id",weeks.map(w=>w.id)).eq("is_available",true).order("display_order",{ascending:true});
   if(error)throw error;
   meals=data||[];render();
  }catch(error){console.error(error);count.textContent="Unable to load the menu";grid.innerHTML='<div class="empty">We could not load the published menu right now. Please try again shortly.</div>';}
