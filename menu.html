@@ -49,7 +49,6 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
   <button class="filter" data-filter="lunch">Main meals</button>
   <button class="filter" data-filter="snack">Snacks</button>
   <button class="filter" data-filter="normal">Normal</button>
-  <button class="filter" data-filter="vegan">Vegan</button>
  </div>
  <select id="weekSelect" aria-label="Choose published menu week"><option value="all">All published weeks</option></select>
 </div>
@@ -69,17 +68,17 @@ function render(){
  let rows=meals.filter(m=>{
   const type=(m.diet_type||"normal").toLowerCase();
   const cat=(m.category||"").toLowerCase();
-  const filterOK=activeFilter==="all"||(activeFilter==="normal"?(type==="normal"||type==="both"):activeFilter==="vegan"?(type==="vegan"||m.is_vegan===true):cat===activeFilter);
+  const filterOK=activeFilter==="all"||(activeFilter==="normal"?(type==="normal"||type==="both"):cat===activeFilter);
   const weekOK=weekSelect.value==="all"||m.menu_week_id===weekSelect.value;
   return filterOK&&weekOK;
  });
  count.textContent=rows.length+" menu options";
  if(!rows.length){grid.innerHTML='<div class="empty">No meals are available for this filter yet. Try another category or menu week.</div>';return;}
  grid.innerHTML=rows.map(m=>{
-  const vegan=(m.diet_type||"").toLowerCase()==="vegan"||m.is_vegan===true;
+  const vegetarian=m.meal_name==="Falafel Bowl";
   const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=&quot;placeholder&quot;>Meal photo coming soon</div>\'">':'<div class="placeholder">Meal photo coming soon</div>';
   const macros=[m.calories!=null?esc(m.calories)+" kcal":null,m.protein!=null?esc(m.protein)+"g protein":null].filter(Boolean).join(" · ");
-  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag '+(vegan?"vegan":"")+'">'+(vegan?"Vegan":"Normal")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition">'+macros+'</div>':'')+'</div></article>';
+  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag">'+(vegetarian?"Vegetarian":"Regular")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition">'+macros+'</div>':'')+'</div></article>';
  }).join("");
 }
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
