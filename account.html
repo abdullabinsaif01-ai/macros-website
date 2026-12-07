@@ -392,6 +392,25 @@ footer{padding:28px}
 .nutrition-summary{margin:12px 0 4px;padding:13px 15px;border:1px solid #e5e9ff;background:#f7f8ff;border-radius:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.nutrition-summary strong{font-size:13px;color:var(--dark)}.nutrition-summary span{font-size:12px;color:#596078}.nutrition-summary .nutrition-total{color:var(--blue-dark);font-weight:800}.week-nutrition{margin:15px 0 20px;padding:17px 18px;background:#202438;color:#fff;border-radius:14px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.week-nutrition h3{font-size:14px;margin:0 0 5px}.week-nutrition p{font-size:11px;color:#c8cce0;margin:0}.week-nutrition-stats{display:flex;gap:18px;flex-wrap:wrap}.week-nutrition-stats span{font-size:12px;color:#e4e7f5}.week-nutrition-stats strong{display:block;font-size:20px;color:#fff;margin-bottom:2px}.nutrition-note{font-size:10px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 @media(max-width:520px){.meal-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.meal-option .meal-photo,.meal-option .meal-photo-placeholder{height:118px}.meal-option .meal-option-body{padding:10px}.meal-option strong{font-size:12px}}
 
+
+/* CALORIES HISTORY */
+.calorie-hero{background:linear-gradient(120deg,#202438,#39436f);color:#fff;border-radius:15px;padding:20px;margin-bottom:16px}
+.calorie-hero h3{margin:0 0 5px;font-size:15px}.calorie-hero p{margin:0;color:#d6daf0;font-size:12px;line-height:1.6}
+.calorie-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.calorie-stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:12px;min-width:0}
+.calorie-stat strong{display:block;font-size:22px;line-height:1.2;margin-bottom:4px}.calorie-stat span{font-size:10px;color:#e0e3f2}
+.calorie-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+.calorie-tools select{padding:9px 12px;min-height:40px}
+.calorie-day{border:1px solid var(--border);border-radius:12px;padding:14px;margin:10px 0}
+.calorie-day-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}
+.calorie-day-head strong{font-size:13px}.calorie-day-total{font-weight:800;color:var(--blue-dark);font-size:13px}
+.calorie-meal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.calorie-meal-copy{min-width:0}.calorie-meal-copy strong{display:block;font-size:12px;line-height:1.45}.calorie-meal-copy small{color:var(--muted);font-size:10px}
+.calorie-meal button{flex:0 0 auto;border:1px solid #dce1ff;background:#f4f5ff;color:var(--blue-dark);border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800}
+.calorie-meal button.is-done{background:#eaf7ef;border-color:#ccebd8;color:#218653}
+.calorie-empty{background:#f8f9fc;border:1px dashed var(--border);border-radius:11px;padding:16px;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:520px){.calorie-stats{grid-template-columns:1fr 1fr}.calorie-stat:last-child{grid-column:1/-1}.calorie-stat strong{font-size:19px}.calorie-meal{align-items:flex-start}.calorie-meal button{padding:8px}}
+
 </style>
 </head>
 
@@ -479,6 +498,17 @@ footer{padding:28px}
     <section class="card full">
       <h2>Upcoming deliveries</h2>
       <div id="deliveriesContent" class="loading">Loading delivery schedule...</div>
+    </section>
+
+    <!-- CALORIES HISTORY -->
+    <section class="card full" id="caloriesHistoryCard">
+      <div class="section-title">
+        <h2>Calories history</h2>
+        <span class="status">Your food log</span>
+      </div>
+      <p class="muted">Track the MACROS meals you actually eat. Tap “Mark as eaten” after a meal to add its estimated nutrition to your history.</p>
+      <div id="caloriesHistoryContent" class="loading" style="margin-top:14px">Loading your calories history...</div>
+      <p class="nutrition-note">Nutrition values are estimates. This tracker records MACROS meals only, not other food or drinks you consume.</p>
     </section>
 
     <!-- WEEKLY MEAL SELECTION -->
@@ -648,6 +678,8 @@ async function loadDashboard() {
     loadNotifications(),
     loadTastePreferences()
   ]);
+
+  await loadCaloriesHistory();
 
   if (!activeSubscription && subscriptions.length) {
     activeSubscription = subscriptions[0];
@@ -1027,6 +1059,171 @@ function renderDeliveries() {
       </div>
     </div>
   `).join("");
+}
+
+/* =========================================
+   CALORIES HISTORY
+========================================= */
+
+let calorieHistoryRows = [];
+
+function bahrainToday() {
+  return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
+}
+
+async function loadCaloriesHistory() {
+  const target = $("caloriesHistoryContent");
+  if (!target || !currentUser) return;
+
+  target.innerHTML = '<div class="loading">Loading your calories history...</div>';
+
+  const today = bahrainToday();
+  const {data:selections,error:selectionError} = await db
+    .from("meal_selections")
+    .select("id,menu_item_id,service_date,category")
+    .eq("customer_id",currentUser.id)
+    .lte("service_date",today)
+    .order("service_date",{ascending:false});
+
+  if (selectionError) {
+    target.innerHTML = '<div class="calorie-empty">We could not load your meal history right now. Please refresh and try again.</div>';
+    console.error("Calories history selections:",selectionError);
+    return;
+  }
+
+  const selectionRows = selections || [];
+  if (!selectionRows.length) {
+    calorieHistoryRows = [];
+    renderCaloriesHistory();
+    return;
+  }
+
+  const itemIds = [...new Set(selectionRows.map(row=>row.menu_item_id).filter(Boolean))];
+  const selectionIds = selectionRows.map(row=>row.id);
+
+  const [{data:items,error:itemError},{data:consumed,error:consumedError}] = await Promise.all([
+    db.from("menu_items").select("id,meal_name,calories,protein,carbohydrates,fat").in("id",itemIds),
+    db.from("consumed_meals").select("meal_selection_id,consumed_at").eq("customer_id",currentUser.id).in("meal_selection_id",selectionIds)
+  ]);
+
+  if (itemError || consumedError) {
+    target.innerHTML = '<div class="calorie-empty">Your history is temporarily unavailable. Please refresh and try again.</div>';
+    console.error("Calories history data:",itemError || consumedError);
+    return;
+  }
+
+  const itemMap = new Map((items||[]).map(item=>[item.id,item]));
+  const consumedMap = new Map((consumed||[]).map(row=>[row.meal_selection_id,row]));
+  calorieHistoryRows = selectionRows.map(selection=>{
+    const item = itemMap.get(selection.menu_item_id);
+    if (!item) return null;
+    return {
+      selectionId:selection.id,
+      date:selection.service_date,
+      name:item.meal_name,
+      calories:Number(item.calories||0),
+      protein:Number(item.protein||0),
+      carbohydrates:Number(item.carbohydrates||0),
+      fat:Number(item.fat||0),
+      consumed:consumedMap.has(selection.id)
+    };
+  }).filter(Boolean);
+
+  renderCaloriesHistory();
+}
+
+function renderCaloriesHistory() {
+  const target = $("caloriesHistoryContent");
+  if (!target) return;
+
+  const period = $("calorieHistoryPeriod")?.value || "7";
+  const today = bahrainToday();
+  const cutoff = new Date(today+"T12:00:00");
+  if (period !== "all") cutoff.setDate(cutoff.getDate() - (Number(period)-1));
+  const cutoffDate = cutoff.toLocaleDateString("en-CA");
+
+  const rows = calorieHistoryRows.filter(row=>period==="all" || row.date>=cutoffDate);
+  const eaten = rows.filter(row=>row.consumed);
+  const total = eaten.reduce((sum,row)=>sum+row.calories,0);
+  const protein = eaten.reduce((sum,row)=>sum+row.protein,0);
+  const carbs = eaten.reduce((sum,row)=>sum+row.carbohydrates,0);
+  const fat = eaten.reduce((sum,row)=>sum+row.fat,0);
+  const days = new Set(eaten.map(row=>row.date)).size;
+  const average = days ? Math.round(total/days) : 0;
+
+  const grouped = new Map();
+  rows.forEach(row=>{
+    if (!grouped.has(row.date)) grouped.set(row.date,[]);
+    grouped.get(row.date).push(row);
+  });
+
+  const groupsHTML = [...grouped.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,dayRows])=>{
+    const dayEaten = dayRows.filter(row=>row.consumed);
+    const dayTotal = dayEaten.reduce((sum,row)=>sum+row.calories,0);
+    return `
+      <div class="calorie-day">
+        <div class="calorie-day-head">
+          <strong>${formatDate(date)}</strong>
+          <span class="calorie-day-total">${dayTotal.toLocaleString("en-US")} kcal eaten</span>
+        </div>
+        ${dayRows.map(row=>`
+          <div class="calorie-meal">
+            <div class="calorie-meal-copy">
+              <strong>${escapeHTML(row.name)}</strong>
+              <small>${row.calories.toLocaleString("en-US")} kcal · P ${row.protein}g · C ${row.carbohydrates}g · F ${row.fat}g</small>
+            </div>
+            <button type="button" data-calorie-selection="${row.selectionId}" data-consumed="${row.consumed}" class="${row.consumed?"is-done":""}">
+              ${row.consumed?"✓ Eaten · Undo":"Mark as eaten"}
+            </button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }).join("");
+
+  target.innerHTML = `
+    <div class="calorie-hero">
+      <h3>Your MACROS calorie log</h3>
+      <p>Only meals you mark as eaten are included in your consumed totals.</p>
+      <div class="calorie-stats">
+        <div class="calorie-stat"><strong>${total.toLocaleString("en-US")}</strong><span>Calories consumed</span></div>
+        <div class="calorie-stat"><strong>${average.toLocaleString("en-US")}</strong><span>Average kcal per eating day</span></div>
+        <div class="calorie-stat"><strong>${eaten.length}</strong><span>Meals marked as eaten · ${days} days</span></div>
+      </div>
+    </div>
+    <div class="calorie-tools">
+      <strong style="font-size:13px">Meal history</strong>
+      <select id="calorieHistoryPeriod" aria-label="Calories history period">
+        <option value="7" ${period==="7"?"selected":""}>Last 7 days</option>
+        <option value="30" ${period==="30"?"selected":""}>Last 30 days</option>
+        <option value="all" ${period==="all"?"selected":""}>All history</option>
+      </select>
+    </div>
+    <p class="muted" style="margin-bottom:10px">Consumed macros: Protein ${Math.round(protein*10)/10}g · Carbs ${Math.round(carbs*10)/10}g · Fat ${Math.round(fat*10)/10}g</p>
+    ${groupsHTML || '<div class="calorie-empty">No MACROS meals are scheduled in this period yet. Your past meals will appear here.</div>'}
+  `;
+
+  $("calorieHistoryPeriod").addEventListener("change",renderCaloriesHistory);
+  target.querySelectorAll("[data-calorie-selection]").forEach(button=>{
+    button.addEventListener("click",()=>toggleConsumedMeal(button));
+  });
+}
+
+async function toggleConsumedMeal(button) {
+  const selectionId = button.dataset.calorieSelection;
+  const alreadyConsumed = button.dataset.consumed === "true";
+  button.disabled = true;
+  const result = alreadyConsumed
+    ? await db.from("consumed_meals").delete().eq("customer_id",currentUser.id).eq("meal_selection_id",selectionId)
+    : await db.from("consumed_meals").insert({customer_id:currentUser.id,meal_selection_id:selectionId});
+
+  if (result.error) {
+    showMessage("Could not update your calorie history: "+result.error.message);
+    button.disabled = false;
+    return;
+  }
+
+  await loadCaloriesHistory();
 }
 
 /* =========================================
