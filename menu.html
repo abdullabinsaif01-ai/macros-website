@@ -65,20 +65,32 @@ const grid=document.getElementById("mealGrid"),weekSelect=document.getElementByI
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function formatDate(value){return new Date(value+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
 function render(){
- let rows=meals.filter(m=>{
+ const filtered=meals.filter(m=>{
   const type=(m.diet_type||"normal").toLowerCase();
   const cat=(m.category||"").toLowerCase();
-  const filterOK=activeFilter==="all"||(activeFilter==="normal"?(type==="normal"||type==="both"):cat===activeFilter);
+  const filterOK=activeFilter==="all"||
+    (activeFilter==="normal"?(type==="normal"||type==="both"):
+    (activeFilter==="lunch"?(cat==="lunch"||cat==="dinner"):cat===activeFilter));
   const weekOK=weekSelect.value==="all"||m.menu_week_id===weekSelect.value;
   return filterOK&&weekOK;
  });
- count.textContent=rows.length+" menu options";
+ // Show a small rotating preview: up to four distinct meals in each category.
+ const unique=new Map();
+ filtered.forEach(m=>{const key=(m.category||"meal")+"|"+m.meal_name;if(!unique.has(key))unique.set(key,m);});
+ const groups={};
+ [...unique.values()].forEach(m=>{const key=(m.category||"meal").toLowerCase();(groups[key]??=[]).push(m);});
+ let rows=[];
+ Object.values(groups).forEach(group=>{
+  for(let i=group.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[group[i],group[j]]=[group[j],group[i]];}
+  rows.push(...group.slice(0,4));
+ });
+ count.textContent=rows.length+" featured menu options";
  if(!rows.length){grid.innerHTML='<div class="empty">No meals are available for this filter yet. Try another category or menu week.</div>';return;}
  grid.innerHTML=rows.map(m=>{
   const vegetarian=m.meal_name==="Falafel Bowl";
-  const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=&quot;placeholder&quot;>Meal photo coming soon</div>\'">':'<div class="placeholder">Meal photo coming soon</div>';
-  const macros=[m.calories!=null?esc(m.calories)+" kcal":null,m.protein!=null?esc(m.protein)+"g protein":null].filter(Boolean).join(" · ");
-  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag">'+(vegetarian?"Vegetarian":"Regular")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition">'+macros+'</div>':'')+'</div></article>';
+  const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\\'<div class=&quot;placeholder&quot;>Meal photo coming soon</div>\\'">':'<div class="placeholder">Meal photo coming soon</div>';
+  const macros=[m.calories!=null?"~"+esc(m.calories)+" kcal":null,m.protein!=null?"~"+esc(m.protein)+"g protein":null,m.carbohydrates!=null?"~"+esc(m.carbohydrates)+"g carbs":null,m.fat!=null?"~"+esc(m.fat)+"g fat":null].filter(Boolean).join(" · ");
+  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag">'+(vegetarian?"Vegetarian":"Regular")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition"><strong>ESTIMATED:</strong> '+macros+'</div>':'')+'</div></article>';
  }).join("");
 }
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
