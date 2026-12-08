@@ -1,0 +1,625 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Linking,
+  Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet,
+  Text, TextInput, View,
+} from 'react-native';
+import type { User } from '@supabase/supabase-js';
+import * as ImagePicker from 'expo-image-picker';
+import { decode } from 'base64-arraybuffer';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
+
+const BLUE = '#6B7FFF';
+const INK = '#202438';
+const MUTED = '#7B8192';
+const LINE = '#E9EAF1';
+const BG = '#F7F8FC';
+const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
+
+type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout';
+type Meal = {
+  id: string; meal_name: string; description: string | null; category: string | null;
+  ingredients: string | null; allergens: string | null; calories: number | null;
+  protein: number | null; carbohydrates: number | null; fat: number | null;
+  image_url: string | null; diet_type: string | null; display_order: number | null;
+};
+type Profile = {
+  full_name: string | null; email: string | null; phone: string | null;
+  delivery_area: string | null; block: string | null; road: string | null;
+  building: string | null; apartment: string | null; landmark: string | null;
+  date_of_birth: string | null; allergies: string | null;
+};
+type Subscription = {
+  id: string; package_type: string; subscription_period: string; fulfillment_type: string;
+  price: number; start_date: string | null; end_date: string | null;
+  status: string; payment_status: string;
+};
+type UpcomingMeal = { id: string; service_date: string; category: string | null; meal: Meal | null; is_eaten: boolean };
+
+function money(value: number | string | null | undefined) {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n.toFixed(3) + ' BD' : '—';
+}
+function localDateString() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+function dateLabel(value: string | null | undefined) {
+  if (!value) return '—';
+  const d = new Date(value + (value.length === 10 ? 'T12:00:00' : ''));
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function Button({ title, onPress, secondary = false, disabled = false }: {
+  title: string; onPress: () => void; secondary?: boolean; disabled?: boolean;
+}) {
+  return <Pressable disabled={disabled} onPress={onPress} style={[styles.button, secondary && styles.buttonSecondary, disabled && { opacity: 0.5 }]}>
+    <Text style={[styles.buttonText, secondary && styles.buttonSecondaryText]}>{title}</Text>
+  </Pressable>;
+}
+function Field({ label, value, onChangeText, placeholder, secureTextEntry, keyboardType, autoCapitalize = 'sentences' }: {
+  label: string; value: string; onChangeText: (v: string) => void; placeholder?: string;
+  secureTextEntry?: boolean; keyboardType?: 'default' | 'email-address' | 'phone-pad'; autoCapitalize?: 'none' | 'sentences' | 'words';
+}) {
+  return <View style={styles.field}>
+    <Text style={styles.fieldLabel}>{label}</Text>
+    <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder ?? label}
+      placeholderTextColor="#A5A9B5" secureTextEntry={secureTextEntry}
+      keyboardType={keyboardType ?? 'default'} autoCapitalize={autoCapitalize}
+      style={styles.input} />
+  </View>;
+}
+function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return <View style={styles.sectionTitle}><Text style={styles.sectionHeading}>{title}</Text>{subtitle ? <Text style={styles.muted}>{subtitle}</Text> : null}</View>;
+}
+function MealCard({ meal }: { meal: Meal }) {
+  return <View style={styles.mealCard}>
+    {meal.image_url ? <Image source={{ uri: meal.image_url }} style={styles.mealImage} resizeMode="cover" /> :
+      <View style={[styles.mealImage, styles.imagePlaceholder]}><Text style={styles.placeholderMark}>MACROS</Text></View>}
+    <View style={styles.mealBody}>
+      <View style={styles.mealMeta}><Text style={styles.category}>{(meal.category ?? 'MEAL').toUpperCase()}</Text>
+        {meal.diet_type ? <Text style={styles.dietTag}>{meal.diet_type}</Text> : null}</View>
+      <Text style={styles.mealName}>{meal.meal_name}</Text>
+      {!!meal.description && <Text style={styles.mealDescription} numberOfLines={3}>{meal.description}</Text>}
+      <View style={styles.macroRow}>
+        <Macro value={meal.calories ?? 0} label="KCAL" />
+        <Macro value={meal.protein ?? 0} label="PROTEIN" suffix="g" />
+        <Macro value={meal.carbohydrates ?? 0} label="CARBS" suffix="g" />
+        <Macro value={meal.fat ?? 0} label="FAT" suffix="g" />
+      </View>
+    </View>
+  </View>;
+}
+function Macro({ value, label, suffix = '' }: { value: number; label: string; suffix?: string }) {
+  return <View style={styles.macro}><Text style={styles.macroValue}>{Math.round(Number(value) || 0)}{suffix}</Text><Text style={styles.macroLabel}>{label}</Text></View>;
+}
+function Empty({ title, detail }: { title: string; detail: string }) {
+  return <View style={styles.empty}><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.muted}>{detail}</Text></View>;
+}
+
+function NativeMeals({user,subscription}:{user:User|null;subscription:Subscription|undefined}) {
+ const [week,W]=useState<any>(null),[items,I]=useState<any[]>([]),[dates,D]=useState<string[]>([]),[saved,S]=useState<any[]>([]),[draft,Q]=useState<Record<string,string[]>>({}),[busy,B]=useState(false),[loading,L]=useState(true),[msg,M]=useState("");
+ const refresh=useCallback(async()=>{
+  if(!user||!subscription||subscription.status!=="active"||subscription.payment_status!=="approved"||!subscription.start_date||!subscription.end_date){L(false);return;}
+  L(true);const a=await supabase.from("menu_weeks").select("*").eq("status","published").gte("week_end",subscription.start_date).lte("week_start",subscription.end_date).order("week_start");
+  if(a.error){M(a.error.message);L(false);return;}const w=a.data?.[0];if(!w){W(null);L(false);return;}W(w);
+  const ds:string[]=[];const d=new Date(w.week_start+"T12:00:00"),end=new Date(w.week_end+"T12:00:00");while(d<=end){if(d.getDay()<=4){const v=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");if(v>=subscription.start_date&&v<=subscription.end_date)ds.push(v);}d.setDate(d.getDate()+1);}D(ds);
+  const [mi,ms]=await Promise.all([supabase.from("menu_items").select("*").eq("menu_week_id",w.id).eq("is_available",true).order("display_order"),supabase.from("meal_selections").select("id,service_date,menu_item_id,category,is_auto_assigned").eq("customer_id",user.id).eq("subscription_id",subscription.id).gte("service_date",ds[0]||w.week_start).lte("service_date",ds.at(-1)||w.week_end)]);
+  if(mi.error||ms.error){M(mi.error?.message||ms.error?.message||"Unable to load meals.");L(false);return;}
+  let menu=mi.data||[];menu=subscription.package_type.toLowerCase()==="vegan"?menu.filter((x:any)=>x.category==="snack"||x.is_vegan===true||String(x.diet_type||"").toLowerCase()==="vegan"):menu.filter((x:any)=>x.category==="snack"||(x.is_vegan!==true&&String(x.diet_type||"").toLowerCase()!=="vegan"));
+  I(menu);const rows=ms.data||[];S(rows);const next:Record<string,string[]>={};ds.forEach(v=>next[v]=rows.filter((x:any)=>x.service_date===v).map((x:any)=>x.menu_item_id));Q(next);L(false);
+ },[user,subscription?.id,subscription?.status,subscription?.payment_status,subscription?.start_date,subscription?.end_date,subscription?.package_type]);
+ useEffect(()=>{refresh();},[refresh]);
+ const open=!!week&&(!!week.selections_reopened||!!week.selection_deadline&&new Date()<=new Date(week.selection_deadline))&&subscription?.status==="active"&&subscription?.payment_status==="approved";
+ const opts=(date:string,cat:string)=>{const a=new Date(week.week_start+"T12:00:00"),b=new Date(date+"T12:00:00"),n=(Number(week.rotation_week||1)-1)*5+Math.round((b.getTime()-a.getTime())/86400000)+1;return items.filter(x=>x.category===cat&&(!x.service_date||x.service_date===date)&&(cat==="snack"||Number(x.rotation_day)===n));};
+ const toggle=(date:string,id:string,cat:string)=>{const cur=draft[date]||[],main=cur.filter(x=>items.find(m=>m.id===x)?.category!=="snack").length,snack=cur.filter(x=>items.find(m=>m.id===x)?.category==="snack").length;if(!cur.includes(id)&&cat!=="snack"&&main>=2){M("Choose only 2 main meals per day.");return;}if(!cur.includes(id)&&cat==="snack"&&snack>=1){M("Choose only 1 snack per day.");return;}Q(p=>({...p,[date]:cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]}));M("");};
+ const save=async(date:string)=>{if(!user||!subscription||!open)return;const ids=draft[date]||[],main=ids.filter(x=>items.find(m=>m.id===x)?.category!=="snack"),snack=ids.filter(x=>items.find(m=>m.id===x)?.category==="snack");if(main.length!==2||snack.length!==1){M("Select exactly 2 main meals and 1 snack.");return;}const old=saved.filter(x=>x.service_date===date);if(old.some(x=>x.is_auto_assigned)){M("These meals were automatically assigned. Contact MACROS for changes.");return;}B(true);try{const del=old.filter(x=>!ids.includes(x.menu_item_id)).map(x=>x.id),ins=ids.filter(x=>!old.some(y=>y.menu_item_id===x));if(del.length){const r=await supabase.from("meal_selections").delete().in("id",del).eq("customer_id",user.id).eq("subscription_id",subscription.id);if(r.error)throw r.error;}if(ins.length){const rows=ins.map(id=>({customer_id:user.id,subscription_id:subscription.id,menu_item_id:id,service_date:date,category:items.find(x=>x.id===id)?.category==="snack"?"snack":"meal",is_auto_assigned:false}));const r=await supabase.from("meal_selections").insert(rows);if(r.error)throw r.error;}M("Selections saved.");await refresh();}catch(e:any){M(e?.message||"Could not save selections.");}finally{B(false);}};
+ const label=(d:string)=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
+ if(!user||!subscription||subscription.status!=="active"||subscription.payment_status!=="approved")return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="Active subscription required" detail="Meal selection opens after your subscription is active and payment is approved."/></View>;
+ if(loading)return <View style={styles.loading}><ActivityIndicator color={BLUE}/><Text style={styles.muted}>Loading your menu…</Text></View>;
+ if(!week)return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="No published menu" detail="Your weekly menu will appear here once it is published."/></View>;
+ return <ScrollView contentContainerStyle={styles.content}><SectionTitle title="Choose your meals" subtitle="Select any 2 main meals and 1 snack per service day."/><View style={styles.card}><Text style={styles.cardTitle}>{label(week.week_start)} – {label(week.week_end)}</Text><Text style={styles.muted}>{open?"Selection window open":"Selection window closed"}</Text>{week.selection_deadline?<Text style={styles.note}>Deadline: {new Date(week.selection_deadline).toLocaleString("en-GB",{timeZone:"Asia/Bahrain"})} Bahrain time</Text>:null}</View>{!!msg&&<Text style={styles.error}>{msg}</Text>}
+ {dates.map(date=>{const ids=draft[date]||[],old=saved.filter(x=>x.service_date===date),locked=old.some(x=>x.is_auto_assigned);return <View key={date} style={styles.card}><View style={styles.dayHeader}><Text style={styles.cardTitle}>{label(date)}</Text><Text style={styles.category}>{ids.length}/3</Text></View>{(["lunch","dinner","snack"] as const).map(cat=><View key={cat} style={{marginBottom:12}}><Text style={styles.fieldLabel}>{cat.toUpperCase()} {cat==="snack"?"· CHOOSE 1":"· MAIN MEALS"}</Text>{opts(date,cat).map((meal:any)=>{const yes=ids.includes(meal.id);return <Pressable key={meal.id} disabled={!open||locked} onPress={()=>toggle(date,meal.id,cat)} style={[styles.choice,yes&&styles.choiceSelected]}><View style={{flex:1}}><Text style={styles.infoValue}>{meal.meal_name}</Text><Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text></View><Text style={[styles.choiceMark,yes&&styles.choiceMarkSelected]}>{yes?"✓":"＋"}</Text></Pressable>;})}</View>)}{locked?<Text style={styles.note}>Auto-assigned meals are locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy}/>:null}</View>;})}</ScrollView>;
+}
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('explore');
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [meals, setMeals] = useState<Meal[]>([]);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [upcoming, setUpcoming] = useState<UpcomingMeal[]>([]);
+  const [nutrition, setNutrition] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [area, setArea] = useState('');
+  const [block, setBlock] = useState('');
+  const [road, setRoad] = useState('');
+  const [building, setBuilding] = useState('');
+  const [apartment, setApartment] = useState('');
+  const [allergies, setAllergies] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [deliveryNotes, setDeliveryNotes] = useState('');
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [error, setError] = useState('');
+  const [menuFilter, setMenuFilter] = useState('All');
+
+  const loadMenu = useCallback(async () => {
+    if (!isSupabaseConfigured) { setMenuLoading(false); return; }
+    setMenuLoading(true);
+    const { data: weeks, error: weekError } = await supabase.from('menu_weeks')
+      .select('id,week_start').eq('status', 'published').order('week_start', { ascending: true });
+    if (weekError) { setError(weekError.message); setMenuLoading(false); return; }
+    const ids = (weeks ?? []).map((w: { id: string }) => w.id);
+    if (!ids.length) { setMeals([]); setMenuLoading(false); return; }
+    const { data, error: mealError } = await supabase.from('menu_items')
+      .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order,is_available')
+      .in('menu_week_id', ids).eq('is_available', true).order('display_order', { ascending: true });
+    if (mealError) setError(mealError.message);
+    else setMeals((data ?? []) as Meal[]);
+    setMenuLoading(false);
+  }, []);
+
+  const loadCustomerData = useCallback(async (customer: User) => {
+    const [p, s, selections, eaten] = await Promise.all([
+      supabase.from('profiles').select('full_name,email,phone,delivery_area,block,road,building,apartment,landmark,date_of_birth,allergies').eq('id', customer.id).maybeSingle(),
+      supabase.from('subscriptions').select('id,package_type,subscription_period,fulfillment_type,price,start_date,end_date,status,payment_status').eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(10),
+      supabase.from('meal_selections').select('id,service_date,category,menu_item_id').eq('customer_id', customer.id).gte('service_date', localDateString()).order('service_date', { ascending: true }).limit(12),
+      supabase.from('consumed_meals').select('meal_selection_id,consumed_at').eq('customer_id', customer.id).gte('consumed_at', new Date(Date.now() - 30 * 86400000).toISOString()).order('consumed_at', { ascending: false }),
+    ]);
+    if (p.error) setError(p.error.message); else setProfile(p.data as Profile | null);
+    if (s.error) setError(s.error.message); else setSubscriptions((s.data ?? []) as Subscription[]);
+    const selectionRows = selections.data ?? [];
+    if (selections.error) setError(selections.error.message);
+    const eatenRows = eaten.data ?? [];
+    if (eaten.error) setError(eaten.error.message);
+    const eatenIds = new Set<string>(eatenRows.map((r: any) => r.meal_selection_id));
+    const menuIds = [...new Set(selectionRows.map((r: any) => r.menu_item_id).filter(Boolean))];
+    let menuById = new Map<string, Meal>();
+    if (menuIds.length) {
+      const { data } = await supabase.from('menu_items')
+        .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order')
+        .in('id', menuIds);
+      menuById = new Map<string, Meal>(((data ?? []) as Meal[]).map(m => [m.id, m] as [string, Meal]));
+    }
+    setUpcoming(selectionRows.map((r: any) => ({ id: r.id, service_date: r.service_date, category: r.category, meal: menuById.get(r.menu_item_id) ?? null, is_eaten: eatenIds.has(r.id) })));
+    const selectionIds = eatenRows.map((r: any) => r.meal_selection_id);
+    let totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+    let days = new Set<string>();
+    if (selectionIds.length) {
+      const { data: loggedSelections } = await supabase.from('meal_selections')
+        .select('id,menu_item_id').in('id', selectionIds).eq('customer_id', customer.id);
+      const itemIds = [...new Set((loggedSelections ?? []).map((r: any) => r.menu_item_id).filter(Boolean))];
+      if (itemIds.length) {
+        const { data: loggedMeals } = await supabase.from('menu_items')
+          .select('id,calories,protein,carbohydrates,fat').in('id', itemIds);
+        const byId = new Map<string, any>((loggedMeals ?? []).map((m: any) => [m.id, m] as [string, any]));
+        for (const row of (loggedSelections ?? []) as any[]) {
+          const item: any = byId.get(row.menu_item_id);
+          if (item) {
+            totals.calories += Number(item.calories ?? 0);
+            totals.protein += Number(item.protein ?? 0);
+            totals.carbs += Number(item.carbohydrates ?? 0);
+            totals.fat += Number(item.fat ?? 0);
+          }
+        }
+      }
+      days = new Set(eatenRows.map((r: any) => String(r.consumed_at).slice(0, 10)));
+    }
+    setNutrition({ ...totals, days: days.size, meals: eatenRows.length });
+  }, []);
+
+  useEffect(() => {
+    loadMenu();
+    if (!isSupabaseConfigured) { setLoading(false); return; }
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+      setLoading(false);
+      if (data.session?.user) loadCustomerData(data.session.user);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+      if (nextUser) {
+        setTimeout(() => loadCustomerData(nextUser), 0);
+      } else {
+        setProfile(null); setSubscriptions([]); setUpcoming([]);
+        setNutrition({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
+      }
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [loadMenu, loadCustomerData]);
+
+  const categories = useMemo(() => ['All', ...Array.from(new Set(meals.map(m => m.category ?? 'Other')))], [meals]);
+  const visibleMeals = useMemo(() => {
+    const grouped = new Map<string, Meal[]>();
+    for (const meal of meals) {
+      const category = meal.category ?? 'Other';
+      if (!grouped.has(category)) grouped.set(category, []);
+      if ((grouped.get(category) ?? []).length < 4) grouped.get(category)!.push(meal);
+    }
+    const limited = Array.from(grouped.values()).flat();
+    return menuFilter === 'All' ? limited : limited.filter(m => (m.category ?? 'Other') === menuFilter);
+  }, [meals, menuFilter]);
+
+  async function submitAuth() {
+    setError('');
+    if (!isSupabaseConfigured) { setError('Add your Supabase settings to ios-app/.env first.'); return; }
+    if (!email.trim() || !password) { setError('Enter your email and password.'); return; }
+    if (authMode === 'signup' && (!fullName.trim() || !phone.trim())) { setError('Please add your full name and phone number.'); return; }
+    setAuthBusy(true);
+    try {
+      if (authMode === 'login') {
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (authError) throw authError;
+        setTab('account');
+      } else {
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: email.trim(), password,
+          options: { emailRedirectTo: WEBSITE + '/login.html', data: {
+            full_name: fullName.trim(), phone: phone.trim(), delivery_area: area.trim(),
+            block: block.trim(), road: road.trim(), building: building.trim(),
+            apartment: apartment.trim(), landmark: landmark.trim(), delivery_notes: deliveryNotes.trim(),
+            date_of_birth: dateOfBirth.trim(), allergies: allergies.trim(),
+          } },
+        });
+        if (authError) throw authError;
+        if (!data.session) {
+          Alert.alert('Check your email', 'Confirm your email address, then sign in to MACROS.');
+          setAuthMode('login');
+        } else {
+          setTab('account');
+        }
+      }
+    } catch (e: any) {
+      setError(e?.message ?? 'Unable to sign in. Please try again.');
+    } finally { setAuthBusy(false); }
+  }
+
+  async function toggleEaten(selectionId: string, isEaten: boolean) {
+    if (!user) return;
+    const result = isEaten
+      ? await supabase.from('consumed_meals').delete().eq('customer_id', user.id).eq('meal_selection_id', selectionId)
+      : await supabase.from('consumed_meals').insert({ customer_id: user.id, meal_selection_id: selectionId });
+    if (result.error) { Alert.alert('Unable to update meal history', result.error.message); return; }
+    await loadCustomerData(user);
+  }
+
+  async function signOut() {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) Alert.alert('Sign out failed', signOutError.message);
+  }
+
+  function openCheckout() {
+    if (!user) { setAuthMode('login'); setTab('account'); return; }
+    setTab('checkout');
+  }
+
+  const activeSubscription = subscriptions.find(s => s.status === 'active' || s.status === 'pending') ?? subscriptions[0];
+
+  if (!isSupabaseConfigured) {
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" />
+      <View style={styles.configScreen}><Text style={styles.logo}>MACROS</Text><Text style={styles.heading}>Your next favourite meal starts here.</Text>
+        <Text style={styles.muted}>The app project is ready. Add the Supabase URL and publishable key to your local .env file to connect it to your live customer data.</Text>
+      </View>
+    </SafeAreaView>;
+  }
+
+  if (loading) return <SafeAreaView style={styles.safe}><View style={styles.loading}><ActivityIndicator color={BLUE} size="large" /><Text style={styles.muted}>Loading MACROS…</Text></View></SafeAreaView>;
+
+  return <SafeAreaView style={styles.safe}>
+    <StatusBar barStyle="dark-content" />
+    <View style={styles.header}>
+      <View><Text style={styles.logo}>MACROS</Text><Text style={styles.tagline}>CRAVE MORE, REGRET LESS</Text></View>
+      {user ? <Pressable onPress={() => setTab('account')} style={styles.avatar}><Text style={styles.avatarText}>{(profile?.full_name ?? user.email ?? 'M').slice(0,1).toUpperCase()}</Text></Pressable> :
+        <Pressable onPress={() => { setAuthMode('login'); setTab('account'); }}><Text style={styles.headerAction}>Sign in</Text></Pressable>}
+    </View>
+    {tab === 'checkout' && user && <NativeCheckout user={user} onBack={() => setTab('account')} onSubmitted={async () => { await loadCustomerData(user); setTab('account'); }} />}
+
+    {tab === 'explore' && <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.hero}>
+        <Text style={styles.eyebrow}>HEALTHY FOOD. REAL CRAVINGS.</Text>
+        <Text style={styles.heroTitle}>Eat better.{ '\n' }Feel better.</Text>
+        <Text style={styles.heroText}>Your favourite comfort meals, made smarter and delivered in Bahrain.</Text>
+        <Button title="Explore the menu" onPress={() => {}} />
+      </View>
+      <SectionTitle title="Explore the menu" subtitle="A taste of what's cooking at MACROS." />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        {categories.map(category => <Pressable key={category} onPress={() => setMenuFilter(category)} style={[styles.filter, menuFilter === category && styles.filterActive]}>
+          <Text style={[styles.filterText, menuFilter === category && styles.filterTextActive]}>{category}</Text>
+        </Pressable>)}
+      </ScrollView>
+      {menuLoading ? <ActivityIndicator color={BLUE} style={{ margin: 30 }} /> :
+        visibleMeals.length ? <View style={styles.mealGrid}>{visibleMeals.map(meal => <MealCard key={meal.id} meal={meal} />)}</View> :
+        <Empty title="Menu coming soon" detail="Our next published menu will appear here." />}
+      <View style={styles.callout}><Text style={styles.calloutTitle}>Ready to make it a habit?</Text><Text style={styles.muted}>Create an account to subscribe and choose your meals.</Text>
+        <Button title={user ? 'Go to my account' : 'Create your account'} onPress={() => { setAuthMode('signup'); setTab('account'); }} />
+      </View>
+      <Text style={styles.footer}>MACROS Bahrain · Crave More, Regret Less</Text>
+    </ScrollView>}
+
+    {tab === 'meals' && <NativeMeals user={user} subscription={subscriptions.find(s=>s.status==='active') ?? subscriptions[0]} />}
+    {tab === 'nutrition' && <ScrollView contentContainerStyle={styles.content}>
+      <SectionTitle title="Nutrition history" subtitle="Your meals, your progress. Based on meals you marked as eaten." />
+      {!user ? <View style={styles.card}><Empty title="Sign in to see your history" detail="Your nutrition history is private to your account." /><Button title="Sign in" onPress={() => { setAuthMode('login'); setTab('account'); }} /></View> :
+        <><View style={styles.nutritionHero}><Text style={styles.eyebrow}>LAST 30 DAYS</Text><Text style={styles.calorieNumber}>{nutrition.calories.toLocaleString()}</Text><Text style={styles.nutritionCaption}>CALORIES LOGGED</Text><Text style={styles.muted}>{nutrition.meals} meals · {nutrition.days} days</Text></View>
+          <View style={styles.macroGrid}><View style={styles.macroCard}><Macro value={nutrition.protein} label="PROTEIN" suffix="g" /></View><View style={styles.macroCard}><Macro value={nutrition.carbs} label="CARBS" suffix="g" /></View><View style={styles.macroCard}><Macro value={nutrition.fat} label="FAT" suffix="g" /></View></View>
+          <Text style={styles.note}>Only meals you mark as eaten are included. Meal selection alone does not add calories.</Text>
+        </>}
+    </ScrollView>}
+
+    {tab === 'account' && <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {!user ? <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <SectionTitle title={authMode === 'login' ? 'Welcome back' : 'Create your MACROS account'} subtitle={authMode === 'login' ? 'Sign in to manage your meals and subscription.' : 'A few details to get your meals started.'} />
+        <View style={styles.card}>
+          {authMode === 'signup' && <>
+            <Field label="Full name" value={fullName} onChangeText={setFullName} />
+            <Field label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+            <Field label="Area" value={area} onChangeText={setArea} />
+            <View style={styles.twoFields}><View style={styles.half}><Field label="Block" value={block} onChangeText={setBlock} /></View><View style={styles.half}><Field label="Road" value={road} onChangeText={setRoad} /></View></View>
+            <View style={styles.twoFields}><View style={styles.half}><Field label="Building" value={building} onChangeText={setBuilding} /></View><View style={styles.half}><Field label="Apartment" value={apartment} onChangeText={setApartment} /></View></View>
+            <Field label="Landmark / nearby place" value={landmark} onChangeText={setLandmark} />
+            <Field label="Delivery notes" value={deliveryNotes} onChangeText={setDeliveryNotes} />
+            <Field label="Date of birth (YYYY-MM-DD)" value={dateOfBirth} onChangeText={setDateOfBirth} placeholder="YYYY-MM-DD" />
+            <Field label="Allergies (if any)" value={allergies} onChangeText={setAllergies} />
+          </>}
+          <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+          <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
+          {!!error && <Text style={styles.error}>{error}</Text>}
+          <Button title={authBusy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'} onPress={submitAuth} disabled={authBusy} />
+          <Pressable onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setError(''); }} style={styles.switchAuth}>
+            <Text style={styles.switchAuthText}>{authMode === 'login' ? "New to MACROS? Create an account" : 'Already have an account? Sign in'}</Text>
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView> : <>
+        <SectionTitle title={'Hi, ' + (profile?.full_name?.split(' ')[0] ?? 'there') + '!'} subtitle="Your MACROS account at a glance." />
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Your subscription</Text>
+          {activeSubscription ? <>
+            <View style={styles.subscriptionTop}><Text style={styles.subscriptionName}>{activeSubscription.package_type} · {activeSubscription.subscription_period}</Text><Text style={styles.status}>{activeSubscription.status}</Text></View>
+            <Text style={styles.price}>{money(activeSubscription.price)}</Text>
+            <Text style={styles.muted}>{activeSubscription.fulfillment_type} · {activeSubscription.payment_status}</Text>
+            <View style={styles.infoRow}><Text style={styles.muted}>Start date</Text><Text style={styles.infoValue}>{dateLabel(activeSubscription.start_date)}</Text></View>
+            <View style={styles.infoRow}><Text style={styles.muted}>End date</Text><Text style={styles.infoValue}>{dateLabel(activeSubscription.end_date)}</Text></View>
+          </> : <Empty title="No subscription yet" detail="Choose a MACROS plan to get started." />}
+          <Button title="View plans & checkout" onPress={openCheckout} />
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Upcoming meals</Text>
+          {upcoming.length ? upcoming.map(item => <View key={item.id} style={styles.infoRow}>
+            <View style={{ flex: 1 }}><Text style={styles.infoValue}>{item.meal?.meal_name ?? item.category ?? 'Meal'}</Text><Text style={styles.muted}>{dateLabel(item.service_date)}</Text></View>
+            <View style={{ alignItems: 'flex-end', gap: 5 }}><Text style={styles.category}>{item.category ?? ''}</Text>
+              {item.service_date <= localDateString() ? <Pressable onPress={() => toggleEaten(item.id, item.is_eaten)}><Text style={{ color: item.is_eaten ? MUTED : BLUE, fontSize: 10, fontWeight: '900' }}>{item.is_eaten ? 'UNDO LOG' : 'I ATE THIS'}</Text></Pressable> : null}
+            </View>
+          </View>) : <Empty title="No upcoming meals" detail="Your upcoming meal selections will appear here." />}
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>My details</Text>
+          <Text style={styles.infoValue}>{profile?.full_name ?? user.email}</Text>
+          <Text style={styles.muted}>{profile?.email ?? user.email}</Text>
+          <Text style={styles.muted}>{profile?.phone ?? 'Add your phone number'} · {profile?.delivery_area ?? 'Add your area'}</Text>
+          {!!profile?.allergies && <Text style={styles.note}>Allergies: {profile.allergies}</Text>}
+          <Button title="Sign out" secondary onPress={signOut} />
+        </View>
+      </>}
+    </ScrollView>}
+
+    <View style={styles.tabBar}>
+      <TabButton label="Explore" active={tab === 'explore'} onPress={() => setTab('explore')} />
+      <TabButton label="Meals" active={tab === "meals"} onPress={() => setTab("meals")} />
+      <TabButton label="Nutrition" active={tab === 'nutrition'} onPress={() => setTab('nutrition')} />
+      <TabButton label="Account" active={tab === 'account' || tab === 'checkout'} onPress={() => setTab('account')} />
+    </View>
+  </SafeAreaView>;
+}
+
+
+function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onSubmitted:()=>Promise<void>}) {
+  const IBAN = 'BH40ALSA00321154150000';
+  const [period,setPeriod]=useState<'weekly'|'monthly'>('monthly');
+  const [fulfillment,setFulfillment]=useState<'delivery'|'pickup'>('delivery');
+  const [stations,setStations]=useState<any[]>([]);
+  const [stationId,setStationId]=useState('');
+  const [stationLoading,setStationLoading]=useState(false);
+  const [receipt,setReceipt]=useState<ImagePicker.ImagePickerAsset|null>(null);
+  const [reference,setReference]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const price = period==='weekly' ? (fulfillment==='delivery'?22:20) : (fulfillment==='delivery'?65:55);
+  useEffect(()=>{if(fulfillment!=='pickup')return;let alive=true;setStationLoading(true);supabase.from('pickup_stations').select('id,station_name,address').eq('is_active',true).order('station_name').then(({data,error})=>{if(!alive)return;if(error)setMessage(error.message);setStations(data??[]);setStationLoading(false);});return()=>{alive=false;};},[fulfillment]);
+  async function chooseReceipt(){
+    const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8,base64:true});
+    if(result.canceled||!result.assets?.length)return;
+    const asset=result.assets[0];
+    const mime=asset.mimeType??'image/jpeg';
+    if(!['image/jpeg','image/png','image/webp'].includes(mime)){setMessage('Please choose a JPG, PNG or WEBP image.');return;}
+    if(asset.fileSize && asset.fileSize>5*1024*1024){setMessage('The receipt image must be smaller than 5 MB.');return;}
+    if(!asset.base64){setMessage('Could not read this image. Please choose another picture.');return;}
+    setReceipt(asset);setMessage('');
+  }
+  async function takePhoto(){
+    try {
+      const result=await ImagePicker.launchCameraAsync({quality:0.8,base64:true});
+      if(result.canceled||!result.assets?.length)return;
+      const asset=result.assets[0];
+      const mime=asset.mimeType??'image/jpeg';
+      if(!['image/jpeg','image/png','image/webp'].includes(mime)){setMessage('Please take a JPG, PNG or WEBP picture.');return;}
+      if(asset.fileSize && asset.fileSize>5*1024*1024){setMessage('The receipt image must be smaller than 5 MB.');return;}
+      if(!asset.base64){setMessage('Could not read this image. Please try again.');return;}
+      setReceipt(asset);setMessage('');
+    } catch(e:any) { setMessage(e?.message??'Unable to open the camera.'); }
+  }
+  async function copyIban(){
+    try {
+      const Clipboard = await import('expo-clipboard');
+      await Clipboard.setStringAsync(IBAN);
+      Alert.alert('Copied','MACROS IBAN copied to clipboard.');
+    } catch { Alert.alert('Copy unavailable','Please select and copy the IBAN manually.'); }
+  }
+  async function submit(){
+    setMessage('');
+    if(!receipt?.base64){setMessage('Please upload a picture of your bank transfer receipt.');return;}
+    if(fulfillment==='pickup'&&!stationId){setMessage('Please select a pickup station.');return;}
+    setBusy(true);
+    let path:string|null=null;
+    try{
+      const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+      if(sessionError||!sessionData.session||sessionData.session.user.id!==user.id)throw new Error('Your session has expired. Please sign in again.');
+      const extension=receipt.mimeType==='image/png'?'png':receipt.mimeType==='image/webp'?'webp':'jpg';
+      path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+extension;
+      const {error:uploadError}=await supabase.storage.from('payment-receipts').upload(path,decode(receipt.base64),{contentType:receipt.mimeType??'image/jpeg',upsert:false});
+      if(uploadError)throw new Error('Receipt upload failed: '+uploadError.message);
+      const {data:subscriptionId,error:submitError}=await supabase.rpc('submit_initial_subscription_with_promo',{
+        p_package_type:'normal',p_subscription_period:period,p_fulfillment_type:fulfillment,
+        p_pickup_station_id:fulfillment==='pickup'?stationId:null,p_payment_method:'Bank Transfer',
+        p_transaction_reference:reference.trim(),p_receipt_path:path,
+        p_receipt_file_name:receipt.fileName??('bank-transfer-receipt.'+extension),p_promo_code:null
+      });
+      if(submitError)throw submitError;
+      Alert.alert('Receipt submitted','Your bank transfer receipt has been sent to MACROS. Your subscription will be activated after admin approval. Reference: '+subscriptionId);
+      await onSubmitted();
+    }catch(e:any){
+      if(path)await supabase.storage.from('payment-receipts').remove([path]);
+      setMessage(e?.message??'Unable to submit your payment. Please try again.');
+    }finally{setBusy(false);}
+  }
+  return <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <Pressable onPress={onBack} style={{paddingVertical:8,marginBottom:10}}><Text style={styles.headerAction}>‹ Back to account</Text></Pressable>
+    <SectionTitle title="Bank transfer" subtitle="Transfer your subscription amount, then upload the receipt for approval."/>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>1. Choose your subscription</Text>
+      <Text style={styles.fieldLabel}>SUBSCRIPTION PERIOD</Text>
+      <View style={styles.twoFields}>
+        <View style={styles.half}><Button title={period==='weekly'?'✓ Weekly · '+(fulfillment==='delivery'?'22':'20')+' BD':'Weekly · '+(fulfillment==='delivery'?'22':'20')+' BD'} secondary={period!=='weekly'} onPress={()=>setPeriod('weekly')}/></View>
+        <View style={styles.half}><Button title={period==='monthly'?'✓ Monthly · '+(fulfillment==='delivery'?'65':'55')+' BD':'Monthly · '+(fulfillment==='delivery'?'65':'55')+' BD'} secondary={period!=='monthly'} onPress={()=>setPeriod('monthly')}/></View>
+      </View>
+      <Text style={[styles.fieldLabel,{marginTop:16}]}>FULFILMENT</Text>
+      <View style={styles.twoFields}>
+        <View style={styles.half}><Button title={fulfillment==='delivery'?'✓ Delivery':'Delivery'} secondary={fulfillment!=='delivery'} onPress={()=>{setFulfillment('delivery');setStationId('');}}/></View>
+        <View style={styles.half}><Button title={fulfillment==='pickup'?'✓ Pickup':'Pickup'} secondary={fulfillment!=='pickup'} onPress={()=>setFulfillment('pickup')}/></View>
+      </View>
+      {fulfillment==='pickup'&&<View style={{marginTop:14}}>
+        <Text style={styles.fieldLabel}>PICKUP STATION</Text>
+        {stationLoading?<ActivityIndicator color={BLUE}/>:stations.map(s=><Pressable key={s.id} onPress={()=>setStationId(s.id)} style={[styles.choice,stationId===s.id&&styles.choiceSelected]}><View style={{flex:1}}><Text style={styles.infoValue}>{s.station_name}</Text><Text style={styles.note}>{s.address}</Text></View><Text style={styles.choiceMark}>{stationId===s.id?'✓':'○'}</Text></Pressable>)}
+        {!stationLoading&&!stations.length&&<Text style={styles.note}>No active pickup stations are available. Please choose delivery.</Text>}
+      </View>}
+      <View style={styles.infoRow}><Text style={styles.muted}>Plan</Text><Text style={styles.infoValue}>Normal · {period}</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Service days</Text><Text style={styles.infoValue}>{period==='weekly'?'5':'20'} days</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Fulfilment</Text><Text style={styles.infoValue}>{fulfillment}</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Total to transfer</Text><Text style={styles.price}>{price.toFixed(3)} BD</Text></View>
+    </View>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>2. Transfer to MACROS</Text>
+      <Text style={styles.muted}>Use your banking app to transfer the exact amount shown above.</Text>
+      <Text style={[styles.fieldLabel,{marginTop:16}]}>MACROS BANK IBAN</Text>
+      <Text selectable style={{fontSize:17,fontWeight:'900',letterSpacing:0.3,color:INK,marginVertical:10}}>{IBAN}</Text>
+      <Button title="Copy IBAN" onPress={copyIban}/>
+      <Text style={styles.note}>Please include your name in the transfer description. Your subscription stays pending until MACROS verifies the receipt.</Text>
+    </View>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>3. Upload transfer receipt</Text>
+      <Field label="Transaction reference (optional)" value={reference} onChangeText={setReference} placeholder="Bank transfer reference"/>
+      {receipt?<View style={{marginBottom:12}}>
+        <Image source={{uri:receipt.uri}} style={{width:'100%',height:190,borderRadius:12,backgroundColor:BG}} resizeMode="contain"/>
+        <Text style={styles.note}>{receipt.fileName??'Receipt image selected'}</Text>
+      </View>:<Empty title="No receipt selected" detail="Choose a clear screenshot or photo of your bank transfer confirmation."/>}
+      <View style={styles.twoFields}><View style={styles.half}><Button title="Take photo" secondary onPress={takePhoto}/></View><View style={styles.half}><Button title={receipt?'Choose again':'Photo library'} secondary onPress={chooseReceipt}/></View></View>
+      <Text style={styles.note}>JPG, PNG or WEBP · Maximum 5 MB. Please make sure the transfer amount and reference are visible.</Text>
+      {!!message&&<Text style={styles.error}>{message}</Text>}
+      <Button title={busy?'Submitting receipt…':'Submit for admin approval'} onPress={submit} disabled={busy||stationLoading}/>
+    </View>
+    <Text style={styles.note}>No card payment or payment gateway is used. MACROS will review your bank transfer receipt manually.</Text>
+  </ScrollView>;
+}
+
+function TabButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return <Pressable onPress={onPress} style={styles.tab}><Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text><View style={[styles.tabDot, active && styles.tabDotActive]} /></Pressable>;
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: BG },
+  header: { height: 68, paddingHorizontal: 22, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: LINE, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  logo: { color: BLUE, fontWeight: '900', letterSpacing: 5, fontSize: 21 },
+  tagline: { color: MUTED, letterSpacing: 1.5, fontSize: 8, fontWeight: '800', marginTop: 1 },
+  headerAction: { color: BLUE, fontWeight: '800', fontSize: 14 },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: BLUE, fontWeight: '900', fontSize: 15 },
+  content: { padding: 18, paddingBottom: 35 },
+  hero: { backgroundColor: '#EEF0FF', padding: 24, borderRadius: 22, marginBottom: 28 },
+  eyebrow: { color: BLUE, fontSize: 10, fontWeight: '900', letterSpacing: 2 },
+  heroTitle: { fontSize: 40, lineHeight: 43, fontWeight: '900', letterSpacing: -1.5, color: INK, marginTop: 12 },
+  heroText: { color: MUTED, fontSize: 14, lineHeight: 21, marginTop: 12, marginBottom: 20, maxWidth: 280 },
+  sectionTitle: { marginTop: 8, marginBottom: 17 },
+  sectionHeading: { color: INK, fontSize: 23, fontWeight: '900', letterSpacing: -0.5, marginBottom: 4 },
+  muted: { color: MUTED, fontSize: 12, lineHeight: 18 },
+  filters: { gap: 8, paddingBottom: 15 },
+  filter: { borderWidth: 1, borderColor: LINE, backgroundColor: '#FFFFFF', borderRadius: 24, paddingHorizontal: 15, paddingVertical: 9 },
+  filterActive: { backgroundColor: BLUE, borderColor: BLUE },
+  filterText: { color: MUTED, fontSize: 11, fontWeight: '700' },
+  filterTextActive: { color: '#FFFFFF' },
+  mealGrid: { gap: 14 },
+  mealCard: { backgroundColor: '#FFFFFF', borderRadius: 17, overflow: 'hidden', borderWidth: 1, borderColor: LINE },
+  mealImage: { width: '100%', height: 185, backgroundColor: '#F0F1F6' },
+  imagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
+  placeholderMark: { color: '#AEB5E8', fontWeight: '900', letterSpacing: 4, fontSize: 15 },
+  mealBody: { padding: 16 },
+  mealMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
+  category: { color: BLUE, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  dietTag: { color: '#4E8061', backgroundColor: '#EAF5EE', borderRadius: 9, paddingHorizontal: 7, paddingVertical: 3, fontSize: 9, fontWeight: '700' },
+  mealName: { color: INK, fontSize: 17, fontWeight: '900', marginBottom: 5 },
+  mealDescription: { color: MUTED, fontSize: 12, lineHeight: 18, marginBottom: 13 },
+  macroRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: LINE, paddingTop: 12, justifyContent: 'space-between' },
+  macro: { alignItems: 'center', minWidth: 52 },
+  macroValue: { color: INK, fontSize: 14, fontWeight: '900' },
+  macroLabel: { color: MUTED, fontSize: 8, letterSpacing: 0.5, fontWeight: '800', marginTop: 2 },
+  callout: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: LINE, padding: 19, marginTop: 25, gap: 10 },
+  calloutTitle: { fontSize: 18, color: INK, fontWeight: '900' },
+  footer: { textAlign: 'center', color: MUTED, fontSize: 10, marginTop: 25 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: LINE, padding: 18, marginBottom: 14 },
+  cardTitle: { color: INK, fontSize: 16, fontWeight: '900', marginBottom: 14 },
+  button: { backgroundColor: BLUE, borderRadius: 11, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
+  buttonSecondary: { backgroundColor: '#F0F1F7' },
+  buttonSecondaryText: { color: INK },
+  field: { marginBottom: 13, flex: 1 },
+  fieldLabel: { color: INK, fontSize: 11, fontWeight: '800', marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: LINE, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: INK, backgroundColor: '#FFFFFF', fontSize: 13 },
+  twoFields: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1 },
+  error: { color: '#C53B4B', fontSize: 12, marginBottom: 8 },
+  switchAuth: { alignItems: 'center', paddingTop: 17, paddingBottom: 3 },
+  switchAuthText: { color: BLUE, fontSize: 12, fontWeight: '800' },
+  empty: { backgroundColor: '#F8F9FC', borderRadius: 12, padding: 18, alignItems: 'center', marginBottom: 12 },
+  emptyTitle: { color: INK, fontWeight: '900', fontSize: 14, marginBottom: 5 },
+  nutritionHero: { backgroundColor: '#EEF0FF', borderRadius: 19, padding: 22, alignItems: 'center', marginBottom: 13 },
+  calorieNumber: { color: INK, fontSize: 44, fontWeight: '900', marginTop: 8 },
+  nutritionCaption: { color: BLUE, fontSize: 10, letterSpacing: 1.7, fontWeight: '900', marginBottom: 5 },
+  macroGrid: { flexDirection: 'row', gap: 8, marginBottom: 13 },
+  macroCard: { flex: 1, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, borderRadius: 13, padding: 14 },
+  note: { color: MUTED, fontSize: 11, lineHeight: 17, marginTop: 8 },
+  subscriptionTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  subscriptionName: { color: INK, fontSize: 13, fontWeight: '800', flex: 1 },
+  status: { color: '#4E8061', backgroundColor: '#EAF5EE', overflow: 'hidden', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
+  price: { color: BLUE, fontSize: 26, fontWeight: '900', marginVertical: 7 },
+  infoRow: { borderTopWidth: 1, borderTopColor: LINE, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  infoValue: { color: INK, fontSize: 12, fontWeight: '800' },
+  dayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 12, borderWidth: 1, borderColor: LINE, marginTop: 8, backgroundColor: '#FFFFFF' },
+  choiceSelected: { borderColor: BLUE, backgroundColor: '#F1F3FF' },
+  choiceMark: { color: MUTED, fontSize: 20, fontWeight: '900' },
+  choiceMarkSelected: { color: BLUE },
+  tabBar: { height: 65, borderTopWidth: 1, borderTopColor: LINE, backgroundColor: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingBottom: Platform.OS === 'ios' ? 4 : 0 },
+  tab: { alignItems: 'center', justifyContent: 'center', flex: 1, height: '100%' },
+  tabLabel: { color: MUTED, fontSize: 11, fontWeight: '700' },
+  tabLabelActive: { color: BLUE, fontWeight: '900' },
+  tabDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent', marginTop: 5 },
+  tabDotActive: { backgroundColor: BLUE },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  configScreen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 35, gap: 16 },
+  heading: { color: INK, fontSize: 26, lineHeight: 32, textAlign: 'center', fontWeight: '900' },
+});
