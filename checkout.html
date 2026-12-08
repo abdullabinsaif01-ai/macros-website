@@ -246,6 +246,13 @@ button{min-height:49px;border-radius:11px}
 @media(max-width:550px){body{padding:12px 10px 30px}.card{border-radius:15px}.checkout-step{padding:9px 5px}.checkout-step span{font-size:9px}}
 
 </style>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MACROS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 
 <body>
@@ -853,6 +860,8 @@ submitButton.addEventListener("click",async () => {
 initializeCheckout();
 
 </script>
+
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(error => console.warn("MACROS offline support unavailable:", error))); }</script>
 </body>
 </html>
 
