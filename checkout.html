@@ -435,8 +435,35 @@ const db = window.supabase.createClient(
 const BENEFITPAY_INSTRUCTIONS =
   "Please contact MACROS for the official BenefitPay payment details. Do not transfer money until you have confirmed the correct account.";
 
+const MACROS_IBAN = "BH40ALSA00321154150000";
 const BANK_INSTRUCTIONS =
-  "Transfer your subscription payment to the MACROS bank account using this IBAN: BH40ALSA00321154150000. Please include your name or customer reference in the transfer description, then upload your payment receipt below. Your subscription will be activated only after MACROS approves the payment.";
+  "Transfer your subscription payment to the MACROS bank account using the IBAN below. Include your name or customer reference in the transfer description, then upload your payment receipt. Your subscription will be activated only after MACROS approves the payment.";
+
+function renderPaymentInstructions(method) {
+  const panel = document.getElementById("paymentInstructions");
+  if (method === "BenefitPay") {
+    panel.innerHTML = "<strong>BenefitPay instructions</strong><br>" + BENEFITPAY_INSTRUCTIONS;
+    return;
+  }
+  panel.innerHTML = `
+    <strong>Bank transfer instructions</strong>
+    <p style="margin:8px 0"> ${BANK_INSTRUCTIONS} </p>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <code id="macrosIbanValue" style="font-size:14px;font-weight:800;letter-spacing:.4px;overflow-wrap:anywhere">${MACROS_IBAN}</code>
+      <button type="button" class="btn secondary" id="copyMacrosIban">Copy IBAN</button>
+    </div>
+    <p id="ibanCopyStatus" role="status" aria-live="polite" style="font-size:12px;margin:7px 0 0"></p>
+  `;
+  document.getElementById("copyMacrosIban").addEventListener("click", async () => {
+    const status = document.getElementById("ibanCopyStatus");
+    try {
+      await navigator.clipboard.writeText(MACROS_IBAN);
+      status.textContent = "IBAN copied.";
+    } catch (error) {
+      status.textContent = "Please select and copy the IBAN manually.";
+    }
+  });
+}
 
 // =====================================
 // PAGE ELEMENTS
@@ -608,10 +635,7 @@ document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
       input.value === "Bank Transfer" && input.checked
     );
 
-    document.getElementById("paymentInstructions").innerHTML =
-      input.value === "BenefitPay"
-        ? "<strong>BenefitPay instructions</strong><br>" + BENEFITPAY_INSTRUCTIONS
-        : "<strong>Bank transfer instructions</strong><br>" + BANK_INSTRUCTIONS;
+    renderPaymentInstructions(input.value);
   });
 });
 
