@@ -403,6 +403,11 @@ footer{padding:28px}
 .calorie-tools select{padding:9px 12px;min-height:40px}
 .calorie-day{border:1px solid var(--border);border-radius:12px;padding:14px;margin:10px 0}
 .calorie-day-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}
+.calorie-day-macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.calorie-day-macros div{background:#f7f8fc;border-radius:9px;padding:9px;min-width:0}
+.calorie-day-macros strong{display:block;font-size:14px;color:var(--dark);margin-bottom:3px}
+.calorie-day-macros span{font-size:10px;color:var(--muted)}
+@media(max-width:420px){.calorie-day-macros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .calorie-day-head strong{font-size:13px}.calorie-day-total{font-weight:800;color:var(--blue-dark);font-size:13px}
 .calorie-meal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
 .calorie-meal-copy{min-width:0}.calorie-meal-copy strong{display:block;font-size:12px;line-height:1.45}.calorie-meal-copy small{color:var(--muted);font-size:10px}
@@ -1160,11 +1165,21 @@ function renderCaloriesHistory() {
   const groupsHTML = [...grouped.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,dayRows])=>{
     const dayEaten = dayRows.filter(row=>row.consumed);
     const dayTotal = dayEaten.reduce((sum,row)=>sum+row.calories,0);
+    const dayProtein = dayEaten.reduce((sum,row)=>sum+row.protein,0);
+    const dayCarbs = dayEaten.reduce((sum,row)=>sum+row.carbohydrates,0);
+    const dayFat = dayEaten.reduce((sum,row)=>sum+row.fat,0);
+    const dayLabel = date === today ? "Today" : formatDate(date);
     return `
       <div class="calorie-day">
         <div class="calorie-day-head">
-          <strong>${formatDate(date)}</strong>
+          <strong>${dayLabel}</strong>
           <span class="calorie-day-total">${dayTotal.toLocaleString("en-US")} kcal eaten</span>
+        </div>
+        <div class="calorie-day-macros">
+          <div><strong>${Math.round(dayProtein*10)/10}g</strong><span>Protein</span></div>
+          <div><strong>${Math.round(dayCarbs*10)/10}g</strong><span>Carbs</span></div>
+          <div><strong>${Math.round(dayFat*10)/10}g</strong><span>Fat</span></div>
+          <div><strong>${dayEaten.length}</strong><span>Meals eaten</span></div>
         </div>
         ${dayRows.map(row=>`
           <div class="calorie-meal">
