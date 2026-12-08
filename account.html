@@ -1445,7 +1445,7 @@ $("mealReviewForm").addEventListener("submit",async e=>{
   const selection=customerGrowthSelections.find(x=>x.id===$("reviewMealSelection").value);
   if(!selection)return showMessage("Choose a meal before submitting your review.");
   const button=$("submitMealReview");button.disabled=true;button.textContent="Submitting…";
-  const {error}=await db.from("reviews").insert({customer_id:currentUser.id,subscription_id:selection.subscription_id,meal_selection_id:selection.id,rating:Number($("reviewRating").value),feedback:$("reviewFeedback").value.trim()||null,status:"pending"});
+  const {error}=await db.from("reviews").insert({customer_id:currentUser.id,subscription_id:selection.subscription_id,meal_selection_id:selection.id,menu_item_id:selection.menu_item_id,rating:Number($("reviewRating").value),feedback:$("reviewFeedback").value.trim()||null,status:"pending"});
   if(error)showMessage("Could not submit your review: "+error.message);
   else{showMessage("Thank you! Your review has been sent for approval.","success");$("reviewFeedback").value="";await loadCustomerGrowthTools();}
   button.disabled=false;button.textContent="Submit review";
