@@ -459,8 +459,11 @@ section{padding:76px 0}
 .included{background:#f6f7ff;border:1px solid #eceeff;border-radius:12px}
 .plan-actions .btn{min-height:46px;font-size:12px}
 .how{background:#f7f8fc}
+.steps{grid-template-columns:repeat(4,minmax(0,1fr))}
 .step{border:1px solid var(--border);border-radius:16px}
 .step-number{font-size:25px}
+@media(max-width:800px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
 .menu-preview{background:#fff;border-radius:18px}
 .cta{background:linear-gradient(115deg,#6578f5,#5268e9)}
 footer{background:#fff;border-top:1px solid var(--border)}
@@ -661,20 +664,26 @@ footer{background:#fff;border-top:1px solid var(--border)}
       <div class="steps">
         <article class="step">
           <div class="step-number">01</div>
-          <h3>Choose your plan</h3>
-          <p>Choose your subscription duration and delivery or pickup.</p>
+          <h3>Explore the menu</h3>
+          <p>Browse meal options and estimated nutrition before creating an account.</p>
         </article>
 
         <article class="step">
           <div class="step-number">02</div>
-          <h3>Choose your meals</h3>
-          <p>Once your payment is approved and the menu is published, select your meals and daily snack.</p>
+          <h3>Choose your plan</h3>
+          <p>Create your account, choose weekly or monthly, then select delivery or pickup.</p>
         </article>
 
         <article class="step">
           <div class="step-number">03</div>
-          <h3>Enjoy your food</h3>
-          <p>Receive your meals at your delivery address or collect them from your chosen pickup station.</p>
+          <h3>Submit payment</h3>
+          <p>Pay by BenefitPay or bank transfer and upload your receipt for MACROS approval.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-number">04</div>
+          <h3>Choose & enjoy</h3>
+          <p>After approval, select your meals and daily snack, then receive or collect them on your service days.</p>
         </article>
       </div>
     </div>
@@ -694,7 +703,10 @@ footer{background:#fff;border-top:1px solid var(--border)}
           Published weekly menus and available meal choices will appear
           in your customer account.
         </p>
-        <a href="login.html" class="btn">Explore your account →</a>
+        <div class="welcome-actions" style="margin-top:18px">
+          <a href="menu.html" class="btn">Explore the menu</a>
+          <a href="login.html#signup" class="btn btn-outline">Create your account</a>
+        </div>
       </div>
     </div>
   </section>
