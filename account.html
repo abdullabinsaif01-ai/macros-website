@@ -904,30 +904,53 @@ async function loadSubscriptions() {
 }
 
 function renderSubscription() {
-  if (!activeSubscription) return;
+  if (!activeSubscription) {
+    $("subscriptionStatus").className="status";
+    $("subscriptionStatus").textContent="No plan";
+    $("subscriptionContent").innerHTML='<div class="empty">You do not have a subscription yet. Explore the menu or choose a plan to get started.</div><p style="margin-top:12px"><a class="btn" href="menu.html">Explore the menu</a></p>';
+    return;
+  }
 
   const s = activeSubscription;
+  const today=bahrainToday();
+  let nextServiceDate=null;
+  let remainingServiceDays=0;
+  if(s.start_date && s.end_date && s.end_date>=today && s.status==="active" && s.payment_status==="approved"){
+    const cursor=new Date((s.start_date>today?s.start_date:today)+"T12:00:00");
+    const lastDate=new Date(s.end_date+"T12:00:00");
+    while(cursor<=lastDate){
+      if(cursor.getDay()<=4){
+        if(!nextServiceDate) nextServiceDate=cursor.toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
+        remainingServiceDays++;
+      }
+      cursor.setDate(cursor.getDate()+1);
+    }
+  }
+  const activeAndPaid=s.status==="active" && s.payment_status==="approved";
+  const statusMessage=s.payment_status!=="approved"
+    ? '<div class="empty" style="margin-top:14px">Your payment is waiting for MACROS approval. Meal selection will open once your payment is approved.</div>'
+    : s.status==="active"
+      ? '<div class="empty" style="margin-top:14px">Your plan is active. You can manage your meals from the menu section below.</div>'
+      : s.status==="pending"
+        ? '<div class="empty" style="margin-top:14px">Your subscription is being reviewed. We will update your account when it is approved.</div>'
+        : "";
 
-  $("subscriptionStatus").className =
-    "status " + String(s.status || "").toLowerCase();
-
-  $("subscriptionStatus").textContent =
-    s.status || "Unknown";
-
+  $("subscriptionStatus").className = "status " + String(s.status || "").toLowerCase();
+  $("subscriptionStatus").textContent = s.status || "Unknown";
   const details = `
     <div class="big-price">${money(s.price)}</div>
     <p class="muted">${escapeHTML(s.package_type)} package · ${escapeHTML(s.subscription_period)} subscription</p>
-
     <div class="info-row"><span>Package</span><strong>${escapeHTML(s.package_type)}</strong></div>
     <div class="info-row"><span>Period</span><strong>${escapeHTML(s.subscription_period)}</strong></div>
-    <div class="info-row"><span>Meals</span><strong>2 meals + 1 snack daily</strong></div>
+    <div class="info-row"><span>Meals included</span><strong>2 meals + 1 snack daily</strong></div>
     <div class="info-row"><span>Service days</span><strong>${s.subscription_period === "monthly" ? "20 days" : "5 days"}</strong></div>
     <div class="info-row"><span>Fulfillment</span><strong>${escapeHTML(s.fulfillment_type)}</strong></div>
-    <div class="info-row"><span>Payment status</span><strong>${statusBadge(s.payment_status)}</strong></div>
+    <div class="info-row"><span>Payment</span><strong>${statusBadge(s.payment_status)}</strong></div>
     <div class="info-row"><span>Start date</span><strong>${formatDate(s.start_date)}</strong></div>
     <div class="info-row"><span>End date</span><strong>${formatDate(s.end_date)}</strong></div>
+    ${activeAndPaid?'<div class="info-row"><span>Next service day</span><strong>'+(nextServiceDate?formatDate(nextServiceDate):"No service days remaining")+'</strong></div><div class="info-row"><span>Service days remaining</span><strong>'+remainingServiceDays+'</strong></div>':""}
+    ${statusMessage}
   `;
-
   $("subscriptionContent").innerHTML = details;
 }
 
