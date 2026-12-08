@@ -394,7 +394,23 @@ footer{padding:28px}
 
 
 /* CALORIES HISTORY */
-.calorie-hero{background:linear-gradient(120deg,#202438,#39436f);color:#fff;border-radius:15px;padding:20px;margin-bottom:16px}
+.calorie-hero{background:linear-gradient(120deg,#202438,#39436f);color:#fff;border-radius:15px;padding:22px;margin-bottom:16px}
+.calorie-hero h3{font-size:17px;letter-spacing:-.2px}
+.calorie-hero p{font-size:13px}
+.calorie-stat{padding:14px}
+.calorie-stat strong{font-size:24px}
+.calorie-stat span{font-size:11px;line-height:1.4;display:block}
+.calorie-tools{padding:4px 0}
+.calorie-tools select{font-size:12px;background:#fff;min-width:135px}
+.calorie-day{padding:16px;background:#fff}
+.calorie-day-macros div{background:#f5f6fb}
+.calorie-meal{padding:12px 0}
+.calorie-meal-copy strong{font-size:13px}
+.calorie-meal-copy small{font-size:11px;line-height:1.5;display:block;margin-top:3px}
+.calorie-meal button{font-size:11px;padding:10px 12px;min-height:38px;white-space:nowrap}
+.calorie-meal button.is-done{color:#176b40}
+.calorie-empty{padding:20px;background:#f7f8fc}
+@media(max-width:520px){.calorie-hero{padding:17px}.calorie-stat{padding:11px}.calorie-stat strong{font-size:20px}.calorie-meal{gap:8px}.calorie-meal button{font-size:10px;padding:9px 10px}}
 .calorie-hero h3{margin:0 0 5px;font-size:15px}.calorie-hero p{margin:0;color:#d6daf0;font-size:12px;line-height:1.6}
 .calorie-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .calorie-stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:12px;min-width:0}
@@ -508,12 +524,12 @@ footer{padding:28px}
     <!-- CALORIES HISTORY -->
     <section class="card full" id="caloriesHistoryCard">
       <div class="section-title">
-        <h2>Calories history</h2>
-        <span class="status">Your food log</span>
+        <h2>My nutrition</h2>
+        <span class="status">Your progress</span>
       </div>
-      <p class="muted">Track the MACROS meals you actually eat. Tap “Mark as eaten” after a meal to add its estimated nutrition to your history.</p>
+      <p class="muted">See the nutrition from your MACROS meals and keep track of what you have enjoyed. After eating, simply tap the button beside that meal.</p>
       <div id="caloriesHistoryContent" class="loading" style="margin-top:14px">Loading your calories history...</div>
-      <p class="nutrition-note">Nutrition values are estimates. This tracker records MACROS meals only, not other food or drinks you consume.</p>
+      <p class="nutrition-note">Your totals include MACROS meals you mark as eaten. Nutrition values are estimates and do not include other food or drinks.</p>
     </section>
 
     <!-- WEEKLY MEAL SELECTION -->
@@ -1188,7 +1204,7 @@ function renderCaloriesHistory() {
               <small>${row.calories.toLocaleString("en-US")} kcal · P ${row.protein}g · C ${row.carbohydrates}g · F ${row.fat}g</small>
             </div>
             <button type="button" data-calorie-selection="${row.selectionId}" data-consumed="${row.consumed}" class="${row.consumed?"is-done":""}">
-              ${row.consumed?"✓ Eaten · Undo":"Mark as eaten"}
+              ${row.consumed?"✓ Enjoyed · Undo":"I ate this"}
             </button>
           </div>
         `).join("")}
@@ -1198,24 +1214,24 @@ function renderCaloriesHistory() {
 
   target.innerHTML = `
     <div class="calorie-hero">
-      <h3>Your MACROS calorie log</h3>
-      <p>Only meals you mark as eaten are included in your consumed totals.</p>
+      <h3>Your nutrition at a glance</h3>
+      <p>Every meal you mark as eaten adds its estimated nutrition to your progress.</p>
       <div class="calorie-stats">
-        <div class="calorie-stat"><strong>${total.toLocaleString("en-US")}</strong><span>Calories consumed</span></div>
-        <div class="calorie-stat"><strong>${average.toLocaleString("en-US")}</strong><span>Average kcal per eating day</span></div>
-        <div class="calorie-stat"><strong>${eaten.length}</strong><span>Meals marked as eaten · ${days} days</span></div>
+        <div class="calorie-stat"><strong>${total.toLocaleString("en-US")}</strong><span>Calories enjoyed</span></div>
+        <div class="calorie-stat"><strong>${average.toLocaleString("en-US")}</strong><span>Daily average</span></div>
+        <div class="calorie-stat"><strong>${eaten.length}</strong><span>Meals enjoyed · ${days} days</span></div>
       </div>
     </div>
     <div class="calorie-tools">
-      <strong style="font-size:13px">Meal history</strong>
+      <strong style="font-size:13px">Your meal history</strong>
       <select id="calorieHistoryPeriod" aria-label="Calories history period">
-        <option value="7" ${period==="7"?"selected":""}>Last 7 days</option>
-        <option value="30" ${period==="30"?"selected":""}>Last 30 days</option>
-        <option value="all" ${period==="all"?"selected":""}>All history</option>
+        <option value="7" ${period==="7"?"selected":""}>Past 7 days</option>
+        <option value="30" ${period==="30"?"selected":""}>Past 30 days</option>
+        <option value="all" ${period==="all"?"selected":""}>All time</option>
       </select>
     </div>
     <p class="muted" style="margin-bottom:10px">Consumed macros: Protein ${Math.round(protein*10)/10}g · Carbs ${Math.round(carbs*10)/10}g · Fat ${Math.round(fat*10)/10}g</p>
-    ${groupsHTML || '<div class="calorie-empty">No MACROS meals are scheduled in this period yet. Your past meals will appear here.</div>'}
+    ${groupsHTML || '<div class="calorie-empty">No meals to show for this period yet. Once you have meals scheduled and mark them as eaten, your nutrition progress will appear here.</div>'}
   `;
 
   $("calorieHistoryPeriod").addEventListener("change",renderCaloriesHistory);
