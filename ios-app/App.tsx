@@ -14,7 +14,7 @@ const LINE = '#E9EAF1';
 const BG = '#F7F8FC';
 const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
 
-type Tab = 'explore' | 'nutrition' | 'account';
+type Tab = 'explore' | 'meals' | 'nutrition' | 'account';
 type Meal = {
   id: string; meal_name: string; description: string | null; category: string | null;
   ingredients: string | null; allergens: string | null; calories: number | null;
@@ -92,6 +92,31 @@ function Macro({ value, label, suffix = '' }: { value: number; label: string; su
 }
 function Empty({ title, detail }: { title: string; detail: string }) {
   return <View style={styles.empty}><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.muted}>{detail}</Text></View>;
+}
+
+function NativeMeals({user,subscription}:{user:User|null;subscription:Subscription|undefined}) {
+ const [week,W]=useState<any>(null),[items,I]=useState<any[]>([]),[dates,D]=useState<string[]>([]),[saved,S]=useState<any[]>([]),[draft,Q]=useState<Record<string,string[]>>({}),[busy,B]=useState(false),[loading,L]=useState(true),[msg,M]=useState("");
+ const refresh=useCallback(async()=>{
+  if(!user||!subscription||subscription.status!=="active"||subscription.payment_status!=="approved"||!subscription.start_date||!subscription.end_date){L(false);return;}
+  L(true);const a=await supabase.from("menu_weeks").select("*").eq("status","published").gte("week_end",subscription.start_date).lte("week_start",subscription.end_date).order("week_start");
+  if(a.error){M(a.error.message);L(false);return;}const w=a.data?.[0];if(!w){W(null);L(false);return;}W(w);
+  const ds:string[]=[];const d=new Date(w.week_start+"T12:00:00"),end=new Date(w.week_end+"T12:00:00");while(d<=end){if(d.getDay()<=4){const v=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");if(v>=subscription.start_date&&v<=subscription.end_date)ds.push(v);}d.setDate(d.getDate()+1);}D(ds);
+  const [mi,ms]=await Promise.all([supabase.from("menu_items").select("*").eq("menu_week_id",w.id).eq("is_available",true).order("display_order"),supabase.from("meal_selections").select("id,service_date,menu_item_id,category,is_auto_assigned").eq("customer_id",user.id).eq("subscription_id",subscription.id).gte("service_date",ds[0]||w.week_start).lte("service_date",ds.at(-1)||w.week_end)]);
+  if(mi.error||ms.error){M(mi.error?.message||ms.error?.message||"Unable to load meals.");L(false);return;}
+  let menu=mi.data||[];menu=subscription.package_type.toLowerCase()==="vegan"?menu.filter((x:any)=>x.category==="snack"||x.is_vegan===true||String(x.diet_type||"").toLowerCase()==="vegan"):menu.filter((x:any)=>x.category==="snack"||(x.is_vegan!==true&&String(x.diet_type||"").toLowerCase()!=="vegan"));
+  I(menu);const rows=ms.data||[];S(rows);const next:Record<string,string[]>={};ds.forEach(v=>next[v]=rows.filter((x:any)=>x.service_date===v).map((x:any)=>x.menu_item_id));Q(next);L(false);
+ },[user,subscription?.id,subscription?.status,subscription?.payment_status,subscription?.start_date,subscription?.end_date,subscription?.package_type]);
+ useEffect(()=>{refresh();},[refresh]);
+ const open=!!week&&(!!week.selections_reopened||!!week.selection_deadline&&new Date()<=new Date(week.selection_deadline))&&subscription?.status==="active"&&subscription?.payment_status==="approved";
+ const opts=(date:string,cat:string)=>{const a=new Date(week.week_start+"T12:00:00"),b=new Date(date+"T12:00:00"),n=(Number(week.rotation_week||1)-1)*5+Math.round((b.getTime()-a.getTime())/86400000)+1;return items.filter(x=>x.category===cat&&(!x.service_date||x.service_date===date)&&(cat==="snack"||Number(x.rotation_day)===n));};
+ const toggle=(date:string,id:string,cat:string)=>{const cur=draft[date]||[],main=cur.filter(x=>items.find(m=>m.id===x)?.category!=="snack").length,snack=cur.filter(x=>items.find(m=>m.id===x)?.category==="snack").length;if(!cur.includes(id)&&cat!=="snack"&&main>=2){M("Choose only 2 main meals per day.");return;}if(!cur.includes(id)&&cat==="snack"&&snack>=1){M("Choose only 1 snack per day.");return;}Q(p=>({...p,[date]:cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]}));M("");};
+ const save=async(date:string)=>{if(!user||!subscription||!open)return;const ids=draft[date]||[],main=ids.filter(x=>items.find(m=>m.id===x)?.category!=="snack"),snack=ids.filter(x=>items.find(m=>m.id===x)?.category==="snack");if(main.length!==2||snack.length!==1){M("Select exactly 2 main meals and 1 snack.");return;}const old=saved.filter(x=>x.service_date===date);if(old.some(x=>x.is_auto_assigned)){M("These meals were automatically assigned. Contact MACROS for changes.");return;}B(true);try{const del=old.filter(x=>!ids.includes(x.menu_item_id)).map(x=>x.id),ins=ids.filter(x=>!old.some(y=>y.menu_item_id===x));if(del.length){const r=await supabase.from("meal_selections").delete().in("id",del).eq("customer_id",user.id).eq("subscription_id",subscription.id);if(r.error)throw r.error;}if(ins.length){const rows=ins.map(id=>({customer_id:user.id,subscription_id:subscription.id,menu_item_id:id,service_date:date,category:items.find(x=>x.id===id)?.category==="snack"?"snack":"meal",is_auto_assigned:false}));const r=await supabase.from("meal_selections").insert(rows);if(r.error)throw r.error;}M("Selections saved.");await refresh();}catch(e:any){M(e?.message||"Could not save selections.");}finally{B(false);}};
+ const label=(d:string)=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
+ if(!user||!subscription||subscription.status!=="active"||subscription.payment_status!=="approved")return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="Active subscription required" detail="Meal selection opens after your subscription is active and payment is approved."/></View>;
+ if(loading)return <View style={styles.loading}><ActivityIndicator color={BLUE}/><Text style={styles.muted}>Loading your menu…</Text></View>;
+ if(!week)return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="No published menu" detail="Your weekly menu will appear here once it is published."/></View>;
+ return <ScrollView contentContainerStyle={styles.content}><SectionTitle title="Choose your meals" subtitle="Select any 2 main meals and 1 snack per service day."/><View style={styles.card}><Text style={styles.cardTitle}>{label(week.week_start)} – {label(week.week_end)}</Text><Text style={styles.muted}>{open?"Selection window open":"Selection window closed"}</Text>{week.selection_deadline?<Text style={styles.note}>Deadline: {new Date(week.selection_deadline).toLocaleString("en-GB",{timeZone:"Asia/Bahrain"})} Bahrain time</Text>:null}</View>{!!msg&&<Text style={styles.error}>{msg}</Text>}
+ {dates.map(date=>{const ids=draft[date]||[],old=saved.filter(x=>x.service_date===date),locked=old.some(x=>x.is_auto_assigned);return <View key={date} style={styles.card}><View style={styles.dayHeader}><Text style={styles.cardTitle}>{label(date)}</Text><Text style={styles.category}>{ids.length}/3</Text></View>{(["lunch","dinner","snack"] as const).map(cat=><View key={cat} style={{marginBottom:12}}><Text style={styles.fieldLabel}>{cat.toUpperCase()} {cat==="snack"?"· CHOOSE 1":"· MAIN MEALS"}</Text>{opts(date,cat).map((meal:any)=>{const yes=ids.includes(meal.id);return <Pressable key={meal.id} disabled={!open||locked} onPress={()=>toggle(date,meal.id,cat)} style={[styles.choice,yes&&styles.choiceSelected]}><View style={{flex:1}}><Text style={styles.infoValue}>{meal.meal_name}</Text><Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text></View><Text style={[styles.choiceMark,yes&&styles.choiceMarkSelected]}>{yes?"✓":"＋"}</Text></Pressable>;})}</View>)}{locked?<Text style={styles.note}>Auto-assigned meals are locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy}/>:null}</View>;})}</ScrollView>;
 }
 
 export default function App() {
@@ -313,6 +338,7 @@ export default function App() {
       <Text style={styles.footer}>MACROS Bahrain · Crave More, Regret Less</Text>
     </ScrollView>}
 
+    {tab === 'meals' && <NativeMeals user={user} subscription={subscriptions.find(s=>s.status==='active') ?? subscriptions[0]} />}
     {tab === 'nutrition' && <ScrollView contentContainerStyle={styles.content}>
       <SectionTitle title="Nutrition history" subtitle="Your meals, your progress. Based on meals you marked as eaten." />
       {!user ? <View style={styles.card}><Empty title="Sign in to see your history" detail="Your nutrition history is private to your account." /><Button title="Sign in" onPress={() => { setAuthMode('login'); setTab('account'); }} /></View> :
@@ -380,6 +406,7 @@ export default function App() {
 
     <View style={styles.tabBar}>
       <TabButton label="Explore" active={tab === 'explore'} onPress={() => setTab('explore')} />
+      <TabButton label="Meals" active={tab === "meals"} onPress={() => setTab("meals")} />
       <TabButton label="Nutrition" active={tab === 'nutrition'} onPress={() => setTab('nutrition')} />
       <TabButton label="Account" active={tab === 'account'} onPress={() => setTab('account')} />
     </View>
@@ -457,6 +484,11 @@ const styles = StyleSheet.create({
   price: { color: BLUE, fontSize: 26, fontWeight: '900', marginVertical: 7 },
   infoRow: { borderTopWidth: 1, borderTopColor: LINE, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   infoValue: { color: INK, fontSize: 12, fontWeight: '800' },
+  dayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 12, borderWidth: 1, borderColor: LINE, marginTop: 8, backgroundColor: '#FFFFFF' },
+  choiceSelected: { borderColor: BLUE, backgroundColor: '#F1F3FF' },
+  choiceMark: { color: MUTED, fontSize: 20, fontWeight: '900' },
+  choiceMarkSelected: { color: BLUE },
   tabBar: { height: 65, borderTopWidth: 1, borderTopColor: LINE, backgroundColor: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingBottom: Platform.OS === 'ios' ? 4 : 0 },
   tab: { alignItems: 'center', justifyContent: 'center', flex: 1, height: '100%' },
   tabLabel: { color: MUTED, fontSize: 11, fontWeight: '700' },
