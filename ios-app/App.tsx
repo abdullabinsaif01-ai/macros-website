@@ -271,7 +271,7 @@ export default function App() {
   if (loading) return <SafeAreaView style={styles.safe}><View style={styles.loading}><ActivityIndicator color={BLUE} size="large" /><Text style={styles.muted}>Loading MACROS…</Text></View></SafeAreaView>;
 
   return <SafeAreaView style={styles.safe}>
-    <StatusBar barStyle="dark-content" backgroundColor={BG} />
+    <StatusBar barStyle="dark-content" />
     <View style={styles.header}>
       <View><Text style={styles.logo}>MACROS</Text><Text style={styles.tagline}>CRAVE MORE, REGRET LESS</Text></View>
       {user ? <Pressable onPress={() => setTab('account')} style={styles.avatar}><Text style={styles.avatarText}>{(profile?.full_name ?? user.email ?? 'M').slice(0,1).toUpperCase()}</Text></Pressable> :
