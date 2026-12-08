@@ -1674,6 +1674,9 @@ async function loadMenuWeek(weekId) {
        String(item.diet_type || "").toLowerCase() !== "vegan")
     );
   }
+  const menuItemIds=menuItems.map(item=>item.id);
+  customizationOptions=[];
+  if(menuItemIds.length){const {data:options,error:optionsError}=await db.from("meal_customization_options").select("*").eq("is_available",true).eq("additional_price_bhd",0).in("menu_item_id",menuItemIds);if(!optionsError)customizationOptions=options||[];}
 
   const dates = dateRange(
     week.week_start,
@@ -1706,7 +1709,12 @@ async function loadMenuWeek(weekId) {
   }
 
   mealSelections = selections || [];
-
+  const selectionIds=mealSelections.map(x=>x.id);
+  savedCustomizationChoiceKeys=new Set();
+  if(selectionIds.length){
+    const {data:choices,error:choiceError}=await db.from("meal_customization_choices").select("meal_selection_id,option_id").eq("customer_id",currentUser.id).in("meal_selection_id",selectionIds);
+    if(!choiceError)(choices||[]).forEach(x=>savedCustomizationChoiceKeys.add(x.meal_selection_id+":"+x.option_id));
+  }
   const {data:preference,error:preferenceError} = await db
     .from("weekly_delivery_preferences")
     .select("*")
@@ -1869,67 +1877,34 @@ function updateNutritionSummary() {
 }
 
 function renderMealGroup(date,category,selectedIds,editable) {
-  const items = getItemsForDate(date,category).sort((a,b)=>recommendationScore(b)-recommendationScore(a));
-
-  if (!items.length) {
-    return `
-      <div class="meal-group">
-        <div class="meal-group-title">${category.toUpperCase()}</div>
-        <div class="empty">No ${category} options available for this day.</div>
-      </div>
-    `;
-  }
-
-  const title = category === "snack"
-    ? "Choose 1 snack"
-    : "Main meal option";
-
-  const options = items.map(item => {
-    const checked = selectedIds.includes(item.id);
-    const rawImageUrl = String(item.image_url || "");
-    const imageUrl = (rawImageUrl.startsWith("https://") || rawImageUrl.startsWith("http://")) ? rawImageUrl : "";
-    const photo = imageUrl
-      ? `<img class="meal-photo" src="${escapeHTML(imageUrl)}" alt="${escapeHTML(item.meal_name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="meal-photo-placeholder" style="display:none"><span>🍽️</span>Photo unavailable</div>`
-      : `<div class="meal-photo-placeholder"><span>🍽️</span>Photo coming soon</div>`;
-    const ingredients = item.ingredients
-      ? `<small class="meal-ingredients"><b>Ingredients:</b> ${escapeHTML(item.ingredients)}</small>`
-      : "";
-    const allergens = item.allergens
-      ? `<small class="error-text"><b>Allergens:</b> ${escapeHTML(item.allergens)}</small>`
-      : "";
-    return `
-      <label class="meal-option">
-        <input
-          type="checkbox"
-          class="meal-choice"
-          data-date="${date}"
-          data-category="${category}"
-          data-id="${escapeHTML(item.id)}"
-          ${checked ? "checked" : ""}
-          ${editable ? "" : "disabled"}>
-        ${photo}
-        <span class="meal-option-body">
-          <strong>${escapeHTML(item.meal_name)}</strong>
-          ${recommendationScore(item)>0 ? '<small class="success-text">Recommended for your taste</small>' : ""}
-          ${hasDislikedIngredient(item) ? '<small class="error-text">Contains an ingredient you marked to avoid</small>' : ""}
-          ${item.description ? `<small>${escapeHTML(item.description)}</small>` : ""}
-          ${ingredients}
-          ${allergens}
-          <span class="meal-macros">
-            ${item.calories ? `<span>${escapeHTML(item.calories)} kcal</span>` : ""}
-            ${item.protein ? `<span>${escapeHTML(item.protein)}g protein</span>` : ""}
-          </span>
-        </span>
-      </label>
-    `;
+  const items=getItemsForDate(date,category).sort((a,b)=>recommendationScore(b)-recommendationScore(a));
+  if(!items.length)return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+'</div><div class="empty">No '+category+' options available for this day.</div></div>';
+  const title=category==="snack"?"Choose 1 snack":"Main meal option";
+  const options=items.map(item=>{
+    const checked=selectedIds.includes(item.id);
+    const rawImageUrl=String(item.image_url||"");
+    const imageUrl=(rawImageUrl.startsWith("https://")||rawImageUrl.startsWith("http://"))?rawImageUrl:"";
+    const photo=imageUrl
+      ? '<img class="meal-photo" src="'+escapeHTML(imageUrl)+'" alt="'+escapeHTML(item.meal_name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="meal-photo-placeholder" style="display:none"><span>🍽️</span>Photo unavailable</div>'
+      : '<div class="meal-photo-placeholder"><span>🍽️</span>Photo coming soon</div>';
+    const ingredients=item.ingredients?'<small class="meal-ingredients"><b>Ingredients:</b> '+escapeHTML(item.ingredients)+'</small>':"";
+    const allergens=item.allergens?'<small class="error-text"><b>Allergens:</b> '+escapeHTML(item.allergens)+'</small>':"";
+    const selection=mealSelections.find(x=>x.service_date===date&&x.menu_item_id===item.id);
+    const extras=customizationOptions.filter(x=>x.menu_item_id===item.id);
+    const extraHtml=extras.length?'<div class="meal-custom-options"><strong>MAKE IT YOUR WAY</strong>'+extras.map(opt=>{
+      const key=selection?selection.id+":"+opt.id:"";
+      return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+(editable?"":"disabled")+'><span>'+escapeHTML(opt.option_group)+': '+escapeHTML(opt.option_name)+' <small>('+Number(opt.calories_delta||0)+' kcal)</small></span></label>';
+    }).join("")+'</div>':"";
+    return '<div class="meal-option-wrap"><label class="meal-option">'+
+      '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+(editable?"":"disabled")+'>'+
+      photo+'<span class="meal-option-body"><strong>'+escapeHTML(item.meal_name)+'</strong>'+
+      (recommendationScore(item)>0?'<small class="success-text">Matches your taste preferences</small>':"")+
+      (hasDislikedIngredient(item)?'<small class="error-text">Contains an ingredient you marked to avoid</small>':"")+
+      (item.description?'<small>'+escapeHTML(item.description)+'</small>':"")+ingredients+allergens+
+      '<span class="meal-macros">'+(item.calories?'<span>'+escapeHTML(item.calories)+' kcal</span>':"")+(item.protein?'<span>'+escapeHTML(item.protein)+'g protein</span>':"")+'</span></span></label>'+
+      '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥ Saved":"♡ Save")+'</button>'+extraHtml+'</div>';
   }).join("");
-
-  return `
-    <div class="meal-group">
-      <div class="meal-group-title">${category.toUpperCase()} · ${title}</div>
-      <div class="meal-options">${options}</div>
-    </div>
-  `;
+  return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+' · '+title+'</div><div class="meal-options">'+options+'</div></div>';
 }
 
 /* =========================================
@@ -1981,7 +1956,7 @@ async function saveDaySelections(date,button) {
     !existingIds.includes(c.dataset.id)
   );
 
-  if (!toDelete.length && !toInsert.length) {
+  if (!toDelete.length && !toInsert.length && !dayCard.querySelector(".meal-custom-choice")) {
     showMessage("Your selections for " + formatDate(date) + " are already saved.","success");
     return;
   }
@@ -2025,8 +2000,17 @@ async function saveDaySelections(date,button) {
 
       if (insertError) throw insertError;
     }
-
-    showMessage("Meals saved successfully for " + formatDate(date) + ".","success");
+    const {data:daySelections,error:daySelectionError}=await db.from("meal_selections").select("id,menu_item_id").eq("customer_id",currentUser.id).eq("subscription_id",activeSubscription.id).eq("service_date",date);
+    if(daySelectionError)throw daySelectionError;
+    const daySelectionIds=(daySelections||[]).map(x=>x.id);
+    if(daySelectionIds.length){
+      const {error:clearChoicesError}=await db.from("meal_customization_choices").delete().in("meal_selection_id",daySelectionIds).eq("customer_id",currentUser.id);
+      if(clearChoicesError)throw clearChoicesError;
+      const itemSelectionMap=new Map((daySelections||[]).map(x=>[x.menu_item_id,x.id]));
+      const choiceRows=[...dayCard.querySelectorAll(".meal-custom-choice:checked")].map(input=>({meal_selection_id:itemSelectionMap.get(input.dataset.customItem),option_id:input.dataset.optionId,customer_id:currentUser.id})).filter(x=>x.meal_selection_id);
+      if(choiceRows.length){const {error:saveChoicesError}=await db.from("meal_customization_choices").insert(choiceRows);if(saveChoicesError)throw saveChoicesError;}
+    }
+    showMessage("Meals and customisations saved for " + formatDate(date) + ".","success");
 
     await loadMenuWeek(currentMenuWeek.id);
 
