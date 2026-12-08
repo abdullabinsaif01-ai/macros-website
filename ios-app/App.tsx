@@ -32,7 +32,7 @@ type Subscription = {
   price: number; start_date: string | null; end_date: string | null;
   status: string; payment_status: string;
 };
-type UpcomingMeal = { id: string; service_date: string; category: string | null; meal: Meal | null };
+type UpcomingMeal = { id: string; service_date: string; category: string | null; meal: Meal | null; is_eaten: boolean };
 
 function money(value: number | string | null | undefined) {
   const n = Number(value ?? 0);
@@ -99,6 +99,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [upcoming, setUpcoming] = useState<UpcomingMeal[]>([]);
+  const [eatenSelectionIds, setEatenSelectionIds] = useState<Set<string>>(new Set());
   const [nutrition, setNutrition] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [authBusy, setAuthBusy] = useState(false);
@@ -153,9 +154,11 @@ export default function App() {
         .in('id', menuIds);
       menuById = new Map<string, Meal>(((data ?? []) as Meal[]).map(m => [m.id, m] as [string, Meal]));
     }
-    setUpcoming(selectionRows.map((r: any) => ({ id: r.id, service_date: r.service_date, category: r.category, meal: menuById.get(r.menu_item_id) ?? null })));
+    setUpcoming(selectionRows.map((r: any) => ({ id: r.id, service_date: r.service_date, category: r.category, meal: menuById.get(r.menu_item_id) ?? null, is_eaten: eatenIds.has(r.id) })));
     const eatenRows = eaten.data ?? [];
     if (eaten.error) setError(eaten.error.message);
+    const eatenIds = new Set<string>(eatenRows.map((r: any) => r.meal_selection_id));
+    setEatenSelectionIds(eatenIds);
     const selectionIds = eatenRows.map((r: any) => r.meal_selection_id);
     let totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
     let days = new Set<string>();
@@ -196,7 +199,7 @@ export default function App() {
       if (nextUser) {
         setTimeout(() => loadCustomerData(nextUser), 0);
       } else {
-        setProfile(null); setSubscriptions([]); setUpcoming([]);
+        setProfile(null); setSubscriptions([]); setUpcoming([]); setEatenSelectionIds(new Set());
         setNutrition({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
       }
     });
@@ -247,6 +250,15 @@ export default function App() {
     } catch (e: any) {
       setError(e?.message ?? 'Unable to sign in. Please try again.');
     } finally { setAuthBusy(false); }
+  }
+
+  async function toggleEaten(selectionId: string, isEaten: boolean) {
+    if (!user) return;
+    const result = isEaten
+      ? await supabase.from('consumed_meals').delete().eq('customer_id', user.id).eq('meal_selection_id', selectionId)
+      : await supabase.from('consumed_meals').insert({ customer_id: user.id, meal_selection_id: selectionId });
+    if (result.error) { Alert.alert('Unable to update meal history', result.error.message); return; }
+    await loadCustomerData(user);
   }
 
   async function signOut() {
@@ -348,7 +360,9 @@ export default function App() {
           <Text style={styles.cardTitle}>Upcoming meals</Text>
           {upcoming.length ? upcoming.map(item => <View key={item.id} style={styles.infoRow}>
             <View style={{ flex: 1 }}><Text style={styles.infoValue}>{item.meal?.meal_name ?? item.category ?? 'Meal'}</Text><Text style={styles.muted}>{dateLabel(item.service_date)}</Text></View>
-            <Text style={styles.category}>{item.category ?? ''}</Text>
+            <View style={{ alignItems: 'flex-end', gap: 5 }}><Text style={styles.category}>{item.category ?? ''}</Text>
+              {item.service_date <= new Date().toLocaleDateString('en-CA') ? <Pressable onPress={() => toggleEaten(item.id, item.is_eaten)}><Text style={{ color: item.is_eaten ? MUTED : BLUE, fontSize: 10, fontWeight: '900' }}>{item.is_eaten ? 'UNDO LOG' : 'I ATE THIS'}</Text></Pressable> : null}
+            </View>
           </View>) : <Empty title="No upcoming meals" detail="Your upcoming meal selections will appear here." />}
         </View>
         <View style={styles.card}>
