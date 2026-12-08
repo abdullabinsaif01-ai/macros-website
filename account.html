@@ -1377,6 +1377,95 @@ async function toggleConsumedMeal(button) {
   await loadCaloriesHistory();
 }
 
+
+/* =====================================
+   CUSTOMER FAVOURITES, LOYALTY & REFERRALS
+===================================== */
+async function loadCustomerGrowthTools(){
+  const results=await Promise.all([
+    db.from("meal_favorites").select("menu_item_id").eq("customer_id",currentUser.id),
+    db.from("loyalty_accounts").select("*").eq("customer_id",currentUser.id).maybeSingle(),
+    db.from("referral_codes").select("code").eq("owner_customer_id",currentUser.id).maybeSingle(),
+    db.from("referral_redemptions").select("status,created_at").eq("referrer_customer_id",currentUser.id).order("created_at",{ascending:false}),
+    db.from("meal_selections").select("id,service_date,menu_item_id,subscription_id").eq("customer_id",currentUser.id).order("service_date",{ascending:false}).limit(60),
+    db.from("reviews").select("id,meal_selection_id,rating,feedback,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}),
+    db.from("loyalty_transactions").select("points,transaction_type,description,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(8)
+  ]);
+  const fav=results[0],loyalty=results[1],code=results[2],referrals=results[3],selectionRows=results[4],reviews=results[5],transactions=results[6];
+  if(fav.error)console.error("Favourites:",fav.error);
+  favoriteMealIds=new Set((fav.data||[]).map(x=>x.menu_item_id));
+  if(favoriteMealIds.size){
+    const {data}=await db.from("menu_items").select("id,meal_name,calories,protein,image_url").in("id",[...favoriteMealIds]);
+    favoriteMealItems=data||[];
+  }else favoriteMealItems=[];
+  customerLoyaltyAccount=loyalty.data||null;
+  customerReferralCode=code.data?.code||null;
+  customerReferralRows=referrals.data||[];
+  customerGrowthSelections=selectionRows.data||[];
+  customerGrowthReviews=reviews.data||[];
+  customerLoyaltyTransactions=transactions.data||[];
+  const ids=[...new Set(customerGrowthSelections.map(x=>x.menu_item_id).filter(Boolean))];
+  const itemResult=ids.length?await db.from("menu_items").select("id,meal_name").in("id",ids):{data:[]};
+  const itemMap=new Map((itemResult.data||[]).map(x=>[x.id,x.meal_name]));
+  customerGrowthSelections=customerGrowthSelections.map(x=>({...x,meal_name:itemMap.get(x.menu_item_id)||"MACROS meal"}));
+  renderCustomerGrowthTools();
+}
+function renderCustomerGrowthTools(){
+  const points=Number(customerLoyaltyAccount?.points_balance||0);
+  const history=customerLoyaltyTransactions.length?customerLoyaltyTransactions.map(x=>'<div class="growth-list-item"><span>'+escapeHTML(x.description||x.transaction_type)+'</span><strong>'+(x.points>0?"+":"")+Number(x.points)+' pts</strong></div>').join(""):'<p class="muted">Your points activity will appear here when you start earning rewards.</p>';
+  const favs=favoriteMealItems.length?favoriteMealItems.map(x=>'<div class="growth-list-item"><span><b>'+escapeHTML(x.meal_name)+'</b><br><small>'+Number(x.calories||0)+' kcal · '+Number(x.protein||0)+'g protein</small></span><button type="button" class="btn secondary" data-remove-favorite="'+x.id+'">Remove</button></div>').join(""):'<p class="muted">Save meals you love using the heart button on a meal card.</p>';
+  const referrals=customerReferralRows.length?customerReferralRows.map(x=>'<div class="growth-list-item"><span>Referral joined '+formatDate(x.created_at)+'</span><strong>'+escapeHTML(x.status)+'</strong></div>').join(""):'<p class="muted">Share your code with friends. Qualified referrals can earn rewards.</p>';
+  $("customerGrowthContent").innerHTML=
+    '<div class="growth-customer-grid"><div class="growth-customer-stat"><strong>'+points.toLocaleString("en-US")+'</strong><span>Available reward points</span></div><div class="growth-customer-stat"><strong>'+customerReferralRows.length+'</strong><span>Friends referred</span></div></div>'+
+    '<h3 style="font-size:13px;margin:16px 0 6px">Your referral code</h3><div class="referral-code-box"><strong>'+escapeHTML(customerReferralCode||"Preparing code…")+'</strong><button type="button" class="btn secondary" id="copyReferralCode">Copy code</button></div>'+
+    '<form id="applyReferralForm" class="growth-action-row"><input id="applyReferralInput" maxlength="30" placeholder="Have a friend\'s referral code?"><button class="btn secondary" type="submit">Apply code</button></form>'+
+    '<h3 style="font-size:13px;margin:16px 0 6px">Your referral activity</h3><div class="growth-list">'+referrals+'</div>'+
+    '<h3 style="font-size:13px;margin:16px 0 6px">Points activity</h3><div class="growth-list">'+history+'</div>'+
+    '<h3 style="font-size:13px;margin:16px 0 6px">Saved meals</h3><div class="growth-list">'+favs+'</div>';
+  $("copyReferralCode")?.addEventListener("click",async()=>{
+    if(!customerReferralCode)return;
+    try{await navigator.clipboard.writeText(customerReferralCode);showMessage("Referral code copied.","success");}
+    catch(e){showMessage("Your referral code is "+customerReferralCode,"success");}
+  });
+  $("applyReferralForm")?.addEventListener("submit",async e=>{
+    e.preventDefault();const code=$("applyReferralInput").value.trim();if(!code)return;
+    const {data,error}=await db.rpc("apply_customer_referral_code",{p_code:code});
+    if(error){showMessage(error.message);return;}
+    showMessage(data?.message||"Referral code applied.","success");await loadCustomerGrowthTools();
+  });
+  $("myReviews").innerHTML=customerGrowthReviews.length?customerGrowthReviews.map(x=>'<div class="growth-list-item"><span><b>'+Number(x.rating)+'/5</b> · '+escapeHTML(x.feedback||"No written comment")+'</span><strong>'+escapeHTML(x.status||"pending")+'</strong></div>').join(""):'<p class="muted">You have not submitted a meal review yet.</p>';
+  const reviewed=new Set(customerGrowthReviews.map(x=>x.meal_selection_id).filter(Boolean));
+  const available=customerGrowthSelections.filter(x=>!reviewed.has(x.id));
+  $("reviewMealSelection").innerHTML='<option value="">Choose a meal you received</option>'+available.map(x=>'<option value="'+escapeHTML(x.id)+'">'+escapeHTML(x.meal_name)+' · '+formatDate(x.service_date)+'</option>').join("");
+  $("submitMealReview").disabled=!available.length;
+  if(!available.length)$("reviewMealSelection").innerHTML='<option value="">No unreviewed meals available</option>';
+}
+$("mealReviewForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const selection=customerGrowthSelections.find(x=>x.id===$("reviewMealSelection").value);
+  if(!selection)return showMessage("Choose a meal before submitting your review.");
+  const button=$("submitMealReview");button.disabled=true;button.textContent="Submitting…";
+  const {error}=await db.from("reviews").insert({customer_id:currentUser.id,subscription_id:selection.subscription_id,meal_selection_id:selection.id,rating:Number($("reviewRating").value),feedback:$("reviewFeedback").value.trim()||null,status:"pending"});
+  if(error)showMessage("Could not submit your review: "+error.message);
+  else{showMessage("Thank you! Your review has been sent for approval.","success");$("reviewFeedback").value="";await loadCustomerGrowthTools();}
+  button.disabled=false;button.textContent="Submit review";
+});
+async function toggleMealFavorite(menuItemId){
+  const saved=favoriteMealIds.has(menuItemId);
+  const result=saved
+    ? await db.from("meal_favorites").delete().eq("customer_id",currentUser.id).eq("menu_item_id",menuItemId)
+    : await db.from("meal_favorites").insert({customer_id:currentUser.id,menu_item_id:menuItemId});
+  if(result.error){showMessage("Could not update favourites: "+result.error.message);return;}
+  await loadCustomerGrowthTools();
+  if(currentMenuWeek)renderMealDays();
+}
+document.addEventListener("click",e=>{
+  const fav=e.target.closest("[data-favorite-id],[data-remove-favorite]");
+  if(!fav)return;
+  const id=fav.dataset.favoriteId||fav.dataset.removeFavorite;
+  toggleMealFavorite(id);
+});
+
 /* =========================================
    NOTIFICATIONS
 ========================================= */
