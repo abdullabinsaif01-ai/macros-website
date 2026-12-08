@@ -112,6 +112,9 @@ export default function App() {
   const [building, setBuilding] = useState('');
   const [apartment, setApartment] = useState('');
   const [allergies, setAllergies] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [deliveryNotes, setDeliveryNotes] = useState('');
+  const [dateOfBirth, setDateOfBirth] = useState('');
   const [error, setError] = useState('');
   const [menuFilter, setMenuFilter] = useState('All');
 
@@ -229,7 +232,8 @@ export default function App() {
           options: { data: {
             full_name: fullName.trim(), phone: phone.trim(), delivery_area: area.trim(),
             block: block.trim(), road: road.trim(), building: building.trim(),
-            apartment: apartment.trim(), allergies: allergies.trim(),
+            apartment: apartment.trim(), landmark: landmark.trim(), delivery_notes: deliveryNotes.trim(),
+            date_of_birth: dateOfBirth.trim(), allergies: allergies.trim(),
           } },
         });
         if (authError) throw authError;
@@ -314,6 +318,9 @@ export default function App() {
             <Field label="Area" value={area} onChangeText={setArea} />
             <View style={styles.twoFields}><View style={styles.half}><Field label="Block" value={block} onChangeText={setBlock} /></View><View style={styles.half}><Field label="Road" value={road} onChangeText={setRoad} /></View></View>
             <View style={styles.twoFields}><View style={styles.half}><Field label="Building" value={building} onChangeText={setBuilding} /></View><View style={styles.half}><Field label="Apartment" value={apartment} onChangeText={setApartment} /></View></View>
+            <Field label="Landmark / nearby place" value={landmark} onChangeText={setLandmark} />
+            <Field label="Delivery notes" value={deliveryNotes} onChangeText={setDeliveryNotes} />
+            <Field label="Date of birth (YYYY-MM-DD)" value={dateOfBirth} onChangeText={setDateOfBirth} placeholder="YYYY-MM-DD" />
             <Field label="Allergies (if any)" value={allergies} onChangeText={setAllergies} />
           </>}
           <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
