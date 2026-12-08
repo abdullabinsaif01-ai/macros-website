@@ -13,6 +13,16 @@
     },
     "updates": {
       "fallbackToCacheTimeout": 0
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MACROS needs access to your photos so you can upload your bank transfer receipt.",
+          "cameraPermission": "MACROS uses your camera to take a picture of your bank transfer receipt.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
