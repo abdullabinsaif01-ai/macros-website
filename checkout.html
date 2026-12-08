@@ -238,7 +238,12 @@ select,input{min-height:48px;padding:13px 14px}
 .instructions{border:1px solid #eceef6;border-radius:12px}
 button{min-height:49px;border-radius:11px}
 .back{padding:8px}
-@media(max-width:550px){body{padding:12px 10px 30px}.card{border-radius:15px}}
+.checkout-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 22px}
+.checkout-step{background:#fff;border:1px solid var(--border);border-radius:11px;padding:11px 9px;text-align:center}
+.checkout-step b{display:block;color:var(--blue-dark);font-size:11px;margin-bottom:4px}
+.checkout-step span{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+.checkout-note{font-size:12px;line-height:1.65;color:var(--muted);background:#f7f8fc;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:14px}
+@media(max-width:550px){body{padding:12px 10px 30px}.card{border-radius:15px}.checkout-step{padding:9px 5px}.checkout-step span{font-size:9px}}
 
 </style>
 </head>
@@ -249,6 +254,11 @@ button{min-height:49px;border-radius:11px}
   <div class="logo">MACROS</div>
   <h1>Complete Your Subscription</h1>
   <p class="subtitle">Crave More, Regret Less.</p>
+  <div class="checkout-steps" aria-label="Subscription process">
+    <div class="checkout-step"><b>01 · Your plan</b><span>Choose meals and delivery or pickup</span></div>
+    <div class="checkout-step"><b>02 · Payment</b><span>Submit payment and receipt</span></div>
+    <div class="checkout-step"><b>03 · Get started</b><span>MACROS approves, then you choose meals</span></div>
+  </div>
 
   <div id="checkoutContent">
 
@@ -383,6 +393,7 @@ button{min-height:49px;border-radius:11px}
         </p>
       </div>
 
+      <div class="checkout-note">Your subscription is not activated immediately. MACROS will review your receipt first. Once approved, your meal-selection options will become available in your account.</div>
       <button id="submitOrder" type="button">
         Submit Subscription
       </button>
