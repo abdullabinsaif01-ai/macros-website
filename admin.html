@@ -16,6 +16,9 @@
   --green:#198754;
   --red:#d94848;
 }
+.growth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.growth-grid .field{min-width:0}.growth-grid input,.growth-grid select{width:100%}
+@media(max-width:700px){.growth-grid{grid-template-columns:1fr}.page .form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.page .form-grid{grid-template-columns:1fr}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--dark)}
 button,input,select,textarea{font:inherit}
@@ -238,6 +241,7 @@ tr:hover td{background:#fcfcff}
   <button class="nav-btn" data-page="stations"><span>⌖</span> Pickup stations</button>
   <button class="nav-btn" data-page="requests"><span>↻</span> Requests</button>
   <button class="nav-btn" data-page="notifications"><span>♧</span> Notifications</button>
+  <button class="nav-btn" data-page="growth"><span>↗</span> Finance & growth</button>
 </aside>
 
 <main>
@@ -441,6 +445,91 @@ tr:hover td{background:#fcfcff}
   </div>
 </section>
 
+<section class="page" id="page-growth">
+  <h1>Finance & growth</h1>
+  <p class="sub">Manage food costs, expenses, customer rewards, referrals, feedback and meal customisations.</p>
+  <div class="prep-summary">
+    <div class="stat"><div class="stat-label">BUSINESS EXPENSES</div><div class="stat-value" id="growthExpenses">BHD 0.000</div></div>
+    <div class="stat"><div class="stat-label">ESTIMATED RECIPE COST</div><div class="stat-value" id="growthRecipeCost">BHD 0.000</div></div>
+    <div class="stat"><div class="stat-label">CUSTOMER REVIEWS</div><div class="stat-value" id="growthReviewCount">0</div></div>
+    <div class="stat"><div class="stat-label">REFERRALS</div><div class="stat-value" id="growthReferralCount">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Ingredient catalogue</h2><span class="small">Enter your actual supplier cost per unit</span></div>
+    <form id="ingredientForm" class="form-grid">
+      <div class="field"><label for="ingredientName">INGREDIENT</label><input id="ingredientName" required maxlength="100" placeholder="Chicken breast"></div>
+      <div class="field"><label for="ingredientUnit">BASE UNIT</label><select id="ingredientUnit"><option value="g">Gram (g)</option><option value="kg">Kilogram (kg)</option><option value="ml">Millilitre (ml)</option><option value="L">Litre (L)</option><option value="piece">Piece</option></select></div>
+      <div class="field"><label for="ingredientCost">COST PER UNIT (BHD)</label><input id="ingredientCost" type="number" min="0" step="0.0001" required></div>
+      <div class="field"><label for="ingredientSupplier">SUPPLIER (OPTIONAL)</label><input id="ingredientSupplier" maxlength="120"></div>
+      <div><button class="btn">Add ingredient</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Ingredient</th><th>Unit</th><th>Cost / unit</th><th>Supplier</th><th>Status</th></tr></thead><tbody id="ingredientTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Recipe costing</h2><span class="small">Build the ingredient cost for each meal</span></div>
+    <form id="recipeForm" class="form-grid">
+      <div class="field"><label for="recipeMenuItem">MENU ITEM</label><select id="recipeMenuItem" required><option value="">Choose a meal</option></select></div>
+      <div class="field"><label for="recipeIngredient">INGREDIENT</label><select id="recipeIngredient" required><option value="">Choose ingredient</option></select></div>
+      <div class="field"><label for="recipeQuantity">QUANTITY USED</label><input id="recipeQuantity" type="number" min="0.001" step="0.001" required></div>
+      <div class="field"><label for="recipeUnit">RECIPE UNIT</label><select id="recipeUnit"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="piece">piece</option></select></div>
+      <div><button class="btn">Add / update ingredient</button></div>
+    </form>
+    <form id="mealCostForm" class="form-grid" style="margin-top:18px">
+      <div class="field"><label for="costMenuItem">MEAL</label><select id="costMenuItem" required><option value="">Choose a meal</option></select></div>
+      <div class="field"><label for="costSalePrice">SELLING PRICE (BHD)</label><input id="costSalePrice" type="number" min="0" step="0.001" value="0"></div>
+      <div class="field"><label for="costPackaging">PACKAGING COST (BHD)</label><input id="costPackaging" type="number" min="0" step="0.001" value="0"></div>
+      <div class="field"><label for="costLabour">LABOUR COST / PORTION (BHD)</label><input id="costLabour" type="number" min="0" step="0.001" value="0"></div>
+      <div class="field"><label for="costOther">OTHER COST / PORTION (BHD)</label><input id="costOther" type="number" min="0" step="0.001" value="0"></div>
+      <div><button class="btn">Save meal cost settings</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Ingredients</th><th>Recipe cost</th><th>Other costs</th><th>Total cost</th><th>Selling price</th><th>Estimated margin</th></tr></thead><tbody id="mealCostTable"></tbody></table></div>
+    <p class="small">Cost totals are only as accurate as the ingredient quantities and supplier prices you enter. Use the same unit for ingredient base cost and recipe quantity.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Business expenses</h2><span class="small">Record rent, utilities, salaries, delivery and other costs</span></div>
+    <form id="expenseForm" class="form-grid">
+      <div class="field"><label for="expenseDate">DATE</label><input id="expenseDate" type="date" required></div>
+      <div class="field"><label for="expenseCategory">CATEGORY</label><select id="expenseCategory"><option>Rent</option><option>Salaries</option><option>Utilities</option><option>Delivery</option><option>Marketing</option><option>Equipment</option><option>Packaging</option><option>Other</option></select></div>
+      <div class="field"><label for="expenseDescription">DESCRIPTION</label><input id="expenseDescription" required maxlength="180"></div>
+      <div class="field"><label for="expenseAmount">AMOUNT (BHD)</label><input id="expenseAmount" type="number" min="0.001" step="0.001" required></div>
+      <div class="field"><label for="expenseVendor">VENDOR (OPTIONAL)</label><input id="expenseVendor" maxlength="120"></div>
+      <div><button class="btn">Record expense</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Vendor</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Loyalty programme settings</h2><span class="small">Points are disabled until you set an earning rate</span></div>
+    <form id="loyaltySettingsForm" class="form-grid">
+      <div class="field"><label for="pointsPerBhd">POINTS PER 1 BHD PAID</label><input id="pointsPerBhd" type="number" min="0" step="0.5" value="0"></div>
+      <div class="field"><label for="referralRewardPoints">REFERRAL REWARD POINTS (EACH PERSON)</label><input id="referralRewardPoints" type="number" min="0" step="1" value="0"></div>
+      <div><button class="btn">Save reward settings</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Points balance</th><th>Lifetime points</th></tr></thead><tbody id="loyaltyTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Referral programme</h2><span class="small">Approve qualified referrals to issue rewards</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New customer</th><th>Code</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead><tbody id="referralTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer meal reviews</h2><span class="small">Approve reviews to publish them</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Rating</th><th>Feedback</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="reviewTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Meal customisation options</h2><span class="small">Create no-extra-charge choices such as sauce on the side</span></div>
+    <form id="customOptionForm" class="form-grid">
+      <div class="field"><label for="customMenuItem">MEAL</label><select id="customMenuItem" required><option value="">Choose a meal</option></select></div>
+      <div class="field"><label for="customGroup">OPTION GROUP</label><input id="customGroup" required maxlength="60" placeholder="Sauce"></div>
+      <div class="field"><label for="customName">OPTION</label><input id="customName" required maxlength="80" placeholder="Sauce on the side"></div>
+      <div class="field"><label for="customCalories">CALORIES CHANGE</label><input id="customCalories" type="number" step="1" value="0"></div>
+      <div class="field"><label for="customProtein">PROTEIN CHANGE (G)</label><input id="customProtein" type="number" step="0.1" value="0"></div>
+      <div class="field"><label for="customCarbs">CARBS CHANGE (G)</label><input id="customCarbs" type="number" step="0.1" value="0"></div>
+      <div class="field"><label for="customFat">FAT CHANGE (G)</label><input id="customFat" type="number" step="0.1" value="0"></div>
+      <div><button class="btn">Add customisation</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Group</th><th>Option</th><th>Nutrition change</th><th>Status</th><th>Action</th></tr></thead><tbody id="customOptionTable"></tbody></table></div>
+  </div>
+</section>
+
 </main>
 </div>
 </div>
@@ -474,6 +563,17 @@ let notifications = [];
 let mealSelections = [];
 let tasteProfiles = [];
 let prepLogs = [];
+let ingredients = [];
+let recipeRows = [];
+let mealCostSettings = [];
+let businessExpenses = [];
+let loyaltyAccounts = [];
+let loyaltyTransactions = [];
+let referralCodes = [];
+let referralRows = [];
+let customerReviews = [];
+let customOptions = [];
+let loyaltySettings = {points_per_bhd:0,referral_reward_points:0};
 
 const $ = id => document.getElementById(id);
 
@@ -586,7 +686,7 @@ function openPage(name) {
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   $("page-"+name).classList.add("active");
 }
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();}));
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();if(b.dataset.page==="growth")renderGrowthTools();}));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
 $("refreshBtn").addEventListener("click",loadAll);
 
@@ -601,7 +701,10 @@ async function loadAll() {
     ["profiles","profiles"],["payments","payments"],["subscriptions","subscriptions"],
     ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
     ["pickup stations","pickup_stations"],["notifications","notifications"],
-    ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"]
+    ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
+    ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
+    ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
+    ["reviews","reviews"],["custom options","meal_customization_options"],["loyalty settings","loyalty_program_settings"]
   ];
   try {
     const results = await Promise.all(tables.map(async ([name,table]) => {
@@ -625,6 +728,9 @@ async function loadAll() {
     mealSelections=dataFor("meal selections");
     tasteProfiles=dataFor("taste profiles");
     prepLogs=dataFor("preparation logs");
+    ingredients=dataFor("ingredients");recipeRows=dataFor("recipes");mealCostSettings=dataFor("meal costs");businessExpenses=dataFor("expenses");
+    loyaltyAccounts=dataFor("loyalty accounts");loyaltyTransactions=dataFor("loyalty transactions");referralCodes=dataFor("referral codes");referralRows=dataFor("referrals");
+    customerReviews=dataFor("reviews");customOptions=dataFor("custom options");loyaltySettings=dataFor("loyalty settings")[0]||loyaltySettings;
     renderAll();
     const counts=results.map(r=>r.name+": "+r.data.length).join(" | ");
     if(errors.length) {
@@ -659,6 +765,7 @@ function renderAll() {
   renderPreparation();
   renderPopularity();
   populateCustomerSelect();
+  renderGrowthTools();
 }
 
 
@@ -1180,6 +1287,81 @@ $("notificationForm").addEventListener("submit",async e=>{
   await loadAll();
 });
 
+
+/* =========================================
+   FINANCE, CUSTOMER GROWTH & CUSTOMISATION
+========================================= */
+function mealName(id){return menuItems.find(x=>x.id===id)?.meal_name||"Menu item";}
+function renderGrowthTools(){
+  const itemOptions='<option value="">Choose a meal</option>'+menuItems.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.meal_name)+'</option>').join("");
+  ["recipeMenuItem","costMenuItem","customMenuItem"].forEach(id=>{if($(id))$(id).innerHTML=itemOptions;});
+  if($("recipeIngredient"))$("recipeIngredient").innerHTML='<option value="">Choose ingredient</option>'+ingredients.filter(x=>x.is_active).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.ingredient_name)+' ('+esc(x.unit)+')</option>').join("");
+  if($("pointsPerBhd"))$("pointsPerBhd").value=Number(loyaltySettings.points_per_bhd||0);
+  if($("referralRewardPoints"))$("referralRewardPoints").value=Number(loyaltySettings.referral_reward_points||0);
+  if($("expenseDate")&&!$("expenseDate").value)$("expenseDate").value=localISODate();
+  $("ingredientTable").innerHTML=ingredients.length?ingredients.map(x=>'<tr><td><b>'+esc(x.ingredient_name)+'</b></td><td>'+esc(x.unit)+'</td><td>'+money(x.unit_cost_bhd)+'</td><td>'+esc(x.supplier||"—")+'</td><td>'+badge(x.is_active?"active":"inactive")+'</td></tr>').join(""):emptyRow(5,"Add your first ingredient to start costing meals.");
+  const ingredientMap=new Map(ingredients.map(x=>[x.id,x]));
+  const recipeCostByMeal=new Map();
+  recipeRows.forEach(row=>{
+    const ingredient=ingredientMap.get(row.ingredient_id);if(!ingredient)return;
+    const cost=Number(row.quantity||0)*Number(ingredient.unit_cost_bhd||0);
+    const current=recipeCostByMeal.get(row.menu_item_id)||{cost:0,count:0};
+    current.cost+=cost;current.count++;recipeCostByMeal.set(row.menu_item_id,current);
+  });
+  let totalRecipeCost=0;
+  $("mealCostTable").innerHTML=menuItems.length?menuItems.map(item=>{
+    const recipe=recipeCostByMeal.get(item.id)||{cost:0,count:0};
+    const setting=mealCostSettings.find(x=>x.menu_item_id===item.id)||{};
+    const extras=Number(setting.packaging_cost_bhd||0)+Number(setting.labour_cost_bhd||0)+Number(setting.other_cost_bhd||0);
+    const total=recipe.cost+extras;totalRecipeCost+=total;
+    const sale=Number(setting.sale_price_bhd||0);
+    const margin=sale-total;
+    return '<tr><td><b>'+esc(item.meal_name)+'</b></td><td>'+recipe.count+'</td><td>'+money(recipe.cost)+'</td><td>'+money(extras)+'</td><td>'+money(total)+'</td><td>'+money(sale)+'</td><td style="color:'+(margin>=0?'#198754':'#d94848')+'">'+money(margin)+'</td></tr>';
+  }).join(""):emptyRow(7,"No menu items found.");
+  $("growthExpenses").textContent=money(businessExpenses.reduce((sum,x)=>sum+Number(x.amount_bhd||0),0));
+  $("growthRecipeCost").textContent=money(totalRecipeCost);
+  $("growthReviewCount").textContent=customerReviews.length;
+  $("growthReferralCount").textContent=referralRows.length;
+  $("expenseTable").innerHTML=businessExpenses.length?[...businessExpenses].sort((a,b)=>b.expense_date.localeCompare(a.expense_date)).map(x=>'<tr><td>'+date(x.expense_date)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.vendor||"—")+'</td><td>'+money(x.amount_bhd)+'</td><td><button class="btn danger" data-delete-expense="'+x.id+'">Delete</button></td></tr>').join(""):emptyRow(6,"No expenses recorded yet.");
+  $("loyaltyTable").innerHTML=loyaltyAccounts.length?loyaltyAccounts.map(x=>'<tr><td>'+esc(customerName(x.customer_id))+'</td><td>'+Number(x.points_balance||0)+'</td><td>'+Number(x.lifetime_points||0)+'</td></tr>').join(""):emptyRow(3,"No loyalty points have been earned yet. Set an earning rate to activate points.");
+  $("referralTable").innerHTML=referralRows.length?referralRows.map(x=>{
+    const code=referralCodes.find(c=>c.id===x.referral_code_id);
+    return '<tr><td>'+esc(customerName(x.referrer_customer_id))+'</td><td>'+esc(customerName(x.referred_customer_id))+'</td><td>'+esc(code?.code||"—")+'</td><td>'+badge(x.status)+'</td><td>'+date(x.created_at)+'</td><td>'+(x.status==="pending"?'<button class="btn secondary" data-qualify-referral="'+x.id+'">Qualify & reward</button>':"—")+'</td></tr>';
+  }).join(""):emptyRow(6,"No referrals submitted yet.");
+  $("reviewTable").innerHTML=customerReviews.length?customerReviews.map(x=>'<tr><td>'+esc(customerName(x.customer_id))+'</td><td>'+Number(x.rating)+'/5</td><td>'+esc(x.feedback||"—")+'</td><td>'+badge(x.status||"pending")+'</td><td>'+date(x.created_at)+'</td><td>'+(x.status==="published"?"Published":'<button class="btn secondary" data-review-status="published" data-id="'+x.id+'">Publish</button> <button class="btn danger" data-review-status="hidden" data-id="'+x.id+'">Hide</button>')+'</td></tr>').join(""):emptyRow(6,"No customer reviews yet.");
+  $("customOptionTable").innerHTML=customOptions.length?customOptions.map(x=>'<tr><td>'+esc(mealName(x.menu_item_id))+'</td><td>'+esc(x.option_group)+'</td><td>'+esc(x.option_name)+'</td><td>'+Number(x.calories_delta||0)+' kcal · P '+Number(x.protein_delta||0)+'g · C '+Number(x.carbohydrates_delta||0)+'g · F '+Number(x.fat_delta||0)+'g</td><td>'+badge(x.is_available?"active":"inactive")+'</td><td><button class="btn secondary" data-toggle-custom="'+x.id+'" data-active="'+x.is_available+'">'+(x.is_available?"Disable":"Enable")+'</button></td></tr>').join(""):emptyRow(6,"No meal customisations created yet.");
+}
+$("ingredientForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("ingredient_catalog").upsert({ingredient_name:$("ingredientName").value.trim(),unit:$("ingredientUnit").value,unit_cost_bhd:Number($("ingredientCost").value),supplier:$("ingredientSupplier").value.trim()||null,is_active:true,updated_at:new Date().toISOString()},{onConflict:"ingredient_name"});
+  if(error)return fail(error);$("ingredientForm").reset();toast("Ingredient saved.");await loadAll();
+});
+$("recipeForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("menu_item_ingredients").upsert({menu_item_id:$("recipeMenuItem").value,ingredient_id:$("recipeIngredient").value,quantity:Number($("recipeQuantity").value),unit:$("recipeUnit").value},{onConflict:"menu_item_id,ingredient_id"});
+  if(error)return fail(error);$("recipeForm").reset();toast("Recipe ingredient saved.");await loadAll();
+});
+$("mealCostForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("menu_item_cost_settings").upsert({menu_item_id:$("costMenuItem").value,sale_price_bhd:Number($("costSalePrice").value||0),packaging_cost_bhd:Number($("costPackaging").value||0),labour_cost_bhd:Number($("costLabour").value||0),other_cost_bhd:Number($("costOther").value||0),updated_at:new Date().toISOString()},{onConflict:"menu_item_id"});
+  if(error)return fail(error);toast("Meal cost settings saved.");await loadAll();
+});
+$("expenseForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("business_expenses").insert({expense_date:$("expenseDate").value,category:$("expenseCategory").value,description:$("expenseDescription").value.trim(),amount_bhd:Number($("expenseAmount").value),vendor:$("expenseVendor").value.trim()||null,created_by:currentUser.id});
+  if(error)return fail(error);$("expenseForm").reset();$("expenseDate").value=localISODate();toast("Expense recorded.");await loadAll();
+});
+$("loyaltySettingsForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("loyalty_program_settings").upsert({id:true,points_per_bhd:Number($("pointsPerBhd").value||0),referral_reward_points:Number($("referralRewardPoints").value||0),updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error)return fail(error);toast("Loyalty settings saved.");await loadAll();
+});
+$("customOptionForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("meal_customization_options").insert({menu_item_id:$("customMenuItem").value,option_group:$("customGroup").value.trim(),option_name:$("customName").value.trim(),calories_delta:Number($("customCalories").value||0),protein_delta:Number($("customProtein").value||0),carbohydrates_delta:Number($("customCarbs").value||0),fat_delta:Number($("customFat").value||0),additional_price_bhd:0,is_available:true});
+  if(error)return fail(error);$("customOptionForm").reset();toast("Meal customisation added.");await loadAll();
+});
+
 /* =========================================
    TABLE ACTIONS
 ========================================= */
@@ -1188,6 +1370,10 @@ document.addEventListener("click",async e=>{
   if(!b) return;
 
   if(b.dataset.receipt) return showReceipt(b.dataset.receipt);
+  if(b.dataset.reviewStatus){const {error}=await db.from("reviews").update({status:b.dataset.reviewStatus}).eq("id",b.dataset.id);if(error)return fail(error);toast("Review updated.");return loadAll();}
+  if(b.dataset.qualifyReferral){if(!confirm("Qualify this referral and issue the configured reward points to both customers?"))return;const {error}=await db.from("referral_redemptions").update({status:"qualified",qualified_at:new Date().toISOString()}).eq("id",b.dataset.qualifyReferral);if(error)return fail(error);toast("Referral qualified.");return loadAll();}
+  if(b.dataset.deleteExpense){if(!confirm("Delete this expense record?"))return;const {error}=await db.from("business_expenses").delete().eq("id",b.dataset.deleteExpense);if(error)return fail(error);toast("Expense deleted.");return loadAll();}
+  if(b.dataset.toggleCustom){const active=b.dataset.active==="true";const {error}=await db.from("meal_customization_options").update({is_available:!active}).eq("id",b.dataset.toggleCustom);if(error)return fail(error);toast("Customisation updated.");return loadAll();}
   if(b.dataset.paymentAction) return paymentAction(b.dataset.id,b.dataset.paymentAction);
   if(b.dataset.publishWeek) return publishWeek(b.dataset.publishWeek);
   if(b.dataset.selectWeek) {
