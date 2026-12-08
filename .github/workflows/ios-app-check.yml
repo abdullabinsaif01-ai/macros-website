@@ -1,0 +1,27 @@
+name: MACROS iOS typecheck
+
+on:
+  push:
+    branches: [ios-app-foundation]
+    paths:
+      - "ios-app/**"
+      - ".github/workflows/ios-app-check.yml"
+  pull_request:
+    paths:
+      - "ios-app/**"
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run typecheck
