@@ -33,7 +33,7 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
 .nutrition{display:flex;gap:12px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--muted)}
 .empty,.loading{grid-column:1/-1;text-align:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:35px;color:var(--muted);font-size:13px}
 .bottom{text-align:center;margin-top:42px;padding:30px 20px;background:#fff;border:1px solid var(--border);border-radius:16px}
-.bottom h3{margin:0 0 8px;font-size:20px}.bottom p{color:var(--muted);font-size:13px;margin:0 0 18px}
+.bottom h3{margin:0 0 8px;font-size:20px}.bottom p{color:var(--muted);font-size:13px;margin:0 0 18px}.review-summary{font-size:11px;font-weight:800;color:#a66a18;margin:5px 0 8px}.review-summary span{color:var(--muted);font-weight:500}.photo.photo-missing:after{content:"Meal photo coming soon";display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;padding:13px 22px;border-radius:10px;font-size:13px;font-weight:800}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){main{padding-top:34px}.grid{grid-template-columns:1fr}.photo{height:230px}.toolbar{align-items:stretch}.filters{display:grid;grid-template-columns:repeat(3,1fr)}.filter{padding:10px 5px}.toolbar select{width:100%}header{padding:0 5%}}
@@ -60,7 +60,7 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
 const SUPABASE_URL="https://bzgrctwyhionpxahckie.supabase.co";
 const SUPABASE_KEY="sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let meals=[],activeFilter="all";
+let meals=[],activeFilter="all",mealRatings=new Map();
 const grid=document.getElementById("mealGrid"),weekSelect=document.getElementById("weekSelect"),count=document.getElementById("count");
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function formatDate(value){return new Date(value+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
@@ -88,9 +88,11 @@ function render(){
  if(!rows.length){grid.innerHTML='<div class="empty">No meals are available for this filter yet. Try another category or menu week.</div>';return;}
  grid.innerHTML=rows.map(m=>{
   const vegetarian=m.meal_name==="Falafel Bowl";
-  const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\\'<div class=&quot;placeholder&quot;>Meal photo coming soon</div>\\'">':'<div class="placeholder">Meal photo coming soon</div>';
+  const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.style.display=&quot;none&quot;;this.parentElement.classList.add(&quot;photo-missing&quot;)">':'<div class="placeholder">Meal photo coming soon</div>';
   const macros=[m.calories!=null?"~"+esc(m.calories)+" kcal":null,m.protein!=null?"~"+esc(m.protein)+"g protein":null,m.carbohydrates!=null?"~"+esc(m.carbohydrates)+"g carbs":null,m.fat!=null?"~"+esc(m.fat)+"g fat":null].filter(Boolean).join(" · ");
-  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag">'+(vegetarian?"Vegetarian":"Regular")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition"><strong>ESTIMATED:</strong> '+macros+'</div>':'')+'</div></article>';
+  const rating=mealRatings.get(m.id);
+  const ratingHtml=rating?'<div class="review-summary">★ '+rating.average.toFixed(1)+' <span>('+rating.count+' customer reviews)</span></div>':"";
+  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag">'+(vegetarian?"Vegetarian":"Regular")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+ratingHtml+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition"><strong>ESTIMATED:</strong> '+macros+'</div>':'')+'</div></article>';
  }).join("");
 }
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
@@ -103,7 +105,10 @@ async function load(){
   if(!weeks||!weeks.length){meals=[];render();return;}
   const {data,error}=await db.from("menu_items").select("id,menu_week_id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,is_available,is_vegan,diet_type,display_order").in("menu_week_id",weeks.map(w=>w.id)).eq("is_available",true).order("display_order",{ascending:true});
   if(error)throw error;
-  meals=data||[];render();
+  meals=data||[];
+  const {data:reviews,error:reviewError}=await db.from("reviews").select("menu_item_id,rating").eq("status","published").not("menu_item_id","is",null);
+  if(!reviewError){const grouped=new Map();(reviews||[]).forEach(row=>{const value=grouped.get(row.menu_item_id)||{sum:0,count:0};value.sum+=Number(row.rating||0);value.count++;grouped.set(row.menu_item_id,value);});mealRatings=new Map([...grouped.entries()].map(([id,value])=>[id,{average:value.sum/value.count,count:value.count}]));}
+  render();
  }catch(error){console.error(error);count.textContent="Unable to load the menu";grid.innerHTML='<div class="empty">We could not load the published menu right now. Please try again shortly.</div>';}
 }
 load();
