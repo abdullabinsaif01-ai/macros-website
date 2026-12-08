@@ -50,9 +50,9 @@
     @media(max-width:480px){.hero{padding-top:42px}.price-row{grid-template-columns:1fr}.price{padding:14px}.price .btn{min-height:43px}.plan{padding:16px}.actions{display:grid;grid-template-columns:1fr;max-width:330px;margin:auto}.actions .btn{width:100%}}
   </style>
 
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
-<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MACROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -122,7 +122,7 @@
 
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(error => console.warn("MACROS offline support unavailable:", error)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("MACROS offline support unavailable:", error)));
 }
 </script>
 </body>
