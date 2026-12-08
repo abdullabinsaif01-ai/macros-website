@@ -454,9 +454,9 @@ footer{padding:28px}
 .meal-option-wrap{position:relative;min-width:0;display:flex;flex-direction:column;gap:7px}.meal-favorite-btn{position:absolute;top:10px;right:10px;z-index:4;border:1px solid #e4e7f2;background:#fff;border-radius:999px;padding:7px 9px;font-size:10px;font-weight:800;color:#6578f5;box-shadow:0 2px 8px rgba(0,0,0,.08)}.meal-favorite-btn.saved{background:#fff0f1;color:#c83d52;border-color:#ffd5dc}.meal-custom-options{border:1px solid var(--border);border-radius:10px;background:#fff;padding:9px 10px;display:grid;gap:7px}.meal-custom-options strong{font-size:10px;color:var(--muted)}.meal-custom-options label{display:flex;align-items:center;gap:7px;font-size:10px;color:#596078}.meal-custom-options input{min-height:0;width:15px;height:15px;accent-color:var(--blue)}.growth-customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.growth-customer-stat{background:#f7f8ff;border:1px solid #e5e9ff;border-radius:12px;padding:14px}.growth-customer-stat strong{display:block;font-size:22px;color:var(--blue-dark)}.growth-customer-stat span{font-size:11px;color:var(--muted)}.referral-code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#f7f8fc;border:1px dashed #cbd2ff;border-radius:11px;margin:12px 0}.referral-code-box strong{font-size:18px;letter-spacing:1px;color:var(--blue-dark)}.growth-action-row{display:flex;gap:9px;flex-wrap:wrap}.growth-action-row input,.growth-action-row select{flex:1;min-width:150px;padding:11px}.growth-list{display:grid;gap:8px;margin-top:12px}.growth-list-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}.growth-list-item:last-child{border-bottom:0}.review-form{display:grid;grid-template-columns:1fr 110px;gap:10px}.review-form textarea{grid-column:1/-1;width:100%;min-height:75px;padding:11px;border:1px solid var(--border);border-radius:10px}.review-form select{padding:10px}.review-form button{grid-column:1/-1;justify-self:start}@media(max-width:520px){.growth-customer-grid{grid-template-columns:1fr 1fr}.review-form{grid-template-columns:1fr}.review-form textarea,.review-form button{grid-column:1}}
 </style>
 
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
-<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MACROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2165,7 +2165,7 @@ initialize();
 
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(error => console.warn("MACROS offline support unavailable:", error)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("MACROS offline support unavailable:", error)));
 }
 </script>
 </body>
