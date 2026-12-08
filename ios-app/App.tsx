@@ -442,6 +442,18 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
     if(!asset.base64){setMessage('Could not read this image. Please choose another picture.');return;}
     setReceipt(asset);setMessage('');
   }
+  async function takePhoto(){
+    try {
+      const result=await ImagePicker.launchCameraAsync({quality:0.8,base64:true});
+      if(result.canceled||!result.assets?.length)return;
+      const asset=result.assets[0];
+      const mime=asset.mimeType??'image/jpeg';
+      if(!['image/jpeg','image/png','image/webp'].includes(mime)){setMessage('Please take a JPG, PNG or WEBP picture.');return;}
+      if(asset.fileSize && asset.fileSize>5*1024*1024){setMessage('The receipt image must be smaller than 5 MB.');return;}
+      if(!asset.base64){setMessage('Could not read this image. Please try again.');return;}
+      setReceipt(asset);setMessage('');
+    } catch(e:any) { setMessage(e?.message??'Unable to open the camera.'); }
+  }
   async function copyIban(){
     try {
       const Clipboard = await import('expo-clipboard');
@@ -516,7 +528,7 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
         <Image source={{uri:receipt.uri}} style={{width:'100%',height:190,borderRadius:12,backgroundColor:BG}} resizeMode="contain"/>
         <Text style={styles.note}>{receipt.fileName??'Receipt image selected'}</Text>
       </View>:<Empty title="No receipt selected" detail="Choose a clear screenshot or photo of your bank transfer confirmation."/>}
-      <Button title={receipt?'Choose a different picture':'Choose receipt picture'} secondary onPress={chooseReceipt}/>
+      <View style={styles.twoFields}><View style={styles.half}><Button title="Take photo" secondary onPress={takePhoto}/></View><View style={styles.half}><Button title={receipt?'Choose again':'Photo library'} secondary onPress={chooseReceipt}/></View></View>
       <Text style={styles.note}>JPG, PNG or WEBP · Maximum 5 MB. Please make sure the transfer amount and reference are visible.</Text>
       {!!message&&<Text style={styles.error}>{message}</Text>}
       <Button title={busy?'Submitting receipt…':'Submit for admin approval'} onPress={submit} disabled={busy||stationLoading}/>
