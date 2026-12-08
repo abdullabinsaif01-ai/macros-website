@@ -399,7 +399,7 @@ tr:hover td{background:#fcfcff}
   <h1>Deliveries</h1>
   <p class="sub">Monitor service dates, delivery windows and fulfillment progress.</p>
   <div class="panel">
-    <div class="panel-head"><h2>Delivery schedule</h2><input class="search" id="deliverySearch" placeholder="Search customer or date"></div>
+    <div class="panel-head"><h2>Delivery schedule</h2><div class="row"><input class="search" id="deliverySearch" placeholder="Search customer or date"><button class="btn" id="exportDeliveryCsv">Export provider CSV</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service date</th><th>Dispatch date</th><th>Fulfillment</th><th>Window</th><th>Status</th><th>Provider</th><th>Reference</th><th>Actions</th></tr></thead><tbody id="deliveriesTable"></tbody></table></div>
   </div>
 </section>
@@ -1191,6 +1191,23 @@ function renderDeliveries() {
   `).join(""):emptyRow(9);
 }
 $("deliverySearch").addEventListener("input",renderDeliveries);
+$("exportDeliveryCsv").addEventListener("click",async()=>{
+  const button=$("exportDeliveryCsv");button.disabled=true;button.textContent="Preparing…";
+  try{
+    const {data,error}=await db.rpc("get_outsourced_delivery_csv");
+    if(error)throw error;
+    if(!data||!data.length){toast("No delivery records are available for export.");return;}
+    const columns=Object.keys(data[0]);
+    const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+    const csv=[columns.join(","),...data.map(row=>columns.map(key=>quote(row[key])).join(","))].join("\r\n");
+    const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);const link=document.createElement("a");
+    link.href=url;link.download="macros-delivery-provider-"+localISODate()+".csv";
+    document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    toast("Delivery provider CSV downloaded.");
+  }catch(error){fail(error);}
+  finally{button.disabled=false;button.textContent="Export provider CSV";}
+});
 async function editDelivery(id) {
   const d=deliveries.find(x=>x.id===id);
   if(!d) return;
