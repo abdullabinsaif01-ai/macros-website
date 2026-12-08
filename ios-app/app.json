@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "MACROS",
+    "slug": "macros-ios",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "macros",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.macrosbh.app",
+      "buildNumber": "1"
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0
+    }
+  }
+}
