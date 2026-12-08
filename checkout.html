@@ -343,9 +343,9 @@ button{min-height:49px;border-radius:11px}
     <section class="card">
       <h2>Payment method</h2>
 
-      <label class="method selected" id="benefitLabel">
+      <label class="method" id="benefitLabel">
         <span class="method-title">
-          <input type="radio" name="paymentMethod" value="BenefitPay" checked>
+          <input type="radio" name="paymentMethod" value="BenefitPay">
           BenefitPay
         </span>
         <p class="method-description">
@@ -353,9 +353,9 @@ button{min-height:49px;border-radius:11px}
         </p>
       </label>
 
-      <label class="method" id="bankLabel">
+      <label class="method selected" id="bankLabel">
         <span class="method-title">
-          <input type="radio" name="paymentMethod" value="Bank Transfer">
+          <input type="radio" name="paymentMethod" value="Bank Transfer" checked>
           Bank transfer
         </span>
         <p class="method-description">
@@ -638,6 +638,9 @@ document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
     renderPaymentInstructions(input.value);
   });
 });
+
+// Show the configured bank account immediately; BenefitPay remains available when its details are confirmed.
+renderPaymentInstructions("Bank Transfer");
 
 // =====================================
 // LOAD ACTIVE PICKUP STATIONS
