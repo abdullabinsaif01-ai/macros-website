@@ -430,7 +430,7 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   const [reference,setReference]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
-  const price = period==='weekly' ? (fulfillment==='delivery'?30:20) : (fulfillment==='delivery'?75:65);
+  const price = period==='weekly' ? (fulfillment==='delivery'?30:20) : (fulfillment==='delivery'?65:55);
   useEffect(()=>{if(fulfillment!=='pickup')return;let alive=true;setStationLoading(true);supabase.from('pickup_stations').select('id,station_name,address').eq('is_active',true).order('station_name').then(({data,error})=>{if(!alive)return;if(error)setMessage(error.message);setStations(data??[]);setStationLoading(false);});return()=>{alive=false;};},[fulfillment]);
   async function chooseReceipt(){
     const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8,base64:true});
@@ -496,7 +496,7 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
       <Text style={styles.fieldLabel}>SUBSCRIPTION PERIOD</Text>
       <View style={styles.twoFields}>
         <View style={styles.half}><Button title={period==='weekly'?'✓ Weekly · '+(fulfillment==='delivery'?'30':'20')+' BD':'Weekly · '+(fulfillment==='delivery'?'30':'20')+' BD'} secondary={period!=='weekly'} onPress={()=>setPeriod('weekly')}/></View>
-        <View style={styles.half}><Button title={period==='monthly'?'✓ Monthly · '+(fulfillment==='delivery'?'75':'65')+' BD':'Monthly · '+(fulfillment==='delivery'?'75':'65')+' BD'} secondary={period!=='monthly'} onPress={()=>setPeriod('monthly')}/></View>
+        <View style={styles.half}><Button title={period==='monthly'?'✓ Monthly · '+(fulfillment==='delivery'?'65':'55')+' BD':'Monthly · '+(fulfillment==='delivery'?'75':'65')+' BD'} secondary={period!=='monthly'} onPress={()=>setPeriod('monthly')}/></View>
       </View>
       <Text style={[styles.fieldLabel,{marginTop:16}]}>FULFILMENT</Text>
       <View style={styles.twoFields}>
