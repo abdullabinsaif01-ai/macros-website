@@ -449,6 +449,9 @@ footer{padding:28px}
 .weekly-chart-empty{font-size:12px;color:var(--muted);background:#f8f9fc;border-radius:9px;padding:13px}
 @media(max-width:420px){.weekly-chart-row{grid-template-columns:48px minmax(0,1fr) 65px;gap:6px}.weekly-chart-values{font-size:9px}}
 
+
+/* CUSTOMER REWARDS & MEAL EXTRAS */
+.meal-option-wrap{position:relative;min-width:0;display:flex;flex-direction:column;gap:7px}.meal-favorite-btn{position:absolute;top:10px;right:10px;z-index:4;border:1px solid #e4e7f2;background:#fff;border-radius:999px;padding:7px 9px;font-size:10px;font-weight:800;color:#6578f5;box-shadow:0 2px 8px rgba(0,0,0,.08)}.meal-favorite-btn.saved{background:#fff0f1;color:#c83d52;border-color:#ffd5dc}.meal-custom-options{border:1px solid var(--border);border-radius:10px;background:#fff;padding:9px 10px;display:grid;gap:7px}.meal-custom-options strong{font-size:10px;color:var(--muted)}.meal-custom-options label{display:flex;align-items:center;gap:7px;font-size:10px;color:#596078}.meal-custom-options input{min-height:0;width:15px;height:15px;accent-color:var(--blue)}.growth-customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.growth-customer-stat{background:#f7f8ff;border:1px solid #e5e9ff;border-radius:12px;padding:14px}.growth-customer-stat strong{display:block;font-size:22px;color:var(--blue-dark)}.growth-customer-stat span{font-size:11px;color:var(--muted)}.referral-code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#f7f8fc;border:1px dashed #cbd2ff;border-radius:11px;margin:12px 0}.referral-code-box strong{font-size:18px;letter-spacing:1px;color:var(--blue-dark)}.growth-action-row{display:flex;gap:9px;flex-wrap:wrap}.growth-action-row input,.growth-action-row select{flex:1;min-width:150px;padding:11px}.growth-list{display:grid;gap:8px;margin-top:12px}.growth-list-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}.growth-list-item:last-child{border-bottom:0}.review-form{display:grid;grid-template-columns:1fr 110px;gap:10px}.review-form textarea{grid-column:1/-1;width:100%;min-height:75px;padding:11px;border:1px solid var(--border);border-radius:10px}.review-form select{padding:10px}.review-form button{grid-column:1/-1;justify-self:start}@media(max-width:520px){.growth-customer-grid{grid-template-columns:1fr 1fr}.review-form{grid-template-columns:1fr}.review-form textarea,.review-form button{grid-column:1}}
 </style>
 </head>
 
@@ -549,6 +552,21 @@ footer{padding:28px}
       <p class="nutrition-note">Your totals include MACROS meals you mark as eaten. Nutrition values are estimates and do not include other food or drinks.</p>
     </section>
 
+    <section class="card full" id="customerGrowthCard">
+      <div class="section-title"><h2>My rewards & favourites</h2><span class="status">MACROS rewards</span></div>
+      <div id="customerGrowthContent" class="loading">Loading your rewards...</div>
+    </section>
+    <section class="card full" id="mealReviewCard">
+      <div class="section-title"><h2>Rate a meal</h2><span class="status">Your feedback matters</span></div>
+      <p class="muted">Tell us what you thought after enjoying a MACROS meal. Your review will be checked before it appears publicly.</p>
+      <form id="mealReviewForm" class="review-form" style="margin-top:14px">
+        <select id="reviewMealSelection" required><option value="">Choose a meal you received</option></select>
+        <select id="reviewRating" required aria-label="Rating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select>
+        <textarea id="reviewFeedback" maxlength="1000" placeholder="What did you like? What could we improve? (optional)"></textarea>
+        <button class="btn" type="submit" id="submitMealReview">Submit review</button>
+      </form>
+      <div id="myReviews" class="growth-list"></div>
+    </section>
     <!-- WEEKLY MEAL SELECTION -->
     <section class="card full">
       <div class="section-title">
@@ -619,6 +637,16 @@ let currentPickupStation = null;
 let currentPreference = null;
 let selectionAllowed = false;
 let menuItemsLoaded = false;
+let favoriteMealIds = new Set();
+let favoriteMealItems = [];
+let customerReferralCode = null;
+let customerReferralRows = [];
+let customerLoyaltyAccount = null;
+let customerLoyaltyTransactions = [];
+let customerGrowthSelections = [];
+let customerGrowthReviews = [];
+let customizationOptions = [];
+let savedCustomizationChoiceKeys = new Set();
 
 const $ = id => document.getElementById(id);
 
@@ -714,7 +742,8 @@ async function loadDashboard() {
     loadProfile(),
     loadSubscriptions(),
     loadNotifications(),
-    loadTastePreferences()
+    loadTastePreferences(),
+    loadCustomerGrowthTools()
   ]);
 
   await loadCaloriesHistory();
