@@ -1859,8 +1859,10 @@ function updateNutritionSummary() {
     if (!dayCard) return;
     const chosen = [...dayCard.querySelectorAll(".meal-choice:checked")]
       .map(input => menuItems.find(item => item.id === input.dataset.id)).filter(Boolean);
-    const calories = chosen.reduce((sum,item) => sum + Number(item.calories || 0),0);
-    const protein = chosen.reduce((sum,item) => sum + Number(item.protein || 0),0);
+    const extraIds=[...dayCard.querySelectorAll(".meal-custom-choice:checked")].map(input=>input.dataset.optionId);
+    const extras=customizationOptions.filter(option=>extraIds.includes(option.id));
+    const calories = chosen.reduce((sum,item) => sum + Number(item.calories || 0),0)+extras.reduce((sum,item)=>sum+Number(item.calories_delta||0),0);
+    const protein = chosen.reduce((sum,item) => sum + Number(item.protein || 0),0)+extras.reduce((sum,item)=>sum+Number(item.protein_delta||0),0);
     weekCalories += calories;
     weekProtein += protein;
     const caloriesEl = dayCard.querySelector("[data-day-calories]");
