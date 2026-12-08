@@ -5,6 +5,8 @@ import {
   Text, TextInput, View,
 } from 'react-native';
 import type { User } from '@supabase/supabase-js';
+import * as ImagePicker from 'expo-image-picker';
+import { decode } from 'base64-arraybuffer';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 const BLUE = '#6B7FFF';
@@ -14,7 +16,7 @@ const LINE = '#E9EAF1';
 const BG = '#F7F8FC';
 const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
 
-type Tab = 'explore' | 'meals' | 'nutrition' | 'account';
+type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout';
 type Meal = {
   id: string; meal_name: string; description: string | null; category: string | null;
   ingredients: string | null; allergens: string | null; calories: number | null;
@@ -294,7 +296,8 @@ export default function App() {
   }
 
   function openCheckout() {
-    Linking.openURL(WEBSITE + '/checkout.html').catch(() => Alert.alert('Unable to open checkout', 'Please try again later.'));
+    if (!user) { setAuthMode('login'); setTab('account'); return; }
+    setTab('checkout');
   }
 
   const activeSubscription = subscriptions.find(s => s.status === 'active' || s.status === 'pending') ?? subscriptions[0];
@@ -316,6 +319,8 @@ export default function App() {
       {user ? <Pressable onPress={() => setTab('account')} style={styles.avatar}><Text style={styles.avatarText}>{(profile?.full_name ?? user.email ?? 'M').slice(0,1).toUpperCase()}</Text></Pressable> :
         <Pressable onPress={() => { setAuthMode('login'); setTab('account'); }}><Text style={styles.headerAction}>Sign in</Text></Pressable>}
     </View>
+    {tab === 'checkout' && user && <NativeCheckout user={user} onBack={() => setTab('account')} onSubmitted={async () => { await loadCustomerData(user); setTab('account'); }} />}
+
     {tab === 'explore' && <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
         <Text style={styles.eyebrow}>HEALTHY FOOD. REAL CRAVINGS.</Text>
@@ -408,9 +413,116 @@ export default function App() {
       <TabButton label="Explore" active={tab === 'explore'} onPress={() => setTab('explore')} />
       <TabButton label="Meals" active={tab === "meals"} onPress={() => setTab("meals")} />
       <TabButton label="Nutrition" active={tab === 'nutrition'} onPress={() => setTab('nutrition')} />
-      <TabButton label="Account" active={tab === 'account'} onPress={() => setTab('account')} />
+      <TabButton label="Account" active={tab === 'account' || tab === 'checkout'} onPress={() => setTab('account')} />
     </View>
   </SafeAreaView>;
+}
+
+
+function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onSubmitted:()=>Promise<void>}) {
+  const IBAN = 'BH40ALSA00321154150000';
+  const [period,setPeriod]=useState<'weekly'|'monthly'>('monthly');
+  const [fulfillment,setFulfillment]=useState<'delivery'|'pickup'>('delivery');
+  const [stations,setStations]=useState<any[]>([]);
+  const [stationId,setStationId]=useState('');
+  const [stationLoading,setStationLoading]=useState(false);
+  const [receipt,setReceipt]=useState<ImagePicker.ImagePickerAsset|null>(null);
+  const [reference,setReference]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const price = period==='weekly' ? (fulfillment==='delivery'?30:20) : (fulfillment==='delivery'?75:65);
+  useEffect(()=>{if(fulfillment!=='pickup')return;let alive=true;setStationLoading(true);supabase.from('pickup_stations').select('id,station_name,address').eq('is_active',true).order('station_name').then(({data,error})=>{if(!alive)return;if(error)setMessage(error.message);setStations(data??[]);setStationLoading(false);});return()=>{alive=false;};},[fulfillment]);
+  async function chooseReceipt(){
+    const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8,base64:true});
+    if(result.canceled||!result.assets?.length)return;
+    const asset=result.assets[0];
+    const mime=asset.mimeType??'image/jpeg';
+    if(!['image/jpeg','image/png','image/webp'].includes(mime)){setMessage('Please choose a JPG, PNG or WEBP image.');return;}
+    if(asset.fileSize && asset.fileSize>5*1024*1024){setMessage('The receipt image must be smaller than 5 MB.');return;}
+    if(!asset.base64){setMessage('Could not read this image. Please choose another picture.');return;}
+    setReceipt(asset);setMessage('');
+  }
+  async function copyIban(){
+    try {
+      const Clipboard = await import('expo-clipboard');
+      await Clipboard.setStringAsync(IBAN);
+      Alert.alert('Copied','MACROS IBAN copied to clipboard.');
+    } catch { Alert.alert('Copy unavailable','Please select and copy the IBAN manually.'); }
+  }
+  async function submit(){
+    setMessage('');
+    if(!receipt?.base64){setMessage('Please upload a picture of your bank transfer receipt.');return;}
+    if(fulfillment==='pickup'&&!stationId){setMessage('Please select a pickup station.');return;}
+    setBusy(true);
+    let path:string|null=null;
+    try{
+      const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+      if(sessionError||!sessionData.session||sessionData.session.user.id!==user.id)throw new Error('Your session has expired. Please sign in again.');
+      const extension=receipt.mimeType==='image/png'?'png':receipt.mimeType==='image/webp'?'webp':'jpg';
+      path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+extension;
+      const {error:uploadError}=await supabase.storage.from('payment-receipts').upload(path,decode(receipt.base64),{contentType:receipt.mimeType??'image/jpeg',upsert:false});
+      if(uploadError)throw new Error('Receipt upload failed: '+uploadError.message);
+      const {data:subscriptionId,error:submitError}=await supabase.rpc('submit_initial_subscription_with_promo',{
+        p_package_type:'normal',p_subscription_period:period,p_fulfillment_type:fulfillment,
+        p_pickup_station_id:fulfillment==='pickup'?stationId:null,p_payment_method:'Bank Transfer',
+        p_transaction_reference:reference.trim(),p_receipt_path:path,
+        p_receipt_file_name:receipt.fileName??('bank-transfer-receipt.'+extension),p_promo_code:null
+      });
+      if(submitError)throw submitError;
+      Alert.alert('Receipt submitted','Your bank transfer receipt has been sent to MACROS. Your subscription will be activated after admin approval. Reference: '+subscriptionId);
+      await onSubmitted();
+    }catch(e:any){
+      if(path)await supabase.storage.from('payment-receipts').remove([path]);
+      setMessage(e?.message??'Unable to submit your payment. Please try again.');
+    }finally{setBusy(false);}
+  }
+  return <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <Pressable onPress={onBack} style={{paddingVertical:8,marginBottom:10}}><Text style={styles.headerAction}>‹ Back to account</Text></Pressable>
+    <SectionTitle title="Bank transfer" subtitle="Transfer your subscription amount, then upload the receipt for approval."/>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>1. Choose your subscription</Text>
+      <Text style={styles.fieldLabel}>SUBSCRIPTION PERIOD</Text>
+      <View style={styles.twoFields}>
+        <View style={styles.half}><Button title={period==='weekly'?'✓ Weekly · 30 BD':'Weekly · 30 BD'} secondary={period!=='weekly'} onPress={()=>setPeriod('weekly')}/></View>
+        <View style={styles.half}><Button title={period==='monthly'?'✓ Monthly · 75 BD':'Monthly · 75 BD'} secondary={period!=='monthly'} onPress={()=>setPeriod('monthly')}/></View>
+      </View>
+      <Text style={[styles.fieldLabel,{marginTop:16}]}>FULFILMENT</Text>
+      <View style={styles.twoFields}>
+        <View style={styles.half}><Button title={fulfillment==='delivery'?'✓ Delivery':'Delivery'} secondary={fulfillment!=='delivery'} onPress={()=>{setFulfillment('delivery');setStationId('');}}/></View>
+        <View style={styles.half}><Button title={fulfillment==='pickup'?'✓ Pickup':'Pickup'} secondary={fulfillment!=='pickup'} onPress={()=>setFulfillment('pickup')}/></View>
+      </View>
+      {fulfillment==='pickup'&&<View style={{marginTop:14}}>
+        <Text style={styles.fieldLabel}>PICKUP STATION</Text>
+        {stationLoading?<ActivityIndicator color={BLUE}/>:stations.map(s=><Pressable key={s.id} onPress={()=>setStationId(s.id)} style={[styles.choice,stationId===s.id&&styles.choiceSelected]}><View style={{flex:1}}><Text style={styles.infoValue}>{s.station_name}</Text><Text style={styles.note}>{s.address}</Text></View><Text style={styles.choiceMark}>{stationId===s.id?'✓':'○'}</Text></Pressable>)}
+        {!stationLoading&&!stations.length&&<Text style={styles.note}>No active pickup stations are available. Please choose delivery.</Text>}
+      </View>}
+      <View style={styles.infoRow}><Text style={styles.muted}>Plan</Text><Text style={styles.infoValue}>Normal · {period}</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Service days</Text><Text style={styles.infoValue}>{period==='weekly'?'5':'20'} days</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Fulfilment</Text><Text style={styles.infoValue}>{fulfillment}</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Total to transfer</Text><Text style={styles.price}>{price.toFixed(3)} BD</Text></View>
+    </View>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>2. Transfer to MACROS</Text>
+      <Text style={styles.muted}>Use your banking app to transfer the exact amount shown above.</Text>
+      <Text style={[styles.fieldLabel,{marginTop:16}]}>MACROS BANK IBAN</Text>
+      <Text selectable style={{fontSize:17,fontWeight:'900',letterSpacing:0.3,color:INK,marginVertical:10}}>{IBAN}</Text>
+      <Button title="Copy IBAN" onPress={copyIban}/>
+      <Text style={styles.note}>Please include your name in the transfer description. Your subscription stays pending until MACROS verifies the receipt.</Text>
+    </View>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>3. Upload transfer receipt</Text>
+      <Field label="Transaction reference (optional)" value={reference} onChangeText={setReference} placeholder="Bank transfer reference"/>
+      {receipt?<View style={{marginBottom:12}}>
+        <Image source={{uri:receipt.uri}} style={{width:'100%',height:190,borderRadius:12,backgroundColor:BG}} resizeMode="contain"/>
+        <Text style={styles.note}>{receipt.fileName??'Receipt image selected'}</Text>
+      </View>:<Empty title="No receipt selected" detail="Choose a clear screenshot or photo of your bank transfer confirmation."/>}
+      <Button title={receipt?'Choose a different picture':'Choose receipt picture'} secondary onPress={chooseReceipt}/>
+      <Text style={styles.note}>JPG, PNG or WEBP · Maximum 5 MB. Please make sure the transfer amount and reference are visible.</Text>
+      {!!message&&<Text style={styles.error}>{message}</Text>}
+      <Button title={busy?'Submitting receipt…':'Submit for admin approval'} onPress={submit} disabled={busy||stationLoading}/>
+    </View>
+    <Text style={styles.note}>No card payment or payment gateway is used. MACROS will review your bank transfer receipt manually.</Text>
+  </ScrollView>;
 }
 
 function TabButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
