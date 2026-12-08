@@ -1,0 +1,446 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Linking,
+  Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet,
+  Text, TextInput, View,
+} from 'react-native';
+import type { User } from '@supabase/supabase-js';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
+
+const BLUE = '#6B7FFF';
+const INK = '#202438';
+const MUTED = '#7B8192';
+const LINE = '#E9EAF1';
+const BG = '#F7F8FC';
+const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
+
+type Tab = 'explore' | 'nutrition' | 'account';
+type Meal = {
+  id: string; meal_name: string; description: string | null; category: string | null;
+  ingredients: string | null; allergens: string | null; calories: number | null;
+  protein: number | null; carbohydrates: number | null; fat: number | null;
+  image_url: string | null; diet_type: string | null; display_order: number | null;
+};
+type Profile = {
+  full_name: string | null; email: string | null; phone: string | null;
+  delivery_area: string | null; block: string | null; road: string | null;
+  building: string | null; apartment: string | null; landmark: string | null;
+  date_of_birth: string | null; allergies: string | null;
+};
+type Subscription = {
+  id: string; package_type: string; subscription_period: string; fulfillment_type: string;
+  price: number; start_date: string | null; end_date: string | null;
+  status: string; payment_status: string;
+};
+type UpcomingMeal = { id: string; service_date: string; category: string | null; meal: Meal | null };
+
+function money(value: number | string | null | undefined) {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n.toFixed(3) + ' BD' : '—';
+}
+function dateLabel(value: string | null | undefined) {
+  if (!value) return '—';
+  const d = new Date(value + (value.length === 10 ? 'T12:00:00' : ''));
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function Button({ title, onPress, secondary = false, disabled = false }: {
+  title: string; onPress: () => void; secondary?: boolean; disabled?: boolean;
+}) {
+  return <Pressable disabled={disabled} onPress={onPress} style={[styles.button, secondary && styles.buttonSecondary, disabled && { opacity: 0.5 }]}>
+    <Text style={[styles.buttonText, secondary && styles.buttonSecondaryText]}>{title}</Text>
+  </Pressable>;
+}
+function Field({ label, value, onChangeText, placeholder, secureTextEntry, keyboardType, autoCapitalize = 'sentences' }: {
+  label: string; value: string; onChangeText: (v: string) => void; placeholder?: string;
+  secureTextEntry?: boolean; keyboardType?: 'default' | 'email-address' | 'phone-pad'; autoCapitalize?: 'none' | 'sentences' | 'words';
+}) {
+  return <View style={styles.field}>
+    <Text style={styles.fieldLabel}>{label}</Text>
+    <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder ?? label}
+      placeholderTextColor="#A5A9B5" secureTextEntry={secureTextEntry}
+      keyboardType={keyboardType ?? 'default'} autoCapitalize={autoCapitalize}
+      style={styles.input} />
+  </View>;
+}
+function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return <View style={styles.sectionTitle}><Text style={styles.sectionHeading}>{title}</Text>{subtitle ? <Text style={styles.muted}>{subtitle}</Text> : null}</View>;
+}
+function MealCard({ meal }: { meal: Meal }) {
+  return <View style={styles.mealCard}>
+    {meal.image_url ? <Image source={{ uri: meal.image_url }} style={styles.mealImage} resizeMode="cover" /> :
+      <View style={[styles.mealImage, styles.imagePlaceholder]}><Text style={styles.placeholderMark}>MACROS</Text></View>}
+    <View style={styles.mealBody}>
+      <View style={styles.mealMeta}><Text style={styles.category}>{(meal.category ?? 'MEAL').toUpperCase()}</Text>
+        {meal.diet_type ? <Text style={styles.dietTag}>{meal.diet_type}</Text> : null}</View>
+      <Text style={styles.mealName}>{meal.meal_name}</Text>
+      {!!meal.description && <Text style={styles.mealDescription} numberOfLines={3}>{meal.description}</Text>}
+      <View style={styles.macroRow}>
+        <Macro value={meal.calories ?? 0} label="KCAL" />
+        <Macro value={meal.protein ?? 0} label="PROTEIN" suffix="g" />
+        <Macro value={meal.carbohydrates ?? 0} label="CARBS" suffix="g" />
+        <Macro value={meal.fat ?? 0} label="FAT" suffix="g" />
+      </View>
+    </View>
+  </View>;
+}
+function Macro({ value, label, suffix = '' }: { value: number; label: string; suffix?: string }) {
+  return <View style={styles.macro}><Text style={styles.macroValue}>{Math.round(Number(value) || 0)}{suffix}</Text><Text style={styles.macroLabel}>{label}</Text></View>;
+}
+function Empty({ title, detail }: { title: string; detail: string }) {
+  return <View style={styles.empty}><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.muted}>{detail}</Text></View>;
+}
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('explore');
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [meals, setMeals] = useState<Meal[]>([]);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [upcoming, setUpcoming] = useState<UpcomingMeal[]>([]);
+  const [nutrition, setNutrition] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [area, setArea] = useState('');
+  const [block, setBlock] = useState('');
+  const [road, setRoad] = useState('');
+  const [building, setBuilding] = useState('');
+  const [apartment, setApartment] = useState('');
+  const [allergies, setAllergies] = useState('');
+  const [error, setError] = useState('');
+  const [menuFilter, setMenuFilter] = useState('All');
+
+  const loadMenu = useCallback(async () => {
+    if (!isSupabaseConfigured) { setMenuLoading(false); return; }
+    setMenuLoading(true);
+    const { data: weeks, error: weekError } = await supabase.from('menu_weeks')
+      .select('id,week_start').eq('status', 'published').order('week_start', { ascending: true });
+    if (weekError) { setError(weekError.message); setMenuLoading(false); return; }
+    const ids = (weeks ?? []).map((w: { id: string }) => w.id);
+    if (!ids.length) { setMeals([]); setMenuLoading(false); return; }
+    const { data, error: mealError } = await supabase.from('menu_items')
+      .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order,is_available')
+      .in('menu_week_id', ids).eq('is_available', true).order('display_order', { ascending: true });
+    if (mealError) setError(mealError.message);
+    else setMeals((data ?? []) as Meal[]);
+    setMenuLoading(false);
+  }, []);
+
+  const loadCustomerData = useCallback(async (customer: User) => {
+    const [p, s, selections, eaten] = await Promise.all([
+      supabase.from('profiles').select('full_name,email,phone,delivery_area,block,road,building,apartment,landmark,date_of_birth,allergies').eq('id', customer.id).maybeSingle(),
+      supabase.from('subscriptions').select('id,package_type,subscription_period,fulfillment_type,price,start_date,end_date,status,payment_status').eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(10),
+      supabase.from('meal_selections').select('id,service_date,category,menu_item_id').eq('customer_id', customer.id).gte('service_date', new Date().toISOString().slice(0, 10)).order('service_date', { ascending: true }).limit(12),
+      supabase.from('consumed_meals').select('meal_selection_id,consumed_at').eq('customer_id', customer.id).gte('consumed_at', new Date(Date.now() - 30 * 86400000).toISOString()).order('consumed_at', { ascending: false }),
+    ]);
+    if (p.error) setError(p.error.message); else setProfile(p.data as Profile | null);
+    if (s.error) setError(s.error.message); else setSubscriptions((s.data ?? []) as Subscription[]);
+    const selectionRows = selections.data ?? [];
+    if (selections.error) setError(selections.error.message);
+    const menuIds = [...new Set(selectionRows.map((r: any) => r.menu_item_id).filter(Boolean))];
+    let menuById = new Map<string, Meal>();
+    if (menuIds.length) {
+      const { data } = await supabase.from('menu_items')
+        .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order')
+        .in('id', menuIds);
+      menuById = new Map(((data ?? []) as Meal[]).map(m => [m.id, m]));
+    }
+    setUpcoming(selectionRows.map((r: any) => ({ id: r.id, service_date: r.service_date, category: r.category, meal: menuById.get(r.menu_item_id) ?? null })));
+    const eatenRows = eaten.data ?? [];
+    if (eaten.error) setError(eaten.error.message);
+    const selectionIds = eatenRows.map((r: any) => r.meal_selection_id);
+    let totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+    let days = new Set<string>();
+    if (selectionIds.length) {
+      const { data: loggedSelections } = await supabase.from('meal_selections')
+        .select('id,menu_item_id').in('id', selectionIds).eq('customer_id', customer.id);
+      const itemIds = [...new Set((loggedSelections ?? []).map((r: any) => r.menu_item_id).filter(Boolean))];
+      if (itemIds.length) {
+        const { data: loggedMeals } = await supabase.from('menu_items')
+          .select('id,calories,protein,carbohydrates,fat').in('id', itemIds);
+        const byId = new Map((loggedMeals ?? []).map((m: any) => [m.id, m]));
+        for (const row of (loggedSelections ?? []) as any[]) {
+          const item: any = byId.get(row.menu_item_id);
+          if (item) {
+            totals.calories += Number(item.calories ?? 0);
+            totals.protein += Number(item.protein ?? 0);
+            totals.carbs += Number(item.carbohydrates ?? 0);
+            totals.fat += Number(item.fat ?? 0);
+          }
+        }
+      }
+      days = new Set(eatenRows.map((r: any) => String(r.consumed_at).slice(0, 10)));
+    }
+    setNutrition({ ...totals, days: days.size, meals: eatenRows.length });
+  }, []);
+
+  useEffect(() => {
+    loadMenu();
+    if (!isSupabaseConfigured) { setLoading(false); return; }
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+      setLoading(false);
+      if (data.session?.user) loadCustomerData(data.session.user);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+      if (nextUser) {
+        setTimeout(() => loadCustomerData(nextUser), 0);
+      } else {
+        setProfile(null); setSubscriptions([]); setUpcoming([]);
+        setNutrition({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
+      }
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [loadMenu, loadCustomerData]);
+
+  const categories = useMemo(() => ['All', ...Array.from(new Set(meals.map(m => m.category ?? 'Other')))], [meals]);
+  const visibleMeals = useMemo(() => {
+    const grouped = new Map<string, Meal[]>();
+    for (const meal of meals) {
+      const category = meal.category ?? 'Other';
+      if (!grouped.has(category)) grouped.set(category, []);
+      if ((grouped.get(category) ?? []).length < 4) grouped.get(category)!.push(meal);
+    }
+    const limited = Array.from(grouped.values()).flat();
+    return menuFilter === 'All' ? limited : limited.filter(m => (m.category ?? 'Other') === menuFilter);
+  }, [meals, menuFilter]);
+
+  async function submitAuth() {
+    setError('');
+    if (!isSupabaseConfigured) { setError('Add your Supabase settings to ios-app/.env first.'); return; }
+    if (!email.trim() || !password) { setError('Enter your email and password.'); return; }
+    if (authMode === 'signup' && (!fullName.trim() || !phone.trim())) { setError('Please add your full name and phone number.'); return; }
+    setAuthBusy(true);
+    try {
+      if (authMode === 'login') {
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (authError) throw authError;
+        setTab('account');
+      } else {
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: email.trim(), password,
+          options: { data: {
+            full_name: fullName.trim(), phone: phone.trim(), delivery_area: area.trim(),
+            block: block.trim(), road: road.trim(), building: building.trim(),
+            apartment: apartment.trim(), allergies: allergies.trim(),
+          } },
+        });
+        if (authError) throw authError;
+        if (!data.session) {
+          Alert.alert('Check your email', 'Confirm your email address, then sign in to MACROS.');
+          setAuthMode('login');
+        } else {
+          setTab('account');
+        }
+      }
+    } catch (e: any) {
+      setError(e?.message ?? 'Unable to sign in. Please try again.');
+    } finally { setAuthBusy(false); }
+  }
+
+  async function signOut() {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) Alert.alert('Sign out failed', signOutError.message);
+  }
+
+  function openCheckout() {
+    Linking.openURL(WEBSITE + '/checkout.html').catch(() => Alert.alert('Unable to open checkout', 'Please try again later.'));
+  }
+
+  const activeSubscription = subscriptions.find(s => s.status === 'active' || s.status === 'pending') ?? subscriptions[0];
+
+  if (!isSupabaseConfigured) {
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" />
+      <View style={styles.configScreen}><Text style={styles.logo}>MACROS</Text><Text style={styles.heading}>Your next favourite meal starts here.</Text>
+        <Text style={styles.muted}>The app project is ready. Add the Supabase URL and publishable key to your local .env file to connect it to your live customer data.</Text>
+      </View>
+    </SafeAreaView>;
+  }
+
+  if (loading) return <SafeAreaView style={styles.safe}><View style={styles.loading}><ActivityIndicator color={BLUE} size="large" /><Text style={styles.muted}>Loading MACROS…</Text></View></SafeAreaView>;
+
+  return <SafeAreaView style={styles.safe}>
+    <StatusBar barStyle="dark-content" backgroundColor={BG} />
+    <View style={styles.header}>
+      <View><Text style={styles.logo}>MACROS</Text><Text style={styles.tagline}>CRAVE MORE, REGRET LESS</Text></View>
+      {user ? <Pressable onPress={() => setTab('account')} style={styles.avatar}><Text style={styles.avatarText}>{(profile?.full_name ?? user.email ?? 'M').slice(0,1).toUpperCase()}</Text></Pressable> :
+        <Pressable onPress={() => { setAuthMode('login'); setTab('account'); }}><Text style={styles.headerAction}>Sign in</Text></Pressable>}
+    </View>
+    {tab === 'explore' && <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.hero}>
+        <Text style={styles.eyebrow}>HEALTHY FOOD. REAL CRAVINGS.</Text>
+        <Text style={styles.heroTitle}>Eat better.{ '\n' }Feel better.</Text>
+        <Text style={styles.heroText}>Your favourite comfort meals, made smarter and delivered in Bahrain.</Text>
+        <Button title="Explore the menu" onPress={() => {}} />
+      </View>
+      <SectionTitle title="Explore the menu" subtitle="A taste of what's cooking at MACROS." />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        {categories.map(category => <Pressable key={category} onPress={() => setMenuFilter(category)} style={[styles.filter, menuFilter === category && styles.filterActive]}>
+          <Text style={[styles.filterText, menuFilter === category && styles.filterTextActive]}>{category}</Text>
+        </Pressable>)}
+      </ScrollView>
+      {menuLoading ? <ActivityIndicator color={BLUE} style={{ margin: 30 }} /> :
+        visibleMeals.length ? <View style={styles.mealGrid}>{visibleMeals.map(meal => <MealCard key={meal.id} meal={meal} />)}</View> :
+        <Empty title="Menu coming soon" detail="Our next published menu will appear here." />}
+      <View style={styles.callout}><Text style={styles.calloutTitle}>Ready to make it a habit?</Text><Text style={styles.muted}>Create an account to subscribe and choose your meals.</Text>
+        <Button title={user ? 'Go to my account' : 'Create your account'} onPress={() => { setAuthMode('signup'); setTab('account'); }} />
+      </View>
+      <Text style={styles.footer}>MACROS Bahrain · Crave More, Regret Less</Text>
+    </ScrollView>}
+
+    {tab === 'nutrition' && <ScrollView contentContainerStyle={styles.content}>
+      <SectionTitle title="Nutrition history" subtitle="Your meals, your progress. Based on meals you marked as eaten." />
+      {!user ? <View style={styles.card}><Empty title="Sign in to see your history" detail="Your nutrition history is private to your account." /><Button title="Sign in" onPress={() => { setAuthMode('login'); setTab('account'); }} /></View> :
+        <><View style={styles.nutritionHero}><Text style={styles.eyebrow}>LAST 30 DAYS</Text><Text style={styles.calorieNumber}>{nutrition.calories.toLocaleString()}</Text><Text style={styles.nutritionCaption}>CALORIES LOGGED</Text><Text style={styles.muted}>{nutrition.meals} meals · {nutrition.days} days</Text></View>
+          <View style={styles.macroGrid}><View style={styles.macroCard}><Macro value={nutrition.protein} label="PROTEIN" suffix="g" /></View><View style={styles.macroCard}><Macro value={nutrition.carbs} label="CARBS" suffix="g" /></View><View style={styles.macroCard}><Macro value={nutrition.fat} label="FAT" suffix="g" /></View></View>
+          <Text style={styles.note}>Only meals you mark as eaten are included. Meal selection alone does not add calories.</Text>
+        </>}
+    </ScrollView>}
+
+    {tab === 'account' && <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {!user ? <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <SectionTitle title={authMode === 'login' ? 'Welcome back' : 'Create your MACROS account'} subtitle={authMode === 'login' ? 'Sign in to manage your meals and subscription.' : 'A few details to get your meals started.'} />
+        <View style={styles.card}>
+          {authMode === 'signup' && <>
+            <Field label="Full name" value={fullName} onChangeText={setFullName} />
+            <Field label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+            <Field label="Area" value={area} onChangeText={setArea} />
+            <View style={styles.twoFields}><View style={styles.half}><Field label="Block" value={block} onChangeText={setBlock} /></View><View style={styles.half}><Field label="Road" value={road} onChangeText={setRoad} /></View></View>
+            <View style={styles.twoFields}><View style={styles.half}><Field label="Building" value={building} onChangeText={setBuilding} /></View><View style={styles.half}><Field label="Apartment" value={apartment} onChangeText={setApartment} /></View></View>
+            <Field label="Allergies (if any)" value={allergies} onChangeText={setAllergies} />
+          </>}
+          <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+          <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
+          {!!error && <Text style={styles.error}>{error}</Text>}
+          <Button title={authBusy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'} onPress={submitAuth} disabled={authBusy} />
+          <Pressable onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setError(''); }} style={styles.switchAuth}>
+            <Text style={styles.switchAuthText}>{authMode === 'login' ? "New to MACROS? Create an account" : 'Already have an account? Sign in'}</Text>
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView> : <>
+        <SectionTitle title={'Hi, ' + (profile?.full_name?.split(' ')[0] ?? 'there') + '!'} subtitle="Your MACROS account at a glance." />
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Your subscription</Text>
+          {activeSubscription ? <>
+            <View style={styles.subscriptionTop}><Text style={styles.subscriptionName}>{activeSubscription.package_type} · {activeSubscription.subscription_period}</Text><Text style={styles.status}>{activeSubscription.status}</Text></View>
+            <Text style={styles.price}>{money(activeSubscription.price)}</Text>
+            <Text style={styles.muted}>{activeSubscription.fulfillment_type} · {activeSubscription.payment_status}</Text>
+            <View style={styles.infoRow}><Text style={styles.muted}>Start date</Text><Text style={styles.infoValue}>{dateLabel(activeSubscription.start_date)}</Text></View>
+            <View style={styles.infoRow}><Text style={styles.muted}>End date</Text><Text style={styles.infoValue}>{dateLabel(activeSubscription.end_date)}</Text></View>
+          </> : <Empty title="No subscription yet" detail="Choose a MACROS plan to get started." />}
+          <Button title="View plans & checkout" onPress={openCheckout} />
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Upcoming meals</Text>
+          {upcoming.length ? upcoming.map(item => <View key={item.id} style={styles.infoRow}>
+            <View style={{ flex: 1 }}><Text style={styles.infoValue}>{item.meal?.meal_name ?? item.category ?? 'Meal'}</Text><Text style={styles.muted}>{dateLabel(item.service_date)}</Text></View>
+            <Text style={styles.category}>{item.category ?? ''}</Text>
+          </View>) : <Empty title="No upcoming meals" detail="Your upcoming meal selections will appear here." />}
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>My details</Text>
+          <Text style={styles.infoValue}>{profile?.full_name ?? user.email}</Text>
+          <Text style={styles.muted}>{profile?.email ?? user.email}</Text>
+          <Text style={styles.muted}>{profile?.phone ?? 'Add your phone number'} · {profile?.delivery_area ?? 'Add your area'}</Text>
+          {!!profile?.allergies && <Text style={styles.note}>Allergies: {profile.allergies}</Text>}
+          <Button title="Sign out" secondary onPress={signOut} />
+        </View>
+      </>}
+    </ScrollView>}
+
+    <View style={styles.tabBar}>
+      <TabButton label="Explore" active={tab === 'explore'} onPress={() => setTab('explore')} />
+      <TabButton label="Nutrition" active={tab === 'nutrition'} onPress={() => setTab('nutrition')} />
+      <TabButton label="Account" active={tab === 'account'} onPress={() => setTab('account')} />
+    </View>
+  </SafeAreaView>;
+}
+
+function TabButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return <Pressable onPress={onPress} style={styles.tab}><Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text><View style={[styles.tabDot, active && styles.tabDotActive]} /></Pressable>;
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: BG },
+  header: { height: 68, paddingHorizontal: 22, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: LINE, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  logo: { color: BLUE, fontWeight: '900', letterSpacing: 5, fontSize: 21 },
+  tagline: { color: MUTED, letterSpacing: 1.5, fontSize: 8, fontWeight: '800', marginTop: 1 },
+  headerAction: { color: BLUE, fontWeight: '800', fontSize: 14 },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: BLUE, fontWeight: '900', fontSize: 15 },
+  content: { padding: 18, paddingBottom: 35 },
+  hero: { backgroundColor: '#EEF0FF', padding: 24, borderRadius: 22, marginBottom: 28 },
+  eyebrow: { color: BLUE, fontSize: 10, fontWeight: '900', letterSpacing: 2 },
+  heroTitle: { fontSize: 40, lineHeight: 43, fontWeight: '900', letterSpacing: -1.5, color: INK, marginTop: 12 },
+  heroText: { color: MUTED, fontSize: 14, lineHeight: 21, marginTop: 12, marginBottom: 20, maxWidth: 280 },
+  sectionTitle: { marginTop: 8, marginBottom: 17 },
+  sectionHeading: { color: INK, fontSize: 23, fontWeight: '900', letterSpacing: -0.5, marginBottom: 4 },
+  muted: { color: MUTED, fontSize: 12, lineHeight: 18 },
+  filters: { gap: 8, paddingBottom: 15 },
+  filter: { borderWidth: 1, borderColor: LINE, backgroundColor: '#FFFFFF', borderRadius: 24, paddingHorizontal: 15, paddingVertical: 9 },
+  filterActive: { backgroundColor: BLUE, borderColor: BLUE },
+  filterText: { color: MUTED, fontSize: 11, fontWeight: '700' },
+  filterTextActive: { color: '#FFFFFF' },
+  mealGrid: { gap: 14 },
+  mealCard: { backgroundColor: '#FFFFFF', borderRadius: 17, overflow: 'hidden', borderWidth: 1, borderColor: LINE },
+  mealImage: { width: '100%', height: 185, backgroundColor: '#F0F1F6' },
+  imagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
+  placeholderMark: { color: '#AEB5E8', fontWeight: '900', letterSpacing: 4, fontSize: 15 },
+  mealBody: { padding: 16 },
+  mealMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
+  category: { color: BLUE, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  dietTag: { color: '#4E8061', backgroundColor: '#EAF5EE', borderRadius: 9, paddingHorizontal: 7, paddingVertical: 3, fontSize: 9, fontWeight: '700' },
+  mealName: { color: INK, fontSize: 17, fontWeight: '900', marginBottom: 5 },
+  mealDescription: { color: MUTED, fontSize: 12, lineHeight: 18, marginBottom: 13 },
+  macroRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: LINE, paddingTop: 12, justifyContent: 'space-between' },
+  macro: { alignItems: 'center', minWidth: 52 },
+  macroValue: { color: INK, fontSize: 14, fontWeight: '900' },
+  macroLabel: { color: MUTED, fontSize: 8, letterSpacing: 0.5, fontWeight: '800', marginTop: 2 },
+  callout: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: LINE, padding: 19, marginTop: 25, gap: 10 },
+  calloutTitle: { fontSize: 18, color: INK, fontWeight: '900' },
+  footer: { textAlign: 'center', color: MUTED, fontSize: 10, marginTop: 25 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: LINE, padding: 18, marginBottom: 14 },
+  cardTitle: { color: INK, fontSize: 16, fontWeight: '900', marginBottom: 14 },
+  button: { backgroundColor: BLUE, borderRadius: 11, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
+  buttonSecondary: { backgroundColor: '#F0F1F7' },
+  buttonSecondaryText: { color: INK },
+  field: { marginBottom: 13, flex: 1 },
+  fieldLabel: { color: INK, fontSize: 11, fontWeight: '800', marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: LINE, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: INK, backgroundColor: '#FFFFFF', fontSize: 13 },
+  twoFields: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1 },
+  error: { color: '#C53B4B', fontSize: 12, marginBottom: 8 },
+  switchAuth: { alignItems: 'center', paddingTop: 17, paddingBottom: 3 },
+  switchAuthText: { color: BLUE, fontSize: 12, fontWeight: '800' },
+  empty: { backgroundColor: '#F8F9FC', borderRadius: 12, padding: 18, alignItems: 'center', marginBottom: 12 },
+  emptyTitle: { color: INK, fontWeight: '900', fontSize: 14, marginBottom: 5 },
+  nutritionHero: { backgroundColor: '#EEF0FF', borderRadius: 19, padding: 22, alignItems: 'center', marginBottom: 13 },
+  calorieNumber: { color: INK, fontSize: 44, fontWeight: '900', marginTop: 8 },
+  nutritionCaption: { color: BLUE, fontSize: 10, letterSpacing: 1.7, fontWeight: '900', marginBottom: 5 },
+  macroGrid: { flexDirection: 'row', gap: 8, marginBottom: 13 },
+  macroCard: { flex: 1, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, borderRadius: 13, padding: 14 },
+  note: { color: MUTED, fontSize: 11, lineHeight: 17, marginTop: 8 },
+  subscriptionTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  subscriptionName: { color: INK, fontSize: 13, fontWeight: '800', flex: 1 },
+  status: { color: '#4E8061', backgroundColor: '#EAF5EE', overflow: 'hidden', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
+  price: { color: BLUE, fontSize: 26, fontWeight: '900', marginVertical: 7 },
+  infoRow: { borderTopWidth: 1, borderTopColor: LINE, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  infoValue: { color: INK, fontSize: 12, fontWeight: '800' },
+  tabBar: { height: 65, borderTopWidth: 1, borderTopColor: LINE, backgroundColor: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingBottom: Platform.OS === 'ios' ? 4 : 0 },
+  tab: { alignItems: 'center', justifyContent: 'center', flex: 1, height: '100%' },
+  tabLabel: { color: MUTED, fontSize: 11, fontWeight: '700' },
+  tabLabelActive: { color: BLUE, fontWeight: '900' },
+  tabDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent', marginTop: 5 },
+  tabDotActive: { backgroundColor: BLUE },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  configScreen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 35, gap: 16 },
+  heading: { color: INK, fontSize: 26, lineHeight: 32, textAlign: 'center', fontWeight: '900' },
+});
