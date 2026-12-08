@@ -180,7 +180,15 @@ tr:hover td{background:#fcfcff}
 .prep-save{display:flex;justify-content:flex-end;margin-top:14px}
 .popularity-bar{height:8px;background:#eef0ff;border-radius:99px;overflow:hidden;min-width:90px}
 .popularity-bar span{display:block;height:100%;background:var(--blue);border-radius:99px}
-@media(max-width:600px){.prep-summary{grid-template-columns:1fr}.prep-toolbar{align-items:stretch}.prep-toolbar .field{width:100%}.prep-qty{width:85px}}
+.analytics-stats{margin-top:-8px}
+.revenue-trend{display:grid;gap:11px}
+.revenue-month{display:grid;grid-template-columns:78px minmax(0,1fr) 100px;gap:12px;align-items:center}
+.revenue-month-label{font-size:11px;font-weight:700;color:#596078}.revenue-track{height:12px;background:#f0f1f6;border-radius:30px;overflow:hidden}
+.revenue-fill{height:100%;background:linear-gradient(90deg,#6578f5,#8b9aff);border-radius:30px}.revenue-amount{text-align:right;font-size:11px;font-weight:700;color:#596078;white-space:nowrap}
+.prep-summary{grid-template-columns:repeat(4,minmax(0,1fr))}.prep-progress-panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px 17px;margin:0 0 18px}
+.prep-progress-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:10px}.prep-progress-head span{color:var(--muted);font-weight:700}
+.prep-progress-track{height:10px;background:#eef0f6;border-radius:20px;overflow:hidden}.prep-progress-track span{display:block;height:100%;width:0;background:#36a477;border-radius:20px;transition:width .2s}
+@media(max-width:600px){.prep-summary{grid-template-columns:1fr 1fr}.prep-toolbar{align-items:stretch}.prep-toolbar .field{width:100%}.prep-qty{width:85px}.revenue-month{grid-template-columns:58px minmax(0,1fr) 82px;gap:7px}.revenue-amount{font-size:10px}}
 
 </style>
 </head>
@@ -244,6 +252,13 @@ tr:hover td{background:#fcfcff}
     <div class="stat"><div class="stat-label">PENDING PAYMENTS</div><div class="stat-value" id="statPending">—</div></div>
     <div class="stat"><div class="stat-label">APPROVED PAYMENT TOTAL</div><div class="stat-value" id="statRevenue">—</div></div>
   </div>
+  <div class="stats analytics-stats">
+    <div class="stat"><div class="stat-label">REVENUE THIS MONTH</div><div class="stat-value" id="statMonthRevenue">BHD 0.000</div></div>
+    <div class="stat"><div class="stat-label">REPEAT CUSTOMERS</div><div class="stat-value" id="statRepeatCustomers">0</div></div>
+    <div class="stat"><div class="stat-label">MEAL SELECTIONS THIS MONTH</div><div class="stat-value" id="statMonthSelections">0</div></div>
+    <div class="stat"><div class="stat-label">NEW SUBSCRIPTIONS THIS MONTH</div><div class="stat-value" id="statMonthStarts">0</div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Revenue trend</h2><span class="small">Approved payments · last 6 months</span></div><div id="revenueTrendChart" class="revenue-trend"><div class="empty">Revenue trend will appear when payment data is available.</div></div></div>
   <div class="panel">
     <div class="panel-head"><h2>Latest payments awaiting review</h2><button class="btn secondary" data-goto="payments">View all</button></div>
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody id="overviewPayments"></tbody></table></div>
@@ -266,7 +281,9 @@ tr:hover td{background:#fcfcff}
     <div class="stat"><div class="stat-label">MEALS & SNACKS REQUIRED</div><div class="stat-value" id="prepRequiredTotal">0</div></div>
     <div class="stat"><div class="stat-label">DIFFERENT MENU ITEMS</div><div class="stat-value" id="prepItemTotal">0</div></div>
     <div class="stat"><div class="stat-label">UNITS PREPARED</div><div class="stat-value" id="prepDoneTotal">0</div></div>
+    <div class="stat"><div class="stat-label">UNITS STILL TO PREPARE</div><div class="stat-value" id="prepRemainingTotal">0</div></div>
   </div>
+  <div class="prep-progress-panel"><div class="prep-progress-head"><strong>Kitchen completion</strong><span id="prepCompletionLabel">0% complete</span></div><div class="prep-progress-track"><span id="prepCompletionBar"></span></div></div>
   <div class="panel">
     <div class="panel-head"><h2>Daily kitchen production list</h2><span class="small" id="prepDateLabel"></span></div>
     <div class="notice">Required quantities count every saved customer selection for the selected service date. Enter the number actually prepared, then save the report to keep a preparation history.</div>
@@ -304,6 +321,7 @@ tr:hover td{background:#fcfcff}
         <div class="field"><label for="promoValue">DISCOUNT VALUE</label><input id="promoValue" type="number" min="0.001" step="0.001" required></div>
         <div class="field"><label for="promoMinimum">MINIMUM SUBSCRIPTION (BHD)</label><input id="promoMinimum" type="number" min="0" step="0.001" value="0"></div>
         <div class="field"><label for="promoLimit">MAXIMUM USES (blank = unlimited)</label><input id="promoLimit" type="number" min="1" step="1" placeholder="Unlimited"></div>
+        <div class="field"><label for="promoStart">START DATE (OPTIONAL)</label><input id="promoStart" type="date"></div>
         <div class="field"><label for="promoExpiry">EXPIRY DATE (OPTIONAL)</label><input id="promoExpiry" type="date"></div>
       </div>
       <div class="row" style="margin:5px 0 15px">
@@ -317,7 +335,7 @@ tr:hover td{background:#fcfcff}
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Existing promo codes</h2><button class="btn secondary" id="refreshPromos">Refresh</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Discount</th><th>Eligibility</th><th>Usage</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="promoTable"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Discount</th><th>Eligibility</th><th>Usage</th><th>Starts</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="promoTable"></tbody></table></div>
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Promo redemptions</h2></div>
@@ -655,10 +673,11 @@ async function loadPromos(){
     <td>${p.discount_type==="percentage"?Number(p.discount_value)+"%":money(p.discount_value)}</td>
     <td>${esc((p.applicable_periods||[]).join(", "))}${p.first_time_only?" · First-time":""}<br><small>Minimum ${money(p.min_order_amount)}</small></td>
     <td>${p.usage_count}${p.max_uses===null?" / ∞":" / "+p.max_uses}</td>
+    <td>${p.starts_at?date(p.starts_at):"Now"}</td>
     <td>${p.expires_at?date(p.expires_at):"No expiry"}</td>
     <td>${badge(p.is_active?"active":"inactive")}</td>
     <td><div class="actions"><button class="btn secondary" onclick="togglePromo('${p.id}',${!p.is_active})">${p.is_active?"Deactivate":"Activate"}</button><button class="btn danger" onclick="deletePromo('${p.id}')">Delete</button></div></td>
-  </tr>`).join(""):emptyRow(7,"No promo codes created yet.");
+  </tr>`).join(""):emptyRow(8,"No promo codes created yet.");
   const {data:redemptions,error:redError}=await db.from("promo_code_redemptions").select("*").order("redeemed_at",{ascending:false}).limit(100);
   if(redError){$("promoRedemptions").innerHTML=emptyRow(5,"Redemption history unavailable.");return;}
   $("promoRedemptions").innerHTML=(redemptions||[]).length?redemptions.map(r=>`<tr><td>${esc(promoRows.find(p=>p.id===r.promo_code_id)?.code||"—")}</td><td>${esc(customerName(r.customer_id))}</td><td>${money(r.discount_amount)}</td><td>${esc(r.subscription_id)}</td><td>${date(r.redeemed_at)}</td></tr>`).join(""):emptyRow(5,"No redemptions yet.");
@@ -678,7 +697,7 @@ $("promoForm").addEventListener("submit",async e=>{
  if(!periods.length){toast("Select at least one subscription period.");return;}
  const value=Number($("promoValue").value);
  if($("promoType").value==="percentage"&&value>100){toast("Percentage discount cannot exceed 100%.");return;}
- const payload={code:$("promoCode").value.trim().toUpperCase(),discount_type:$("promoType").value,discount_value:value,min_order_amount:Number($("promoMinimum").value||0),applicable_periods:periods,first_time_only:$("promoFirst").checked,max_uses:$("promoLimit").value?Number($("promoLimit").value):null,expires_at:$("promoExpiry").value?new Date($("promoExpiry").value+"T23:59:59").toISOString():null,is_active:$("promoActive").checked};
+ const payload={code:$("promoCode").value.trim().toUpperCase(),discount_type:$("promoType").value,discount_value:value,min_order_amount:Number($("promoMinimum").value||0),applicable_periods:periods,first_time_only:$("promoFirst").checked,max_uses:$("promoLimit").value?Number($("promoLimit").value):null,starts_at:$("promoStart").value?new Date($("promoStart").value+"T00:00:00").toISOString():null,expires_at:$("promoExpiry").value?new Date($("promoExpiry").value+"T23:59:59").toISOString():null,is_active:$("promoActive").checked};
  const {error}=await db.from("promo_codes").insert(payload);
  if(error){toast("Could not create promo code: "+error.message);return;}
  $("promoForm").reset();$("promoWeekly").checked=true;$("promoMonthly").checked=true;$("promoMinimum").value="0";toast("Promo code created.");loadPromos();
@@ -692,8 +711,25 @@ function renderOverview() {
   $("statCustomers").textContent=profiles.length;
   $("statActive").textContent=subscriptions.filter(s=>s.status==="active" && s.payment_status==="approved").length;
   $("statPending").textContent=payments.filter(p=>p.status==="pending").length;
-  const revenue=payments.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const approvedPayments=payments.filter(p=>p.status==="approved");
+  const revenue=approvedPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
   $("statRevenue").textContent=money(revenue);
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
+  const monthKey=today.slice(0,7);
+  const monthRevenue=approvedPayments.filter(p=>String(p.approved_at||p.submitted_at||"").slice(0,7)===monthKey).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const monthlyStarts=subscriptions.filter(s=>String(s.created_at||"").slice(0,7)===monthKey).length;
+  const monthSelections=mealSelections.filter(s=>String(s.service_date||"").slice(0,7)===monthKey).length;
+  const approvedByCustomer=new Map();
+  subscriptions.filter(s=>s.payment_status==="approved").forEach(s=>approvedByCustomer.set(s.customer_id,(approvedByCustomer.get(s.customer_id)||0)+1));
+  $("statMonthRevenue").textContent=money(monthRevenue);
+  $("statRepeatCustomers").textContent=[...approvedByCustomer.values()].filter(count=>count>1).length;
+  $("statMonthSelections").textContent=monthSelections;
+  $("statMonthStarts").textContent=monthlyStarts;
+  const buckets=[];const now=new Date(today+"T12:00:00");
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1,12);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");buckets.push({key,label:d.toLocaleDateString("en-US",{month:"short",year:"2-digit"}),revenue:0});}
+  approvedPayments.forEach(p=>{const key=String(p.approved_at||p.submitted_at||"").slice(0,7);const b=buckets.find(m=>m.key===key);if(b)b.revenue+=Number(p.amount||0);});
+  const maxMonth=Math.max(1,...buckets.map(m=>m.revenue));
+  $("revenueTrendChart").innerHTML=buckets.map(m=>'<div class="revenue-month"><span class="revenue-month-label">'+m.label+'</span><div class="revenue-track"><div class="revenue-fill" style="width:'+(m.revenue?Math.max(2,m.revenue/maxMonth*100):0)+'%"></div></div><span class="revenue-amount">'+money(m.revenue)+'</span></div>').join("");
 
   const pending=payments.filter(p=>p.status==="pending").slice(0,6);
   $("overviewPayments").innerHTML=pending.length?pending.map(p=>`
@@ -737,9 +773,14 @@ function renderPreparation(){
   const saved=new Map(prepLogs.filter(x=>x.service_date===selectedDate).map(x=>[x.menu_item_id,x]));
   const required=rows.reduce((sum,r)=>sum+r.required,0);
   const done=rows.reduce((sum,r)=>sum+Number(saved.get(r.item.id)?.prepared_quantity||0),0);
+  const remaining=Math.max(0,required-done);
+  const completion=required?Math.min(100,Math.round(done/required*100)):0;
   $("prepRequiredTotal").textContent=required;
   $("prepItemTotal").textContent=rows.length;
   $("prepDoneTotal").textContent=done;
+  $("prepRemainingTotal").textContent=remaining;
+  $("prepCompletionLabel").textContent=completion+"% complete";
+  $("prepCompletionBar").style.width=completion+"%";
   $("prepDateLabel").textContent=date(selectedDate);
   $("prepTable").innerHTML=rows.length?rows.map(r=>{
     const log=saved.get(r.item.id);
