@@ -11,11 +11,6 @@
       "bundleIdentifier": "com.macrosbh.app",
       "buildNumber": "1"
     },
-    "extra": {
-      "eas": {
-        "projectId": ""
-      }
-    },
     "updates": {
       "fallbackToCacheTimeout": 0
     }
