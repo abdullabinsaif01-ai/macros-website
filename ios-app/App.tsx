@@ -149,6 +149,9 @@ export default function App() {
     if (s.error) setError(s.error.message); else setSubscriptions((s.data ?? []) as Subscription[]);
     const selectionRows = selections.data ?? [];
     if (selections.error) setError(selections.error.message);
+    const eatenRows = eaten.data ?? [];
+    if (eaten.error) setError(eaten.error.message);
+    const eatenIds = new Set<string>(eatenRows.map((r: any) => r.meal_selection_id));
     const menuIds = [...new Set(selectionRows.map((r: any) => r.menu_item_id).filter(Boolean))];
     let menuById = new Map<string, Meal>();
     if (menuIds.length) {
@@ -158,9 +161,6 @@ export default function App() {
       menuById = new Map<string, Meal>(((data ?? []) as Meal[]).map(m => [m.id, m] as [string, Meal]));
     }
     setUpcoming(selectionRows.map((r: any) => ({ id: r.id, service_date: r.service_date, category: r.category, meal: menuById.get(r.menu_item_id) ?? null, is_eaten: eatenIds.has(r.id) })));
-    const eatenRows = eaten.data ?? [];
-    if (eaten.error) setError(eaten.error.message);
-    const eatenIds = new Set<string>(eatenRows.map((r: any) => r.meal_selection_id));
     const selectionIds = eatenRows.map((r: any) => r.meal_selection_id);
     let totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
     let days = new Set<string>();
