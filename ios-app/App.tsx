@@ -483,8 +483,8 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
       <Text style={styles.cardTitle}>1. Choose your subscription</Text>
       <Text style={styles.fieldLabel}>SUBSCRIPTION PERIOD</Text>
       <View style={styles.twoFields}>
-        <View style={styles.half}><Button title={period==='weekly'?'✓ Weekly · 30 BD':'Weekly · 30 BD'} secondary={period!=='weekly'} onPress={()=>setPeriod('weekly')}/></View>
-        <View style={styles.half}><Button title={period==='monthly'?'✓ Monthly · 75 BD':'Monthly · 75 BD'} secondary={period!=='monthly'} onPress={()=>setPeriod('monthly')}/></View>
+        <View style={styles.half}><Button title={period==='weekly'?'✓ Weekly · '+(fulfillment==='delivery'?'30':'20')+' BD':'Weekly · '+(fulfillment==='delivery'?'30':'20')+' BD'} secondary={period!=='weekly'} onPress={()=>setPeriod('weekly')}/></View>
+        <View style={styles.half}><Button title={period==='monthly'?'✓ Monthly · '+(fulfillment==='delivery'?'75':'65')+' BD':'Monthly · '+(fulfillment==='delivery'?'75':'65')+' BD'} secondary={period!=='monthly'} onPress={()=>setPeriod('monthly')}/></View>
       </View>
       <Text style={[styles.fieldLabel,{marginTop:16}]}>FULFILMENT</Text>
       <View style={styles.twoFields}>
