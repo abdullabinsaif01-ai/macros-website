@@ -151,7 +151,7 @@ export default function App() {
       const { data } = await supabase.from('menu_items')
         .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order')
         .in('id', menuIds);
-      menuById = new Map(((data ?? []) as Meal[]).map(m => [m.id, m]));
+      menuById = new Map<string, Meal>(((data ?? []) as Meal[]).map(m => [m.id, m] as [string, Meal]));
     }
     setUpcoming(selectionRows.map((r: any) => ({ id: r.id, service_date: r.service_date, category: r.category, meal: menuById.get(r.menu_item_id) ?? null })));
     const eatenRows = eaten.data ?? [];
@@ -166,7 +166,7 @@ export default function App() {
       if (itemIds.length) {
         const { data: loggedMeals } = await supabase.from('menu_items')
           .select('id,calories,protein,carbohydrates,fat').in('id', itemIds);
-        const byId = new Map((loggedMeals ?? []).map((m: any) => [m.id, m]));
+        const byId = new Map<string, any>((loggedMeals ?? []).map((m: any) => [m.id, m] as [string, any]));
         for (const row of (loggedSelections ?? []) as any[]) {
           const item: any = byId.get(row.menu_item_id);
           if (item) {
@@ -229,7 +229,7 @@ export default function App() {
       } else {
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(), password,
-          options: { data: {
+          options: { emailRedirectTo: WEBSITE + '/login.html', data: {
             full_name: fullName.trim(), phone: phone.trim(), delivery_area: area.trim(),
             block: block.trim(), road: road.trim(), building: building.trim(),
             apartment: apartment.trim(), landmark: landmark.trim(), delivery_notes: deliveryNotes.trim(),
