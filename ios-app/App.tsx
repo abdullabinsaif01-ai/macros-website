@@ -38,6 +38,10 @@ function money(value: number | string | null | undefined) {
   const n = Number(value ?? 0);
   return Number.isFinite(n) ? n.toFixed(3) + ' BD' : '—';
 }
+function localDateString() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
 function dateLabel(value: string | null | undefined) {
   if (!value) return '—';
   const d = new Date(value + (value.length === 10 ? 'T12:00:00' : ''));
@@ -99,7 +103,6 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [upcoming, setUpcoming] = useState<UpcomingMeal[]>([]);
-  const [eatenSelectionIds, setEatenSelectionIds] = useState<Set<string>>(new Set());
   const [nutrition, setNutrition] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [authBusy, setAuthBusy] = useState(false);
@@ -139,7 +142,7 @@ export default function App() {
     const [p, s, selections, eaten] = await Promise.all([
       supabase.from('profiles').select('full_name,email,phone,delivery_area,block,road,building,apartment,landmark,date_of_birth,allergies').eq('id', customer.id).maybeSingle(),
       supabase.from('subscriptions').select('id,package_type,subscription_period,fulfillment_type,price,start_date,end_date,status,payment_status').eq('customer_id', customer.id).order('created_at', { ascending: false }).limit(10),
-      supabase.from('meal_selections').select('id,service_date,category,menu_item_id').eq('customer_id', customer.id).gte('service_date', new Date().toISOString().slice(0, 10)).order('service_date', { ascending: true }).limit(12),
+      supabase.from('meal_selections').select('id,service_date,category,menu_item_id').eq('customer_id', customer.id).gte('service_date', localDateString()).order('service_date', { ascending: true }).limit(12),
       supabase.from('consumed_meals').select('meal_selection_id,consumed_at').eq('customer_id', customer.id).gte('consumed_at', new Date(Date.now() - 30 * 86400000).toISOString()).order('consumed_at', { ascending: false }),
     ]);
     if (p.error) setError(p.error.message); else setProfile(p.data as Profile | null);
@@ -158,7 +161,6 @@ export default function App() {
     const eatenRows = eaten.data ?? [];
     if (eaten.error) setError(eaten.error.message);
     const eatenIds = new Set<string>(eatenRows.map((r: any) => r.meal_selection_id));
-    setEatenSelectionIds(eatenIds);
     const selectionIds = eatenRows.map((r: any) => r.meal_selection_id);
     let totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
     let days = new Set<string>();
@@ -199,7 +201,7 @@ export default function App() {
       if (nextUser) {
         setTimeout(() => loadCustomerData(nextUser), 0);
       } else {
-        setProfile(null); setSubscriptions([]); setUpcoming([]); setEatenSelectionIds(new Set());
+        setProfile(null); setSubscriptions([]); setUpcoming([]);
         setNutrition({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
       }
     });
@@ -361,7 +363,7 @@ export default function App() {
           {upcoming.length ? upcoming.map(item => <View key={item.id} style={styles.infoRow}>
             <View style={{ flex: 1 }}><Text style={styles.infoValue}>{item.meal?.meal_name ?? item.category ?? 'Meal'}</Text><Text style={styles.muted}>{dateLabel(item.service_date)}</Text></View>
             <View style={{ alignItems: 'flex-end', gap: 5 }}><Text style={styles.category}>{item.category ?? ''}</Text>
-              {item.service_date <= new Date().toLocaleDateString('en-CA') ? <Pressable onPress={() => toggleEaten(item.id, item.is_eaten)}><Text style={{ color: item.is_eaten ? MUTED : BLUE, fontSize: 10, fontWeight: '900' }}>{item.is_eaten ? 'UNDO LOG' : 'I ATE THIS'}</Text></Pressable> : null}
+              {item.service_date <= localDateString() ? <Pressable onPress={() => toggleEaten(item.id, item.is_eaten)}><Text style={{ color: item.is_eaten ? MUTED : BLUE, fontSize: 10, fontWeight: '900' }}>{item.is_eaten ? 'UNDO LOG' : 'I ATE THIS'}</Text></Pressable> : null}
             </View>
           </View>) : <Empty title="No upcoming meals" detail="Your upcoming meal selections will appear here." />}
         </View>
