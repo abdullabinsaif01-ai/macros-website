@@ -1,5 +1,7 @@
-const CACHE_NAME = "macros-shell-v1";
-const APP_SHELL = ["/", "/index.html", "/menu.html", "/login.html", "/icon.svg", "/manifest.webmanifest"];
+const CACHE_NAME = "macros-shell-v2";
+const BASE = new URL("./", self.registration.scope);
+const APP_SHELL = ["", "index.html", "menu.html", "login.html", "icon.svg", "manifest.webmanifest"].map(path => new URL(path, BASE).toString());
+const HOME = new URL("index.html", BASE).toString();
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -17,6 +19,6 @@ self.addEventListener("fetch", event => {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
       return response;
-    }).catch(async () => (await caches.match(request)) || (await caches.match("/index.html"))));
+    }).catch(async () => (await caches.match(request)) || (await caches.match(HOME))));
   }
 });
