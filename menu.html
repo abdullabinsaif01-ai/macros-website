@@ -38,6 +38,13 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){main{padding-top:34px}.grid{grid-template-columns:1fr}.photo{height:230px}.toolbar{align-items:stretch}.filters{display:grid;grid-template-columns:repeat(3,1fr)}.filter{padding:10px 5px}.toolbar select{width:100%}header{padding:0 5%}}
 </style>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MACROS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <header><a class="logo" href="./">MACROS</a><a class="header-link" href="login.html">Create account / Log in</a></header>
@@ -112,6 +119,12 @@ async function load(){
  }catch(error){console.error(error);count.textContent="Unable to load the menu";grid.innerHTML='<div class="empty">We could not load the published menu right now. Please try again shortly.</div>';}
 }
 load();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(error => console.warn("MACROS offline support unavailable:", error)));
+}
 </script>
 </body>
 </html>
