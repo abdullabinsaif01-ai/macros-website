@@ -1846,7 +1846,7 @@ function renderMealDays() {
       saveDaySelections(button.dataset.date,button)
     );
   });
-  document.querySelectorAll(".meal-choice").forEach(input => input.addEventListener("change",updateNutritionSummary));
+  document.querySelectorAll(".meal-choice,.meal-custom-choice").forEach(input => input.addEventListener("change",updateNutritionSummary));
   updateNutritionSummary();
 }
 
