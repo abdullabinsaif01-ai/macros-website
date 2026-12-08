@@ -450,7 +450,7 @@ tr:hover td{background:#fcfcff}
   <p class="sub">Manage food costs, expenses, customer rewards, referrals, feedback and meal customisations.</p>
   <div class="prep-summary">
     <div class="stat"><div class="stat-label">BUSINESS EXPENSES</div><div class="stat-value" id="growthExpenses">BHD 0.000</div></div>
-    <div class="stat"><div class="stat-label">ESTIMATED RECIPE COST</div><div class="stat-value" id="growthRecipeCost">BHD 0.000</div></div>
+    <div class="stat"><div class="stat-label">TOTAL ESTIMATED MEAL COST</div><div class="stat-value" id="growthRecipeCost">BHD 0.000</div></div>
     <div class="stat"><div class="stat-label">CUSTOMER REVIEWS</div><div class="stat-value" id="growthReviewCount">0</div></div>
     <div class="stat"><div class="stat-label">REFERRALS</div><div class="stat-value" id="growthReferralCount">0</div></div>
   </div>
@@ -483,7 +483,7 @@ tr:hover td{background:#fcfcff}
       <div><button class="btn">Save meal cost settings</button></div>
     </form>
     <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Ingredients</th><th>Recipe cost</th><th>Other costs</th><th>Total cost</th><th>Selling price</th><th>Estimated margin</th></tr></thead><tbody id="mealCostTable"></tbody></table></div>
-    <p class="small">Cost totals are only as accurate as the ingredient quantities and supplier prices you enter. Use the same unit for ingredient base cost and recipe quantity.</p>
+    <div class="panel-head" style="margin-top:18px"><h2>Item-by-item recipe breakdown</h2><span class="small">Every ingredient assigned to each menu item</span></div><div class="table-wrap"><table><thead><tr><th>Menu item</th><th>Ingredient</th><th>Quantity per portion</th><th>Ingredient unit cost</th><th>Cost in this meal</th><th></th></tr></thead><tbody id="recipeDetailTable"></tbody></table></div><p class="small">Enter supplier cost against the ingredient base unit. The calculator converts g to kg and kg to g, and ml to L and L to ml automatically. Pieces can only be costed against pieces. Use actual purchase prices and recipe quantities; no estimates are added.</p>
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Business expenses</h2><span class="small">Record rent, utilities, salaries, delivery and other costs</span></div>
@@ -1318,13 +1318,26 @@ function renderGrowthTools(){
   if($("expenseDate")&&!$("expenseDate").value)$("expenseDate").value=localISODate();
   $("ingredientTable").innerHTML=ingredients.length?ingredients.map(x=>'<tr><td><b>'+esc(x.ingredient_name)+'</b></td><td>'+esc(x.unit)+'</td><td>'+money(x.unit_cost_bhd)+'</td><td>'+esc(x.supplier||"—")+'</td><td>'+badge(x.is_active?"active":"inactive")+'</td></tr>').join(""):emptyRow(5,"Add your first ingredient to start costing meals.");
   const ingredientMap=new Map(ingredients.map(x=>[x.id,x]));
+  const unitFamily={g:"weight",kg:"weight",ml:"volume",L:"volume",piece:"piece"};
+  const unitScale={g:1,kg:1000,ml:1,L:1000,piece:1};
+  function recipeLineCost(row){
+    const ingredient=ingredientMap.get(row.ingredient_id);if(!ingredient)return null;
+    const base=ingredient.unit||"",used=row.unit||base;
+    if(unitFamily[base]!==unitFamily[used])return {ingredient,cost:null,invalid:true};
+    const quantityInBase=Number(row.quantity||0)*unitScale[used]/unitScale[base];
+    return {ingredient,cost:quantityInBase*Number(ingredient.unit_cost_bhd||0),invalid:false};
+  }
   const recipeCostByMeal=new Map();
   recipeRows.forEach(row=>{
-    const ingredient=ingredientMap.get(row.ingredient_id);if(!ingredient)return;
-    const cost=Number(row.quantity||0)*Number(ingredient.unit_cost_bhd||0);
+    const line=recipeLineCost(row);if(!line||line.invalid||line.cost===null)return;
     const current=recipeCostByMeal.get(row.menu_item_id)||{cost:0,count:0};
-    current.cost+=cost;current.count++;recipeCostByMeal.set(row.menu_item_id,current);
+    current.cost+=line.cost;current.count++;recipeCostByMeal.set(row.menu_item_id,current);
   });
+  $("recipeDetailTable").innerHTML=recipeRows.length?recipeRows.map(row=>{
+    const line=recipeLineCost(row),ingredient=line?.ingredient;
+    const costText=!line?"Missing ingredient":line.invalid?"UNIT MISMATCH":money(line.cost);
+    return '<tr><td>'+esc(mealName(row.menu_item_id))+'</td><td>'+esc(ingredient?.ingredient_name||"Unknown ingredient")+'</td><td>'+Number(row.quantity||0)+' '+esc(row.unit||"")+'</td><td>'+(ingredient?money(ingredient.unit_cost_bhd)+' / '+esc(ingredient.unit):"—")+'</td><td>'+costText+'</td><td><button class="btn danger" data-delete-recipe="'+row.id+'">Remove</button></td></tr>';
+  }).join(""):emptyRow(6,"Add ingredients to each menu item above.");
   let totalRecipeCost=0;
   $("mealCostTable").innerHTML=menuItems.length?menuItems.map(item=>{
     const recipe=recipeCostByMeal.get(item.id)||{cost:0,count:0};
@@ -1363,7 +1376,17 @@ $("mealCostForm").addEventListener("submit",async e=>{
   const {error}=await db.from("menu_item_cost_settings").upsert({menu_item_id:$("costMenuItem").value,sale_price_bhd:Number($("costSalePrice").value||0),packaging_cost_bhd:Number($("costPackaging").value||0),labour_cost_bhd:Number($("costLabour").value||0),other_cost_bhd:Number($("costOther").value||0),updated_at:new Date().toISOString()},{onConflict:"menu_item_id"});
   if(error)return fail(error);toast("Meal cost settings saved.");await loadAll();
 });
-$("expenseForm").addEventListener("submit",async e=>{
+$("recipeDetailTable").addEventListener("click",async e=>{
+   const button=e.target.closest("[data-delete-recipe]");if(!button)return;
+   if(!confirm("Remove this ingredient from the recipe?"))return;
+   const {error}=await db.from("menu_item_ingredients").delete().eq("id",button.dataset.deleteRecipe);
+   if(error)return fail(error);toast("Recipe ingredient removed.");await loadAll();
+ });
+ $("recipeIngredient").addEventListener("change",()=>{
+   const ingredient=ingredients.find(x=>x.id===$("recipeIngredient").value);
+   if(ingredient&&$("recipeUnit"))$("recipeUnit").value=ingredient.unit;
+ });
+ $("expenseForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const {error}=await db.from("business_expenses").insert({expense_date:$("expenseDate").value,category:$("expenseCategory").value,description:$("expenseDescription").value.trim(),amount_bhd:Number($("expenseAmount").value),vendor:$("expenseVendor").value.trim()||null,created_by:currentUser.id});
   if(error)return fail(error);$("expenseForm").reset();$("expenseDate").value=localISODate();toast("Expense recorded.");await loadAll();
