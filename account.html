@@ -431,6 +431,23 @@ footer{padding:28px}
 .calorie-meal button.is-done{background:#eaf7ef;border-color:#ccebd8;color:#218653}
 .calorie-empty{background:#f8f9fc;border:1px dashed var(--border);border-radius:11px;padding:16px;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:520px){.calorie-stats{grid-template-columns:1fr 1fr}.calorie-stat:last-child{grid-column:1/-1}.calorie-stat strong{font-size:19px}.calorie-meal{align-items:flex-start}.calorie-meal button{padding:8px}}
+.weekly-nutrition-chart{border:1px solid var(--border);border-radius:13px;padding:16px;margin:15px 0;background:#fff}
+.weekly-chart-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.weekly-chart-heading strong{font-size:13px}
+.weekly-chart-heading span{font-size:10px;color:var(--muted)}
+.weekly-chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.weekly-chart-legend span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.weekly-chart-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#6578f5}
+.weekly-chart-dot.protein{background:#36a477}
+.weekly-chart-row{display:grid;grid-template-columns:62px minmax(0,1fr) 74px;gap:9px;align-items:center;margin:11px 0}
+.weekly-chart-day{font-size:11px;font-weight:700;color:#596078}
+.weekly-chart-bars{display:grid;gap:5px;min-width:0}
+.weekly-chart-track{height:8px;background:#f0f1f6;border-radius:20px;overflow:hidden}
+.weekly-chart-fill{height:100%;border-radius:20px;background:#6578f5;min-width:0}
+.weekly-chart-fill.protein{background:#36a477}
+.weekly-chart-values{text-align:right;font-size:10px;color:#596078;line-height:1.5;white-space:nowrap}
+.weekly-chart-empty{font-size:12px;color:var(--muted);background:#f8f9fc;border-radius:9px;padding:13px}
+@media(max-width:420px){.weekly-chart-row{grid-template-columns:48px minmax(0,1fr) 65px;gap:6px}.weekly-chart-values{font-size:9px}}
 
 </style>
 </head>
@@ -1153,6 +1170,56 @@ async function loadCaloriesHistory() {
   renderCaloriesHistory();
 }
 
+function renderWeeklyNutritionChart(today) {
+  const dates = [];
+  const cursor = new Date(today + "T12:00:00");
+  for (let i=6;i>=0;i--) {
+    const day = new Date(cursor);
+    day.setDate(day.getDate()-i);
+    dates.push(day.toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"}));
+  }
+
+  const daily = dates.map(date => {
+    const eaten = calorieHistoryRows.filter(row=>row.date===date && row.consumed);
+    return {
+      date,
+      calories:eaten.reduce((sum,row)=>sum+row.calories,0),
+      protein:eaten.reduce((sum,row)=>sum+row.protein,0)
+    };
+  });
+  const maxCalories = Math.max(1,...daily.map(day=>day.calories));
+  const maxProtein = Math.max(1,...daily.map(day=>day.protein));
+  const hasData = daily.some(day=>day.calories>0 || day.protein>0);
+
+  return `
+    <div class="weekly-nutrition-chart">
+      <div class="weekly-chart-heading">
+        <strong>Your last 7 days</strong>
+        <span>Meals you marked as eaten</span>
+      </div>
+      <div class="weekly-chart-legend">
+        <span><i class="weekly-chart-dot"></i> Calories</span>
+        <span><i class="weekly-chart-dot protein"></i> Protein</span>
+      </div>
+      ${hasData ? daily.map(day=>{
+        const label = day.date===today ? "Today" : new Date(day.date+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",timeZone:"Asia/Bahrain"});
+        const calorieWidth = day.calories ? Math.max(2,day.calories/maxCalories*100) : 0;
+        const proteinWidth = day.protein ? Math.max(2,day.protein/maxProtein*100) : 0;
+        return `
+          <div class="weekly-chart-row">
+            <span class="weekly-chart-day">${label}</span>
+            <div class="weekly-chart-bars">
+              <div class="weekly-chart-track"><div class="weekly-chart-fill" style="width:${calorieWidth}%"></div></div>
+              <div class="weekly-chart-track"><div class="weekly-chart-fill protein" style="width:${proteinWidth}%"></div></div>
+            </div>
+            <span class="weekly-chart-values">${day.calories.toLocaleString("en-US")} kcal<br>${Math.round(day.protein)}g protein</span>
+          </div>
+        `;
+      }).join("") : '<div class="weekly-chart-empty">Your chart will appear here after you mark a MACROS meal as eaten.</div>'}
+    </div>
+  `;
+}
+
 function renderCaloriesHistory() {
   const target = $("caloriesHistoryContent");
   if (!target) return;
@@ -1222,6 +1289,7 @@ function renderCaloriesHistory() {
         <div class="calorie-stat"><strong>${eaten.length}</strong><span>Meals enjoyed · ${days} days</span></div>
       </div>
     </div>
+    ${renderWeeklyNutritionChart(today)}
     <div class="calorie-tools">
       <strong style="font-size:13px">Your meal history</strong>
       <select id="calorieHistoryPeriod" aria-label="Calories history period">
