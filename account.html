@@ -498,7 +498,7 @@ footer{padding:28px}
 
   <div class="welcome">
     <h1>Welcome back, <span id="customerName">Customer</span></h1>
-    <p>Manage your MACROS subscription, meals and deliveries.</p>
+    <p>Manage your MACROS subscription, meals and deliveries.</p><p><a href="#fitnessCoachCard">Go to MACROS COACH</a></p>
   </div>
 
   <div id="pageMessage"></div>
@@ -608,7 +608,8 @@ footer{padding:28px}
         <span class="status">Your personal training & nutrition plan</span>
       </div>
       <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
-      <form id="fitnessProfileForm">
+      <div id="fitnessLocked" class="fitness-day"><strong>MACROS COACH is a subscriber benefit</strong><p>Activate a MACROS subscription to unlock your personal training programme, cardio schedule, progression and recovery plan.</p><a class="btn" href="index.html#plans">View MACROS plans</a></div>
+      <form hidden id="fitnessProfileForm">
         <div class="fitness-grid">
           <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
           <div class="fitness-field"><label for="fitnessSex">Sex used for calorie equation</label><select id="fitnessSex" required><option value="male">Male</option><option value="female">Female</option><option value="prefer_not_to_say">Prefer not to say (midpoint estimate)</option></select></div>
@@ -620,6 +621,12 @@ footer{padding:28px}
           <div class="fitness-field"><label for="fitnessSteps">Average daily steps · optional</label><input id="fitnessSteps" type="number" min="0" max="100000" placeholder="e.g. 7000"></div>
           <div class="fitness-field"><label for="fitnessSessions">Training sessions per week</label><input id="fitnessSessions" type="number" min="0" max="14" value="3" required></div>
           <div class="fitness-field"><label for="fitnessMinutes">Average session duration (minutes)</label><input id="fitnessMinutes" type="number" min="10" max="240" value="45" required></div>
+          <div class="fitness-field"><label for="fitnessMethod">Training method / programme</label><select id="fitnessMethod"><option value="auto">MACROS adaptive programme</option><option value="y3t">Y3T · 3-week periodised training</option><option value="fst7">FST-7 · advanced hypertrophy</option><option value="ppl">Push / Pull / Legs</option><option value="upper_lower">Upper / Lower split</option><option value="full_body">Full-body strength</option><option value="phul">Power Hypertrophy Upper / Lower</option><option value="strength">Strength focus</option><option value="hypertrophy">Hypertrophy focus</option><option value="sport">Sport performance</option></select></div>
+          <div class="fitness-field"><label for="fitnessTrainingProfile">Plan format</label><select id="fitnessTrainingProfile"><option value="standard">Standard personalised plan</option><option value="ladies">Ladies personalised plan</option></select></div>
+          <div class="fitness-field"><label for="fitnessFemaleFocus">Optional training emphasis</label><select id="fitnessFemaleFocus"><option value="balanced">Balanced full-body development</option><option value="glutes_lower">Glutes & lower-body emphasis</option><option value="upper_lower">Balanced upper / lower body</option><option value="strength">Strength & performance</option><option value="conditioning">Fitness & conditioning</option></select></div>
+          <div class="fitness-field"><label for="fitnessCardioType">Cardio preference</label><select id="fitnessCardioType"><option value="mixed">MACROS chooses a suitable mix</option><option value="incline_walk">Incline / brisk walking</option><option value="steady">Steady-state cardio</option><option value="intervals">Intervals (when appropriate)</option><option value="cycling">Cycling</option><option value="swimming">Swimming</option><option value="sport">Sport-specific cardio only</option></select></div>
+          <div class="fitness-field"><label for="fitnessCardioSessions">Cardio sessions per week</label><input id="fitnessCardioSessions" type="number" min="0" max="7" value="2"></div>
+          <div class="fitness-field"><label for="fitnessCardioMinutes">Cardio minutes per session</label><input id="fitnessCardioMinutes" type="number" min="5" max="90" value="20"></div>
           <div class="fitness-field"><label for="fitnessIntensity">Training intensity</label><select id="fitnessIntensity"><option value="light">Light</option><option value="moderate" selected>Moderate</option><option value="hard">Hard</option></select></div>
           <div class="fitness-field"><label for="fitnessExperience">Experience level</label><select id="fitnessExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
         </div>
@@ -646,7 +653,7 @@ footer{padding:28px}
         <button class="btn" type="submit" id="saveFitnessButton">Calculate my targets & build my schedule</button>
         <span id="fitnessSaveMessage" class="muted"></span>
       </form>
-      <div id="fitnessResults" class="fitness-results"><div class="calorie-empty">Your workout schedule will appear here after you complete and save your fitness profile above. Scroll down after saving to see your weekly plan.</div></div>
+      <div id="fitnessResults" class="fitness-results" hidden><div class="calorie-empty">Your workout schedule will appear here after you complete and save your fitness profile above. Scroll down after saving to see your weekly plan.</div></div>
     </section>
 
     <section class="card full" id="customerGrowthCard">
@@ -1605,13 +1612,24 @@ const FITNESS_SPORTS={
 };
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
+function hasCoachAccess(){
+ const s=subscriptions.find(x=>x.status==="active"&&x.payment_status==="approved"&&(!x.end_date||x.end_date>=bahrainToday()));
+ return !!s;
+}
+function setCoachAccessUI(allowed){
+ $("fitnessLocked").hidden=allowed;
+ $("fitnessProfileForm").hidden=!allowed;
+ $("fitnessResults").hidden=!allowed;
+}
 async function loadFitnessProfile(){
+ if(!hasCoachAccess()){fitnessProfile=null;setCoachAccessUI(false);return;}
+ setCoachAccessUI(true);
  const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
  if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
  fitnessProfile=data||null;const p=data||{};
  $("fitnessDob").value=p.date_of_birth||profile?.date_of_birth||"";
- ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
-  const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations"}[key];
+ ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_method","training_profile","female_focus","cardio_type","cardio_sessions_per_week","cardio_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
+  const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations",training_method:"fitnessMethod",training_profile:"fitnessTrainingProfile",female_focus:"fitnessFemaleFocus",cardio_type:"fitnessCardioType",cardio_sessions_per_week:"fitnessCardioSessions",cardio_minutes:"fitnessCardioMinutes"}[key];
   if(p[key]!==null&&p[key]!==undefined&&$(id))$(id).value=p[key];
  });
  [["fitnessSports",p.sports||[]],["fitnessDays",p.available_days||[]],["fitnessEquipment",p.equipment||[]]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
@@ -1636,47 +1654,77 @@ function calculateFitnessTargets(p){
 }
 function buildWorkoutSchedule(p){
  const days=p.available_days||[],sessions=Math.min(Math.max(0,Number(p.sessions_per_week)||0),days.length);
- if(!sessions)return '<div class="calorie-empty">Choose your training days and sessions per week, then save to generate your routine.</div>';
- const sports=(p.sports||[]).length?p.sports:["general"];
- const level=p.experience_level||"beginner",goal=p.fitness_goal||"maintain";
- const equip=p.equipment||[];
- const beginner=level==="beginner",sets=beginner?2:level==="intermediate"?3:4;
- const reps=beginner?"8–10":level==="intermediate"?"8–12":"6–12";
- const canGym=equip.some(x=>["gym","dumbbells","resistance_bands"].includes(x));
- const strength=canGym?
-  ["Goblet squat or bodyweight squat","Dumbbell Romanian deadlift or hip hinge","Push-up or dumbbell chest press","One-arm dumbbell row or band row","Dead bug or plank"]:
-  ["Bodyweight squat or chair squat","Glute bridge or hip hinge","Incline push-up","Backpack row or band row (if available)","Dead bug or front plank"];
- const strengthRoutine=()=>strength.map((x,i)=>'<li>'+escapeHTML(x)+' — '+(i===4?"2 × 20–40 sec":sets+" × "+reps)+'</li>').join("");
- const goalCue=goal==="lose_fat"?"Keep strength work consistent and finish with easy-to-moderate cardio; avoid crash dieting.":
- goal==="build_muscle"?"Use controlled progressive overload and allow recovery between strength sessions.":
- goal==="improve_performance"?"Prioritise sport quality and recovery; strength work supports performance rather than exhausting you.":
- "Maintain a balanced mix of strength, skill practice and comfortable aerobic work.";
- const plans={
- gym:{name:"Full-body strength",warm:"5–8 min easy bike/walk, then hip, shoulder and ankle mobility.",main:"Complete the strength routine below. Rest 60–120 seconds between sets; stop with 2–3 good reps still possible.",extra:"Finish with 8–12 min easy cardio if time and energy allow."},
- football:{name:"Football skills + conditioning",warm:"8–10 min easy jog, dynamic leg swings, skips and progressive accelerations.",main:"10 min ball mastery; 10 min passing/dribbling; 4–6 × 2 min small-sided or shuttle efforts with 2 min easy recovery. Keep efforts controlled.",extra:"Add 2 sets each of split squats, calf raises and side planks."},
- running:{name:"Run development",warm:"5 min brisk walk, then leg swings and 3 relaxed 15-second build-ups.",main:beginner?"Alternate 2 min easy jog / 2 min walk for 6–8 rounds.":"Run 20–35 min at conversational pace. Only if well-conditioned, finish with 4 × 20-second relaxed strides.",extra:"Add 2 sets of calf raises, glute bridges and bird-dogs."},
- cycling:{name:"Cycling endurance",warm:"8 min easy spin, gradually increasing cadence.",main:"Ride 25–40 min at a pace where you can speak in sentences. If experienced, include 4 × 2 min brisk cadence with 2 min easy between.",extra:"Add 2 sets of glute bridges, bodyweight squats and plank."},
- swimming:{name:"Swim technique + aerobic",warm:"5 min easy swim and comfortable shoulder mobility.",main:"6 × 25 m easy technique focus, then 4–8 × 50 m relaxed steady swimming with 20–40 sec rest. Adjust to ability and pool length.",extra:"Add light band external rotations and dead bugs; no painful shoulder movements."},
- boxing:{name:"Boxing technique + conditioning",warm:"5 min skipping or brisk walk, shoulder circles, hip mobility and light shadowboxing.",main:"4–6 × 2 min shadowboxing / coached bag technique with 1 min rest. Focus on stance, guard, footwork and clean technique.",extra:"Add 2 sets of rows, split squats and side planks. Avoid hard contact without qualified coaching."},
- basketball:{name:"Basketball skills + movement",warm:"8–10 min dynamic warm-up, lateral shuffles and controlled landing practice.",main:"10 min ball handling; 10 min shooting form; 4 × 60 sec court movement drills with 90 sec rest. Keep jumps low-volume initially.",extra:"Add 2 sets of split squats, calf raises and single-leg balance."},
- tennis:{name:"Tennis / padel court session",warm:"5–8 min brisk movement, shoulder mobility and progressive mini-tennis.",main:"10 min footwork; 15–20 min controlled rally / wall practice; 10 min serve or shot technique. Add short court intervals only when conditioned.",extra:"Add 2 sets of rows, calf raises and side planks."},
- karting:{name:"Karting strength + stability",warm:"5–8 min easy cardio, shoulder blade activation and gentle pain-free neck movement.",main:"2–3 rounds: band pull-aparts × 12, rows × 10, farmer carry 20–30 m, dead bug × 8/side, side plank 20 sec/side. Gentle neck isometrics 3 × 5 sec each direction only if pain-free; no neck bridges or heavy loading.",extra:"Finish with 10 min easy cardio. Stop any neck exercise that causes pain, headache, tingling or dizziness."},
- walking:{name:"Brisk walk + lower-body support",warm:"5 min comfortable walk and ankle/hip mobility.",main:"20–40 min brisk walk at a pace that still allows conversation. Choose flat terrain initially; increase duration gradually.",extra:"Add 2 sets of chair squats, calf raises and glute bridges."},
- general:{name:"General fitness circuit",warm:"5–8 min easy cardio and dynamic mobility.",main:"Complete the full-body strength routine below, then 8–12 min comfortable walking or cycling.",extra:"Keep technique controlled and rest as needed."}
+ if(!sessions)return '<div class="calorie-empty">Choose your training days and sessions per week to build your programme.</div>';
+ const sports=(p.sports||[]).length?p.sports:["general"],level=p.experience_level||"beginner";
+ const method=p.training_method||"auto",isLadies=p.training_profile==="ladies";
+ const focus=p.female_focus||"balanced",beginner=level==="beginner";
+ const sets=beginner?2:level==="intermediate"?3:4,reps=beginner?"8–12":level==="intermediate"?"8–12":"6–10";
+ const canGym=(p.equipment||[]).some(x=>["gym","dumbbells","resistance_bands"].includes(x));
+ const gear=canGym;
+ const ex={
+  lower:gear?["Squat or leg press","Romanian deadlift","Reverse lunge","Hip thrust / glute bridge","Calf raise"]:["Bodyweight squat","Hip hinge / backpack deadlift","Reverse lunge","Glute bridge","Calf raise"],
+  upper:gear?["Dumbbell / machine chest press","Lat pulldown or assisted pull-up","Seated cable / dumbbell row","Shoulder press","Lateral raise"]:["Incline push-up","Band / backpack row","Pike push-up or shoulder press","Band pull-apart","Plank"],
+  push:gear?["Bench press","Incline dumbbell press","Shoulder press","Lateral raise","Triceps press-down"]:["Push-up variation","Incline push-up","Pike push-up","Band lateral raise","Close-grip incline push-up"],
+  pull:gear?["Lat pulldown","Chest-supported row","Cable row","Rear-delt fly","Biceps curl"]:["Band pulldown / assisted row","Backpack row","Band row","Reverse snow angel","Backpack curl"],
+  full:gear?["Squat / leg press","Romanian deadlift","Chest press","Row","Lateral raise","Dead bug"]:["Squat","Glute bridge","Incline push-up","Backpack row","Reverse lunge","Dead bug"]
  };
- const interval=days.length/sessions,assigned=new Set(),sessionsByDay=new Map();
- for(let n=0;n<sessions;n++){
-  let idx=Math.min(days.length-1,Math.floor(n*interval));while(assigned.has(idx)&&idx<days.length-1)idx++;assigned.add(idx);
-  const key=sports[n%sports.length],plan=plans[key]||plans.general,mins=Math.max(10,Number(p.session_minutes)||45);
-  const strengthHTML=(key==="gym"||key==="general"||key==="karting")?'<h4>Strength / support work</h4><ol>'+strengthRoutine()+'</ol>': '<h4>Support exercises</h4><ol><li>Split squat — 2 × 8 each side</li><li>Glute bridge — 2 × 12</li><li>Calf raise — 2 × 12</li><li>Dead bug — 2 × 8 each side</li></ol>';
-  const html='<div class="fitness-day"><strong>'+escapeHTML(days[idx])+' · '+escapeHTML(plan.name)+'</strong><p><b>Warm-up:</b> '+escapeHTML(plan.warm)+'</p><p><b>Main workout:</b> '+escapeHTML(plan.main)+'</p>'+strengthHTML+'<p><b>Finish:</b> '+escapeHTML(plan.extra)+'</p><p><b>Time:</b> '+mins+' minutes. '+(beginner?"Start gently and take extra rest when needed.":"Keep technique strict and avoid training to failure.")+'</p></div>';
-  sessionsByDay.set(idx,html);
+ if(isLadies&&focus==="glutes_lower"){ex.lower.splice(3,0,gear?"Cable hip abduction":"Side-lying hip abduction");}
+ const fmt=list=>'<ol>'+list.map((v,i)=>'<li>'+escapeHTML(v)+' — '+(v.toLowerCase().includes("dead bug")?"2 × 8 each side":sets+" × "+reps)+'</li>').join("")+'</ol>';
+ const sportPlan={
+ football:["Football skill practice + aerobic intervals","10 min ball control and passing; 4–6 × 2 min controlled small-sided play / shuttle efforts with 2 min easy recovery."],
+ running:["Run development","Easy conversational run/walk for 20–35 min. Experienced runners may add 4 relaxed 20-second strides."],
+ cycling:["Cycling endurance","25–45 min steady ride at a conversational effort; trained riders can include 4 × 2 min brisk cadence with easy recovery."],
+ swimming:["Swim technique + endurance","Easy technique lengths followed by 6–10 relaxed lengths with 20–40 sec rest; adapt to pool length and ability."],
+ boxing:["Boxing skill + conditioning","4–6 × 2 min technical shadowboxing or coached bag work with 1 min rest. Prioritise skill, not exhaustion."],
+ basketball:["Basketball skills + movement","Ball handling, shooting technique and 4 controlled court-movement intervals; build jump volume gradually."],
+ tennis:["Tennis / padel skill session","Footwork, controlled rallies and shot practice; add short intervals only when conditioned."],
+ karting:["Karting support + stability","Rows, band pull-aparts, farmer carries, dead bugs and side planks. Neck work only gentle, pain-free isometrics; no neck bridges."],
+ walking:["Brisk walking","20–40 min brisk walk at a pace that still allows conversation."],
+ cycling_cardio:["Cycling cardio","Easy-to-moderate continuous cycling."],
+ general:["General athletic conditioning","Low-impact full-body circuit with controlled technique and rest as needed."]
+ };
+ let chosen=method;
+ if(chosen==="auto")chosen=sessions>=5?"ppl":sessions>=4?"upper_lower":"full_body";
+ if(chosen==="fst7"&&beginner)chosen="hypertrophy";
+ const names={y3t:"Y3T three-week periodisation",fst7:"FST-7 hypertrophy",ppl:"Push / Pull / Legs",upper_lower:"Upper / Lower",full_body:"Full-body strength",phul:"Power + hypertrophy upper/lower",strength:"Strength development",hypertrophy:"Hypertrophy development",sport:"Sport performance"};
+ const exerciseSets=(arr,repText)=>'<ol>'+arr.map(x=>'<li>'+escapeHTML(x)+' — '+repText+'</li>').join("")+'</ol>';
+ function sessionFor(n){
+  if(chosen==="sport"||(!["gym","general"].includes(sports[n%sports.length])&&method==="auto")){
+   const key=sports[n%sports.length],sp=sportPlan[key]||sportPlan.general;
+   return '<p><b>Sport session:</b> '+escapeHTML(sp[1])+'</p><p><b>Support strength:</b></p>'+fmt(ex.full.slice(0,4));
+  }
+  let kind="full",title="Full-body strength";
+  if(chosen==="ppl"){kind=["push","pull","lower"][n%3];title={push:"Push",pull:"Pull",lower:"Legs"}[kind];}
+  else if(chosen==="upper_lower"||chosen==="phul"){kind=n%2===0?"upper":"lower";title=kind==="upper"?"Upper body":"Lower body";}
+  else if(chosen==="strength"){kind=n%2===0?"full":"upper";title="Strength focus";}
+  else if(chosen==="hypertrophy"||chosen==="fst7"){kind=n%2===0?"upper":"lower";title="Hypertrophy focus";}
+  else if(chosen==="y3t"){kind=n%2===0?"upper":"lower";title="Y3T "+(n%2===0?"upper":"lower")+" session";}
+  const arr=ex[kind]||ex.full;
+  let note="";
+  if(chosen==="y3t"){
+   note="Y3T rotates a three-week stimulus: Week 1 controlled heavier sets (6–10 reps); Week 2 moderate loading (10–14 reps); Week 3 higher-rep metabolic work (15–20 reps). Repeat only while technique and recovery remain strong.";
+  }
+  if(chosen==="fst7"){
+   note="FST-7 is an advanced option: finish one suitable isolation exercise with 7 controlled sets of 8–12 reps and 30–45 sec rest. Use only with good technique and recovery; skip the seven-set finisher if you are new, sore or under-recovered.";
+  }
+  return '<p><b>Workout:</b> '+escapeHTML(title)+'</p>'+fmt(arr)+(note?'<p><b>Method note:</b> '+escapeHTML(note)+'</p>':"");
  }
- let calendar="";
- days.forEach((day,i)=>{calendar+=sessionsByDay.get(i)||'<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery / mobility</strong><p>Rest from hard training. Optional 15–25 min easy walk and 5–10 min comfortable mobility. Prioritise sleep and hydration.</p></div>';});
- const progression=beginner?"Weeks 1–2: learn the movements and complete the lower end of the time/repetition range. Weeks 3–4: add 1–2 repetitions or 5 minutes only if recovery is good.":
- "Progress when all repetitions are controlled: add a small amount of resistance or 1–2 repetitions, not both at once. Every 4–6 weeks, consider an easier week.";
- return '<div class="fitness-day"><strong>MACROS COACH · Your training prescription</strong><p><b>Built around:</b> '+escapeHTML(sports.map(k=>(FITNESS_SPORTS[k]||FITNESS_SPORTS.general).label).join(", "))+' · '+escapeHTML(goal.replaceAll("_"," "))+' · '+escapeHTML(level)+' · '+sessions+' sessions/week.</p><p>'+escapeHTML(goalCue)+'</p></div>'+calendar+'<div class="fitness-day"><strong>Progression & recovery</strong><p>'+escapeHTML(progression)+' Stop if you feel pain, chest discomfort, dizziness or unusual shortness of breath. Seek professional guidance for injuries or medical conditions. This is general exercise guidance, not a medical prescription.</p></div>';
+ const cards=[];
+ const used=new Set();
+ for(let n=0;n<sessions;n++){
+  let idx=Math.min(days.length-1,Math.floor(n*days.length/sessions));while(used.has(idx)&&idx<days.length-1)idx++;used.add(idx);
+  const mins=Math.max(10,Number(p.session_minutes)||45);
+  cards.push({idx,html:'<div class="fitness-day"><strong>'+escapeHTML(days[idx])+' · '+escapeHTML(names[chosen]||"Training session")+'</strong><p><b>Warm-up:</b> 5–10 min easy cardio, then dynamic mobility and 2 lighter preparation sets.</p>'+sessionFor(n)+'<p><b>Effort:</b> finish most sets with 1–3 good repetitions in reserve; rest 60–150 sec as needed. Session target: '+mins+' min.</p></div>'});
+ }
+ const cardioCount=Math.min(7,Math.max(0,Number(p.cardio_sessions_per_week)||0));
+ const cardioMinutes=Math.max(5,Number(p.cardio_minutes)||20),cardioType=p.cardio_type||"mixed";
+ const cardioLabel={mixed:"Incline walk, cycling or other low-impact steady cardio",incline_walk:"Incline treadmill or brisk outdoor walk",steady:"Steady-state cardio",intervals:"Controlled intervals (only if suitably conditioned)",cycling:"Stationary or outdoor cycling",swimming:"Easy continuous swimming",sport:"Sport-specific conditioning"}[cardioType];
+ const cardioHTML=cardioCount?'<div class="fitness-day"><strong>Weekly cardio prescription · '+cardioCount+' sessions</strong><p><b>Mode:</b> '+escapeHTML(cardioLabel)+'</p><p><b>Duration:</b> '+cardioMinutes+' minutes per session. Most sessions should feel easy-to-moderate (you can speak in short sentences). If intervals are selected, warm up 8–10 min, do 4–6 × 1 min brisk / 2 min easy, then cool down.</p><p>Place cardio after strength or on separate days; avoid hard intervals before demanding sport or leg sessions. Start at the lower end and build gradually.</p></div>':'<div class="fitness-day"><strong>Cardio</strong><p>No separate cardio sessions selected. Everyday walking and sport activity still count; add sessions later if your recovery and goals support them.</p></div>';
+ const calendar=days.map((day,i)=>{const c=cards.find(x=>x.idx===i);return c?c.html:'<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery</strong><p>Optional easy walk and 5–10 min comfortable mobility. Keep at least one low-load recovery day each week.</p></div>';}).join("");
+ const methodNote=chosen==="y3t"?"Y3T-inspired three-week periodisation":chosen==="fst7"?"FST-7-inspired advanced hypertrophy template":(names[chosen]||"Adaptive training");
+ const ladiesNote=isLadies?'<p><b>Ladies plan:</b> your selected emphasis is '+escapeHTML(focus.replaceAll("_"," "))+'. The programme uses the same evidence-informed strength principles, with exercise selection and weekly volume adjusted to your stated preference. It is not based on assumptions about what women should train.</p>':"";
+ const progression=beginner?"Weeks 1–2: learn movements and keep 2–4 reps in reserve. Weeks 3–4: add a small amount of reps or load only when all sets feel controlled.":"Progress gradually when technique is consistent: add a small load or 1–2 reps, not both at once. Consider a lighter week every 4–6 weeks.";
+ return '<div class="fitness-day"><strong>MACROS COACH · Personal training blueprint</strong><p><b>Programme:</b> '+escapeHTML(methodNote)+' · '+sessions+' strength / sport sessions per week · '+escapeHTML(level)+' level.</p><p><b>Built around:</b> '+escapeHTML(sports.map(k=>(FITNESS_SPORTS[k]||FITNESS_SPORTS.general).label).join(", "))+' · '+escapeHTML((p.fitness_goal||"maintain").replaceAll("_"," "))+'.</p>'+ladiesNote+'<p><b>Training principles:</b> progressive overload, balanced movement patterns, planned recovery and effort matched to experience. Advanced methods are optional, not mandatory.</p></div>'+calendar+cardioHTML+'<div class="fitness-day"><strong>Progression & recovery</strong><p>'+escapeHTML(progression)+' Keep at least one easy/recovery day. Stop for pain, chest discomfort, dizziness or unusual shortness of breath. For pregnancy, postpartum recovery, pelvic-floor symptoms, injury or medical conditions, get an individual plan from a qualified clinician or coach before starting. This is an automated general-wellness template, not a substitute for an in-person certified trainer.</p></div>';
 }
 function renderFitnessPlan(){
  if(!fitnessProfile)return;const p=fitnessProfile,r=calculateFitnessTargets(p);
@@ -1685,11 +1733,12 @@ function renderFitnessPlan(){
  $("fitnessResults").innerHTML='<div class="fitness-hero"><small>ESTIMATED DAILY CALORIE TARGET · '+escapeHTML(goal)+'</small><div class="fitness-calories">'+r.target.toLocaleString("en-US")+' kcal</div><small>BMR '+r.bmr.toLocaleString("en-US")+' kcal · Estimated maintenance '+r.tdee.toLocaleString("en-US")+' kcal</small><div class="fitness-metrics"><div class="fitness-metric"><strong>'+r.protein+' g</strong><span>Protein</span></div><div class="fitness-metric"><strong>'+r.carbs+' g</strong><span>Carbs</span></div><div class="fitness-metric"><strong>'+r.fat+' g</strong><span>Fat</span></div><div class="fitness-metric"><strong>'+r.burn+'</strong><span>Sport kcal/session estimate</span></div></div></div><h3 style="font-size:14px;margin:18px 0 8px">Your MACROS COACH workout routine</h3>'+buildWorkoutSchedule(p)+'<p class="fitness-note">This is a transparent formula-based estimate, not a live generative-AI diagnosis. Exercise calories are averaged across the week and should not be added again manually. Estimates vary with body composition, training load and health. Review trends over 2–4 weeks with a qualified professional before making large changes. Stop for chest pain, faintness or unusual shortness of breath. '+(p.limitations?'Your stated limitations: '+escapeHTML(p.limitations):"")+'</p>';
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
+ if(!hasCoachAccess()){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
  event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
  const sports=fitnessChecked("fitnessSports"),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  if(!sports.length){showMessage("Choose at least one sport or activity.");return;}
  if(!days.length&&Number($("fitnessSessions").value)>0){showMessage("Choose the days you are available to train.");return;}
- const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:$("fitnessSex").value,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
+ const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:$("fitnessSex").value,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_method:$("fitnessMethod").value,training_profile:$("fitnessTrainingProfile").value,female_focus:$("fitnessFemaleFocus").value,cardio_type:$("fitnessCardioType").value,cardio_sessions_per_week:Number($("fitnessCardioSessions").value),cardio_minutes:Number($("fitnessCardioMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
  const age=ageFromDate(payload.date_of_birth);if(age===null||age<0){showMessage("Please enter a valid date of birth.");return;}
  if(payload.weight_kg<25||payload.height_cm<100){showMessage("Please check your height and weight.");return;}
  button.disabled=true;button.textContent="Calculating…";message.textContent="";
