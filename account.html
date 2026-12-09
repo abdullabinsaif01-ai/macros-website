@@ -1785,7 +1785,7 @@ function buildWorkoutSchedule(p){
   const exerciseImage=(name)=>{
   const key=String(name).toLowerCase();
   const map=[
-   [/squat|leg press/,"Barbell_Squat"],[/romanian deadlift|backpack deadlift|hip hinge/,"Romanian_Deadlift"],[/reverse lunge|dumbbell lunge/,"Dumbbell_Lunges"],[/hip thrust|glute bridge/,"Barbell_Hip_Thrust"],[/calf raise/,"Standing_Calf_Raises"],[/chest press|bench press/,"Barbell_Bench_Press"],[/push-up|pushup/,"Pushups"],[/lat pulldown|pull-up/,"Wide-Grip_Lat_Pulldown"],[/row/,"Bent_Over_Barbell_Row"],[/shoulder press|military press|pike push/,"Arnold_Dumbbell_Press"],[/lateral raise/,"Side_Lateral_Raise"],[/curl/,"Alternate_Hammer_Curl"],[/triceps|press-down/,"Triceps_Pushdown"],[/plank|dead bug/,"Plank"],[/band pull-apart/,"Band_Pull-Apart"]
+   [/squat|leg press/,"Barbell_Squat"],[/romanian deadlift|backpack deadlift|hip hinge/,"Romanian_Deadlift"],[/reverse lunge|dumbbell lunge/,"Dumbbell_Lunges"],[/hip thrust|glute bridge/,"Barbell_Hip_Thrust"],[/calf raise/,"Standing_Calf_Raises"],[/chest press|bench press/,"Barbell_Bench_Press_-_Medium_Grip"],[/push-up|pushup/,"Pushups"],[/lat pulldown|pull-up/,"Wide-Grip_Lat_Pulldown"],[/row/,"Bent_Over_Barbell_Row"],[/shoulder press|military press|pike push/,"Arnold_Dumbbell_Press"],[/lateral raise/,"Side_Lateral_Raise"],[/curl/,"Alternate_Hammer_Curl"],[/triceps|press-down/,"Triceps_Pushdown"],[/plank|dead bug/,"Plank"],[/band pull-apart/,"Band_Pull-Apart"]
   ];
   const hit=map.find(([re])=>re.test(key)),slug=hit?hit[1]:"Pushups";
   return "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"+encodeURIComponent(slug)+"/0.jpg";
@@ -1817,10 +1817,10 @@ function buildWorkoutSchedule(p){
   let kind="full",title="Full-body strength";
   if(chosen==="ppl"){kind=["push","pull","lower"][n%3];title={push:"Push",pull:"Pull",lower:"Legs"}[kind];}
   else if(chosen==="upper_lower"||chosen==="phul"){kind=n%2===0?"upper":"lower";title=kind==="upper"?"Upper body":"Lower body";}
-  else if(chosen==="strength"||chosen==="five_three_one"){kind=n%2===0?"full":"upper";title=chosen==="five_three_one"?"5/3/1 main lift + assistance":"Strength focus";}
-  else if(chosen==="phat"){kind=n%2===0?"upper":"lower";title="PHAT power / hypertrophy session";}
-  else if(chosen==="gvt"){kind=n%2===0?"upper":"lower";title="German Volume Training";}
-  else if(chosen==="arnold"){kind=["push","pull","lower"][n%3];title="Arnold split · "+kind+" day";}
+  else if(chosen==="strength"||chosen==="five_three_one"){kind=n%2===0?"full":"upper";title=chosen==="five_three_one"?"Main lift + assistance":"Strength focus";}
+  else if(chosen==="phat"){kind=n%2===0?"upper":"lower";title="Power / hypertrophy session";}
+  else if(chosen==="gvt"){kind=n%2===0?"upper":"lower";title="Higher-volume strength session";}
+  else if(chosen==="arnold"){kind=["push","pull","lower"][n%3];title=kind==="push"?"Push day":kind==="pull"?"Pull day":"Legs day";}
   else if(chosen==="calisthenics"){kind=n%2===0?"upper":"lower";title="Calisthenics skills + strength";}
   else if(chosen==="hypertrophy"||chosen==="fst7"){kind=n%2===0?"upper":"lower";title="Hypertrophy focus";}
   else if(chosen==="y3t"){kind=n%2===0?"upper":"lower";title=n%2===0?"Upper body":"Lower body";}
