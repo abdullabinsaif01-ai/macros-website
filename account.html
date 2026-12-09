@@ -1713,9 +1713,9 @@ function buildWorkoutSchedule(p){
    note="FST-7 is an advanced option: finish one suitable isolation exercise with 7 controlled sets of 8–12 reps and 30–45 sec rest. Use only with good technique and recovery; skip the seven-set finisher if you are new, sore or under-recovered.";
   }
   let work=fmt(arr,chosen==="y3t"?({week1:"3 × 6–10",week2:"3 × 10–14",week3:"2–3 × 15–20"}[phase]):null);
-  if(chosen==="fst7")work+='<p><b>FST-7 finisher:</b> choose one safe isolation movement: 7 × 8–12 reps, 30–45 sec rest. Use only if technique and recovery are good.';
-  if(chosen==="gvt")work+='<p><b>GVT volume block:</b> experienced trainees only: one main movement for 10 × 10 with conservative load; otherwise use 3 × 8–10.';
-  if(chosen==="five_three_one")work+='<p><b>5/3/1 principle:</b> use a conservative training max and submaximal main-lift work; have exact percentages set after technique assessment. Never test a one-rep max alone.';
+  if(chosen==="fst7")work+='<p><b>FST-7 finisher:</b> choose one safe isolation movement: 7 × 8–12 reps, 30–45 sec rest. Use only if technique and recovery are good.</p>';
+  if(chosen==="gvt")work+='<p><b>GVT volume block:</b> experienced trainees only: one main movement for 10 × 10 with conservative load; otherwise use 3 × 8–10.</p>';
+  if(chosen==="five_three_one")work+='<p><b>5/3/1 principle:</b> use a conservative training max and submaximal main-lift work; have exact percentages set after technique assessment. Never test a one-rep max alone.</p>';
   return '<p><b>Workout:</b> '+escapeHTML(title)+'</p>'+work+(note?'<p><b>Method note:</b> '+escapeHTML(note)+'</p>':"");
  }
  const cards=[];
