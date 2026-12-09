@@ -7,7 +7,7 @@
 <title>Explore the Menu | MACROS Bahrain</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--blue:#6578f5;--dark:#202438;--muted:#73798d;--border:#e7e9f1;--bg:#f7f8fc;--white:#fff}
+:root{--blue:var(--brand-accent-mid);--dark:#202438;--muted:#73798d;--border:#e7e9f1;--bg:#f7f8fc;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 a{text-decoration:none;color:inherit}header{height:70px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 max(6%,calc((100% - 1160px)/2))}
 .logo{font-size:22px;font-weight:900;letter-spacing:5px;color:var(--blue)}.header-link{font-size:13px;font-weight:700;color:var(--blue)}
@@ -25,7 +25,7 @@ select{border:1px solid var(--border);border-radius:10px;padding:11px 14px;backg
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .placeholder{font-size:11px;color:#9a9eaa;text-align:center;padding:18px;line-height:1.6}
 .details{padding:17px}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
-.tag{font-size:9px;font-weight:800;letter-spacing:.5px;padding:5px 8px;border-radius:20px;background:#f0f2ff;color:#5367df;text-transform:uppercase}
+.tag{font-size:9px;font-weight:800;letter-spacing:.5px;padding:5px 8px;border-radius:20px;background:var(--brand-accent-soft);color:var(--brand-accent-mid);text-transform:uppercase}
 .tag.vegan{background:#edf7ef;color:#28794a}
 h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 12px}
 .ingredients{border-top:1px solid var(--border);padding-top:11px;font-size:11px;line-height:1.6;color:var(--muted)}
@@ -45,6 +45,8 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MACROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style id="macros-gender-theme">:root{--brand-accent:var(--brand-accent);--brand-accent-mid:var(--brand-accent-mid);--brand-accent-dark:var(--brand-accent-dark);--brand-accent-soft:var(--brand-accent-soft);--brand-accent-border:var(--brand-accent-border)}html[data-macros-gender="female"]{--brand-accent:#e86b9a;--brand-accent-mid:#db5688;--brand-accent-dark:#c84275;--brand-accent-soft:#fff0f6;--brand-accent-border:#f6c5d8}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
 </head>
 <body>
 <header><a class="logo" href="./">MACROS</a><a class="header-link" href="login.html">Create account / Log in</a></header>
