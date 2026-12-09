@@ -96,7 +96,8 @@
         <div class="finder-controls"><label>Plan length<select id="finderPeriod"><option value="weekly">Weekly · 5 days</option><option value="monthly">Monthly · 20 days</option></select></label><label>Fulfilment<select id="finderFulfilment"><option value="delivery">Delivery</option><option value="pickup">Pickup</option></select></label></div>
         <div class="finder-result"><div><span id="finderPlanName">Weekly delivery</span><strong><span id="finderPrice">22</span> BHD</strong><small><span id="finderDaily">4.400</span> BHD per service day</small></div><a class="btn" id="finderChoose" href="login.html?plan=normal&period=weekly&fulfillment=delivery">Choose this plan</a></div>
         <small class="finder-note">Every service day includes 2 meals + 1 snack. Monthly plans include 20 service days.</small>
-      </div>\n    <section class="pricing wrap" id="plans">
+      </div>
+    <section class="pricing wrap" id="plans">
       <div class="section-title">
         <h2>Simple plans. Clear prices.</h2>
         <p>2 meals + 1 snack each service day · Sunday to Thursday</p>
@@ -150,5 +151,6 @@ if ("serviceWorker" in navigator) {
 
 <script>
 (()=>{const period=document.getElementById("finderPeriod"),fulfil=document.getElementById("finderFulfilment");if(!period||!fulfil)return;const update=()=>{const p=period.value,f=fulfil.value;const price=p==="weekly"?(f==="delivery"?22:20):(f==="delivery"?65:55);const days=p==="weekly"?5:20;document.getElementById("finderPlanName").textContent=(p==="weekly"?"Weekly":"Monthly")+" "+(f==="delivery"?"delivery":"pickup");document.getElementById("finderPrice").textContent=price;document.getElementById("finderDaily").textContent=(price/days).toFixed(3);document.getElementById("finderChoose").href="login.html?plan=normal&period="+p+"&fulfillment="+f;};period.addEventListener("change",update);fulfil.addEventListener("change",update);update();})();
-</script>\n</body>
+</script>
+</body>
 </html>
