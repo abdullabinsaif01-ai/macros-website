@@ -1836,7 +1836,7 @@ function buildWorkoutSchedule(p){
   if(chosen==="fst7")work+='<p><b>Optional finisher:</b> choose one safe isolation movement: 7 × 8–12 reps, 30–45 sec rest. Use only if technique and recovery are good.</p>';
   if(chosen==="gvt")work+='<p><b>Higher-volume block:</b> experienced trainees only: one main movement for 10 × 10 with conservative load; otherwise use 3 × 8–10.</p>';
   if(chosen==="five_three_one")work+='<p><b>Strength-cycle guidance:</b> use a conservative training max and submaximal main-lift work; have exact percentages set after technique assessment. Never test a one-rep max alone.</p>';
-  return '<p><b>Workout:</b> '+escapeHTML(title)+'</p>'+work+(note?'<p><b>Method note:</b> '+escapeHTML(note)+'</p>':"");
+  return '<p><b>Workout:</b> '+escapeHTML(title)+'</p>'+work+(note?'<p><b>Training note:</b> '+escapeHTML(note)+'</p>':"");
  }
  const cards=[];
  const used=new Set();
