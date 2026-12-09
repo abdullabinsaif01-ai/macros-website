@@ -640,7 +640,7 @@ footer{padding:28px}
       <form hidden id="fitnessProfileForm">
         <div class="fitness-grid">
           <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
-          <div class="fitness-field"><label for="fitnessGender">Gender / app colour theme</label><select id="fitnessGender"><option value="male">Male · Blue theme</option><option value="female">Female · Pink theme</option><option value="prefer_not_to_say">Prefer not to say · Blue theme</option></select></div>
+          <div class="fitness-field"><label for="fitnessGender">Gender / app colour theme</label><select id="fitnessGender" disabled aria-describedby="genderLockedNote"><option value="male">Male · Blue theme</option><option value="female">Female · Pink theme</option><option value="prefer_not_to_say">Prefer not to say · Blue theme</option></select><p class="small" id="genderLockedNote">Gender is fixed when your account is created. Other personal and fitness details can still be updated.</p></div>
           <div class="fitness-field"><label for="fitnessSex">Sex used for calorie equation</label><select id="fitnessSex" required><option value="male">Male</option><option value="female">Female</option><option value="prefer_not_to_say">Prefer not to say (midpoint estimate)</option></select></div>
           <div class="fitness-field"><label for="fitnessHeight">Height (cm)</label><input id="fitnessHeight" type="number" min="100" max="250" step="0.1" required placeholder="e.g. 175"></div>
           <div class="fitness-field"><label for="fitnessWeight">Current weight (kg)</label><input id="fitnessWeight" type="number" min="25" max="350" step="0.1" required placeholder="e.g. 80"></div>
@@ -1752,7 +1752,12 @@ async function loadFitnessProfile(){
  const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
  if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
  fitnessProfile=data||null;const p=data||{};
- const savedGender=currentUser.user_metadata?.macros_gender||localStorage.getItem("macros_gender")||"male";$("fitnessGender").value=savedGender;
+ const savedGender=currentUser.user_metadata?.macros_gender||localStorage.getItem("macros_gender")||p.sex_for_calculation||"male";
+ $("fitnessGender").value=savedGender;
+ $("fitnessGender").disabled=true;
+ $("fitnessSex").value=savedGender;
+ $("fitnessSex").disabled=true;
+ if(!currentUser.user_metadata?.macros_gender){const {data:updatedUser,error:genderSaveError}=await db.auth.updateUser({data:{macros_gender:savedGender}});if(!genderSaveError&&updatedUser?.user)currentUser=updatedUser.user;}
  $("fitnessDob").value=p.date_of_birth||profile?.date_of_birth||"";
  ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_method","cardio_type","cardio_sessions_per_week","cardio_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
   const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations",training_method:"fitnessMethod",cardio_type:"fitnessCardioType",cardio_sessions_per_week:"fitnessCardioSessions",cardio_minutes:"fitnessCardioMinutes"}[key];
@@ -1871,14 +1876,14 @@ function wireWorkoutInteractions(){
  function updateCounts(){document.querySelectorAll(".fitness-day").forEach(day=>{const exercises=[...day.querySelectorAll(".fitness-exercise")];if(!exercises.length)return;const count=exercises.filter(x=>completed[x.dataset.exercise]).length;let status=day.querySelector(".fitness-session-progress");if(!status){status=document.createElement("p");status.className="fitness-session-progress";const heading=day.querySelector("strong");if(heading)heading.insertAdjacentElement("afterend",status);else day.prepend(status);}status.textContent=count+" / "+exercises.length+" exercises completed";});}
  updateCounts();
 }
-$("fitnessGender").addEventListener("change",async()=>{const gender=$("fitnessGender").value;const themeGender=gender==="female"?"female":"male";localStorage.setItem("macros_gender",themeGender);document.documentElement.setAttribute("data-macros-gender",themeGender);const {data,error}=await db.auth.updateUser({data:{macros_gender:gender}});if(error)showMessage("Theme saved on this device, but account sync failed: "+error.message);else if(data?.user)currentUser=data.user;});
 $("fitnessProfileForm").addEventListener("submit",async event=>{
  if(!(await hasCoachAccess())){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
  event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
  const sports=fitnessChecked("fitnessSports"),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  if(!sports.length){showMessage("Choose at least one sport or activity.");return;}
  if(!days.length&&Number($("fitnessSessions").value)>0){showMessage("Choose the days you are available to train.");return;}
- const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:$("fitnessSex").value,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_method:$("fitnessMethod").value,cardio_type:$("fitnessCardioType").value,cardio_sessions_per_week:Number($("fitnessCardioSessions").value),cardio_minutes:Number($("fitnessCardioMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
+ const lockedGender=currentUser.user_metadata?.macros_gender||$("fitnessGender").value;
+ const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:lockedGender,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_method:$("fitnessMethod").value,cardio_type:$("fitnessCardioType").value,cardio_sessions_per_week:Number($("fitnessCardioSessions").value),cardio_minutes:Number($("fitnessCardioMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
  const age=ageFromDate(payload.date_of_birth);if(age===null||age<0){showMessage("Please enter a valid date of birth.");return;}
  if(payload.weight_kg<25||payload.height_cm<100){showMessage("Please check your height and weight.");return;}
  button.disabled=true;button.textContent="Calculating…";message.textContent="";
