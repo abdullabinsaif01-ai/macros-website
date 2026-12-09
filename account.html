@@ -10,8 +10,8 @@
 
 <style>
 :root {
-  --blue:#6B7FFF;
-  --blue-light:#f1f3ff;
+  --blue:var(--brand-accent);
+  --blue-light:var(--brand-accent-soft);
   --dark:#222438;
   --muted:#85899a;
   --border:#e9eaf0;
@@ -212,7 +212,7 @@ main {
 .tab.active {
   background:var(--blue-light);
   color:var(--blue);
-  border-color:#dce1ff;
+  border-color:var(--brand-accent-border);
 }
 .day-card {
   border:1px solid var(--border);
@@ -285,8 +285,8 @@ main {
   background:white;
 }
 .notification-item.unread {
-  border-color:#dce1ff;
-  background:#f8f9ff;
+  border-color:var(--brand-accent-border);
+  background:var(--brand-accent-soft);
 }
 .notification-item p {
   font-size:13px;
@@ -329,7 +329,7 @@ footer {
 
 /* MACROS CUSTOMER-FIRST DESIGN SYSTEM */
 :root{
-  --blue:#6578f5;--blue-dark:#4f63e8;--blue-light:#f0f2ff;
+  --blue:var(--brand-accent-mid);--blue-dark:var(--brand-accent-dark);--blue-light:var(--brand-accent-soft);
   --dark:#202438;--muted:#73798d;--border:#e7e9f1;
   --bg:#f6f7fb;--green:#218653;--red:#cf4b55;
   --surface:#fff;--shadow:0 10px 30px rgba(32,36,56,.055);
@@ -366,7 +366,7 @@ main{padding:32px 18px 65px}
 .empty{background:#f7f8fc;border:1px dashed #e3e6f0;border-radius:12px}
 .delivery-item,.payment-item,.notification-item,.day-card{border-radius:13px}
 .meal-option{border-radius:12px;background:#fff;transition:border-color .16s,background .16s}
-.meal-option:hover{border-color:#c9d0ff}
+.meal-option:hover{border-color:var(--brand-accent-border)}
 .meal-option:has(input:checked){border-color:var(--blue);background:#f4f5ff}
 .field input,.field select{min-height:46px;padding:12px 13px}
 #pageMessage:empty{display:none}
@@ -380,7 +380,7 @@ footer{padding:28px}
 .meal-option{padding:0;overflow:hidden;border:1px solid var(--border);background:#fff;position:relative}
 .meal-option:has(input:checked){padding:0;border:2px solid var(--blue);box-shadow:0 5px 18px rgba(101,120,245,.12)}
 .meal-option .meal-photo{width:100%;height:154px;display:block;object-fit:cover;background:#eef0f8}
-.meal-option .meal-photo-placeholder{height:154px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;background:linear-gradient(135deg,#f0f2ff,#f8f9fc);color:#8990aa;font-size:12px;font-weight:700}
+.meal-option .meal-photo-placeholder{height:154px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;background:linear-gradient(135deg,var(--brand-accent-soft),#f8f9fc);color:#8990aa;font-size:12px;font-weight:700}
 .meal-option .meal-photo-placeholder span{font-size:28px}
 .meal-option .meal-option-body{display:block;padding:13px}
 .meal-option:has(input:checked) .meal-option-body{padding:12px}
@@ -389,7 +389,7 @@ footer{padding:28px}
 .meal-option small{font-size:11px}
 .meal-option .meal-ingredients{margin-top:8px;padding-top:8px;border-top:1px solid #eef0f5;color:#73798d}
 .meal-option .meal-macros{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;color:#596078;font-size:10px;font-weight:700}
-.nutrition-summary{margin:12px 0 4px;padding:13px 15px;border:1px solid #e5e9ff;background:#f7f8ff;border-radius:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.nutrition-summary strong{font-size:13px;color:var(--dark)}.nutrition-summary span{font-size:12px;color:#596078}.nutrition-summary .nutrition-total{color:var(--blue-dark);font-weight:800}.week-nutrition{margin:15px 0 20px;padding:17px 18px;background:#202438;color:#fff;border-radius:14px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.week-nutrition h3{font-size:14px;margin:0 0 5px}.week-nutrition p{font-size:11px;color:#c8cce0;margin:0}.week-nutrition-stats{display:flex;gap:18px;flex-wrap:wrap}.week-nutrition-stats span{font-size:12px;color:#e4e7f5}.week-nutrition-stats strong{display:block;font-size:20px;color:#fff;margin-bottom:2px}.nutrition-note{font-size:10px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.nutrition-summary{margin:12px 0 4px;padding:13px 15px;border:1px solid var(--brand-accent-border);background:#f7f8ff;border-radius:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.nutrition-summary strong{font-size:13px;color:var(--dark)}.nutrition-summary span{font-size:12px;color:#596078}.nutrition-summary .nutrition-total{color:var(--blue-dark);font-weight:800}.week-nutrition{margin:15px 0 20px;padding:17px 18px;background:#202438;color:#fff;border-radius:14px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.week-nutrition h3{font-size:14px;margin:0 0 5px}.week-nutrition p{font-size:11px;color:#c8cce0;margin:0}.week-nutrition-stats{display:flex;gap:18px;flex-wrap:wrap}.week-nutrition-stats span{font-size:12px;color:#e4e7f5}.week-nutrition-stats strong{display:block;font-size:20px;color:#fff;margin-bottom:2px}.nutrition-note{font-size:10px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 @media(max-width:520px){.meal-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.meal-option .meal-photo,.meal-option .meal-photo-placeholder{height:118px}.meal-option .meal-option-body{padding:10px}.meal-option strong{font-size:12px}}
 
 
@@ -427,7 +427,7 @@ footer{padding:28px}
 .calorie-day-head strong{font-size:13px}.calorie-day-total{font-weight:800;color:var(--blue-dark);font-size:13px}
 .calorie-meal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
 .calorie-meal-copy{min-width:0}.calorie-meal-copy strong{display:block;font-size:12px;line-height:1.45}.calorie-meal-copy small{color:var(--muted);font-size:10px}
-.calorie-meal button{flex:0 0 auto;border:1px solid #dce1ff;background:#f4f5ff;color:var(--blue-dark);border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800}
+.calorie-meal button{flex:0 0 auto;border:1px solid var(--brand-accent-border);background:#f4f5ff;color:var(--blue-dark);border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800}
 .calorie-meal button.is-done{background:#eaf7ef;border-color:#ccebd8;color:#218653}
 .calorie-empty{background:#f8f9fc;border:1px dashed var(--border);border-radius:11px;padding:16px;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:520px){.calorie-stats{grid-template-columns:1fr 1fr}.calorie-stat:last-child{grid-column:1/-1}.calorie-stat strong{font-size:19px}.calorie-meal{align-items:flex-start}.calorie-meal button{padding:8px}}
@@ -437,13 +437,13 @@ footer{padding:28px}
 .weekly-chart-heading span{font-size:10px;color:var(--muted)}
 .weekly-chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .weekly-chart-legend span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.weekly-chart-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#6578f5}
+.weekly-chart-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--brand-accent-mid)}
 .weekly-chart-dot.protein{background:#36a477}
 .weekly-chart-row{display:grid;grid-template-columns:62px minmax(0,1fr) 74px;gap:9px;align-items:center;margin:11px 0}
 .weekly-chart-day{font-size:11px;font-weight:700;color:#596078}
 .weekly-chart-bars{display:grid;gap:5px;min-width:0}
 .weekly-chart-track{height:8px;background:#f0f1f6;border-radius:20px;overflow:hidden}
-.weekly-chart-fill{height:100%;border-radius:20px;background:#6578f5;min-width:0}
+.weekly-chart-fill{height:100%;border-radius:20px;background:var(--brand-accent-mid);min-width:0}
 .weekly-chart-fill.protein{background:#36a477}
 .weekly-chart-values{text-align:right;font-size:10px;color:#596078;line-height:1.5;white-space:nowrap}
 .weekly-chart-empty{font-size:12px;color:var(--muted);background:#f8f9fc;border-radius:9px;padding:13px}
@@ -451,7 +451,7 @@ footer{padding:28px}
 
 
 /* CUSTOMER REWARDS & MEAL EXTRAS */
-.meal-option-wrap{position:relative;min-width:0;display:flex;flex-direction:column;gap:7px}.meal-favorite-btn{position:absolute;top:10px;right:10px;z-index:4;border:1px solid #e4e7f2;background:#fff;border-radius:999px;padding:7px 9px;font-size:10px;font-weight:800;color:#6578f5;box-shadow:0 2px 8px rgba(0,0,0,.08)}.meal-favorite-btn.saved{background:#fff0f1;color:#c83d52;border-color:#ffd5dc}.meal-custom-options{border:1px solid var(--border);border-radius:10px;background:#fff;padding:9px 10px;display:grid;gap:7px}.meal-custom-options strong{font-size:10px;color:var(--muted)}.meal-custom-options label{display:flex;align-items:center;gap:7px;font-size:10px;color:#596078}.meal-custom-options input{min-height:0;width:15px;height:15px;accent-color:var(--blue)}.growth-customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.growth-customer-stat{background:#f7f8ff;border:1px solid #e5e9ff;border-radius:12px;padding:14px}.growth-customer-stat strong{display:block;font-size:22px;color:var(--blue-dark)}.growth-customer-stat span{font-size:11px;color:var(--muted)}.referral-code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#f7f8fc;border:1px dashed #cbd2ff;border-radius:11px;margin:12px 0}.referral-code-box strong{font-size:18px;letter-spacing:1px;color:var(--blue-dark)}.growth-action-row{display:flex;gap:9px;flex-wrap:wrap}.growth-action-row input,.growth-action-row select{flex:1;min-width:150px;padding:11px}.growth-list{display:grid;gap:8px;margin-top:12px}.growth-list-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}.growth-list-item:last-child{border-bottom:0}.review-form{display:grid;grid-template-columns:1fr 110px;gap:10px}.review-form textarea{grid-column:1/-1;width:100%;min-height:75px;padding:11px;border:1px solid var(--border);border-radius:10px}.review-form select{padding:10px}.review-form button{grid-column:1/-1;justify-self:start}@media(max-width:520px){.growth-customer-grid{grid-template-columns:1fr 1fr}.review-form{grid-template-columns:1fr}.review-form textarea,.review-form button{grid-column:1}}
+.meal-option-wrap{position:relative;min-width:0;display:flex;flex-direction:column;gap:7px}.meal-favorite-btn{position:absolute;top:10px;right:10px;z-index:4;border:1px solid #e4e7f2;background:#fff;border-radius:999px;padding:7px 9px;font-size:10px;font-weight:800;color:var(--brand-accent-mid);box-shadow:0 2px 8px rgba(0,0,0,.08)}.meal-favorite-btn.saved{background:#fff0f1;color:#c83d52;border-color:#ffd5dc}.meal-custom-options{border:1px solid var(--border);border-radius:10px;background:#fff;padding:9px 10px;display:grid;gap:7px}.meal-custom-options strong{font-size:10px;color:var(--muted)}.meal-custom-options label{display:flex;align-items:center;gap:7px;font-size:10px;color:#596078}.meal-custom-options input{min-height:0;width:15px;height:15px;accent-color:var(--blue)}.growth-customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.growth-customer-stat{background:#f7f8ff;border:1px solid var(--brand-accent-border);border-radius:12px;padding:14px}.growth-customer-stat strong{display:block;font-size:22px;color:var(--blue-dark)}.growth-customer-stat span{font-size:11px;color:var(--muted)}.referral-code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#f7f8fc;border:1px dashed var(--brand-accent-border);border-radius:11px;margin:12px 0}.referral-code-box strong{font-size:18px;letter-spacing:1px;color:var(--blue-dark)}.growth-action-row{display:flex;gap:9px;flex-wrap:wrap}.growth-action-row input,.growth-action-row select{flex:1;min-width:150px;padding:11px}.growth-list{display:grid;gap:8px;margin-top:12px}.growth-list-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}.growth-list-item:last-child{border-bottom:0}.review-form{display:grid;grid-template-columns:1fr 110px;gap:10px}.review-form textarea{grid-column:1/-1;width:100%;min-height:75px;padding:11px;border:1px solid var(--border);border-radius:10px}.review-form select{padding:10px}.review-form button{grid-column:1/-1;justify-self:start}@media(max-width:520px){.growth-customer-grid{grid-template-columns:1fr 1fr}.review-form{grid-template-columns:1fr}.review-form textarea,.review-form button{grid-column:1}}
 
 /* MACROS FITNESS & SPORTS COACH */
 .fitness-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
@@ -472,7 +472,7 @@ footer{padding:28px}
 .fitness-day{border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:9px}
 .fitness-day strong{font-size:12px}.fitness-day p{font-size:11px;line-height:1.6;color:var(--muted);margin:6px 0 0}
 .fitness-program-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin:12px 0;border-radius:12px;background:#202438;color:#fff}
-.fitness-program-bar span{font-size:10px;letter-spacing:.12em;font-weight:800;color:#cbd1ef}
+.fitness-program-bar span{font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--brand-accent-border)}
 .fitness-program-bar strong{font-size:14px;color:#fff}
 .fitness-exercise-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:9px}
 .fitness-exercise{display:flex;align-items:center;gap:11px;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff;min-width:0}
@@ -486,7 +486,7 @@ footer{padding:28px}
 
 
 /* INTERACTIVE WORKOUT CHECKLIST */
-.fitness-exercise{align-items:flex-start}.fitness-exercise-copy{min-width:0;flex:1}.fitness-exercise-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fitness-exercise-actions button{border:1px solid #dce1ff;background:#f5f6ff;color:#4f63e8;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}.fitness-exercise-actions .fitness-exercise-done{background:#fff;border-color:#dfe2ec;color:#596078}.fitness-exercise.is-complete{background:#f0faf4;border-radius:10px;padding:7px}.fitness-exercise.is-complete .fitness-exercise-done{background:#e4f6eb;border-color:#bde5cc;color:#176b40}.fitness-exercise-cue{display:block;margin-top:8px;color:#596078;font-size:11px;line-height:1.55}.fitness-session-progress{font-size:11px;font-weight:800;color:#4f63e8;background:#f1f3ff;border-radius:8px;padding:7px 10px;margin:8px 0 12px}
+.fitness-exercise{align-items:flex-start}.fitness-exercise-copy{min-width:0;flex:1}.fitness-exercise-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fitness-exercise-actions button{border:1px solid var(--brand-accent-border);background:#f5f6ff;color:var(--brand-accent-dark);border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}.fitness-exercise-actions .fitness-exercise-done{background:#fff;border-color:var(--brand-accent-border);color:#596078}.fitness-exercise.is-complete{background:#f0faf4;border-radius:10px;padding:7px}.fitness-exercise.is-complete .fitness-exercise-done{background:#e4f6eb;border-color:#bde5cc;color:#176b40}.fitness-exercise-cue{display:block;margin-top:8px;color:#596078;font-size:11px;line-height:1.55}.fitness-session-progress{font-size:11px;font-weight:800;color:var(--brand-accent-dark);background:var(--brand-accent-soft);border-radius:8px;padding:7px 10px;margin:8px 0 12px}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -495,6 +495,8 @@ footer{padding:28px}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MACROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style id="macros-gender-theme">:root{--brand-accent:var(--brand-accent);--brand-accent-mid:var(--brand-accent-mid);--brand-accent-dark:var(--brand-accent-dark);--brand-accent-soft:var(--brand-accent-soft);--brand-accent-border:var(--brand-accent-border)}html[data-macros-gender="female"]{--brand-accent:#e86b9a;--brand-accent-mid:#db5688;--brand-accent-dark:#c84275;--brand-accent-soft:#fff0f6;--brand-accent-border:#f6c5d8}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
 </head>
 
 <body>
@@ -638,6 +640,7 @@ footer{padding:28px}
       <form hidden id="fitnessProfileForm">
         <div class="fitness-grid">
           <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
+          <div class="fitness-field"><label for="fitnessGender">Gender / app colour theme</label><select id="fitnessGender"><option value="male">Male · Blue theme</option><option value="female">Female · Pink theme</option><option value="prefer_not_to_say">Prefer not to say · Blue theme</option></select></div>
           <div class="fitness-field"><label for="fitnessSex">Sex used for calorie equation</label><select id="fitnessSex" required><option value="male">Male</option><option value="female">Female</option><option value="prefer_not_to_say">Prefer not to say (midpoint estimate)</option></select></div>
           <div class="fitness-field"><label for="fitnessHeight">Height (cm)</label><input id="fitnessHeight" type="number" min="100" max="250" step="0.1" required placeholder="e.g. 175"></div>
           <div class="fitness-field"><label for="fitnessWeight">Current weight (kg)</label><input id="fitnessWeight" type="number" min="25" max="350" step="0.1" required placeholder="e.g. 80"></div>
@@ -845,6 +848,8 @@ async function initialize() {
   }
 
   currentUser = data.session.user;
+  const savedGender=currentUser.user_metadata?.macros_gender||localStorage.getItem("macros_gender")||"male";
+  if(savedGender==="male"||savedGender==="female"){localStorage.setItem("macros_gender",savedGender);document.documentElement.setAttribute("data-macros-gender",savedGender);}
 
   await loadDashboard();
 }
@@ -1747,6 +1752,7 @@ async function loadFitnessProfile(){
  const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
  if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
  fitnessProfile=data||null;const p=data||{};
+ const savedGender=currentUser.user_metadata?.macros_gender||localStorage.getItem("macros_gender")||"male";$("fitnessGender").value=savedGender;
  $("fitnessDob").value=p.date_of_birth||profile?.date_of_birth||"";
  ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_method","cardio_type","cardio_sessions_per_week","cardio_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
   const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations",training_method:"fitnessMethod",cardio_type:"fitnessCardioType",cardio_sessions_per_week:"fitnessCardioSessions",cardio_minutes:"fitnessCardioMinutes"}[key];
@@ -1865,6 +1871,7 @@ function wireWorkoutInteractions(){
  function updateCounts(){document.querySelectorAll(".fitness-day").forEach(day=>{const exercises=[...day.querySelectorAll(".fitness-exercise")];if(!exercises.length)return;const count=exercises.filter(x=>completed[x.dataset.exercise]).length;let status=day.querySelector(".fitness-session-progress");if(!status){status=document.createElement("p");status.className="fitness-session-progress";const heading=day.querySelector("strong");if(heading)heading.insertAdjacentElement("afterend",status);else day.prepend(status);}status.textContent=count+" / "+exercises.length+" exercises completed";});}
  updateCounts();
 }
+$("fitnessGender").addEventListener("change",async()=>{const gender=$("fitnessGender").value;const themeGender=gender==="female"?"female":"male";localStorage.setItem("macros_gender",themeGender);document.documentElement.setAttribute("data-macros-gender",themeGender);const {data,error}=await db.auth.updateUser({data:{macros_gender:gender}});if(error)showMessage("Theme saved on this device, but account sync failed: "+error.message);else if(data?.user)currentUser=data.user;});
 $("fitnessProfileForm").addEventListener("submit",async event=>{
  if(!(await hasCoachAccess())){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
  event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
