@@ -1579,19 +1579,53 @@ function calculateFitnessTargets(p){
  return {age,bmr:Math.round(bmr),tdee:Math.round(tdee),target,protein,fat,carbs,burn:Math.round(burn)};
 }
 function buildWorkoutSchedule(p){
- const days=p.available_days||[],count=Math.min(Number(p.sessions_per_week)||0,days.length);
- if(!count)return '<div class="calorie-empty">Choose training days and sessions per week to create your schedule.</div>';
- const sports=(p.sports||[]).length?p.sports:["general"];let cards="";
- for(let i=0;i<count;i++){
-  const sport=FITNESS_SPORTS[sports[i%sports.length]]||FITNESS_SPORTS.general;
-  const strength=(i===1||i===3);
-  const title=strength?"Strength & stability":sport.label+" · "+(i===0?"Skills / aerobic base":"Technique / conditioning");
-  const detail=strength?"2–3 rounds: squat or sit-to-stand, hip hinge, push, pull and plank. Beginners start with 2 sets of 8–12 controlled reps.":sport.focus;
-  cards+='<div class="fitness-day"><strong>'+escapeHTML(days[i])+' · '+escapeHTML(title)+'</strong><p>'+escapeHTML(detail)+'<br><b>Duration:</b> '+Number(p.session_minutes)+' minutes. '+(strength?"Finish with gentle mobility.":escapeHTML(sport.warm))+'</p></div>';
+ const days=p.available_days||[],sessions=Math.min(Number(p.sessions_per_week)||0,days.length);
+ if(!sessions)return '<div class="calorie-empty">Choose at least one training session and the days you are available. Your weekly plan will appear here.</div>';
+ const sports=(p.sports||[]).length?p.sports:["general"];
+ const level=p.experience_level||"beginner";
+ const sets=level==="beginner"?"2 sets":level==="intermediate"?"3 sets":"3–4 sets";
+ const reps=level==="beginner"?"8–10 controlled reps":"8–12 controlled reps";
+ const strengthBlock=sets+" of "+reps+": squat or split squat, hip hinge, push, row and dead bug/plank. Rest 60–90 seconds; use bodyweight or a comfortable resistance.";
+ const sessionDays=[];
+ // Spread sessions across the customer's selected days while preserving their chosen order.
+ const interval=days.length/ sessions;
+ let assigned=new Set();
+ for(let n=0;n<sessions;n++){
+  let idx=Math.min(days.length-1,Math.floor(n*interval));
+  while(assigned.has(idx)&&idx<days.length-1)idx++;
+  assigned.add(idx);
+  const key=sports[n%sports.length],sport=FITNESS_SPORTS[key]||FITNESS_SPORTS.general;
+  const emphasis=n===0?"Technique and aerobic base":n===1?"Sport skills and controlled conditioning":"Progressive practice";
+  const minutes=Math.max(10,Number(p.session_minutes)||45);
+  const main=key==="karting"?"Neck isometrics (gentle, pain-free), band pull-aparts, rows, farmer carries and anti-rotation core; avoid heavy neck loading.":
+   key==="gym"?strengthBlock:
+   key==="running"?"Easy conversational run. If established and recovered, finish with 4–6 relaxed 20-second strides; otherwise use run/walk intervals.":
+   key==="cycling"?"Steady ride at a pace where you can speak in sentences; include 4 × 2 minutes of higher cadence only if comfortable.":
+   key==="swimming"?"Technique drills, then relaxed lengths with short rests. Keep breathing controlled and stop before technique breaks down.":
+   key==="football"?"Ball mastery, passing/dribbling drills, then short small-sided intervals. Keep sprint volume low when starting out.":
+   key==="boxing"?"Shadowboxing and footwork rounds, bag/pad technique if coached, then light conditioning. Keep contact controlled.":
+   key==="basketball"?"Ball handling, shooting form, defensive footwork and short court-movement drills; practise controlled landings.":
+   key==="tennis"?"Footwork patterns, controlled rallying and serve technique; add short court intervals only when comfortable.":
+   key==="walking"?"Brisk walk or hike at a pace that allows conversation; build duration gradually.":
+   "Skill practice or steady aerobic work at a moderate, repeatable effort.";
+  const title=sport.label+" · "+emphasis;
+  sessionDays.push({index:idx,html:'<div class="fitness-day"><strong>'+escapeHTML(days[idx])+' · '+escapeHTML(title)+'</strong><p><b>Warm-up (5–10 min):</b> '+escapeHTML(sport.warm)+'<br><b>Main session:</b> '+escapeHTML(main)+'<br><b>Strength / support:</b> '+escapeHTML(key==="gym"?"Use the strength routine above as your main work.":strengthBlock)+'<br><b>Cool-down (5 min):</b> Easy movement and comfortable mobility.<br><b>Duration:</b> '+minutes+' minutes. Keep most work moderate; the first two weeks should feel manageable.</p></div>'});
  }
- days.slice(count).forEach(day=>cards+='<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery</strong><p>Rest, gentle walking or mobility. Prioritise sleep, hydration and recovery.</p></div>');
- const sportNotes=sports.map(key=>{const s=FITNESS_SPORTS[key]||FITNESS_SPORTS.general;return '<div class="fitness-day"><strong>'+escapeHTML(s.label)+' · Sport-specific guidance</strong><p>'+escapeHTML(s.focus)+'<br><b>Warm-up:</b> '+escapeHTML(s.warm)+'<br><b>Recovery:</b> Keep at least one easy day after a demanding session and stop if you feel pain or unusual symptoms.</p></div>';}).join("");
- return cards+'<h3 style="font-size:13px;margin:17px 0 7px">Guidance for each selected sport</h3>'+sportNotes+'<p class="fitness-note">Start with manageable effort. Beginners should spend the first two weeks learning technique. Increase duration or intensity gradually, not both at once.</p>';
+ const byDay=new Map(sessionDays.map(x=>[x.index,x.html]));
+ let calendar="";
+ days.forEach((day,i)=>{calendar+=byDay.get(i)||'<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery day</strong><p>Rest, gentle walking or 10–15 minutes of comfortable mobility. Prioritise sleep, hydration and recovery.</p></div>';});
+ const sportNotes=sports.map(key=>{
+  const x=FITNESS_SPORTS[key]||FITNESS_SPORTS.general;
+  const extra=key==="karting"?" Focus on neck endurance, trunk stability and grip; keep neck work light and pain-free.":
+   key==="football"||key==="basketball"?" Include gradual sprint/change-of-direction exposure and landing control; avoid stacking hard leg days.":
+   key==="running"?" Increase weekly running time gradually and keep most runs easy.":
+   key==="boxing"?" Prioritise technique and wrist/shoulder recovery; use wraps and coaching for bag work.":
+   key==="swimming"?" Build distance gradually and keep technique ahead of speed.":
+   key==="tennis"?" Balance court time with shoulder, hip and calf strength.":
+   "Build duration and intensity progressively, with recovery between demanding sessions.";
+  return '<div class="fitness-day"><strong>'+escapeHTML(x.label)+' · Focus</strong><p>'+escapeHTML(x.focus+extra)+'<br><b>Warm-up:</b> '+escapeHTML(x.warm)+'</p></div>';
+ }).join("");
+ return '<p class="fitness-note">Your weekly plan · '+sessions+' training session(s), '+(days.length-sessions)+' recovery day(s). Sessions are distributed across your selected days.</p>'+calendar+'<h3 style="font-size:13px;margin:17px 0 7px">Guidance for every selected sport</h3>'+sportNotes+'<p class="fitness-note">Choose loads that let you keep good form. Increase only one variable at a time (duration, repetitions or intensity). Take an extra rest day if unusually sore or fatigued. Stop for pain, chest discomfort, dizziness or unusual shortness of breath. This is general fitness guidance, not medical advice.</p>';
 }
 function renderFitnessPlan(){
  if(!fitnessProfile)return;const p=fitnessProfile,r=calculateFitnessTargets(p);
