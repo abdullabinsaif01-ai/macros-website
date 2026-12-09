@@ -581,6 +581,19 @@ footer{padding:28px}
       <div class="calorie-day" style="margin-top:16px">
         <div class="calorie-day-head"><strong>Food diary · Log everything you eat</strong><span class="calorie-day-total">Food & drinks</span></div>
         <p class="muted">Add meals, snacks, drinks and food from outside MACROS. Enter nutrition from the package label or your best estimate.</p>
+        <div class="fitness-day" style="margin-bottom:14px">
+          <strong>Find food outside MACROS</strong>
+          <p>Search packaged foods and drinks from the Open Food Facts community database, or look up a barcode. Choose a product to load its nutrition into your diary.</p>
+          <div class="fitness-grid">
+            <div class="fitness-field"><label for="externalFoodSearch">Search food or brand</label><input id="externalFoodSearch" maxlength="100" placeholder="e.g. Greek yoghurt, protein bar, cereal"></div>
+            <div class="fitness-field" style="align-self:end"><button class="btn" type="button" id="searchExternalFood">Search food database</button></div>
+            <div class="fitness-field"><label for="externalFoodBarcode">Barcode / EAN</label><input id="externalFoodBarcode" inputmode="numeric" maxlength="14" placeholder="Enter product barcode"></div>
+            <div class="fitness-field" style="align-self:end"><button class="secondary-btn" type="button" id="lookupExternalBarcode">Find barcode</button></div>
+          </div>
+          <div id="externalFoodMessage" class="muted" role="status" style="margin-top:8px"></div>
+          <div id="externalFoodResults" style="display:grid;gap:8px;margin-top:10px"></div>
+          <small>Product coverage and label accuracy vary by country and brand. Check the package and correct the serving size before logging.</small>
+        </div>
         <form id="foodDiaryForm" class="fitness-grid">
           <div class="fitness-field"><label for="diaryMenuMeal">Choose a MACROS meal · optional</label><select id="diaryMenuMeal"><option value="">Outside food / enter manually</option></select><small>Choose a published MACROS meal to load its nutrition, then enter how many grams you actually ate.</small></div>
           <div class="fitness-field"><label for="diaryFoodName">Food or drink</label><input id="diaryFoodName" maxlength="120" required placeholder="e.g. Chicken sandwich"></div>
@@ -1389,7 +1402,97 @@ function scaleDiaryNutrition(){
  $("diaryFat").value=(Number(item.fat||0)*ratio).toFixed(1);
  $("diaryNotes").value="MACROS meal · "+eaten+" g eaten; nutrition scaled from "+base+" g standard portion";
 }
-$("diaryMenuMeal").addEventListener("change",applyDiaryMenuMeal);
+
+let externalFoodSelected=null,lastExternalFoodSearchAt=0,externalFoodResults=[];
+function offProductNutrition(product){
+ const n=product&&product.nutriments||{};
+ const pick=(...keys)=>{for(const key of keys){const v=Number(n[key]);if(Number.isFinite(v)&&v>=0)return v;}return null;};
+ return {
+  calories:pick("energy-kcal_100g","energy-kcal_value","energy-kcal"),
+  protein:pick("proteins_100g","proteins_value"),
+  carbs:pick("carbohydrates_100g","carbohydrates_value"),
+  fat:pick("fat_100g","fat_value")
+ };
+}
+function fillExternalFood(product){
+ const macros=offProductNutrition(product);
+ if(macros.calories===null){$("externalFoodMessage").textContent="This product has no usable calorie value. Please enter the package values manually.";return;}
+ externalFoodSelected={macros,product};
+ const name=[product.product_name,product.brands].filter(Boolean).join(" · ")||"Packaged food";
+ $("diaryMenuMeal").value="";
+ $("diaryFoodName").value=name.slice(0,120);
+ $("diaryServing").value=100;
+ $("diaryBaseGrams").value=100;
+ $("diaryCalories").value=Math.round(macros.calories);
+ $("diaryProtein").value=(macros.protein||0).toFixed(1);
+ $("diaryCarbs").value=(macros.carbs||0).toFixed(1);
+ $("diaryFat").value=(macros.fat||0).toFixed(1);
+ $("diaryNotes").value="Open Food Facts · values per 100 g; verify against package label";
+ $("externalFoodMessage").textContent="Loaded "+name+". Adjust the grams eaten to scale nutrition.";
+}
+function scaleExternalFood(){
+ if(!externalFoodSelected||$("diaryMenuMeal").value)return;
+ const grams=Number($("diaryServing").value);
+ if(!grams||grams<=0)return;
+ const ratio=grams/100,m=externalFoodSelected.macros;
+ $("diaryCalories").value=Math.round((m.calories||0)*ratio);
+ $("diaryProtein").value=((m.protein||0)*ratio).toFixed(1);
+ $("diaryCarbs").value=((m.carbs||0)*ratio).toFixed(1);
+ $("diaryFat").value=((m.fat||0)*ratio).toFixed(1);
+ $("diaryNotes").value="Open Food Facts · "+grams+" g; scaled from values per 100 g";
+}
+function renderExternalFoodResults(products){
+ externalFoodResults=products;
+ const target=$("externalFoodResults");
+ if(!products.length){target.innerHTML='<div class="calorie-empty">No matching products with nutrition data found. Try another brand or enter the label manually.</div>';return;}
+ target.innerHTML=products.map((p,i)=>{
+  const name=[p.product_name,p.brands].filter(Boolean).join(" · ")||"Unnamed product";
+  const m=offProductNutrition(p);
+  const kcal=m.calories===null?"Nutrition unavailable":Math.round(m.calories)+" kcal / 100 g";
+  const image=p.image_front_small_url?'<img src="'+escapeHTML(p.image_front_small_url)+'" alt="" loading="lazy" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff">':"";
+  return '<button type="button" class="secondary-btn" data-external-food="'+i+'" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px">'+image+'<span><b>'+escapeHTML(name)+'</b><br><small>'+escapeHTML(kcal)+' · '+escapeHTML(p.quantity||"Serving information not listed")+'</small></span></button>';
+ }).join("");
+ target.querySelectorAll("[data-external-food]").forEach(button=>button.addEventListener("click",()=>{
+  const product=externalFoodResults[Number(button.dataset.externalFood)];
+  if(product)fillExternalFood(product);
+ }));
+}
+async function searchExternalFoods(){
+ const query=$("externalFoodSearch").value.trim(),message=$("externalFoodMessage");
+ if(query.length<2){message.textContent="Enter at least two characters.";return;}
+ const now=Date.now();
+ if(now-lastExternalFoodSearchAt<8000){message.textContent="Please wait a few seconds before another database search.";return;}
+ lastExternalFoodSearchAt=now;
+ $("searchExternalFood").disabled=true;message.textContent="Searching product database…";
+ try{
+  const params=new URLSearchParams({search_terms:query,search_simple:"1",action:"process",json:"1",page_size:"12",fields:"code,product_name,brands,quantity,serving_size,nutriments,image_front_small_url"});
+  const response=await fetch("https://world.openfoodfacts.org/cgi/search.pl?"+params.toString(),{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Product database returned "+response.status);
+  const data=await response.json();
+  renderExternalFoodResults((data.products||[]).filter(p=>p.product_name));
+  message.textContent=(data.products||[]).length?"Choose a result to add it to your diary.":"No results found.";
+ }catch(error){message.textContent="Food database unavailable right now. You can still enter nutrition manually.";console.warn("External food search:",error);}
+ finally{$("searchExternalFood").disabled=false;}
+}
+async function lookupExternalBarcode(){
+ const code=$("externalFoodBarcode").value.trim(),message=$("externalFoodMessage");
+ if(!/^\\d{8,14}$/.test(code)){message.textContent="Enter a valid 8–14 digit barcode.";return;}
+ $("lookupExternalBarcode").disabled=true;message.textContent="Looking up barcode…";
+ try{
+  const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=code,product_name,brands,quantity,serving_size,nutriments,image_front_small_url",{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Barcode lookup returned "+response.status);
+  const data=await response.json();
+  if(data.status!==1||!data.product)throw new Error("Product not found");
+  fillExternalFood(data.product);renderExternalFoodResults([data.product]);
+ }catch(error){message.textContent="Barcode not found or database unavailable. Enter the package nutrition manually.";console.warn("Barcode lookup:",error);}
+ finally{$("lookupExternalBarcode").disabled=false;}
+}
+$("searchExternalFood").addEventListener("click",searchExternalFoods);
+$("externalFoodSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchExternalFoods();}});
+$("lookupExternalBarcode").addEventListener("click",lookupExternalBarcode);
+$("diaryServing").addEventListener("input",()=>{if(externalFoodSelected)scaleExternalFood();else scaleDiaryNutrition();});
+
+$("diaryMenuMeal").addEventListener("change",()=>{externalFoodSelected=null;applyDiaryMenuMeal();});
 $("diaryServing").addEventListener("input",scaleDiaryNutrition);
 $("diaryBaseGrams").addEventListener("input",scaleDiaryNutrition);
 async function loadFoodDiary(){
@@ -1735,9 +1838,30 @@ function buildWorkoutSchedule(p){
  const progression=beginner?"Weeks 1–2: learn movements and keep 2–4 reps in reserve. Weeks 3–4: add a small amount of reps or load only when all sets feel controlled.":"Progress gradually when technique is consistent: add a small load or 1–2 reps, not both at once. Consider a lighter week every 4–6 weeks.";
  return '<div class="fitness-day"><strong>MACROS COACH · Personal training blueprint</strong><p><b>Programme:</b> '+escapeHTML(methodNote)+' · '+sessions+' strength / sport sessions per week · '+escapeHTML(level)+' level.</p><p><b>Built around:</b> '+escapeHTML(sports.map(k=>(FITNESS_SPORTS[k]||FITNESS_SPORTS.general).label).join(", "))+' · '+escapeHTML((p.fitness_goal||"maintain").replaceAll("_"," "))+'.</p>'+ladiesNote+'<p><b>Training principles:</b> progressive overload, balanced movement patterns, planned recovery and effort matched to experience. Advanced methods are optional, not mandatory.</p></div>'+calendar+cardioHTML+'<div class="fitness-day"><strong>Progression & recovery</strong><p>'+escapeHTML(progression)+' Keep at least one easy/recovery day. Stop for pain, chest discomfort, dizziness or unusual shortness of breath. For pregnancy, postpartum recovery, pelvic-floor symptoms, injury or medical conditions, get an individual plan from a qualified clinician or coach before starting. This is an automated general-wellness template, not a substitute for an in-person certified trainer.</p></div>';
 }
+function recommendCardio(p){
+ const goal=p.fitness_goal||"maintain",level=p.experience_level||"beginner";
+ const activity=p.daily_activity||"sitting",steps=Number(p.daily_steps)||0;
+ const sports=p.sports||[];
+ const cardioSports=sports.filter(x=>["running","cycling","swimming","football","boxing","basketball","tennis","walking"].includes(x));
+ const beginner=level==="beginner",lowActivity=activity==="sitting"||steps<5000;
+ let minutes=beginner?100:level==="intermediate"?150:180;
+ if(lowActivity)minutes=beginner?90:120;
+ if(goal==="lose_fat")minutes=Math.max(minutes,beginner?120:150);
+ if(goal==="build_muscle")minutes=Math.min(minutes,150);
+ if(goal==="improve_performance")minutes=cardioSports.length?120:150;
+ const sessions=beginner?3:4,duration=Math.round(minutes/sessions/5)*5;
+ let mode="Brisk walking or incline treadmill";
+ if(sports.includes("cycling"))mode="Easy-to-moderate cycling";
+ else if(sports.includes("swimming"))mode="Steady swimming";
+ else if(sports.includes("walking"))mode="Brisk walking";
+ else if(cardioSports.length)mode="Low-impact walking or cycling on non-sport days";
+ const caution=cardioSports.length?"Your sport already contributes meaningful cardio. Count those sessions toward your weekly total rather than stacking hard cardio on top.":"Keep most cardio conversational; you should be able to speak in short sentences.";
+ return {minutes,sessions,duration,mode,caution,lowActivity};
+}
 function renderFitnessPlan(){
  if(!fitnessProfile)return;const p=fitnessProfile,r=calculateFitnessTargets(p);
- if(r.error){$("fitnessResults").innerHTML='<div class="calorie-empty">'+escapeHTML(r.error)+'</div>';return;}
+ if(r.error){const cardioAdvice=recommendCardio(p);
+ $("fitnessResults").innerHTML='<div class="fitness-day"><strong>MACROS COACH · Recommended cardio for your profile</strong><p><b>Suggested starting target:</b> '+cardioAdvice.sessions+' sessions per week · '+cardioAdvice.duration+' minutes each (about '+cardioAdvice.minutes+' minutes weekly).</p><p><b>Recommended mode:</b> '+escapeHTML(cardioAdvice.mode)+'. '+escapeHTML(cardioAdvice.caution)+'</p><p>Build up gradually toward the general adult guideline of at least 150 minutes of moderate activity per week, as tolerated. This is a starting recommendation, not a compulsory target.</p></div>'+'<div class="calorie-empty">'+escapeHTML(r.error)+'</div>';return;}
  const goal={lose_fat:"Fat-loss estimate",maintain:"Maintenance estimate",build_muscle:"Muscle-building estimate",improve_performance:"Sports-performance estimate"}[p.fitness_goal];
  $("fitnessResults").innerHTML='<div class="fitness-hero"><small>ESTIMATED DAILY CALORIE TARGET · '+escapeHTML(goal)+'</small><div class="fitness-calories">'+r.target.toLocaleString("en-US")+' kcal</div><small>BMR '+r.bmr.toLocaleString("en-US")+' kcal · Estimated maintenance '+r.tdee.toLocaleString("en-US")+' kcal</small><div class="fitness-metrics"><div class="fitness-metric"><strong>'+r.protein+' g</strong><span>Protein</span></div><div class="fitness-metric"><strong>'+r.carbs+' g</strong><span>Carbs</span></div><div class="fitness-metric"><strong>'+r.fat+' g</strong><span>Fat</span></div><div class="fitness-metric"><strong>'+r.burn+'</strong><span>Sport kcal/session estimate</span></div></div></div><h3 style="font-size:14px;margin:18px 0 8px">Your MACROS COACH workout routine</h3>'+buildWorkoutSchedule(p)+'<p class="fitness-note">This is a transparent formula-based estimate, not a live generative-AI diagnosis. Exercise calories are averaged across the week and should not be added again manually. Estimates vary with body composition, training load and health. Review trends over 2–4 weeks with a qualified professional before making large changes. Stop for chest pain, faintness or unusual shortness of breath. '+(p.limitations?'Your stated limitations: '+escapeHTML(p.limitations):"")+'</p>';
 }
