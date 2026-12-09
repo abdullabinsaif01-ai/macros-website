@@ -1073,6 +1073,7 @@ function renderSubscription() {
   }
 
   const s = activeSubscription;
+  const complimentary = s.promo_code === "MANAGER-COMP-100";
   const today=bahrainToday();
   let nextServiceDate=null;
   let remainingServiceDays=0;
@@ -1099,14 +1100,15 @@ function renderSubscription() {
   $("subscriptionStatus").className = "status " + String(s.status || "").toLowerCase();
   $("subscriptionStatus").textContent = s.status || "Unknown";
   const details = `
-    <div class="big-price">${money(s.price)}</div>
+    <div class="big-price">${money(complimentary ? 0 : s.price)}</div>
+    ${complimentary ? '<div class="empty" style="margin:10px 0">Complimentary manager access · 100% discount · No payment collected. Test account only — do not prepare or deliver meals.</div>' : ''}
     <p class="muted">${escapeHTML(s.package_type)} package · ${escapeHTML(s.subscription_period)} subscription</p>
     <div class="info-row"><span>Package</span><strong>${escapeHTML(s.package_type)}</strong></div>
     <div class="info-row"><span>Period</span><strong>${escapeHTML(s.subscription_period)}</strong></div>
     <div class="info-row"><span>Meals included</span><strong>2 meals + 1 snack daily</strong></div>
     <div class="info-row"><span>Service days</span><strong>${s.subscription_period === "monthly" ? "20 days" : "5 days"}</strong></div>
     <div class="info-row"><span>Fulfillment</span><strong>${escapeHTML(s.fulfillment_type)}</strong></div>
-    <div class="info-row"><span>Payment</span><strong>${statusBadge(s.payment_status)}</strong></div>
+    <div class="info-row"><span>Payment</span><strong>${complimentary ? 'Complimentary · 100% discount' : statusBadge(s.payment_status)}</strong></div>
     <div class="info-row"><span>Start date</span><strong>${formatDate(s.start_date)}</strong></div>
     <div class="info-row"><span>End date</span><strong>${formatDate(s.end_date)}</strong></div>
     ${activeAndPaid?'<div class="info-row"><span>Next service day</span><strong>'+(nextServiceDate?formatDate(nextServiceDate):"No service days remaining")+'</strong></div><div class="info-row"><span>Service days remaining</span><strong>'+remainingServiceDays+'</strong></div>':""}
