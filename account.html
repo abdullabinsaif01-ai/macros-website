@@ -621,7 +621,8 @@ footer{padding:28px}
           <div class="fitness-field"><label for="fitnessSteps">Average daily steps · optional</label><input id="fitnessSteps" type="number" min="0" max="100000" placeholder="e.g. 7000"></div>
           <div class="fitness-field"><label for="fitnessSessions">Training sessions per week</label><input id="fitnessSessions" type="number" min="0" max="14" value="3" required></div>
           <div class="fitness-field"><label for="fitnessMinutes">Average session duration (minutes)</label><input id="fitnessMinutes" type="number" min="10" max="240" value="45" required></div>
-          <div class="fitness-field"><label for="fitnessMethod">Training method / programme</label><select id="fitnessMethod"><option value="auto">MACROS adaptive programme</option><option value="y3t">Y3T · 3-week periodised training</option><option value="fst7">FST-7 · advanced hypertrophy</option><option value="ppl">Push / Pull / Legs</option><option value="upper_lower">Upper / Lower split</option><option value="full_body">Full-body strength</option><option value="phul">Power Hypertrophy Upper / Lower</option><option value="strength">Strength focus</option><option value="hypertrophy">Hypertrophy focus</option><option value="sport">Sport performance</option></select></div>
+          <div class="fitness-field"><label for="fitnessMethod">Training method / programme</label><select id="fitnessMethod"><option value="auto">MACROS adaptive programme</option><option value="y3t">Y3T · 3-week periodised training</option><option value="fst7">FST-7 · advanced hypertrophy</option><option value="ppl">Push / Pull / Legs</option><option value="upper_lower">Upper / Lower split</option><option value="full_body">Full-body strength</option><option value="phul">Power Hypertrophy Upper / Lower</option><option value="phat">PHAT · Power Hypertrophy Adaptive Training</option><option value="five_three_one">5/3/1 strength cycles</option><option value="gvt">German Volume Training</option><option value="arnold">Arnold split</option><option value="calisthenics">Calisthenics</option><option value="strength">Strength focus</option><option value="hypertrophy">Hypertrophy focus</option><option value="sport">Sport performance</option></select></div>
+          <div class="fitness-field"><label for="fitnessTrainingPhase">Y3T training week</label><select id="fitnessTrainingPhase"><option value="week1">Week 1 · heavier / lower reps</option><option value="week2">Week 2 · moderate reps</option><option value="week3">Week 3 · higher reps</option></select></div>
           <div class="fitness-field"><label for="fitnessTrainingProfile">Plan format</label><select id="fitnessTrainingProfile"><option value="standard">Standard personalised plan</option><option value="ladies">Ladies personalised plan</option></select></div>
           <div class="fitness-field"><label for="fitnessFemaleFocus">Optional training emphasis</label><select id="fitnessFemaleFocus"><option value="balanced">Balanced full-body development</option><option value="glutes_lower">Glutes & lower-body emphasis</option><option value="upper_lower">Balanced upper / lower body</option><option value="strength">Strength & performance</option><option value="conditioning">Fitness & conditioning</option></select></div>
           <div class="fitness-field"><label for="fitnessCardioType">Cardio preference</label><select id="fitnessCardioType"><option value="mixed">MACROS chooses a suitable mix</option><option value="incline_walk">Incline / brisk walking</option><option value="steady">Steady-state cardio</option><option value="intervals">Intervals (when appropriate)</option><option value="cycling">Cycling</option><option value="swimming">Swimming</option><option value="sport">Sport-specific cardio only</option></select></div>
@@ -1617,9 +1618,9 @@ function hasCoachAccess(){
  return !!s;
 }
 function setCoachAccessUI(allowed){
- $("fitnessLocked").hidden=allowed;
- $("fitnessProfileForm").hidden=!allowed;
- $("fitnessResults").hidden=!allowed;
+ $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
+ $("fitnessProfileForm").hidden=!allowed;$("fitnessProfileForm").style.display=allowed?"":"none";
+ $("fitnessResults").hidden=!allowed;$("fitnessResults").style.display=allowed?"":"none";
 }
 async function loadFitnessProfile(){
  if(!hasCoachAccess()){fitnessProfile=null;setCoachAccessUI(false);return;}
@@ -1628,8 +1629,8 @@ async function loadFitnessProfile(){
  if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
  fitnessProfile=data||null;const p=data||{};
  $("fitnessDob").value=p.date_of_birth||profile?.date_of_birth||"";
- ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_method","training_profile","female_focus","cardio_type","cardio_sessions_per_week","cardio_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
-  const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations",training_method:"fitnessMethod",training_profile:"fitnessTrainingProfile",female_focus:"fitnessFemaleFocus",cardio_type:"fitnessCardioType",cardio_sessions_per_week:"fitnessCardioSessions",cardio_minutes:"fitnessCardioMinutes"}[key];
+ ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_method","training_phase","training_profile","female_focus","cardio_type","cardio_sessions_per_week","cardio_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
+  const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations",training_method:"fitnessMethod",training_phase:"fitnessTrainingPhase",training_profile:"fitnessTrainingProfile",female_focus:"fitnessFemaleFocus",cardio_type:"fitnessCardioType",cardio_sessions_per_week:"fitnessCardioSessions",cardio_minutes:"fitnessCardioMinutes"}[key];
   if(p[key]!==null&&p[key]!==undefined&&$(id))$(id).value=p[key];
  });
  [["fitnessSports",p.sports||[]],["fitnessDays",p.available_days||[]],["fitnessEquipment",p.equipment||[]]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
@@ -1656,7 +1657,7 @@ function buildWorkoutSchedule(p){
  const days=p.available_days||[],sessions=Math.min(Math.max(0,Number(p.sessions_per_week)||0),days.length);
  if(!sessions)return '<div class="calorie-empty">Choose your training days and sessions per week to build your programme.</div>';
  const sports=(p.sports||[]).length?p.sports:["general"],level=p.experience_level||"beginner";
- const method=p.training_method||"auto",isLadies=p.training_profile==="ladies";
+ const method=p.training_method||"auto",phase=p.training_phase||"week1",isLadies=p.training_profile==="ladies";
  const focus=p.female_focus||"balanced",beginner=level==="beginner";
  const sets=beginner?2:level==="intermediate"?3:4,reps=beginner?"8–12":level==="intermediate"?"8–12":"6–10";
  const canGym=(p.equipment||[]).some(x=>["gym","dumbbells","resistance_bands"].includes(x));
@@ -1669,7 +1670,7 @@ function buildWorkoutSchedule(p){
   full:gear?["Squat / leg press","Romanian deadlift","Chest press","Row","Lateral raise","Dead bug"]:["Squat","Glute bridge","Incline push-up","Backpack row","Reverse lunge","Dead bug"]
  };
  if(isLadies&&focus==="glutes_lower"){ex.lower.splice(3,0,gear?"Cable hip abduction":"Side-lying hip abduction");}
- const fmt=list=>'<ol>'+list.map((v,i)=>'<li>'+escapeHTML(v)+' — '+(v.toLowerCase().includes("dead bug")?"2 × 8 each side":sets+" × "+reps)+'</li>').join("")+'</ol>';
+ const fmt=(list,override)=>'<ol>'+list.map((v,i)=>'<li>'+escapeHTML(v)+' — '+(override||(v.toLowerCase().includes("dead bug")?"2 × 8 each side":sets+" × "+reps))+'</li>').join("")+'</ol>';
  const sportPlan={
  football:["Football skill practice + aerobic intervals","10 min ball control and passing; 4–6 × 2 min controlled small-sided play / shuttle efforts with 2 min easy recovery."],
  running:["Run development","Easy conversational run/walk for 20–35 min. Experienced runners may add 4 relaxed 20-second strides."],
@@ -1686,7 +1687,7 @@ function buildWorkoutSchedule(p){
  let chosen=method;
  if(chosen==="auto")chosen=sessions>=5?"ppl":sessions>=4?"upper_lower":"full_body";
  if(chosen==="fst7"&&beginner)chosen="hypertrophy";
- const names={y3t:"Y3T three-week periodisation",fst7:"FST-7 hypertrophy",ppl:"Push / Pull / Legs",upper_lower:"Upper / Lower",full_body:"Full-body strength",phul:"Power + hypertrophy upper/lower",strength:"Strength development",hypertrophy:"Hypertrophy development",sport:"Sport performance"};
+ const names={y3t:"Y3T three-week periodisation",fst7:"FST-7 hypertrophy",ppl:"Push / Pull / Legs",upper_lower:"Upper / Lower",full_body:"Full-body strength",phul:"Power + hypertrophy upper/lower",phat:"PHAT power + hypertrophy",five_three_one:"5/3/1 strength cycle",gvt:"German Volume Training",arnold:"Arnold split",calisthenics:"Calisthenics",strength:"Strength development",hypertrophy:"Hypertrophy development",sport:"Sport performance"};
  const exerciseSets=(arr,repText)=>'<ol>'+arr.map(x=>'<li>'+escapeHTML(x)+' — '+repText+'</li>').join("")+'</ol>';
  function sessionFor(n){
   if(chosen==="sport"||(!["gym","general"].includes(sports[n%sports.length])&&method==="auto")){
@@ -1696,18 +1697,26 @@ function buildWorkoutSchedule(p){
   let kind="full",title="Full-body strength";
   if(chosen==="ppl"){kind=["push","pull","lower"][n%3];title={push:"Push",pull:"Pull",lower:"Legs"}[kind];}
   else if(chosen==="upper_lower"||chosen==="phul"){kind=n%2===0?"upper":"lower";title=kind==="upper"?"Upper body":"Lower body";}
-  else if(chosen==="strength"){kind=n%2===0?"full":"upper";title="Strength focus";}
+  else if(chosen==="strength"||chosen==="five_three_one"){kind=n%2===0?"full":"upper";title=chosen==="five_three_one"?"5/3/1 main lift + assistance":"Strength focus";}
+  else if(chosen==="phat"){kind=n%2===0?"upper":"lower";title="PHAT power / hypertrophy session";}
+  else if(chosen==="gvt"){kind=n%2===0?"upper":"lower";title="German Volume Training";}
+  else if(chosen==="arnold"){kind=["push","pull","lower"][n%3];title="Arnold-inspired "+kind+" day";}
+  else if(chosen==="calisthenics"){kind=n%2===0?"upper":"lower";title="Calisthenics skills + strength";}
   else if(chosen==="hypertrophy"||chosen==="fst7"){kind=n%2===0?"upper":"lower";title="Hypertrophy focus";}
   else if(chosen==="y3t"){kind=n%2===0?"upper":"lower";title="Y3T "+(n%2===0?"upper":"lower")+" session";}
   const arr=ex[kind]||ex.full;
   let note="";
   if(chosen==="y3t"){
-   note="Y3T rotates a three-week stimulus: Week 1 controlled heavier sets (6–10 reps); Week 2 moderate loading (10–14 reps); Week 3 higher-rep metabolic work (15–20 reps). Repeat only while technique and recovery remain strong.";
+   note="Selected Y3T phase: "+phase+". Rotate week 1 (6–10 reps), week 2 (10–14 reps), week 3 (15–20 reps), then repeat only while technique and recovery remain strong.";
   }
   if(chosen==="fst7"){
    note="FST-7 is an advanced option: finish one suitable isolation exercise with 7 controlled sets of 8–12 reps and 30–45 sec rest. Use only with good technique and recovery; skip the seven-set finisher if you are new, sore or under-recovered.";
   }
-  return '<p><b>Workout:</b> '+escapeHTML(title)+'</p>'+fmt(arr)+(note?'<p><b>Method note:</b> '+escapeHTML(note)+'</p>':"");
+  let work=fmt(arr,chosen==="y3t"?({week1:"3 × 6–10",week2:"3 × 10–14",week3:"2–3 × 15–20"}[phase]):null);
+  if(chosen==="fst7")work+='<p><b>FST-7 finisher:</b> choose one safe isolation movement: 7 × 8–12 reps, 30–45 sec rest. Use only if technique and recovery are good.';
+  if(chosen==="gvt")work+='<p><b>GVT volume block:</b> experienced trainees only: one main movement for 10 × 10 with conservative load; otherwise use 3 × 8–10.';
+  if(chosen==="five_three_one")work+='<p><b>5/3/1 principle:</b> use a conservative training max and submaximal main-lift work; have exact percentages set after technique assessment. Never test a one-rep max alone.';
+  return '<p><b>Workout:</b> '+escapeHTML(title)+'</p>'+work+(note?'<p><b>Method note:</b> '+escapeHTML(note)+'</p>':"");
  }
  const cards=[];
  const used=new Set();
@@ -1738,7 +1747,7 @@ $("fitnessProfileForm").addEventListener("submit",async event=>{
  const sports=fitnessChecked("fitnessSports"),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  if(!sports.length){showMessage("Choose at least one sport or activity.");return;}
  if(!days.length&&Number($("fitnessSessions").value)>0){showMessage("Choose the days you are available to train.");return;}
- const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:$("fitnessSex").value,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_method:$("fitnessMethod").value,training_profile:$("fitnessTrainingProfile").value,female_focus:$("fitnessFemaleFocus").value,cardio_type:$("fitnessCardioType").value,cardio_sessions_per_week:Number($("fitnessCardioSessions").value),cardio_minutes:Number($("fitnessCardioMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
+ const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:$("fitnessSex").value,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_method:$("fitnessMethod").value,training_phase:$("fitnessTrainingPhase").value,training_profile:$("fitnessTrainingProfile").value,female_focus:$("fitnessFemaleFocus").value,cardio_type:$("fitnessCardioType").value,cardio_sessions_per_week:Number($("fitnessCardioSessions").value),cardio_minutes:Number($("fitnessCardioMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
  const age=ageFromDate(payload.date_of_birth);if(age===null||age<0){showMessage("Please enter a valid date of birth.");return;}
  if(payload.weight_kg<25||payload.height_cm<100){showMessage("Please check your height and weight.");return;}
  button.disabled=true;button.textContent="Calculating…";message.textContent="";
