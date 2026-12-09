@@ -599,7 +599,7 @@ footer{padding:28px}
           <div class="fitness-field"><label for="diaryFoodName">Food or drink</label><input id="diaryFoodName" maxlength="120" required placeholder="e.g. Chicken sandwich"></div>
           <div class="fitness-field"><label for="diaryMealType">Meal type</label><select id="diaryMealType"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack" selected>Snack</option><option value="drink">Drink</option></select></div>
           <div class="fitness-field"><label for="diaryServing">Amount eaten (grams)</label><input id="diaryServing" type="number" min="1" max="5000" step="1" placeholder="e.g. 180"></div>
-          <div class="fitness-field"><label for="diaryBaseGrams">MACROS standard portion (grams)</label><input id="diaryBaseGrams" type="number" min="1" max="5000" step="1" placeholder="Set if not shown"><small>Used to scale the meal's nutrition values to your portion.</small></div>
+          <div class="fitness-field"><label for="diaryBaseGrams">Reference portion (grams)</label><input id="diaryBaseGrams" type="number" min="1" max="5000" step="1" placeholder="Set if not shown"><small>Used to scale MACROS meal or external product nutrition to your portion.</small></div>
           <div class="fitness-field"><label for="diaryCalories">Calories (kcal)</label><input id="diaryCalories" type="number" min="0" max="10000" step="1" required placeholder="e.g. 420"></div>
           <div class="fitness-field"><label for="diaryProtein">Protein (g)</label><input id="diaryProtein" type="number" min="0" max="1000" step="0.1" value="0"></div>
           <div class="fitness-field"><label for="diaryCarbs">Carbs (g)</label><input id="diaryCarbs" type="number" min="0" max="1000" step="0.1" value="0"></div>
@@ -1408,10 +1408,10 @@ function offProductNutrition(product){
  const n=product&&product.nutriments||{};
  const pick=(...keys)=>{for(const key of keys){const v=Number(n[key]);if(Number.isFinite(v)&&v>=0)return v;}return null;};
  return {
-  calories:pick("energy-kcal_100g","energy-kcal_value","energy-kcal"),
-  protein:pick("proteins_100g","proteins_value"),
-  carbs:pick("carbohydrates_100g","carbohydrates_value"),
-  fat:pick("fat_100g","fat_value")
+  calories:pick("energy-kcal_100g"),
+  protein:pick("proteins_100g"),
+  carbs:pick("carbohydrates_100g"),
+  fat:pick("fat_100g")
  };
 }
 function fillExternalFood(product){
