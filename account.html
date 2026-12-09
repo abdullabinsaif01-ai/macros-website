@@ -628,7 +628,7 @@ footer{padding:28px}
     <section class="card full" id="fitnessCoachCard">
       <div class="section-title">
         <h2>MACROS COACH</h2>
-        <span class="status">Your personal training & nutrition plan</span>
+        <span class="status" id="fitnessAccessBadge">Subscriber benefit</span>
       </div>
       <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
       <div id="fitnessLocked" class="fitness-day"><strong>MACROS COACH is a subscriber benefit</strong><p>Activate a MACROS subscription to unlock your personal training programme, cardio schedule, progression and recovery plan.</p><a class="btn" href="index.html#plans">View MACROS plans</a></div>
@@ -749,6 +749,7 @@ const db = window.supabase.createClient(
 );
 
 let currentUser = null;
+let fitnessManagerAccess = false;
 let profile = null;
 let currentTastePreferences = null;
 let subscriptions = [];
@@ -1725,18 +1726,22 @@ const FITNESS_SPORTS={
 };
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
-function hasCoachAccess(){
+async function hasCoachAccess(){
+ const {data:roleRows,error:roleError}=await db.from("user_roles").select("role").eq("user_id",currentUser.id);
+ fitnessManagerAccess=!roleError&&(roleRows||[]).some(row=>["admin","manager"].includes(String(row.role||"").toLowerCase()));
  const s=subscriptions.find(x=>x.status==="active"&&x.payment_status==="approved"&&(!x.end_date||x.end_date>=bahrainToday()));
- return !!s;
+ return fitnessManagerAccess||!!s;
 }
-function setCoachAccessUI(allowed){
+function setCoachAccessUI(allowed,manager=false){
  $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
  $("fitnessProfileForm").hidden=!allowed;$("fitnessProfileForm").style.display=allowed?"":"none";
  $("fitnessResults").hidden=!allowed;$("fitnessResults").style.display=allowed?"":"none";
+ const badge=$("fitnessAccessBadge");
+ if(badge)badge.textContent=manager?"Manager preview access":"Subscriber benefit";
 }
 async function loadFitnessProfile(){
- if(!hasCoachAccess()){fitnessProfile=null;setCoachAccessUI(false);return;}
- setCoachAccessUI(true);
+ if(!(await hasCoachAccess())){fitnessProfile=null;setCoachAccessUI(false);return;}
+ setCoachAccessUI(true,fitnessManagerAccess);
  const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
  if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
  fitnessProfile=data||null;const p=data||{};
@@ -1884,7 +1889,7 @@ function renderFitnessPlan(){
  $("fitnessResults").innerHTML=cardioRecommendation+'<div class="fitness-hero"><small>ESTIMATED DAILY CALORIE TARGET · '+escapeHTML(goal)+'</small><div class="fitness-calories">'+r.target.toLocaleString("en-US")+' kcal</div><small>BMR '+r.bmr.toLocaleString("en-US")+' kcal · Estimated maintenance '+r.tdee.toLocaleString("en-US")+' kcal</small><div class="fitness-metrics"><div class="fitness-metric"><strong>'+r.protein+' g</strong><span>Protein</span></div><div class="fitness-metric"><strong>'+r.carbs+' g</strong><span>Carbs</span></div><div class="fitness-metric"><strong>'+r.fat+' g</strong><span>Fat</span></div><div class="fitness-metric"><strong>'+r.burn+'</strong><span>Sport kcal/session estimate</span></div></div></div><h3 style="font-size:14px;margin:18px 0 8px">Your MACROS COACH workout routine</h3>'+buildWorkoutSchedule(p)+'<p class="fitness-note">This is a transparent formula-based estimate, not a live generative-AI diagnosis. Exercise calories are averaged across the week and should not be added again manually. Estimates vary with body composition, training load and health. Review trends over 2–4 weeks with a qualified professional before making large changes. Stop for chest pain, faintness or unusual shortness of breath. '+(p.limitations?'Your stated limitations: '+escapeHTML(p.limitations):"")+'</p>';
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
- if(!hasCoachAccess()){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
+ if(!(await hasCoachAccess())){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
  event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
  const sports=fitnessChecked("fitnessSports"),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  if(!sports.length){showMessage("Choose at least one sport or activity.");return;}
