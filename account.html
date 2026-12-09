@@ -848,7 +848,7 @@ async function initialize() {
   }
 
   currentUser = data.session.user;
-  const savedGender=currentUser.user_metadata?.macros_gender||localStorage.getItem("macros_gender")||"male";
+  const savedGender=currentUser.user_metadata?.macros_gender||"male";
   if(savedGender==="male"||savedGender==="female"){localStorage.setItem("macros_gender",savedGender);document.documentElement.setAttribute("data-macros-gender",savedGender);}
 
   await loadDashboard();
@@ -1752,7 +1752,7 @@ async function loadFitnessProfile(){
  const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
  if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
  fitnessProfile=data||null;const p=data||{};
- const savedGender=currentUser.user_metadata?.macros_gender||localStorage.getItem("macros_gender")||p.sex_for_calculation||"male";
+ const savedGender=currentUser.user_metadata?.macros_gender||p.sex_for_calculation||"male";
  $("fitnessGender").value=savedGender;
  $("fitnessGender").disabled=true;
  $("fitnessSex").value=savedGender;
