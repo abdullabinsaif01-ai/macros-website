@@ -339,6 +339,11 @@ h1{letter-spacing:-.7px}
 
       <div class="form-grid">
         <div class="field">
+          <label for="signupGender">Gender *</label>
+          <select id="signupGender" required><option value="">Select gender</option><option value="male">Male</option><option value="female">Female</option><option value="prefer_not_to_say">Prefer not to say</option></select>
+          <p class="small">Sets your MACROS colour theme and fitness calculation profile. Contact MACROS support if it needs correction.</p>
+        </div>
+        <div class="field">
           <label for="dateOfBirth">Date of birth *</label>
           <input id="dateOfBirth" type="date" required autocomplete="bday">
           <p class="small">Used to personalise your customer profile.</p>
@@ -938,6 +943,8 @@ signupForm.addEventListener("submit",async e => {
 
     const dateOfBirth =
       document.getElementById("dateOfBirth").value;
+    const gender = document.getElementById("signupGender").value;
+    if(!gender) throw new Error("Please select your gender.");
     const allergies =
       document.getElementById("signupAllergies").value.trim();
 
@@ -1010,6 +1017,7 @@ signupForm.addEventListener("submit",async e => {
         emailRedirectTo:redirectUrl.toString(),
         data:{
           full_name:fullName,
+          macros_gender:gender,
           phone:phone,
           date_of_birth:dateOfBirth,
           allergies:allergies,
