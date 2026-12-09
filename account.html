@@ -452,6 +452,28 @@ footer{padding:28px}
 
 /* CUSTOMER REWARDS & MEAL EXTRAS */
 .meal-option-wrap{position:relative;min-width:0;display:flex;flex-direction:column;gap:7px}.meal-favorite-btn{position:absolute;top:10px;right:10px;z-index:4;border:1px solid #e4e7f2;background:#fff;border-radius:999px;padding:7px 9px;font-size:10px;font-weight:800;color:#6578f5;box-shadow:0 2px 8px rgba(0,0,0,.08)}.meal-favorite-btn.saved{background:#fff0f1;color:#c83d52;border-color:#ffd5dc}.meal-custom-options{border:1px solid var(--border);border-radius:10px;background:#fff;padding:9px 10px;display:grid;gap:7px}.meal-custom-options strong{font-size:10px;color:var(--muted)}.meal-custom-options label{display:flex;align-items:center;gap:7px;font-size:10px;color:#596078}.meal-custom-options input{min-height:0;width:15px;height:15px;accent-color:var(--blue)}.growth-customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.growth-customer-stat{background:#f7f8ff;border:1px solid #e5e9ff;border-radius:12px;padding:14px}.growth-customer-stat strong{display:block;font-size:22px;color:var(--blue-dark)}.growth-customer-stat span{font-size:11px;color:var(--muted)}.referral-code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#f7f8fc;border:1px dashed #cbd2ff;border-radius:11px;margin:12px 0}.referral-code-box strong{font-size:18px;letter-spacing:1px;color:var(--blue-dark)}.growth-action-row{display:flex;gap:9px;flex-wrap:wrap}.growth-action-row input,.growth-action-row select{flex:1;min-width:150px;padding:11px}.growth-list{display:grid;gap:8px;margin-top:12px}.growth-list-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}.growth-list-item:last-child{border-bottom:0}.review-form{display:grid;grid-template-columns:1fr 110px;gap:10px}.review-form textarea{grid-column:1/-1;width:100%;min-height:75px;padding:11px;border:1px solid var(--border);border-radius:10px}.review-form select{padding:10px}.review-form button{grid-column:1/-1;justify-self:start}@media(max-width:520px){.growth-customer-grid{grid-template-columns:1fr 1fr}.review-form{grid-template-columns:1fr}.review-form textarea,.review-form button{grid-column:1}}
+
+/* MACROS FITNESS & SPORTS COACH */
+.fitness-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.fitness-field{min-width:0}.fitness-field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+.fitness-field input,.fitness-field select,.fitness-field textarea{width:100%;padding:11px 12px}
+.fitness-field small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.5}
+.fitness-options{display:flex;flex-wrap:wrap;gap:8px}
+.fitness-chip{display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:11px;font-weight:600}
+.fitness-chip input{width:15px;height:15px;min-height:0;accent-color:var(--blue)}
+.fitness-results{margin-top:18px}
+.fitness-hero{padding:20px;border-radius:14px;background:#202438;color:#fff}
+.fitness-hero small{color:#d8dcf0;font-size:11px}
+.fitness-calories{font-size:34px;font-weight:900;margin:5px 0}
+.fitness-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+.fitness-metric{padding:12px;border:1px solid var(--border);border-radius:11px;background:#f8f9fc}
+.fitness-metric strong{display:block;font-size:18px;color:var(--dark)}
+.fitness-metric span{font-size:10px;color:var(--muted)}
+.fitness-day{border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:9px}
+.fitness-day strong{font-size:12px}.fitness-day p{font-size:11px;line-height:1.6;color:var(--muted);margin:6px 0 0}
+.fitness-note{font-size:10px;line-height:1.6;color:var(--muted);margin-top:12px}
+@media(max-width:600px){.fitness-grid{grid-template-columns:1fr}.fitness-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.fitness-calories{font-size:29px}}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -557,6 +579,55 @@ footer{padding:28px}
       <p class="muted">See the nutrition from your MACROS meals and keep track of what you have enjoyed. After eating, simply tap the button beside that meal.</p>
       <div id="caloriesHistoryContent" class="loading" style="margin-top:14px">Loading your calories history...</div>
       <p class="nutrition-note">Your totals include MACROS meals you mark as eaten. Nutrition values are estimates and do not include other food or drinks.</p>
+    </section>
+
+
+    <!-- PERSONAL NUTRITION & SPORTS COACH -->
+    <section class="card full" id="fitnessCoachCard">
+      <div class="section-title">
+        <h2>AI Nutrition & Sports Coach</h2>
+        <span class="status">Personalised plan</span>
+      </div>
+      <p class="muted">Enter your body details, daily activity and sports. MACROS will estimate your calorie and macro targets and build a practical weekly training schedule around your chosen sports.</p>
+      <form id="fitnessProfileForm">
+        <div class="fitness-grid">
+          <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
+          <div class="fitness-field"><label for="fitnessSex">Sex used for calorie equation</label><select id="fitnessSex" required><option value="male">Male</option><option value="female">Female</option><option value="prefer_not_to_say">Prefer not to say (midpoint estimate)</option></select></div>
+          <div class="fitness-field"><label for="fitnessHeight">Height (cm)</label><input id="fitnessHeight" type="number" min="100" max="250" step="0.1" required placeholder="e.g. 175"></div>
+          <div class="fitness-field"><label for="fitnessWeight">Current weight (kg)</label><input id="fitnessWeight" type="number" min="25" max="350" step="0.1" required placeholder="e.g. 80"></div>
+          <div class="fitness-field"><label for="fitnessGoalWeight">Goal weight (kg) · optional</label><input id="fitnessGoalWeight" type="number" min="25" max="350" step="0.1" placeholder="e.g. 75"></div>
+          <div class="fitness-field"><label for="fitnessGoal">Your goal</label><select id="fitnessGoal"><option value="lose_fat">Lose body fat</option><option value="maintain">Maintain weight</option><option value="build_muscle">Build muscle</option><option value="improve_performance">Improve sports performance</option></select></div>
+          <div class="fitness-field"><label for="fitnessActivity">Activity outside training</label><select id="fitnessActivity"><option value="mostly_sitting">Mostly sitting / desk job</option><option value="some_walking">Some walking during the day</option><option value="on_feet">On my feet most of the day</option><option value="physical_work">Physical / manual work</option></select></div>
+          <div class="fitness-field"><label for="fitnessSteps">Average daily steps · optional</label><input id="fitnessSteps" type="number" min="0" max="100000" placeholder="e.g. 7000"></div>
+          <div class="fitness-field"><label for="fitnessSessions">Training sessions per week</label><input id="fitnessSessions" type="number" min="0" max="14" value="3" required></div>
+          <div class="fitness-field"><label for="fitnessMinutes">Average session duration (minutes)</label><input id="fitnessMinutes" type="number" min="10" max="240" value="45" required></div>
+          <div class="fitness-field"><label for="fitnessIntensity">Training intensity</label><select id="fitnessIntensity"><option value="light">Light</option><option value="moderate" selected>Moderate</option><option value="hard">Hard</option></select></div>
+          <div class="fitness-field"><label for="fitnessExperience">Experience level</label><select id="fitnessExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
+        </div>
+        <div class="fitness-field" style="margin-top:15px">
+          <label>Sports and activities you do</label>
+          <div class="fitness-options" id="fitnessSports">
+            <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength training</label><label class="fitness-chip"><input type="checkbox" value="football"> Football</label><label class="fitness-chip"><input type="checkbox" value="running"> Running</label><label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label><label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label><label class="fitness-chip"><input type="checkbox" value="boxing"> Boxing / martial arts</label><label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label><label class="fitness-chip"><input type="checkbox" value="tennis"> Tennis / padel</label><label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label><label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label><label class="fitness-chip"><input type="checkbox" value="general"> General fitness</label>
+          </div>
+        </div>
+        <div class="fitness-field" style="margin-top:15px">
+          <label>Days you can train</label>
+          <div class="fitness-options" id="fitnessDays">
+            <label class="fitness-chip"><input type="checkbox" value="Monday" checked> Monday</label><label class="fitness-chip"><input type="checkbox" value="Tuesday" > Tuesday</label><label class="fitness-chip"><input type="checkbox" value="Wednesday" checked> Wednesday</label><label class="fitness-chip"><input type="checkbox" value="Thursday" > Thursday</label><label class="fitness-chip"><input type="checkbox" value="Friday" checked> Friday</label><label class="fitness-chip"><input type="checkbox" value="Saturday" > Saturday</label><label class="fitness-chip"><input type="checkbox" value="Sunday" > Sunday</label>
+          </div>
+        </div>
+        <div class="fitness-field" style="margin-top:15px">
+          <label>Available equipment</label>
+          <div class="fitness-options" id="fitnessEquipment">
+            <label class="fitness-chip"><input type="checkbox" value="bodyweight" checked> Bodyweight only</label><label class="fitness-chip"><input type="checkbox" value="dumbbells" > Dumbbells</label><label class="fitness-chip"><input type="checkbox" value="gym" > Full gym</label><label class="fitness-chip"><input type="checkbox" value="resistance_bands" > Resistance bands</label><label class="fitness-chip"><input type="checkbox" value="pool" > Swimming pool</label><label class="fitness-chip"><input type="checkbox" value="bike" > Bicycle / stationary bike</label><label class="fitness-chip"><input type="checkbox" value="track" > Track / outdoor space</label>
+          </div>
+        </div>
+        <div class="fitness-field" style="margin-top:15px"><label for="fitnessLimitations">Exercise limitations or movements to avoid · optional</label><textarea id="fitnessLimitations" rows="2" maxlength="500" placeholder="Tell us about any movements you need to avoid. Do not enter emergency or highly sensitive medical information."></textarea></div>
+        <p class="fitness-note">Your fitness details are saved privately to your account. By saving, you agree that MACROS may use them to calculate nutrition estimates and suggest exercise routines. These are general wellness estimates, not medical advice.</p>
+        <button class="btn" type="submit" id="saveFitnessButton">Calculate my targets & build my schedule</button>
+        <span id="fitnessSaveMessage" class="muted"></span>
+      </form>
+      <div id="fitnessResults" class="fitness-results"></div>
     </section>
 
     <section class="card full" id="customerGrowthCard">
@@ -754,6 +825,7 @@ async function loadDashboard() {
   ]);
 
   await loadCaloriesHistory();
+  await loadFitnessProfile();
 
   if (!activeSubscription && subscriptions.length) {
     activeSubscription = subscriptions[0];
