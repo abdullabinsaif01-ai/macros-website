@@ -1378,10 +1378,11 @@ function renderWeeklyNutritionChart(today) {
 
   const daily = dates.map(date => {
     const eaten = calorieHistoryRows.filter(row=>row.date===date && row.consumed);
+    const diary = (typeof foodDiaryRows!=="undefined"?foodDiaryRows:[]).filter(row=>diaryDate(row)===date);
     return {
       date,
-      calories:eaten.reduce((sum,row)=>sum+row.calories,0),
-      protein:eaten.reduce((sum,row)=>sum+row.protein,0)
+      calories:eaten.reduce((sum,row)=>sum+row.calories,0)+diary.reduce((sum,row)=>sum+Number(row.calories),0),
+      protein:eaten.reduce((sum,row)=>sum+row.protein,0)+diary.reduce((sum,row)=>sum+Number(row.protein_g),0)
     };
   });
   const maxCalories = Math.max(1,...daily.map(day=>day.calories));
@@ -1392,7 +1393,7 @@ function renderWeeklyNutritionChart(today) {
     <div class="weekly-nutrition-chart">
       <div class="weekly-chart-heading">
         <strong>Your last 7 days</strong>
-        <span>Meals you marked as eaten</span>
+        <span>MACROS meals + your food diary</span>
       </div>
       <div class="weekly-chart-legend">
         <span><i class="weekly-chart-dot"></i> Calories</span>
@@ -1429,11 +1430,12 @@ function renderCaloriesHistory() {
 
   const rows = calorieHistoryRows.filter(row=>period==="all" || row.date>=cutoffDate);
   const eaten = rows.filter(row=>row.consumed);
-  const total = eaten.reduce((sum,row)=>sum+row.calories,0);
-  const protein = eaten.reduce((sum,row)=>sum+row.protein,0);
-  const carbs = eaten.reduce((sum,row)=>sum+row.carbohydrates,0);
-  const fat = eaten.reduce((sum,row)=>sum+row.fat,0);
-  const days = new Set(eaten.map(row=>row.date)).size;
+  const diaryPeriod = (typeof foodDiaryRows!=="undefined"?foodDiaryRows:[]).filter(row=>period==="all" || diaryDate(row)>=cutoffDate);
+  const total = eaten.reduce((sum,row)=>sum+row.calories,0)+diaryPeriod.reduce((sum,row)=>sum+Number(row.calories),0);
+  const protein = eaten.reduce((sum,row)=>sum+row.protein,0)+diaryPeriod.reduce((sum,row)=>sum+Number(row.protein_g),0);
+  const carbs = eaten.reduce((sum,row)=>sum+row.carbohydrates,0)+diaryPeriod.reduce((sum,row)=>sum+Number(row.carbohydrates_g),0);
+  const fat = eaten.reduce((sum,row)=>sum+row.fat,0)+diaryPeriod.reduce((sum,row)=>sum+Number(row.fat_g),0);
+  const days = new Set([...eaten.map(row=>row.date),...diaryPeriod.map(diaryDate)]).size;
   const average = days ? Math.round(total/days) : 0;
   const todayEaten = calorieHistoryRows.filter(row=>row.date===today && row.consumed);
   const todayDiary = (typeof foodDiaryRows!=="undefined"?foodDiaryRows:[]).filter(row=>diaryDate(row)===today);
