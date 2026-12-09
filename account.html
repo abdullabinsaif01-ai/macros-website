@@ -1823,19 +1823,19 @@ function buildWorkoutSchedule(p){
   else if(chosen==="arnold"){kind=["push","pull","lower"][n%3];title="Arnold split · "+kind+" day";}
   else if(chosen==="calisthenics"){kind=n%2===0?"upper":"lower";title="Calisthenics skills + strength";}
   else if(chosen==="hypertrophy"||chosen==="fst7"){kind=n%2===0?"upper":"lower";title="Hypertrophy focus";}
-  else if(chosen==="y3t"){kind=n%2===0?"upper":"lower";title="Y3T "+(n%2===0?"upper":"lower")+" session";}
+  else if(chosen==="y3t"){kind=n%2===0?"upper":"lower";title=n%2===0?"Upper body":"Lower body";}
   const arr=ex[kind]||ex.full;
   let note="";
   if(chosen==="y3t"){
-   note="Selected Y3T phase: "+phase+". Rotate week 1 (6–10 reps), week 2 (10–14 reps), week 3 (15–20 reps), then repeat only while technique and recovery remain strong.";
+   note="Selected training phase: "+phase+". Rotate week 1 (6–10 reps), week 2 (10–14 reps), week 3 (15–20 reps), then repeat only while technique and recovery remain strong.";
   }
   if(chosen==="fst7"){
-   note="FST-7 is an advanced option: finish one suitable isolation exercise with 7 controlled sets of 8–12 reps and 30–45 sec rest. Use only with good technique and recovery; skip the seven-set finisher if you are new, sore or under-recovered.";
+   note="Advanced option: finish one suitable isolation exercise with 7 controlled sets of 8–12 reps and 30–45 sec rest. Use only with good technique and recovery; skip the seven-set finisher if you are new, sore or under-recovered.";
   }
   let work=fmt(arr,chosen==="y3t"?({week1:"3 × 6–10",week2:"3 × 10–14",week3:"2–3 × 15–20"}[phase]):null);
-  if(chosen==="fst7")work+='<p><b>FST-7 finisher:</b> choose one safe isolation movement: 7 × 8–12 reps, 30–45 sec rest. Use only if technique and recovery are good.</p>';
-  if(chosen==="gvt")work+='<p><b>GVT volume block:</b> experienced trainees only: one main movement for 10 × 10 with conservative load; otherwise use 3 × 8–10.</p>';
-  if(chosen==="five_three_one")work+='<p><b>5/3/1 principle:</b> use a conservative training max and submaximal main-lift work; have exact percentages set after technique assessment. Never test a one-rep max alone.</p>';
+  if(chosen==="fst7")work+='<p><b>Optional finisher:</b> choose one safe isolation movement: 7 × 8–12 reps, 30–45 sec rest. Use only if technique and recovery are good.</p>';
+  if(chosen==="gvt")work+='<p><b>Higher-volume block:</b> experienced trainees only: one main movement for 10 × 10 with conservative load; otherwise use 3 × 8–10.</p>';
+  if(chosen==="five_three_one")work+='<p><b>Strength-cycle guidance:</b> use a conservative training max and submaximal main-lift work; have exact percentages set after technique assessment. Never test a one-rep max alone.</p>';
   return '<p><b>Workout:</b> '+escapeHTML(title)+'</p>'+work+(note?'<p><b>Method note:</b> '+escapeHTML(note)+'</p>':"");
  }
  const cards=[];
