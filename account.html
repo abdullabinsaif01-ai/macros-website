@@ -582,9 +582,11 @@ footer{padding:28px}
         <div class="calorie-day-head"><strong>Food diary · Log everything you eat</strong><span class="calorie-day-total">Food & drinks</span></div>
         <p class="muted">Add meals, snacks, drinks and food from outside MACROS. Enter nutrition from the package label or your best estimate.</p>
         <form id="foodDiaryForm" class="fitness-grid">
+          <div class="fitness-field"><label for="diaryMenuMeal">Choose a MACROS meal · optional</label><select id="diaryMenuMeal"><option value="">Outside food / enter manually</option></select><small>Choose a published MACROS meal to load its nutrition, then enter how many grams you actually ate.</small></div>
           <div class="fitness-field"><label for="diaryFoodName">Food or drink</label><input id="diaryFoodName" maxlength="120" required placeholder="e.g. Chicken sandwich"></div>
           <div class="fitness-field"><label for="diaryMealType">Meal type</label><select id="diaryMealType"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack" selected>Snack</option><option value="drink">Drink</option></select></div>
-          <div class="fitness-field"><label for="diaryServing">Serving size / quantity</label><input id="diaryServing" maxlength="100" placeholder="e.g. 1 sandwich / 250 ml"></div>
+          <div class="fitness-field"><label for="diaryServing">Amount eaten (grams)</label><input id="diaryServing" type="number" min="1" max="5000" step="1" placeholder="e.g. 180"></div>
+          <div class="fitness-field"><label for="diaryBaseGrams">MACROS standard portion (grams)</label><input id="diaryBaseGrams" type="number" min="1" max="5000" step="1" placeholder="Set if not shown"><small>Used to scale the meal's nutrition values to your portion.</small></div>
           <div class="fitness-field"><label for="diaryCalories">Calories (kcal)</label><input id="diaryCalories" type="number" min="0" max="10000" step="1" required placeholder="e.g. 420"></div>
           <div class="fitness-field"><label for="diaryProtein">Protein (g)</label><input id="diaryProtein" type="number" min="0" max="1000" step="0.1" value="0"></div>
           <div class="fitness-field"><label for="diaryCarbs">Carbs (g)</label><input id="diaryCarbs" type="number" min="0" max="1000" step="0.1" value="0"></div>
@@ -644,7 +646,7 @@ footer{padding:28px}
         <button class="btn" type="submit" id="saveFitnessButton">Calculate my targets & build my schedule</button>
         <span id="fitnessSaveMessage" class="muted"></span>
       </form>
-      <div id="fitnessResults" class="fitness-results"></div>
+      <div id="fitnessResults" class="fitness-results"><div class="calorie-empty">Your workout schedule will appear here after you complete and save your fitness profile above. Scroll down after saving to see your weekly plan.</div></div>
     </section>
 
     <section class="card full" id="customerGrowthCard">
@@ -1329,9 +1331,53 @@ function bahrainDateTimeInput(){
  return v.year+"-"+v.month+"-"+v.day+"T"+v.hour+":"+v.minute;
 }
 function diaryDate(row){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bahrain",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(row.eaten_at));}
+let diaryMenuItems=[];
+async function loadDiaryMenuItems(){
+ const select=$("diaryMenuMeal");if(!select||!currentUser)return;
+ const {data,error}=await db.from("menu_items").select("id,meal_name,category,calories,protein,carbohydrates,fat,portion_size").eq("is_available",true).eq("is_vegan",false).order("meal_name");
+ if(error){console.warn("Could not load MACROS diary meals:",error);return;}
+ diaryMenuItems=data||[];
+ select.innerHTML='<option value="">Outside food / enter manually</option>'+diaryMenuItems.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.meal_name)+(item.portion_size?' · '+escapeHTML(item.portion_size):'')+'</option>').join("");
+}
+function gramsFromPortion(value){
+ const match=String(value||"").match(/(\d+(?:\.\d+)?)\s*g\b/i);
+ return match?Number(match[1]):null;
+}
+function applyDiaryMenuMeal(){
+ const item=diaryMenuItems.find(x=>x.id===$("diaryMenuMeal").value);
+ if(!item)return;
+ $("diaryFoodName").value=item.meal_name;
+ $("diaryMealType").value=String(item.category||"").toLowerCase().includes("snack")?"snack":"lunch";
+ const base=gramsFromPortion(item.portion_size);
+ $("diaryBaseGrams").value=base||"";
+ $("diaryServing").value=base||"";
+ const factor=base?1:1;
+ $("diaryCalories").value=Number(item.calories||0);
+ $("diaryProtein").value=Number(item.protein||0);
+ $("diaryCarbs").value=Number(item.carbohydrates||0);
+ $("diaryFat").value=Number(item.fat||0);
+ $("diaryNotes").value="MACROS menu nutrition per standard portion"+(base?" ("+base+" g)":"; enter standard portion grams to scale accurately");
+ if(base)scaleDiaryNutrition();
+}
+function scaleDiaryNutrition(){
+ const item=diaryMenuItems.find(x=>x.id===$("diaryMenuMeal").value);
+ if(!item)return;
+ const base=Number($("diaryBaseGrams").value),eaten=Number($("diaryServing").value);
+ if(!base||!eaten||base<=0||eaten<=0)return;
+ const ratio=eaten/base;
+ $("diaryCalories").value=Math.round(Number(item.calories||0)*ratio);
+ $("diaryProtein").value=(Number(item.protein||0)*ratio).toFixed(1);
+ $("diaryCarbs").value=(Number(item.carbohydrates||0)*ratio).toFixed(1);
+ $("diaryFat").value=(Number(item.fat||0)*ratio).toFixed(1);
+ $("diaryNotes").value="MACROS meal · "+eaten+" g eaten; nutrition scaled from "+base+" g standard portion";
+}
+$("diaryMenuMeal").addEventListener("change",applyDiaryMenuMeal);
+$("diaryServing").addEventListener("input",scaleDiaryNutrition);
+$("diaryBaseGrams").addEventListener("input",scaleDiaryNutrition);
 async function loadFoodDiary(){
  const target=$("foodDiaryContent");if(!target||!currentUser)return;
  if(!$("diaryEatenAt").value)$("diaryEatenAt").value=bahrainDateTimeInput();
+ await loadDiaryMenuItems();
  const {data,error}=await db.from("customer_food_diary").select("*").eq("customer_id",currentUser.id).order("eaten_at",{ascending:false}).limit(300);
  if(error){target.innerHTML='<div class="calorie-empty">Food diary is temporarily unavailable. Please refresh later.</div>';console.error("Food diary:",error);return;}
  foodDiaryRows=data||[];renderFoodDiary();renderCaloriesHistory();
@@ -1355,7 +1401,7 @@ $("foodDiaryForm").addEventListener("submit",async event=>{
  const {error}=await db.from("customer_food_diary").insert(payload);
  button.disabled=false;button.textContent="Add to my food diary";
  if(error){message.textContent="Could not save: "+error.message;return;}
- $("foodDiaryForm").reset();$("diaryEatenAt").value=bahrainDateTimeInput();$("diaryMealType").value="snack";$("diaryProtein").value="0";$("diaryCarbs").value="0";$("diaryFat").value="0";
+ $("foodDiaryForm").reset();$("diaryMenuMeal").value="";$("diaryBaseGrams").value="";$("diaryEatenAt").value=bahrainDateTimeInput();$("diaryMealType").value="snack";$("diaryProtein").value="0";$("diaryCarbs").value="0";$("diaryFat").value="0";
  message.textContent="Added to your diary.";await loadFoodDiary();
 });
 async function deleteFoodDiaryEntry(button){
