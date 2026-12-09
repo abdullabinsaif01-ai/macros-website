@@ -1457,6 +1457,87 @@ async function toggleConsumedMeal(button) {
 }
 
 
+
+/* FITNESS COACH CALCULATIONS */
+let fitnessProfile=null;
+const FITNESS_SPORTS={
+ gym:{label:"Gym / strength",met:5,focus:"Full-body strength: squat, hip hinge, push, pull and core. Use controlled technique and leave 1–3 reps in reserve.",warm:"5–10 min easy cardio and dynamic mobility."},
+ football:{label:"Football",met:7,focus:"Football skills, passing, dribbling, small-sided play and short intervals. Add one short strength session for legs, hips and trunk.",warm:"10–15 min progressive running, mobility, skips and ball touches."},
+ running:{label:"Running",met:8,focus:"Mostly easy conversational running; add one controlled interval or tempo session only after building a base.",warm:"5–10 min brisk walk/jog and dynamic leg mobility."},
+ cycling:{label:"Cycling",met:7.5,focus:"Steady aerobic ride, cadence work and one optional interval session. Add basic posterior-chain and core strength.",warm:"5–10 min easy spin, then gradually raise cadence."},
+ swimming:{label:"Swimming",met:7,focus:"Technique drills, relaxed laps and short controlled intervals. Prioritise efficient breathing and stroke technique.",warm:"Easy swim plus shoulder mobility and technique drills."},
+ boxing:{label:"Boxing / martial arts",met:8,focus:"Technique, footwork, shadowboxing, bag rounds and controlled conditioning. Add strength work without exhausting shoulders before skill practice.",warm:"10 min light movement, shoulder/hip mobility and progressive shadowboxing."},
+ basketball:{label:"Basketball",met:6.5,focus:"Ball handling, shooting, court movement and short change-of-direction drills. Add landing mechanics and lower-body strength.",warm:"10–15 min dynamic warm-up, lateral movement and landing practice."},
+ tennis:{label:"Tennis / padel",met:7,focus:"Footwork, technique, rally drills and short court intervals. Add shoulder, hip and single-leg strength.",warm:"5–10 min easy movement, dynamic mobility and progressive hitting."},
+ karting:{label:"Karting",met:3,focus:"Neck isometrics, trunk stability, grip endurance, shoulder control and aerobic base. Use short sets and controlled resistance; avoid aggressive neck loading.",warm:"5–8 min easy cardio, comfortable neck mobility and shoulder/scapular activation."},
+ walking:{label:"Walking / hiking",met:3.8,focus:"Brisk walking or a comfortable hike, gradually extending duration. Add simple calf, glute and balance exercises.",warm:"5 min easy walk and ankle/hip mobility."},
+ general:{label:"General fitness",met:4.5,focus:"A balanced circuit of squat, hinge, push, pull, carry and core movements at a manageable pace.",warm:"5–10 min easy cardio and dynamic mobility."}
+};
+function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
+function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
+async function loadFitnessProfile(){
+ const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
+ if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
+ fitnessProfile=data||null;const p=data||{};
+ $("fitnessDob").value=p.date_of_birth||profile?.date_of_birth||"";
+ ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
+  const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations"}[key];
+  if(p[key]!==null&&p[key]!==undefined&&$(id))$(id).value=p[key];
+ });
+ [["fitnessSports",p.sports||[]],["fitnessDays",p.available_days||[]],["fitnessEquipment",p.equipment||[]]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
+ if(fitnessProfile)renderFitnessPlan();
+}
+function calculateFitnessTargets(p){
+ const age=ageFromDate(p.date_of_birth);if(age===null)return {error:"Please enter your date of birth."};
+ if(age<18)return {error:"For customers under 18, MACROS does not generate calorie-deficit or muscle-gain targets. Please seek advice from a qualified paediatric dietitian or healthcare professional."};
+ if(age>100)return {error:"Please check your date of birth."};
+ const w=Number(p.weight_kg),h=Number(p.height_cm);
+ const offset=p.sex_for_calculation==="male"?5:p.sex_for_calculation==="female"?-161:-78;
+ const bmr=10*w+6.25*h-5*age+offset;
+ const factor={mostly_sitting:1.2,some_walking:1.3,on_feet:1.4,physical_work:1.5}[p.daily_activity]||1.2;
+ const intensity={light:.85,moderate:1,hard:1.15}[p.training_intensity]||1;
+ const sports=p.sports.length?p.sports:["general"];
+ const met=sports.reduce((sum,key)=>sum+(FITNESS_SPORTS[key]?.met||4.5),0)/sports.length;
+ const burn=Math.max(0,(met-1)*w*(Number(p.session_minutes)/60)*intensity);
+ const tdee=bmr*factor+(burn*Number(p.sessions_per_week)/7);
+ let adjustment=0;if(p.fitness_goal==="lose_fat")adjustment=-Math.min(500,tdee*.15);if(p.fitness_goal==="build_muscle")adjustment=Math.min(250,tdee*.08);if(p.fitness_goal==="improve_performance")adjustment=Math.min(200,tdee*.05);
+ const target=Math.round((tdee+adjustment)/50)*50,protein=Math.round(w*(p.fitness_goal==="build_muscle"?1.8:1.6)),fat=Math.round(w*.8),carbs=Math.max(0,Math.round((target-protein*4-fat*9)/4));
+ return {age,bmr:Math.round(bmr),tdee:Math.round(tdee),target,protein,fat,carbs,burn:Math.round(burn)};
+}
+function buildWorkoutSchedule(p){
+ const days=p.available_days||[],count=Math.min(Number(p.sessions_per_week)||0,days.length);
+ if(!count)return '<div class="calorie-empty">Choose training days and sessions per week to create your schedule.</div>';
+ const sport=FITNESS_SPORTS[(p.sports||[])[0]||"general"]||FITNESS_SPORTS.general;
+ let cards="";
+ for(let i=0;i<count;i++){
+  const title=i===0?sport.label+" · Skills / aerobic base":i===1?"Strength & stability":i===2?sport.label+" · Technique / conditioning":i===3?"Strength + mobility":"Easy recovery session";
+  const detail=i===0||i===2?sport.focus:i===1||i===3?"2–3 rounds: squat or sit-to-stand, hip hinge, push, pull and plank. Beginners start with 2 sets of 8–12 controlled reps.":"20–40 minutes easy walking, cycling or gentle technique practice; keep effort comfortable.";
+  cards+='<div class="fitness-day"><strong>'+escapeHTML(days[i])+' · '+escapeHTML(title)+'</strong><p>'+escapeHTML(detail)+'<br><b>Duration:</b> '+Number(p.session_minutes)+' minutes. '+escapeHTML(sport.warm)+'</p></div>';
+ }
+ days.slice(count).forEach(day=>cards+='<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery</strong><p>Rest, gentle walking or mobility. Prioritise sleep, hydration and recovery.</p></div>');
+ return cards+'<p class="fitness-note">Start with manageable effort. Beginners should spend the first two weeks learning technique. Increase duration or intensity gradually, not both at once.</p>';
+}
+function renderFitnessPlan(){
+ if(!fitnessProfile)return;const p=fitnessProfile,r=calculateFitnessTargets(p);
+ if(r.error){$("fitnessResults").innerHTML='<div class="calorie-empty">'+escapeHTML(r.error)+'</div>';return;}
+ const goal={lose_fat:"Fat-loss estimate",maintain:"Maintenance estimate",build_muscle:"Muscle-building estimate",improve_performance:"Sports-performance estimate"}[p.fitness_goal];
+ $("fitnessResults").innerHTML='<div class="fitness-hero"><small>ESTIMATED DAILY CALORIE TARGET · '+escapeHTML(goal)+'</small><div class="fitness-calories">'+r.target.toLocaleString("en-US")+' kcal</div><small>BMR '+r.bmr.toLocaleString("en-US")+' kcal · Estimated maintenance '+r.tdee.toLocaleString("en-US")+' kcal</small><div class="fitness-metrics"><div class="fitness-metric"><strong>'+r.protein+' g</strong><span>Protein</span></div><div class="fitness-metric"><strong>'+r.carbs+' g</strong><span>Carbs</span></div><div class="fitness-metric"><strong>'+r.fat+' g</strong><span>Fat</span></div><div class="fitness-metric"><strong>'+r.burn+'</strong><span>Sport kcal/session estimate</span></div></div></div><h3 style="font-size:14px;margin:18px 0 8px">Your weekly workout schedule</h3>'+buildWorkoutSchedule(p)+'<p class="fitness-note">Exercise calories are averaged across the week and should not be added again manually. Estimates vary with body composition, training load and health. Review trends over 2–4 weeks with a qualified professional before making large changes. Stop for chest pain, faintness or unusual shortness of breath. '+(p.limitations?'Your stated limitations: '+escapeHTML(p.limitations):"")+'</p>';
+}
+$("fitnessProfileForm").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
+ const sports=fitnessChecked("fitnessSports"),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
+ if(!sports.length){showMessage("Choose at least one sport or activity.");return;}
+ if(!days.length&&Number($("fitnessSessions").value)>0){showMessage("Choose the days you are available to train.");return;}
+ const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:$("fitnessSex").value,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
+ const age=ageFromDate(payload.date_of_birth);if(age===null||age<0){showMessage("Please enter a valid date of birth.");return;}
+ if(payload.weight_kg<25||payload.height_cm<100){showMessage("Please check your height and weight.");return;}
+ button.disabled=true;button.textContent="Calculating…";message.textContent="";
+ const {data,error}=await db.from("customer_fitness_profiles").upsert(payload,{onConflict:"customer_id"}).select().single();
+ button.disabled=false;button.textContent="Calculate my targets & build my schedule";
+ if(error){showMessage("Could not save your fitness profile: "+error.message);return;}
+ fitnessProfile=data;renderFitnessPlan();message.textContent="Your fitness profile and personalised schedule have been saved.";message.className="success-text";
+});
+
 /* =====================================
    CUSTOMER FAVOURITES, LOYALTY & REFERRALS
 ===================================== */
