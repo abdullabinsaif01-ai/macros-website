@@ -1369,6 +1369,10 @@ function renderCaloriesHistory() {
   const fat = eaten.reduce((sum,row)=>sum+row.fat,0);
   const days = new Set(eaten.map(row=>row.date)).size;
   const average = days ? Math.round(total/days) : 0;
+  const todayEaten = calorieHistoryRows.filter(row=>row.date===today && row.consumed);
+  const todayCalories = todayEaten.reduce((sum,row)=>sum+row.calories,0);
+  const todayProtein = todayEaten.reduce((sum,row)=>sum+row.protein,0);
+  const dailyTarget = (typeof fitnessProfile!=="undefined" && fitnessProfile) ? calculateFitnessTargets(fitnessProfile) : null;
 
   const grouped = new Map();
   rows.forEach(row=>{
@@ -1420,6 +1424,7 @@ function renderCaloriesHistory() {
         <div class="calorie-stat"><strong>${eaten.length}</strong><span>Meals enjoyed · ${days} days</span></div>
       </div>
     </div>
+    ${dailyTarget && !dailyTarget.error ? '<div class="calorie-day"><div class="calorie-day-head"><strong>Your personal daily target</strong><span class="calorie-day-total">'+dailyTarget.target.toLocaleString("en-US")+' kcal</span></div><div class="calorie-day-macros"><div><strong>'+todayCalories.toLocaleString("en-US")+'</strong><span>Calories from MACROS meals</span></div><div><strong>'+Math.max(0,dailyTarget.target-todayCalories).toLocaleString("en-US")+'</strong><span>Estimated calories remaining</span></div><div><strong>'+Math.round(todayProtein)+'g / '+dailyTarget.protein+'g</strong><span>Protein so far / target</span></div><div><strong>'+Math.min(100,Math.round(todayCalories/Math.max(1,dailyTarget.target)*100))+'%</strong><span>Daily calorie target</span></div></div><p class="nutrition-note">Only MACROS meals you mark as eaten are counted here. Add other food and drinks mentally; they are not automatically tracked.</p></div>' : ''}
     ${renderWeeklyNutritionChart(today)}
     <div class="calorie-tools">
       <strong style="font-size:13px">Your meal history</strong>
@@ -1507,15 +1512,17 @@ function calculateFitnessTargets(p){
 function buildWorkoutSchedule(p){
  const days=p.available_days||[],count=Math.min(Number(p.sessions_per_week)||0,days.length);
  if(!count)return '<div class="calorie-empty">Choose training days and sessions per week to create your schedule.</div>';
- const sport=FITNESS_SPORTS[(p.sports||[])[0]||"general"]||FITNESS_SPORTS.general;
- let cards="";
+ const sports=(p.sports||[]).length?p.sports:["general"];let cards="";
  for(let i=0;i<count;i++){
-  const title=i===0?sport.label+" · Skills / aerobic base":i===1?"Strength & stability":i===2?sport.label+" · Technique / conditioning":i===3?"Strength + mobility":"Easy recovery session";
-  const detail=i===0||i===2?sport.focus:i===1||i===3?"2–3 rounds: squat or sit-to-stand, hip hinge, push, pull and plank. Beginners start with 2 sets of 8–12 controlled reps.":"20–40 minutes easy walking, cycling or gentle technique practice; keep effort comfortable.";
-  cards+='<div class="fitness-day"><strong>'+escapeHTML(days[i])+' · '+escapeHTML(title)+'</strong><p>'+escapeHTML(detail)+'<br><b>Duration:</b> '+Number(p.session_minutes)+' minutes. '+escapeHTML(sport.warm)+'</p></div>';
+  const sport=FITNESS_SPORTS[sports[i%sports.length]]||FITNESS_SPORTS.general;
+  const strength=(i===1||i===3);
+  const title=strength?"Strength & stability":sport.label+" · "+(i===0?"Skills / aerobic base":"Technique / conditioning");
+  const detail=strength?"2–3 rounds: squat or sit-to-stand, hip hinge, push, pull and plank. Beginners start with 2 sets of 8–12 controlled reps.":sport.focus;
+  cards+='<div class="fitness-day"><strong>'+escapeHTML(days[i])+' · '+escapeHTML(title)+'</strong><p>'+escapeHTML(detail)+'<br><b>Duration:</b> '+Number(p.session_minutes)+' minutes. '+(strength?"Finish with gentle mobility.":escapeHTML(sport.warm))+'</p></div>';
  }
  days.slice(count).forEach(day=>cards+='<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery</strong><p>Rest, gentle walking or mobility. Prioritise sleep, hydration and recovery.</p></div>');
- return cards+'<p class="fitness-note">Start with manageable effort. Beginners should spend the first two weeks learning technique. Increase duration or intensity gradually, not both at once.</p>';
+ const sportNotes=sports.map(key=>{const s=FITNESS_SPORTS[key]||FITNESS_SPORTS.general;return '<div class="fitness-day"><strong>'+escapeHTML(s.label)+' · Sport-specific guidance</strong><p>'+escapeHTML(s.focus)+'<br><b>Warm-up:</b> '+escapeHTML(s.warm)+'<br><b>Recovery:</b> Keep at least one easy day after a demanding session and stop if you feel pain or unusual symptoms.</p></div>';}).join("");
+ return cards+'<h3 style="font-size:13px;margin:17px 0 7px">Guidance for each selected sport</h3>'+sportNotes+'<p class="fitness-note">Start with manageable effort. Beginners should spend the first two weeks learning technique. Increase duration or intensity gradually, not both at once.</p>';
 }
 function renderFitnessPlan(){
  if(!fitnessProfile)return;const p=fitnessProfile,r=calculateFitnessTargets(p);
