@@ -604,10 +604,10 @@ footer{padding:28px}
     <!-- PERSONAL NUTRITION & SPORTS COACH -->
     <section class="card full" id="fitnessCoachCard">
       <div class="section-title">
-        <h2>Personal Nutrition & Sports Coach</h2>
-        <span class="status">Personalised plan</span>
+        <h2>MACROS COACH</h2>
+        <span class="status">Your personal training & nutrition plan</span>
       </div>
-      <p class="muted">Enter your body details, daily activity and sports. MACROS uses established nutrition equations and sport-specific activity estimates to calculate calorie and macro targets, then builds a practical weekly training schedule around your chosen sports.</p>
+      <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
       <form id="fitnessProfileForm">
         <div class="fitness-grid">
           <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
@@ -1334,10 +1334,20 @@ function diaryDate(row){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/B
 let diaryMenuItems=[];
 async function loadDiaryMenuItems(){
  const select=$("diaryMenuMeal");if(!select||!currentUser)return;
- const {data,error}=await db.from("menu_items").select("id,meal_name,category,calories,protein,carbohydrates,fat,portion_size").eq("is_available",true).eq("is_vegan",false).order("meal_name");
+ const {data,error}=await db.from("menu_items").select("id,meal_name,category,calories,protein,carbohydrates,fat,portion_size,created_at").eq("is_available",true).eq("is_vegan",false).order("created_at",{ascending:false});
  if(error){console.warn("Could not load MACROS diary meals:",error);return;}
- diaryMenuItems=data||[];
- select.innerHTML='<option value="">Outside food / enter manually</option>'+diaryMenuItems.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.meal_name)+(item.portion_size?' · '+escapeHTML(item.portion_size):'')+'</option>').join("");
+ // menu_items contains historical copies across menu weeks; show each meal name once.
+ const unique=new Map();
+ (data||[]).forEach(item=>{
+  const key=String(item.meal_name||"").trim().toLowerCase().replace(/\\s+/g," ");
+  if(!key)return;
+  const current=unique.get(key);
+  const completeness=[item.portion_size,item.calories,item.protein,item.carbohydrates,item.fat].filter(v=>v!==null&&v!==undefined&&v!=="").length;
+  const oldScore=current?[current.portion_size,current.calories,current.protein,current.carbohydrates,current.fat].filter(v=>v!==null&&v!==undefined&&v!=="").length:-1;
+  if(!current||completeness>oldScore)unique.set(key,item);
+ });
+ diaryMenuItems=[...unique.values()].sort((a,b)=>a.meal_name.localeCompare(b.meal_name));
+ select.innerHTML='<option value="">Outside food / enter manually</option>'+diaryMenuItems.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.meal_name)+'</option>').join("");
 }
 function gramsFromPortion(value){
  const match=String(value||"").match(/(\d+(?:\.\d+)?)\s*g\b/i);
@@ -1625,59 +1635,54 @@ function calculateFitnessTargets(p){
  return {age,bmr:Math.round(bmr),tdee:Math.round(tdee),target,protein,fat,carbs,burn:Math.round(burn)};
 }
 function buildWorkoutSchedule(p){
- const days=p.available_days||[],sessions=Math.min(Number(p.sessions_per_week)||0,days.length);
- if(!sessions)return '<div class="calorie-empty">Choose at least one training session and the days you are available. Your weekly plan will appear here.</div>';
+ const days=p.available_days||[],sessions=Math.min(Math.max(0,Number(p.sessions_per_week)||0),days.length);
+ if(!sessions)return '<div class="calorie-empty">Choose your training days and sessions per week, then save to generate your routine.</div>';
  const sports=(p.sports||[]).length?p.sports:["general"];
- const level=p.experience_level||"beginner";
- const sets=level==="beginner"?"2 sets":level==="intermediate"?"3 sets":"3–4 sets";
- const reps=level==="beginner"?"8–10 controlled reps":"8–12 controlled reps";
- const strengthBlock=sets+" of "+reps+": squat or split squat, hip hinge, push, row and dead bug/plank. Rest 60–90 seconds; use bodyweight or a comfortable resistance.";
- const sessionDays=[];
- // Spread sessions across the customer's selected days while preserving their chosen order.
- const interval=days.length/ sessions;
- let assigned=new Set();
+ const level=p.experience_level||"beginner",goal=p.fitness_goal||"maintain";
+ const equip=p.equipment||[];
+ const beginner=level==="beginner",sets=beginner?2:level==="intermediate"?3:4;
+ const reps=beginner?"8–10":level==="intermediate"?"8–12":"6–12";
+ const canGym=equip.some(x=>["gym","dumbbells","resistance_bands"].includes(x));
+ const strength=canGym?
+  ["Goblet squat or bodyweight squat","Dumbbell Romanian deadlift or hip hinge","Push-up or dumbbell chest press","One-arm dumbbell row or band row","Dead bug or plank"]:
+  ["Bodyweight squat or chair squat","Glute bridge or hip hinge","Incline push-up","Backpack row or band row (if available)","Dead bug or front plank"];
+ const strengthRoutine=()=>strength.map((x,i)=>'<li>'+escapeHTML(x)+' — '+(i===4?"2 × 20–40 sec":sets+" × "+reps)+'</li>').join("");
+ const goalCue=goal==="lose_fat"?"Keep strength work consistent and finish with easy-to-moderate cardio; avoid crash dieting.":
+ goal==="build_muscle"?"Use controlled progressive overload and allow recovery between strength sessions.":
+ goal==="improve_performance"?"Prioritise sport quality and recovery; strength work supports performance rather than exhausting you.":
+ "Maintain a balanced mix of strength, skill practice and comfortable aerobic work.";
+ const plans={
+ gym:{name:"Full-body strength",warm:"5–8 min easy bike/walk, then hip, shoulder and ankle mobility.",main:"Complete the strength routine below. Rest 60–120 seconds between sets; stop with 2–3 good reps still possible.",extra:"Finish with 8–12 min easy cardio if time and energy allow."},
+ football:{name:"Football skills + conditioning",warm:"8–10 min easy jog, dynamic leg swings, skips and progressive accelerations.",main:"10 min ball mastery; 10 min passing/dribbling; 4–6 × 2 min small-sided or shuttle efforts with 2 min easy recovery. Keep efforts controlled.",extra:"Add 2 sets each of split squats, calf raises and side planks."},
+ running:{name:"Run development",warm:"5 min brisk walk, then leg swings and 3 relaxed 15-second build-ups.",main:beginner?"Alternate 2 min easy jog / 2 min walk for 6–8 rounds.":"Run 20–35 min at conversational pace. Only if well-conditioned, finish with 4 × 20-second relaxed strides.",extra:"Add 2 sets of calf raises, glute bridges and bird-dogs."},
+ cycling:{name:"Cycling endurance",warm:"8 min easy spin, gradually increasing cadence.",main:"Ride 25–40 min at a pace where you can speak in sentences. If experienced, include 4 × 2 min brisk cadence with 2 min easy between.",extra:"Add 2 sets of glute bridges, bodyweight squats and plank."},
+ swimming:{name:"Swim technique + aerobic",warm:"5 min easy swim and comfortable shoulder mobility.",main:"6 × 25 m easy technique focus, then 4–8 × 50 m relaxed steady swimming with 20–40 sec rest. Adjust to ability and pool length.",extra:"Add light band external rotations and dead bugs; no painful shoulder movements."},
+ boxing:{name:"Boxing technique + conditioning",warm:"5 min skipping or brisk walk, shoulder circles, hip mobility and light shadowboxing.",main:"4–6 × 2 min shadowboxing / coached bag technique with 1 min rest. Focus on stance, guard, footwork and clean technique.",extra:"Add 2 sets of rows, split squats and side planks. Avoid hard contact without qualified coaching."},
+ basketball:{name:"Basketball skills + movement",warm:"8–10 min dynamic warm-up, lateral shuffles and controlled landing practice.",main:"10 min ball handling; 10 min shooting form; 4 × 60 sec court movement drills with 90 sec rest. Keep jumps low-volume initially.",extra:"Add 2 sets of split squats, calf raises and single-leg balance."},
+ tennis:{name:"Tennis / padel court session",warm:"5–8 min brisk movement, shoulder mobility and progressive mini-tennis.",main:"10 min footwork; 15–20 min controlled rally / wall practice; 10 min serve or shot technique. Add short court intervals only when conditioned.",extra:"Add 2 sets of rows, calf raises and side planks."},
+ karting:{name:"Karting strength + stability",warm:"5–8 min easy cardio, shoulder blade activation and gentle pain-free neck movement.",main:"2–3 rounds: band pull-aparts × 12, rows × 10, farmer carry 20–30 m, dead bug × 8/side, side plank 20 sec/side. Gentle neck isometrics 3 × 5 sec each direction only if pain-free; no neck bridges or heavy loading.",extra:"Finish with 10 min easy cardio. Stop any neck exercise that causes pain, headache, tingling or dizziness."},
+ walking:{name:"Brisk walk + lower-body support",warm:"5 min comfortable walk and ankle/hip mobility.",main:"20–40 min brisk walk at a pace that still allows conversation. Choose flat terrain initially; increase duration gradually.",extra:"Add 2 sets of chair squats, calf raises and glute bridges."},
+ general:{name:"General fitness circuit",warm:"5–8 min easy cardio and dynamic mobility.",main:"Complete the full-body strength routine below, then 8–12 min comfortable walking or cycling.",extra:"Keep technique controlled and rest as needed."}
+ };
+ const interval=days.length/sessions,assigned=new Set(),sessionsByDay=new Map();
  for(let n=0;n<sessions;n++){
-  let idx=Math.min(days.length-1,Math.floor(n*interval));
-  while(assigned.has(idx)&&idx<days.length-1)idx++;
-  assigned.add(idx);
-  const key=sports[n%sports.length],sport=FITNESS_SPORTS[key]||FITNESS_SPORTS.general;
-  const emphasis=n===0?"Technique and aerobic base":n===1?"Sport skills and controlled conditioning":"Progressive practice";
-  const minutes=Math.max(10,Number(p.session_minutes)||45);
-  const main=key==="karting"?"Neck isometrics (gentle, pain-free), band pull-aparts, rows, farmer carries and anti-rotation core; avoid heavy neck loading.":
-   key==="gym"?strengthBlock:
-   key==="running"?"Easy conversational run. If established and recovered, finish with 4–6 relaxed 20-second strides; otherwise use run/walk intervals.":
-   key==="cycling"?"Steady ride at a pace where you can speak in sentences; include 4 × 2 minutes of higher cadence only if comfortable.":
-   key==="swimming"?"Technique drills, then relaxed lengths with short rests. Keep breathing controlled and stop before technique breaks down.":
-   key==="football"?"Ball mastery, passing/dribbling drills, then short small-sided intervals. Keep sprint volume low when starting out.":
-   key==="boxing"?"Shadowboxing and footwork rounds, bag/pad technique if coached, then light conditioning. Keep contact controlled.":
-   key==="basketball"?"Ball handling, shooting form, defensive footwork and short court-movement drills; practise controlled landings.":
-   key==="tennis"?"Footwork patterns, controlled rallying and serve technique; add short court intervals only when comfortable.":
-   key==="walking"?"Brisk walk or hike at a pace that allows conversation; build duration gradually.":
-   "Skill practice or steady aerobic work at a moderate, repeatable effort.";
-  const title=sport.label+" · "+emphasis;
-  sessionDays.push({index:idx,html:'<div class="fitness-day"><strong>'+escapeHTML(days[idx])+' · '+escapeHTML(title)+'</strong><p><b>Warm-up (5–10 min):</b> '+escapeHTML(sport.warm)+'<br><b>Main session:</b> '+escapeHTML(main)+'<br><b>Strength / support:</b> '+escapeHTML(key==="gym"?"Use the strength routine above as your main work.":strengthBlock)+'<br><b>Cool-down (5 min):</b> Easy movement and comfortable mobility.<br><b>Duration:</b> '+minutes+' minutes. Keep most work moderate; the first two weeks should feel manageable.</p></div>'});
+  let idx=Math.min(days.length-1,Math.floor(n*interval));while(assigned.has(idx)&&idx<days.length-1)idx++;assigned.add(idx);
+  const key=sports[n%sports.length],plan=plans[key]||plans.general,mins=Math.max(10,Number(p.session_minutes)||45);
+  const strengthHTML=(key==="gym"||key==="general"||key==="karting")?'<h4>Strength / support work</h4><ol>'+strengthRoutine()+'</ol>': '<h4>Support exercises</h4><ol><li>Split squat — 2 × 8 each side</li><li>Glute bridge — 2 × 12</li><li>Calf raise — 2 × 12</li><li>Dead bug — 2 × 8 each side</li></ol>';
+  const html='<div class="fitness-day"><strong>'+escapeHTML(days[idx])+' · '+escapeHTML(plan.name)+'</strong><p><b>Warm-up:</b> '+escapeHTML(plan.warm)+'</p><p><b>Main workout:</b> '+escapeHTML(plan.main)+'</p>'+strengthHTML+'<p><b>Finish:</b> '+escapeHTML(plan.extra)+'</p><p><b>Time:</b> '+mins+' minutes. '+(beginner?"Start gently and take extra rest when needed.":"Keep technique strict and avoid training to failure.")+'</p></div>';
+  sessionsByDay.set(idx,html);
  }
- const byDay=new Map(sessionDays.map(x=>[x.index,x.html]));
  let calendar="";
- days.forEach((day,i)=>{calendar+=byDay.get(i)||'<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery day</strong><p>Rest, gentle walking or 10–15 minutes of comfortable mobility. Prioritise sleep, hydration and recovery.</p></div>';});
- const sportNotes=sports.map(key=>{
-  const x=FITNESS_SPORTS[key]||FITNESS_SPORTS.general;
-  const extra=key==="karting"?" Focus on neck endurance, trunk stability and grip; keep neck work light and pain-free.":
-   key==="football"||key==="basketball"?" Include gradual sprint/change-of-direction exposure and landing control; avoid stacking hard leg days.":
-   key==="running"?" Increase weekly running time gradually and keep most runs easy.":
-   key==="boxing"?" Prioritise technique and wrist/shoulder recovery; use wraps and coaching for bag work.":
-   key==="swimming"?" Build distance gradually and keep technique ahead of speed.":
-   key==="tennis"?" Balance court time with shoulder, hip and calf strength.":
-   "Build duration and intensity progressively, with recovery between demanding sessions.";
-  return '<div class="fitness-day"><strong>'+escapeHTML(x.label)+' · Focus</strong><p>'+escapeHTML(x.focus+extra)+'<br><b>Warm-up:</b> '+escapeHTML(x.warm)+'</p></div>';
- }).join("");
- return '<p class="fitness-note">Your weekly plan · '+sessions+' training session(s), '+(days.length-sessions)+' recovery day(s). Sessions are distributed across your selected days.</p>'+calendar+'<h3 style="font-size:13px;margin:17px 0 7px">Guidance for every selected sport</h3>'+sportNotes+'<p class="fitness-note">Choose loads that let you keep good form. Increase only one variable at a time (duration, repetitions or intensity). Take an extra rest day if unusually sore or fatigued. Stop for pain, chest discomfort, dizziness or unusual shortness of breath. This is general fitness guidance, not medical advice.</p>';
+ days.forEach((day,i)=>{calendar+=sessionsByDay.get(i)||'<div class="fitness-day"><strong>'+escapeHTML(day)+' · Recovery / mobility</strong><p>Rest from hard training. Optional 15–25 min easy walk and 5–10 min comfortable mobility. Prioritise sleep and hydration.</p></div>';});
+ const progression=beginner?"Weeks 1–2: learn the movements and complete the lower end of the time/repetition range. Weeks 3–4: add 1–2 repetitions or 5 minutes only if recovery is good.":
+ "Progress when all repetitions are controlled: add a small amount of resistance or 1–2 repetitions, not both at once. Every 4–6 weeks, consider an easier week.";
+ return '<div class="fitness-day"><strong>MACROS COACH · Your training prescription</strong><p><b>Built around:</b> '+escapeHTML(sports.map(k=>(FITNESS_SPORTS[k]||FITNESS_SPORTS.general).label).join(", "))+' · '+escapeHTML(goal.replaceAll("_"," "))+' · '+escapeHTML(level)+' · '+sessions+' sessions/week.</p><p>'+escapeHTML(goalCue)+'</p></div>'+calendar+'<div class="fitness-day"><strong>Progression & recovery</strong><p>'+escapeHTML(progression)+' Stop if you feel pain, chest discomfort, dizziness or unusual shortness of breath. Seek professional guidance for injuries or medical conditions. This is general exercise guidance, not a medical prescription.</p></div>';
 }
 function renderFitnessPlan(){
  if(!fitnessProfile)return;const p=fitnessProfile,r=calculateFitnessTargets(p);
  if(r.error){$("fitnessResults").innerHTML='<div class="calorie-empty">'+escapeHTML(r.error)+'</div>';return;}
  const goal={lose_fat:"Fat-loss estimate",maintain:"Maintenance estimate",build_muscle:"Muscle-building estimate",improve_performance:"Sports-performance estimate"}[p.fitness_goal];
- $("fitnessResults").innerHTML='<div class="fitness-hero"><small>ESTIMATED DAILY CALORIE TARGET · '+escapeHTML(goal)+'</small><div class="fitness-calories">'+r.target.toLocaleString("en-US")+' kcal</div><small>BMR '+r.bmr.toLocaleString("en-US")+' kcal · Estimated maintenance '+r.tdee.toLocaleString("en-US")+' kcal</small><div class="fitness-metrics"><div class="fitness-metric"><strong>'+r.protein+' g</strong><span>Protein</span></div><div class="fitness-metric"><strong>'+r.carbs+' g</strong><span>Carbs</span></div><div class="fitness-metric"><strong>'+r.fat+' g</strong><span>Fat</span></div><div class="fitness-metric"><strong>'+r.burn+'</strong><span>Sport kcal/session estimate</span></div></div></div><h3 style="font-size:14px;margin:18px 0 8px">Your weekly workout schedule</h3>'+buildWorkoutSchedule(p)+'<p class="fitness-note">This is a transparent formula-based estimate, not a live generative-AI diagnosis. Exercise calories are averaged across the week and should not be added again manually. Estimates vary with body composition, training load and health. Review trends over 2–4 weeks with a qualified professional before making large changes. Stop for chest pain, faintness or unusual shortness of breath. '+(p.limitations?'Your stated limitations: '+escapeHTML(p.limitations):"")+'</p>';
+ $("fitnessResults").innerHTML='<div class="fitness-hero"><small>ESTIMATED DAILY CALORIE TARGET · '+escapeHTML(goal)+'</small><div class="fitness-calories">'+r.target.toLocaleString("en-US")+' kcal</div><small>BMR '+r.bmr.toLocaleString("en-US")+' kcal · Estimated maintenance '+r.tdee.toLocaleString("en-US")+' kcal</small><div class="fitness-metrics"><div class="fitness-metric"><strong>'+r.protein+' g</strong><span>Protein</span></div><div class="fitness-metric"><strong>'+r.carbs+' g</strong><span>Carbs</span></div><div class="fitness-metric"><strong>'+r.fat+' g</strong><span>Fat</span></div><div class="fitness-metric"><strong>'+r.burn+'</strong><span>Sport kcal/session estimate</span></div></div></div><h3 style="font-size:14px;margin:18px 0 8px">Your MACROS COACH workout routine</h3>'+buildWorkoutSchedule(p)+'<p class="fitness-note">This is a transparent formula-based estimate, not a live generative-AI diagnosis. Exercise calories are averaged across the week and should not be added again manually. Estimates vary with body composition, training load and health. Review trends over 2–4 weeks with a qualified professional before making large changes. Stop for chest pain, faintness or unusual shortness of breath. '+(p.limitations?'Your stated limitations: '+escapeHTML(p.limitations):"")+'</p>';
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
@@ -1691,7 +1696,7 @@ $("fitnessProfileForm").addEventListener("submit",async event=>{
  const {data,error}=await db.from("customer_fitness_profiles").upsert(payload,{onConflict:"customer_id"}).select().single();
  button.disabled=false;button.textContent="Calculate my targets & build my schedule";
  if(error){showMessage("Could not save your fitness profile: "+error.message);return;}
- fitnessProfile=data;renderFitnessPlan();message.textContent="Your fitness profile and personalised schedule have been saved.";message.className="success-text";
+ fitnessProfile=data;renderFitnessPlan();message.textContent="MACROS COACH has built your personal workout routine.";message.className="success-text";$("fitnessResults").scrollIntoView({behavior:"smooth",block:"start"});
 });
 
 /* =====================================
