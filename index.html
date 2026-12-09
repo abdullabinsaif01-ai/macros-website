@@ -7,7 +7,7 @@
   <meta name="description" content="MACROS Bahrain — delicious everyday meals, made simple.">
   <title>MACROS | Crave More, Regret Less</title>
   <style>
-    :root{--blue:#6B7FFF;--ink:#202438;--muted:#73798d;--line:#e9ebf2;--soft:#f6f7ff;--green:#218653}
+    :root{--blue:var(--brand-accent);--ink:#202438;--muted:#73798d;--line:#e9ebf2;--soft:var(--brand-accent-soft);--green:#218653}
     *{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
     a{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
     .wrap{width:min(900px,90%);margin:auto}
@@ -29,13 +29,13 @@
     .plan{border:1px solid var(--line);border-radius:18px;padding:20px;max-width:700px;margin:auto;box-shadow:0 10px 32px rgba(32,36,56,.05)}
     .plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px}
     .plan-head h3{font-size:19px;margin:0}
-    .tag{font-size:9px;letter-spacing:.8px;font-weight:900;padding:6px 9px;border-radius:20px;background:#eef0ff;color:#5265df}
+    .tag{font-size:9px;letter-spacing:.8px;font-weight:900;padding:6px 9px;border-radius:20px;background:var(--brand-accent-soft);color:var(--brand-accent-mid)}
     .included{font-size:12px;color:var(--muted);margin-bottom:16px}
     .duration{font-size:11px;font-weight:900;letter-spacing:1px;margin:18px 0 8px}
     .duration small{font-weight:600;letter-spacing:0;color:var(--muted)}
     .price-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .price{border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
-    .price.month{background:var(--soft);border-color:#dfe3ff}
+    .price.month{background:var(--soft);border-color:var(--brand-accent-border)}
     .kind{font-size:11px;font-weight:800;color:var(--muted)}
     .amount{font-size:27px;line-height:1.2;font-weight:900;letter-spacing:-1px;margin-top:4px}
     .amount small{font-size:11px;letter-spacing:0;color:var(--muted)}
@@ -49,7 +49,7 @@
     footer{border-top:1px solid var(--line);padding:18px 0;text-align:center;color:var(--muted);font-size:10px}
     @media(max-width:480px){.hero{padding-top:42px}.price-row{grid-template-columns:1fr}.price{padding:14px}.price .btn{min-height:43px}.plan{padding:16px}.actions{display:grid;grid-template-columns:1fr;max-width:330px;margin:auto}.actions .btn{width:100%}}
   
-    .plan-finder{max-width:700px;margin:0 auto 24px;padding:20px;border:1px solid var(--line);border-radius:16px;background:#f8f9ff}.plan-finder h3{margin:0 0 4px;font-size:18px}.plan-finder p{margin:0 0 14px;color:var(--muted);font-size:12px}.finder-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.finder-controls label{font-size:11px;font-weight:800}.finder-controls select{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}.finder-result{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;padding:14px;background:#fff;border:1px solid #e1e5ff;border-radius:12px}.finder-result span,.finder-result small{display:block;color:var(--muted);font-size:11px}.finder-result strong{display:block;font-size:28px;line-height:1.2;margin:3px 0}.finder-note{display:block;color:var(--muted);font-size:10px;margin-top:10px}@media(max-width:480px){.finder-controls{grid-template-columns:1fr}.finder-result{align-items:flex-start;flex-direction:column}.finder-result .btn{width:100%}}
+    .plan-finder{max-width:700px;margin:0 auto 24px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--brand-accent-soft)}.plan-finder h3{margin:0 0 4px;font-size:18px}.plan-finder p{margin:0 0 14px;color:var(--muted);font-size:12px}.finder-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.finder-controls label{font-size:11px;font-weight:800}.finder-controls select{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}.finder-result{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;padding:14px;background:#fff;border:1px solid var(--brand-accent-border);border-radius:12px}.finder-result span,.finder-result small{display:block;color:var(--muted);font-size:11px}.finder-result strong{display:block;font-size:28px;line-height:1.2;margin:3px 0}.finder-note{display:block;color:var(--muted);font-size:10px;margin-top:10px}@media(max-width:480px){.finder-controls{grid-template-columns:1fr}.finder-result{align-items:flex-start;flex-direction:column}.finder-result .btn{width:100%}}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -58,6 +58,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MACROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style id="macros-gender-theme">:root{--brand-accent:var(--brand-accent);--brand-accent-mid:var(--brand-accent-mid);--brand-accent-dark:var(--brand-accent-dark);--brand-accent-soft:var(--brand-accent-soft);--brand-accent-border:var(--brand-accent-border)}html[data-macros-gender="female"]{--brand-accent:#e86b9a;--brand-accent-mid:#db5688;--brand-accent-dark:#c84275;--brand-accent-soft:#fff0f6;--brand-accent-border:#f6c5d8}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
 </head>
 <body>
   <header class="wrap">
