@@ -48,7 +48,9 @@
     .details strong{color:var(--ink)}
     footer{border-top:1px solid var(--line);padding:18px 0;text-align:center;color:var(--muted);font-size:10px}
     @media(max-width:480px){.hero{padding-top:42px}.price-row{grid-template-columns:1fr}.price{padding:14px}.price .btn{min-height:43px}.plan{padding:16px}.actions{display:grid;grid-template-columns:1fr;max-width:330px;margin:auto}.actions .btn{width:100%}}
-  </style>
+  
+    .plan-finder{max-width:700px;margin:0 auto 24px;padding:20px;border:1px solid var(--line);border-radius:16px;background:#f8f9ff}.plan-finder h3{margin:0 0 4px;font-size:18px}.plan-finder p{margin:0 0 14px;color:var(--muted);font-size:12px}.finder-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.finder-controls label{font-size:11px;font-weight:800}.finder-controls select{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}.finder-result{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;padding:14px;background:#fff;border:1px solid #e1e5ff;border-radius:12px}.finder-result span,.finder-result small{display:block;color:var(--muted);font-size:11px}.finder-result strong{display:block;font-size:28px;line-height:1.2;margin:3px 0}.finder-note{display:block;color:var(--muted);font-size:10px;margin-top:10px}@media(max-width:480px){.finder-controls{grid-template-columns:1fr}.finder-result{align-items:flex-start;flex-direction:column}.finder-result .btn{width:100%}}
+</style>
 
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -82,13 +84,19 @@
         <div class="included"><b>Training styles:</b> adaptive strength, hypertrophy, full-body, upper/lower, push/pull/legs and sport-specific programmes customised to each member’s goal, sport and experience.</div>
         <div class="included"><b>More than weights:</b> custom cardio frequency and duration, warm-ups, exercise sessions, progression and recovery guidance.</div>
         <div class="included"><b>Nutrition tracking:</b> log MACROS meals and external foods, track daily calories and macros, and use product search or barcode lookup in your customer account.</div>
-        <div class="included"><b>Ladies plans:</b> choose a ladies-focused programme and customise its emphasis, including balanced strength, glutes / lower body, conditioning or performance.</div>
+        
         <p class="muted">Available after your MACROS subscription is active and payment is approved. Plans are adaptive fitness templates, not medical advice or a replacement for a qualified coach.</p>
         <div class="actions"><a class="btn" href="#plans">Choose a subscription</a><a class="btn light" href="login.html">Already subscribed? Log in</a></div>
       </article>
     </section>
 
-    <section class="pricing wrap" id="plans">
+
+      <div class="plan-finder" id="planFinder">
+        <h3>Find your MACROS plan</h3><p>Choose how long you want to start for and how you want to receive your meals.</p>
+        <div class="finder-controls"><label>Plan length<select id="finderPeriod"><option value="weekly">Weekly · 5 days</option><option value="monthly">Monthly · 20 days</option></select></label><label>Fulfilment<select id="finderFulfilment"><option value="delivery">Delivery</option><option value="pickup">Pickup</option></select></label></div>
+        <div class="finder-result"><div><span id="finderPlanName">Weekly delivery</span><strong><span id="finderPrice">22</span> BHD</strong><small><span id="finderDaily">4.400</span> BHD per service day</small></div><a class="btn" id="finderChoose" href="login.html?plan=normal&period=weekly&fulfillment=delivery">Choose this plan</a></div>
+        <small class="finder-note">Every service day includes 2 meals + 1 snack. Monthly plans include 20 service days.</small>
+      </div>\n    <section class="pricing wrap" id="plans">
       <div class="section-title">
         <h2>Simple plans. Clear prices.</h2>
         <p>2 meals + 1 snack each service day · Sunday to Thursday</p>
@@ -139,5 +147,8 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("MACROS offline support unavailable:", error)));
 }
 </script>
-</body>
+
+<script>
+(()=>{const period=document.getElementById("finderPeriod"),fulfil=document.getElementById("finderFulfilment");if(!period||!fulfil)return;const update=()=>{const p=period.value,f=fulfil.value;const price=p==="weekly"?(f==="delivery"?22:20):(f==="delivery"?65:55);const days=p==="weekly"?5:20;document.getElementById("finderPlanName").textContent=(p==="weekly"?"Weekly":"Monthly")+" "+(f==="delivery"?"delivery":"pickup");document.getElementById("finderPrice").textContent=price;document.getElementById("finderDaily").textContent=(price/days).toFixed(3);document.getElementById("finderChoose").href="login.html?plan=normal&period="+p+"&fulfillment="+f;};period.addEventListener("change",update);fulfil.addEventListener("change",update);update();})();
+</script>\n</body>
 </html>
