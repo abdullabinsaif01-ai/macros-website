@@ -1,0 +1,33 @@
+name: GCC Macro Tracker CI
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'gcc-macro-tracker/**'
+      - '.github/workflows/gcc-tracker-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'gcc-macro-tracker/**'
+      - '.github/workflows/gcc-tracker-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gcc-macro-tracker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Resolve and lock pinned dependencies
+        run: npm install --package-lock-only --ignore-scripts
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate:data
+      - run: npm run build
