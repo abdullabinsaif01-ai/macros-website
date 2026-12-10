@@ -1,4 +1,4 @@
-const CACHE_NAME = "macros-shell-v2";
+const CACHE_NAME = "macros-shell-v3";
 const BASE = new URL("./", self.registration.scope);
 const APP_SHELL = ["", "index.html", "menu.html", "login.html", "icon.svg", "manifest.webmanifest"].map(path => new URL(path, BASE).toString());
 const HOME = new URL("index.html", BASE).toString();
