@@ -41,12 +41,13 @@ export interface GeneratedProgram {
   sportFocus: string;
   weeklySessions: ProgramSession[];
   recoveryDays: string;
+  equipmentGuidance: string;
+  goalGuidance: string;
   progression: string[];
   generatedAt: string;
   status: 'active';
 }
 
-const exercise = (id: string) => exerciseLibrary.find(item => item.id === id)!;
 const sportProfiles: Record<ProgramSport, { focus: string; strength: string[]; conditioning: string }> = {
   'General fitness': { focus: 'Full-body strength, movement quality and balanced aerobic fitness', strength: ['bodyweight-squat','hip-hinge','incline-push-up','glute-bridge','bird-dog','calf-raise'], conditioning: 'Choose brisk walking, cycling or swimming at a pace where you can still speak in short sentences.' },
   Football: { focus: 'Single-leg strength, acceleration mechanics, lateral movement and aerobic repeatability', strength: ['bodyweight-squat','reverse-lunge','hip-hinge','calf-raise','single-leg-balance','lateral-shuffle'], conditioning: 'Use controlled run/walk intervals or easy aerobic running. Keep fast efforts short and technically clean; avoid maximal sprinting in this starter plan.' },
@@ -63,14 +64,15 @@ const sportProfiles: Record<ProgramSport, { focus: string; strength: string[]; c
   Karting: { focus: 'Trunk endurance, hip stability, mobility and general aerobic capacity for sustained driving posture', strength: ['glute-bridge','bird-dog','dead-bug','hip-hinge','bodyweight-squat','open-book-rotation'], conditioning: 'Use steady low-impact cardio such as walking or cycling. Keep the session comfortable; this plan does not prescribe neck loading or high-force grip work.' }
 };
 
-function prescription(level: ProgramLevel, goal: ProgramGoal, index: number): ProgramExercise {
-  const sets = level === 'beginner' ? 2 : 3;
+function prescription(level: ProgramLevel, goal: ProgramGoal, equipment: ProgramInput['equipment'], index: number): ProgramExercise {
+  const sets = goal === 'mobility' ? 2 : level === 'beginner' ? 2 : 3;
   const reps = goal === 'strength'
     ? (level === 'beginner' ? '8–10 controlled reps' : '6–10 controlled reps')
     : goal === 'endurance' || goal === 'fat-loss'
-      ? '10–15 controlled reps'
-      : '8–12 controlled reps';
-  return { id: '', sets, reps, restSeconds: level === 'beginner' ? 75 : 60, coaching: index === 0 ? 'Prioritise smooth technique; finish each set with 2–3 comfortable reps in reserve.' : 'Stop the set if form changes or discomfort develops.' };
+      ? '12–15 controlled reps'
+      : goal === 'mobility' ? '6–8 slow, comfortable reps' : '8–12 controlled reps';
+  const equipmentTip = equipment === 'bodyweight' ? 'Use bodyweight and master control.' : 'If you are familiar with the equipment, use a light resistance that keeps every rep controlled; otherwise stay with bodyweight.';
+  return { id: '', sets, reps, restSeconds: goal === 'mobility' ? 45 : level === 'beginner' ? 75 : 60, coaching: (index === 0 ? 'Prioritise smooth technique; finish each set with 2–3 comfortable reps in reserve. ' : 'Stop the set if form changes or discomfort develops. ') + equipmentTip };
 }
 
 export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
@@ -84,7 +86,7 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
   const cardioMinutes = Math.max(5, minutes - warmupMinutes - cooldownMinutes - strengthMinutes);
   const sessions: ProgramSession[] = Array.from({ length: count }, (_, index) => {
     const picks = sport.strength.slice(index, index + 3).concat(sport.strength.slice(0, Math.max(0, 3 - sport.strength.slice(index, index + 3).length)));
-    const strength = picks.map((id, n) => ({ ...prescription(input.level, input.goal, n), id }));
+    const strength = picks.map((id, n) => ({ ...prescription(input.level, input.goal, input.equipment, n), id }));
     const focus = input.sport === 'General fitness'
       ? ['Full-body strength','Strength and core','Movement and aerobic fitness'][index % 3]
       : index % 2 === 0 ? sport.focus.split(',')[0] + ' and strength' : 'Sport-support strength and conditioning';
@@ -101,6 +103,14 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
     };
   });
   const title = input.sport === 'General fitness' ? 'Your personalised fitness plan' : `Your ${input.sport} training plan`;
+  const goalGuidance: Record<ProgramGoal,string> = {
+    'general-fitness':'Build a balanced base with strength, movement quality and comfortable cardio.',
+    'sport-performance':'Keep the sport-specific focus primary and coordinate these sessions around practices and matches.',
+    strength:'Prioritise controlled strength work. Keep conditioning comfortable so it does not compromise recovery.',
+    endurance:'Build aerobic capacity gradually. Keep most cardio at a conversational pace and increase duration before intensity.',
+    'fat-loss':'Combine repeatable strength sessions with sustainable low-to-moderate cardio; avoid extreme volume or crash training.',
+    mobility:'Use comfortable ranges, slower repetitions and gentle mobility. Do not force end-range positions.'
+  };
   return {
     version: 1,
     input: { ...input, days, minutes },
@@ -109,6 +119,8 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
     sportFocus: sport.focus,
     weeklySessions: sessions,
     recoveryDays: 'Use the remaining days for rest, gentle walking or relaxed mobility. Avoid stacking hard sessions on consecutive days.',
+    equipmentGuidance: input.equipment === 'bodyweight' ? 'This plan uses bodyweight movements and requires no gym equipment.' : input.equipment === 'basic' ? 'Basic dumbbells or resistance bands can be used for gradual resistance only when you know the movement and can keep good form.' : 'A gym is available, but the plan starts with simple movements. Add light resistance gradually and only when technique is consistent.',
+    goalGuidance: goalGuidance[input.goal],
     progression: [
       'Week 1: Learn the movements and finish every set feeling you could do a little more.',
       'Week 2: Add 1–2 reps per set only if technique and recovery are good.',
