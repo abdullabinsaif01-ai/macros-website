@@ -1,0 +1,12 @@
+{
+  "id": "neutral",
+  "label_en": "Neutral template",
+  "label_ar": "القالب المحايد",
+  "modifiers": [
+    {"id": "universal-movement-quality", "sports": ["*"], "priority": "required", "why_en": "Prioritises movement quality, gradual progression, recovery and sport-relevant prehab without sex-based assumptions.", "why_ar": "يعطي الأولوية لجودة الحركة والتدرج والتعافي والوقاية المناسبة للرياضة دون افتراضات مرتبطة بالجنس."},
+    {"id": "screening-first", "sports": ["*"], "priority": "safety", "why_en": "Screens for red flags and limitations before recommending training intensity.", "why_ar": "يفحص علامات الخطر والقيود قبل اقتراح شدة التدريب."}
+  ],
+  "sources": [{"title": "WHO Guidelines on physical activity and sedentary behaviour (2020)", "url": "https://www.who.int/publications/i/item/9789240015128"}],
+  "reviewed_by": null,
+  "review_date": null
+}
