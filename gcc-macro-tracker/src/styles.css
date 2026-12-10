@@ -9,3 +9,19 @@
 .copy-row{display:flex;justify-content:flex-end;margin-top:-8px}.exercise-card{grid-column:1/-1}.exercise-form{display:grid;grid-template-columns:1.2fr .8fr 1fr auto;gap:8px;margin-top:15px}.exercise-form select,.exercise-form input{height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--surface);color:var(--text);min-width:0;font-size:11px}.estimate-note{display:block;color:var(--muted);font-size:9px;margin-top:8px}@media(max-width:720px){.exercise-form{grid-template-columns:1fr 1fr}.exercise-form button{grid-column:1/-1}.copy-row{justify-content:flex-start}}
 
 .donut-layout{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,1fr);align-items:center;gap:12px}.modal-actions{display:flex;align-items:center;gap:7px}.recipe-ingredients{margin:15px 0}.recipe-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px}.recipe-row{display:grid;grid-template-columns:1fr 95px 28px;gap:7px;margin:7px 0}.recipe-row select,.recipe-row input{height:38px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--surface);color:var(--text);font-size:10px}.recipe-preview{display:grid;gap:5px;background:var(--bg);padding:13px;border-radius:10px;margin:12px 0}.recipe-preview b{font-size:14px}.recipe-preview span,.recipe-preview small{font-size:10px;color:var(--muted)}.measurement-form{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px}.measurement-form input{height:40px;border:1px solid var(--line);border-radius:9px;padding:0 9px;background:var(--surface);color:var(--text);min-width:0;font-size:10px}@media(max-width:720px){.donut-layout{grid-template-columns:1fr}.measurement-form{grid-template-columns:1fr 1fr}.measurement-form button{grid-column:1/-1}}
+
+
+/* MACROS account visual system */
+:root{font-family:Arial,Helvetica,sans-serif;color:#222438;background:#f7f8fc;--teal:#6B7FFF;--teal-dark:#5368E8;--bg:#f7f8fc;--surface:#fff;--text:#222438;--muted:#85899a;--line:#e9eaf0;--shadow:0 7px 22px rgba(32,36,56,.045)}
+body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
+.sidebar{background:#fff;border-color:#e9eaf0}
+.brand-mark{background:#6B7FFF}
+.side-link:hover,.side-link.active{background:#eef0ff;color:#5368E8}
+.primary-btn{background:#6B7FFF;color:#fff}
+.primary-btn:hover{background:#5368E8}
+.secondary-btn,.pill,.add-small,.food-avatar{background:#eef0ff;color:#5368E8}
+.card,.search-modal,.food-detail-modal,.brand-tile{background:#fff;border-color:#e9eaf0}
+.track{background:#eef0f7}
+.avatar{background:#eef0ff;color:#5368E8}
+.meal-icon{background:#f7f8fc}
+
