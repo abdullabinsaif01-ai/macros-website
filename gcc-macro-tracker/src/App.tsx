@@ -7,6 +7,7 @@ import { foods, brands } from './data/foods';
 import { useTracker } from './store/useTracker';
 import { exportAll, importAll, deleteAll } from './db';
 import type { Food, MealKey, DiaryEntry, Profile, Targets } from './types';
+import { APP_NAME } from './config';
 
 const MEALS:MealKey[]=['breakfast','lunch','dinner','snacks'];
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
@@ -26,7 +27,7 @@ function App(){
  useEffect(()=>{searchWorker.onmessage=(event:MessageEvent)=>{if(event.data.type==='results')setSearchResults(event.data.items as Food[]);};searchWorker.postMessage({type:'index',foods});return()=>searchWorker.terminate();},[searchWorker]);
  useEffect(()=>{if(query.trim())searchWorker.postMessage({type:'search',query});else setSearchResults(foods.slice(0,8));},[query,searchWorker]);
  useEffect(()=>{void refresh();},[refresh]);
- useEffect(()=>{document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
+ useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
  const totals=useMemo(()=>day.entries.reduce((a,e)=>({calories:a.calories+e.nutrients.calories,protein:a.protein+e.nutrients.protein,carbs:a.carbs+e.nutrients.carbs,fat:a.fat+e.nutrients.fat,fiber:a.fiber+e.nutrients.fiber,sugar:a.sugar+e.nutrients.sugar,sodium:a.sodium+e.nutrients.sodium}),{calories:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodium:0}),[day.entries]);
  const remaining=targets.calories-totals.calories;
  const results=searchResults;
