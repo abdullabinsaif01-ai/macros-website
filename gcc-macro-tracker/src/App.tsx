@@ -32,7 +32,7 @@ function App(){
  useEffect(()=>{if((showSearch||screen==='foods')&&!chunksLoaded){void loadFoodChunks().then(extra=>{if(extra.length)setFoodData(current=>{const map=new Map(current.map(f=>[f.id,f]));extra.forEach(f=>map.set(f.id,f));return [...map.values()];});setChunksLoaded(true);});}},[showSearch,screen,chunksLoaded]);
  useEffect(()=>{if(query.trim())searchWorker.postMessage({type:'search',query});else setSearchResults(foodData.slice(0,8));},[query,searchWorker,foodData]);
  useEffect(()=>{void refresh();void getProfile().then(setProfile);},[refresh]);
- useEffect(()=>{setScreen(location.pathname.replace(/^\\//,'')||'diary');},[location.pathname]);
+ useEffect(()=>{setScreen(location.pathname.replace(/^\//,'')||'diary');},[location.pathname]);
  useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
  const totals=useMemo(()=>day.entries.reduce((a,e)=>({calories:a.calories+e.nutrients.calories,protein:a.protein+e.nutrients.protein,carbs:a.carbs+e.nutrients.carbs,fat:a.fat+e.nutrients.fat,fiber:a.fiber+e.nutrients.fiber,sugar:a.sugar+e.nutrients.sugar,sodium:a.sodium+e.nutrients.sodium}),{calories:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodium:0}),[day.entries]);
  const exerciseCalories=day.exercises.reduce((sum,e)=>sum+e.calories,0);
@@ -62,7 +62,7 @@ function App(){
    {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
    <Routes>
     <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories,addExercise,removeExercise,copyPreviousDay}}/>}/>
-    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate}}/>}/>
+    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories,addExercise,removeExercise,copyPreviousDay}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
     <Route path="/foods" element={<FoodsPage {...{t,foods:foodData,openFood}}/>}/>
