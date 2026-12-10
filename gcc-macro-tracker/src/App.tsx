@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Activity, Apple, Dumbbell, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -21,6 +21,7 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random()
 function App(){
  const {t,i18n}=useTranslation();const nav=useNavigate();const location=useLocation();
  const [authStatus,setAuthStatus]=useState<'checking'|'signed-in'|'signed-out'>('checking');
+ const [isManager,setIsManager]=useState(false);const [roleReady,setRoleReady]=useState(false);
  const {date,day,targets,weights,ready,refresh,setDate,addEntry,removeEntry,setWater,addExercise,removeExercise,setTargets}=useTracker();
  const [screen,setScreen]=useState('diary');const [query,setQuery]=useState('');const [showSearch,setShowSearch]=useState(false);
  const [range,setRange]=useState(7);const [profile,setProfile]=useState<Profile>({age:30,sex:'male',weightKg:80,heightCm:175,activity:'moderate',goal:'maintain'});
@@ -29,6 +30,7 @@ function App(){
 
  useEffect(()=>{let alive=true;const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(alive)setAuthStatus(session?'signed-in':'signed-out');});void supabase.auth.getSession().then(({data,error})=>{if(alive)setAuthStatus(!error&&data.session?'signed-in':'signed-out');}).catch(()=>{if(alive)setAuthStatus('signed-out');});return()=>{alive=false;listener.subscription.unsubscribe();};},[]);
 
+ useEffect(()=>{if(authStatus!=='signed-in'){setIsManager(false);setRoleReady(authStatus==='signed-out');return;}setRoleReady(false);let alive=true;void (async()=>{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('No authenticated user');const {data,error}=await supabase.from('user_roles').select('role').eq('user_id',user.id);if(error)throw error;const allowed=(data||[]).some((row:{role:string})=>['admin','manager','super_admin'].includes(row.role));if(alive){setIsManager(allowed);setRoleReady(true);}})().catch(error=>{console.error('MACROS manager access check:',error);if(alive){setIsManager(false);setRoleReady(true);}});return()=>{alive=false;};},[authStatus]);
  useEffect(()=>{if(authStatus!=='signed-in')return;let alive=true;void syncFromCloud().then(async()=>{if(!alive)return;await refresh();const savedProfile=await getProfile();if(!alive)return;setProfile(savedProfile);}).catch(error=>{console.error('MACROS tracker account sync:',error);if(alive)setNotice('Your tracker could not sync. Please refresh and try again.');});return()=>{alive=false;};},[authStatus,refresh]);
  useEffect(()=>{setScreen(location.pathname.replace(/^\//,'')||'diary');},[location.pathname]);
  useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
@@ -48,12 +50,13 @@ function App(){
  const importBackup=async(file:File)=>{try{await importAll(JSON.parse(await file.text()));await refresh();setNotice('Backup imported');}catch{setNotice('Backup could not be imported. Check the file format.');}};
  if(authStatus==='checking')return <div className="loading"><div className="brand-mark">M</div><span>Checking your MACROS account…</span></div>;
  if(authStatus==='signed-out')return <div className="loading"><div className="brand-mark">M</div><h2>Sign in to MACROS</h2><span>Your nutrition diary is private and linked to your MACROS account.</span><a className="primary-btn" href="../login.html">Sign in / Create account</a></div>;
+ if(!roleReady)return <div className="loading"><div className="brand-mark">M</div><span>Checking your MACROS access…</span></div>;
  if(!ready)return <div className="loading"><div className="brand-mark">M</div><span>Syncing your personal nutrition data…</span></div>;
  return <div className="app-shell">
   <aside className="sidebar">
    <div className="brand"><div className="brand-mark">M</div><div><b>MACROS</b><small>NUTRITION TRACKER</small></div></div>
    <div className="side-label">TRACK</div>
-   <nav>{[['diary',Utensils,t('diary')],['coach',Dumbbell,'Training coach'],['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
+   <nav>{[['diary',Utensils,t('diary')],...(isManager?[['coach',Dumbbell,'Training coach']]:[]),['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
    <div className="side-bottom"><button className="side-link" onClick={()=>showScreen('settings')}><Settings size={18}/><span>{t('settings')}</span></button><div className="offline-note"><span className="online-dot"/> Synced to your MACROS account</div></div>
   </aside>
   <main className="main-area">
@@ -62,7 +65,7 @@ function App(){
    <Routes>
     <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
     <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
-    <Route path="/coach" element={<TrainingCoach/>}/>
+    <Route path="/coach" element={isManager?<TrainingCoach/>:<Navigate to="/diary" replace/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
     <Route path="/settings" element={<SettingsPage {...{t,targets,changeTargets,exportBackup,importBackup,countExercise,setCountExercise}}/>}/>
@@ -70,7 +73,7 @@ function App(){
    </Routes>
    <footer className="app-footer">Meal nutrition is estimated from standard recipes. Your diary is private to your MACROS account.</footer>
   </main>
-  <nav className="mobile-nav">{[['diary',Home],['coach',Dumbbell],['nutrition',Apple],['progress',BarChart3],['settings',Settings]].map(([id,Icon]:any)=><button key={id} className={screen===id?'mobile-active':''} onClick={()=>showScreen(String(id))}><Icon size={19}/><small>{t(String(id))}</small></button>)}</nav>
+  <nav className="mobile-nav">{[['diary',Home],...(isManager?[['coach',Dumbbell]]:[]),['nutrition',Apple],['progress',BarChart3],['settings',Settings]].map(([id,Icon]:any)=><button key={id} className={screen===id?'mobile-active':''} onClick={()=>showScreen(String(id))}><Icon size={19}/><small>{id==='coach'?'Coach':t(String(id))}</small></button>)}</nav>
 
   {showProfile&&<ProfileModal onClose={()=>setShowProfile(false)} profile={profile} setProfile={setProfile} suggested={suggested} onApply={()=>{void saveProfile(profile).then(()=>setTargets({...targets,calories:suggested,protein:Math.round(profile.weightKg*1.8),fat:Math.round(suggested*.25/9),carbs:Math.max(0,Math.round((suggested-Math.round(profile.weightKg*1.8)*4-Math.round(suggested*.25/9)*9)/4))}));setShowProfile(false);}}/>}
  </div>;
@@ -174,21 +177,23 @@ function TrainingCoach(){
  const [draft,setDraft]=useState<string[]>([]);
  const [sessionName,setSessionName]=useState('My training session');
  const [saved,setSaved]=useState(false);
+ const [cloudReady,setCloudReady]=useState(false);
+ const [cloudError,setCloudError]=useState('');
  const catalog=exerciseLibrary.filter(x=>(filter==='all'||x.category===filter)&&(level==='beginner'||x.level!=='beginner'||filter==='warmup')&&(x.name.toLowerCase().includes(search.toLowerCase())||x.nameAr.includes(search)));
  const add=(id:string)=>{setDraft(old=>old.includes(id)?old:[...old,id]);setSaved(false);};
  const remove=(id:string)=>{setDraft(old=>old.filter(x=>x!==id));setSaved(false);};
- const saveDraft=()=>{localStorage.setItem('macros-training-draft',JSON.stringify({sport,goal,level,days,minutes,sessionName,exerciseIds:draft,updatedAt:new Date().toISOString(),status:'draft'}));setSaved(true);};
- const loadDraft=()=>{try{const x=JSON.parse(localStorage.getItem('macros-training-draft')||'null');if(x){setSport(x.sport||sport);setGoal(x.goal||goal);setLevel(x.level||level);setDays(x.days||days);setMinutes(x.minutes||minutes);setSessionName(x.sessionName||sessionName);setDraft(Array.isArray(x.exerciseIds)?x.exerciseIds:[]);setSaved(true);}}catch{setSaved(false);}};
- useEffect(()=>{loadDraft();},[]);
+ const applyDraft=(x:any)=>{setSport(x.sport||'General fitness');setGoal(x.goal||'general-fitness');setLevel(x.level||'beginner');setDays(Number(x.days)||3);setMinutes(Number(x.minutes)||45);setSessionName(x.sessionName||'My training session');setDraft(Array.isArray(x.exerciseIds)?x.exerciseIds.filter((id:string)=>exerciseLibrary.some(ex=>ex.id===id)):[]);setSaved(true);};
+ useEffect(()=>{let alive=true;void (async()=>{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in again.');const {data,error}=await supabase.from('macro_training_plans').select('payload').eq('user_id',user.id).maybeSingle();if(error)throw error;if(alive&&data?.payload)applyDraft(data.payload);if(alive)setCloudReady(true);})().catch(error=>{console.error('MACROS training plan sync:',error);if(alive){setCloudError('Could not load your saved plan from the MACROS account. Refresh and try again.');setCloudReady(true);}});return()=>{alive=false;};},[]);
+ const saveDraft=async()=>{const payload={sport,goal,level,days,minutes,sessionName,exerciseIds:draft,updatedAt:new Date().toISOString(),status:'draft'};const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user){setCloudError('Your session has expired. Sign in again to save.');setSaved(false);return;}const {error}=await supabase.from('macro_training_plans').upsert({user_id:user.id,payload,updated_at:payload.updatedAt},{onConflict:'user_id'});if(error){console.error('MACROS training plan save:',error);setCloudError('Your plan could not be saved. Please try again.');setSaved(false);return;}setCloudError('');setSaved(true);};
  return <div className="page-content training-page">
   <section className="training-hero"><div><span className="eyebrow">MACROS PERFORMANCE</span><h2>Your training, organised.</h2><p>Build a practical session around your sport, schedule and available equipment.</p></div><div className="training-hero-mark"><Dumbbell size={34}/></div></section>
   <section className="card training-profile-card"><div className="section-head"><div><span className="eyebrow">01 · YOUR PROFILE</span><h2>Set your training preferences</h2></div><span className="draft-pill">Personal setup</span></div>
    <div className="training-fields">
-    <label>Sport or activity<select value={sport} onChange={e=>setSport(e.target.value)}>{['General fitness','Football','Futsal','Basketball','Volleyball','Tennis','Padel','Badminton','Swimming','Running','Cycling','Boxing','Karting'].map(x=><option key={x}>{x}</option>)}</select></label>
-    <label>Experience level<select value={level} onChange={e=>setLevel(e.target.value as typeof level)}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-    <label>Main goal<select value={goal} onChange={e=>setGoal(e.target.value)}><option value="general-fitness">General fitness</option><option value="performance">Sport performance</option><option value="muscle-gain">Build muscle</option><option value="fat-loss">Fat loss</option><option value="event-prep">Event preparation</option><option value="healthy-ageing">Healthy ageing</option></select></label>
-    <label>Days per week<select value={days} onChange={e=>setDays(Number(e.target.value))}>{[1,2,3,4,5,6].map(x=><option key={x} value={x}>{x} days</option>)}</select></label>
-    <label>Session length<select value={minutes} onChange={e=>setMinutes(Number(e.target.value))}>{[30,45,60,75,90].map(x=><option key={x} value={x}>{x} minutes</option>)}</select></label>
+    <label>Sport or activity<select value={sport} onChange={e=>{setSport(e.target.value);setSaved(false);}}>{['General fitness','Football','Futsal','Basketball','Volleyball','Tennis','Padel','Badminton','Swimming','Running','Cycling','Boxing','Karting'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label>Experience level<select value={level} onChange={e=>{setLevel(e.target.value as typeof level);setSaved(false);}}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+    <label>Main goal<select value={goal} onChange={e=>{setGoal(e.target.value);setSaved(false);}}><option value="general-fitness">General fitness</option><option value="performance">Sport performance</option><option value="muscle-gain">Build muscle</option><option value="fat-loss">Fat loss</option><option value="event-prep">Event preparation</option><option value="healthy-ageing">Healthy ageing</option></select></label>
+    <label>Days per week<select value={days} onChange={e=>{setDays(Number(e.target.value));setSaved(false);}}>{[1,2,3,4,5,6].map(x=><option key={x} value={x}>{x} days</option>)}</select></label>
+    <label>Session length<select value={minutes} onChange={e=>{setMinutes(Number(e.target.value));setSaved(false);}}>{[30,45,60,75,90].map(x=><option key={x} value={x}>{x} minutes</option>)}</select></label>
    </div>
    <p className="training-note">These settings organise your draft only. They do not automatically calculate a medically cleared or sport-specific prescription.</p>
   </section>
@@ -207,7 +212,7 @@ function TrainingCoach(){
    <aside className="card session-builder"><span className="eyebrow">03 · SESSION BUILDER</span><h2>Your draft session</h2><label className="session-name-field">Session name<input value={sessionName} onChange={e=>{setSessionName(e.target.value);setSaved(false);}}/></label>
     <div className="session-summary"><div><small>Sport</small><b>{sport}</b></div><div><small>Schedule</small><b>{days} × {minutes} min / week</b></div></div>
     <div className="session-list">{draft.length?draft.map((id,i)=>{const ex=exerciseLibrary.find(x=>x.id===id);return ex?<div className="session-exercise" key={id}><span>{String(i+1).padStart(2,'0')}</span><div><b>{ex.name}</b><small>{ex.category} · {ex.level}</small></div><button onClick={()=>remove(id)} aria-label={'Remove '+ex.name}>×</button></div>:null;}):<div className="session-empty"><Dumbbell size={24}/><b>No exercises yet</b><span>Add movements from the library to build a session.</span></div>}</div>
-    <button className="primary-btn full-btn" onClick={saveDraft} disabled={!draft.length}>Save training draft</button>{saved&&<p className="saved-message">Draft saved on this device.</p>}
+    <button className="primary-btn full-btn" onClick={()=>void saveDraft()} disabled={!draft.length||!cloudReady}>Save training draft</button>{!cloudReady&&<p className="training-note">Loading your saved training plan…</p>}{saved&&<p className="saved-message">Saved securely to your MACROS account. Available across your devices.</p>}{cloudError&&<p className="training-note" role="alert">{cloudError}</p>}
     <p className="training-note">This is an editable draft, not a reviewed training plan. You can change or remove movements at any time.</p>
    </aside>
   </div>
