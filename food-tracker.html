@@ -562,6 +562,18 @@ body[data-tool-page] .welcome h1{font-size:30px}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style id="macros-gender-theme">:root{--brand-accent:#6B7FFF;--brand-accent-mid:#6578f5;--brand-accent-dark:#4f63e8;--brand-accent-soft:#f1f3ff;--brand-accent-border:#dce1ff}html[data-macros-gender="female"]{--brand-accent:#e86b9a;--brand-accent-mid:#db5688;--brand-accent-dark:#c84275;--brand-accent-soft:#fff0f6;--brand-accent-border:#f6c5d8}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
+
+<style id="macros-food-experience">
+ #externalFoodResults{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px!important;max-height:470px;overflow-y:auto;overscroll-behavior:contain;padding:4px 7px 8px 2px;scrollbar-width:thin}
+ #externalFoodResults .secondary-btn{min-height:82px;border:1px solid var(--border)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 5px 16px rgba(32,36,56,.045);transition:transform .18s,border-color .18s,box-shadow .18s;align-items:center!important}
+ #externalFoodResults .secondary-btn:hover{transform:translateY(-2px);border-color:var(--brand-accent-border)!important;box-shadow:0 9px 22px rgba(32,36,56,.08)}
+ #externalFoodResults .secondary-btn img{width:62px!important;height:62px!important;flex:0 0 62px;border-radius:11px!important;background:#f7f8fc!important}
+ #externalFoodResults .secondary-btn span{min-width:0;line-height:1.45}
+ #externalFoodResults .secondary-btn b{font-size:12px;color:var(--dark)}
+ #externalFoodResults .secondary-btn small{display:inline-block;margin-top:4px;color:var(--muted);font-size:10px}
+ #externalFoodBrandFilter{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:#fff;color:var(--dark)}
+ @media(max-width:560px){#externalFoodResults{grid-template-columns:1fr;max-height:420px}#externalFoodResults .secondary-btn{min-height:76px}}
+ </style>
 </head>
 
 <body data-tool-page="food">
@@ -659,15 +671,15 @@ body[data-tool-page] .welcome h1{font-size:30px}
         <div class="calorie-day-head"><strong>Food diary · Log everything you eat</strong><span class="calorie-day-total">Food & drinks</span></div>
         <p class="muted">Add meals, snacks, drinks and food from outside MACROS. Enter nutrition from the package label or your best estimate.</p>
         <div class="fitness-day" style="margin-bottom:14px">
-          <strong>Search the MACROS food database</strong>
-          <p>Search 181 MACROS menu items first, then browse packaged foods from Open Food Facts or scan a barcode manually. Choose a result to load its nutrition into your diary.</p>
+          <strong>Explore foods by name or brand</strong>
+          <p>Find MACROS meals and packaged products by food name or brand. Browse the results, filter by brand, or scan a barcode. Tap any item to add its nutrition to your diary.</p>
           <div class="fitness-grid">
-            <div class="fitness-field"><label for="externalFoodSearch">Search food, meal or brand</label><input id="externalFoodSearch" maxlength="100" placeholder="e.g. chicken breast, MACROS burger, yoghurt"></div>
+            <div class="fitness-field"><label for="externalFoodSearch">Search food, meal or brand</label><input id="externalFoodSearch" maxlength="100" placeholder="Try Almarai, Oreo, KDD, chicken breast…"></div>
             <div class="fitness-field" style="align-self:end"><button class="btn" type="button" id="searchExternalFood">Search foods</button></div>
             <div class="fitness-field"><label for="externalFoodBarcode">Barcode / EAN</label><input id="externalFoodBarcode" inputmode="numeric" maxlength="14" placeholder="Enter product barcode"></div>
             <div class="fitness-field" style="align-self:end"><button class="secondary-btn" type="button" id="lookupExternalBarcode">Find barcode</button></div>
           </div>
-          <div id="externalFoodMessage" class="muted" role="status" style="margin-top:8px"></div>
+          <div class="fitness-field" style="margin-top:12px"><label for="externalFoodBrandFilter">Browse by brand</label><select id="externalFoodBrandFilter"><option value="">All brands</option></select></div><div id="externalFoodMessage" class="muted" role="status" style="margin-top:8px"></div>
           <div id="externalFoodResults" style="display:grid;gap:8px;margin-top:10px"></div>
           <small>MACROS meal values are stored in our food catalogue. Packaged-food values come from Open Food Facts and may vary; check the product label.</small>
         </div>
@@ -1544,9 +1556,17 @@ function scaleExternalFood(){
 }
 function renderExternalFoodResults(products){
  externalFoodResults=products;
- const target=$("externalFoodResults");
- if(!products.length){target.innerHTML='<div class="calorie-empty">No matching products with nutrition data found. Try another brand or enter the label manually.</div>';return;}
- target.innerHTML=products.map((p,i)=>{
+ const target=$("externalFoodResults"),brandSelect=$("externalFoodBrandFilter");
+ if(brandSelect){
+  const current=brandSelect.value;
+  const brands=[...new Set(products.flatMap(p=>String(p.brands||"").split(",").map(x=>x.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b));
+  brandSelect.innerHTML='<option value="">All brands ('+products.length+')</option>'+brands.map(b=>'<option value="'+escapeHTML(b)+'">'+escapeHTML(b)+'</option>').join("");
+  if(brands.includes(current))brandSelect.value=current;
+ }
+ const chosenBrand=brandSelect?.value||"";
+ const visible=chosenBrand?products.filter(p=>String(p.brands||"").split(",").map(x=>x.trim()).includes(chosenBrand)):products;
+ if(!visible.length){target.innerHTML='<div class="calorie-empty">No matching products for this brand. Choose another brand or select All brands.</div>';return;}
+ target.innerHTML=visible.map((p)=>{
   const name=[p.product_name,p.brands].filter(Boolean).join(" · ")||"Unnamed product";
   const m=offProductNutrition(p);
   const kcal=p._catalog&&p._catalog.nutrition_basis==="per_serving"?Math.round(Number(p._catalog.calories))+" kcal / serving":m.calories===null?"Nutrition unavailable":Math.round(m.calories)+" kcal / 100 g";
@@ -1554,7 +1574,7 @@ function renderExternalFoodResults(products){
   return '<button type="button" class="secondary-btn" data-external-food="'+i+'" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px">'+image+'<span><b>'+escapeHTML(name)+'</b><br><small>'+escapeHTML(kcal)+' · '+escapeHTML(p.quantity||"Serving information not listed")+'</small></span></button>';
  }).join("");
  target.querySelectorAll("[data-external-food]").forEach(button=>button.addEventListener("click",()=>{
-  const product=externalFoodResults[Number(button.dataset.externalFood)];
+  const product=visible[Number(button.dataset.externalFood)];
   if(product)fillExternalFood(product);
  }));
 }
@@ -1611,6 +1631,7 @@ async function lookupExternalBarcode(){
  }catch(error){message.textContent="Barcode not found or database unavailable. Enter the package nutrition manually.";console.warn("Barcode lookup:",error);}
  finally{$("lookupExternalBarcode").disabled=false;}
 }
+$("externalFoodBrandFilter").addEventListener("change",()=>renderExternalFoodResults(externalFoodResults));
 $("searchExternalFood").addEventListener("click",searchExternalFoods);
 $("externalFoodSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchExternalFoods();}});
 $("lookupExternalBarcode").addEventListener("click",lookupExternalBarcode);
@@ -1922,23 +1943,16 @@ Object.assign(FITNESS_SPORTS,{
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
- if(!currentUser){fitnessManagerAccess=false;return false;}
- const ownerId="08b32808-d9d1-4bb8-a03e-2da763a77707";
- const ownerEmail="abdullabinsaif01@gmail.com";
- const isOwner=currentUser.id===ownerId||String(currentUser.email||"").trim().toLowerCase()===ownerEmail;
- if(isOwner){fitnessManagerAccess=true;return true;}
- const {data:roleRows,error:roleError}=await db.from("user_roles").select("role").eq("user_id",currentUser.id);
- fitnessManagerAccess=!roleError&&(roleRows||[]).some(row=>["admin","manager"].includes(String(row.role||"").toLowerCase()));
- if(fitnessManagerAccess)return true;
- const today=bahrainToday();
- return (subscriptions||[]).some(sub=>sub.status==="active"&&sub.payment_status==="approved"&&(!sub.start_date||sub.start_date<=today)&&(!sub.end_date||sub.end_date>=today));
+ // Every registered MACROS account can use Coach and Food Tracker without a paid plan.
+ fitnessManagerAccess=!!currentUser&&(currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707"||String(currentUser.email||"").trim().toLowerCase()==="abdullabinsaif01@gmail.com");
+ return !!currentUser;
 }
 function setCoachAccessUI(allowed,manager=false){
  $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
  $("fitnessProfileForm").hidden=!allowed;$("fitnessProfileForm").style.display=allowed?"":"none";
  $("fitnessResults").hidden=!allowed;$("fitnessResults").style.display=allowed?"":"none";
  const badge=$("fitnessAccessBadge");
- if(badge)badge.textContent=manager?"Owner / Admin full access":(allowed?"Included with active subscription":"Admin account or active subscription required");
+ if(badge)badge.textContent=allowed?(manager?"Owner / Admin full access":"Free with your MACROS account"):"Sign in required";
 }
 function normalizeFitnessSport(key){const map={tennis:"racket_sports",padel:"racket_sports",badminton:"racket_sports",squash:"racket_sports",table_tennis:"racket_sports",pickleball:"racket_sports",bjj:"grappling",wrestling:"grappling",judo:"grappling",boxing:"striking",muay_thai:"striking",kickboxing:"striking",karate:"striking",taekwondo:"striking",powerlifting:"strength_sports",weightlifting:"strength_sports",bodybuilding:"gym",general:"other",trail_running:"running",marathon:"running"};return map[key]||key;}
 function normalizeFitnessSports(values){return [...new Set((values||[]).map(normalizeFitnessSport).filter(key=>FITNESS_SPORTS[key]))];}
@@ -2355,7 +2369,7 @@ function wireWorkoutInteractions(){
  updateCounts();
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
- if(!(await hasCoachAccess())){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
+ if(!(await hasCoachAccess())){showMessage("Please sign in to use MACROS COACH.");return;}
  event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
  const selectedSports=normalizeFitnessSports(fitnessChecked("fitnessSports")),primarySport=normalizeFitnessSport($("fitnessPrimarySport").value),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  const sports=primarySport?[primarySport,...selectedSports.filter(x=>x!==primarySport)]:selectedSports;
