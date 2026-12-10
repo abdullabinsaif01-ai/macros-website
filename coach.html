@@ -1922,10 +1922,15 @@ Object.assign(FITNESS_SPORTS,{
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
- // Complimentary access is reserved for the MACROS owner/admin account.
- const isOwner=!!currentUser&&(currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707"||String(currentUser.email||"").trim().toLowerCase()==="abdullabinsaif01@gmail.com");
- fitnessManagerAccess=isOwner;
- if(isOwner)return true;
+ if(!currentUser){fitnessManagerAccess=false;return false;}
+ // Owner account always has complimentary super-admin access.
+ const isOwner=currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707"||String(currentUser.email||"").trim().toLowerCase()==="abdullabinsaif01@gmail.com";
+ if(isOwner){fitnessManagerAccess=true;return true;}
+ // Also grant full access to accounts explicitly assigned admin or manager in MACROS roles.
+ const {data:roleRows,error:roleError}=await db.from("user_roles").select("role").eq("user_id",currentUser.id);
+ const isManager=!roleError&&(roleRows||[]).some(row=>["admin","manager"].includes(String(row.role||"").toLowerCase()));
+ if(isManager){fitnessManagerAccess=true;return true;}
+ fitnessManagerAccess=false;
  // All other accounts must have an active, approved subscription.
  const today=bahrainToday();
  return (subscriptions||[]).some(sub=>sub.status==="active"&&sub.payment_status==="approved"&&(!sub.start_date||sub.start_date<=today)&&(!sub.end_date||sub.end_date>=today));
