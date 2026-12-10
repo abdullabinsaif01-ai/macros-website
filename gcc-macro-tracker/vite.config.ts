@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+
+const base = process.env.VITE_BASE_PATH || '/macros-website/gcc-macro-tracker/';
+
+export default defineConfig({
+  base,
+  plugins: [react(), VitePWA({
+    registerType: 'autoUpdate',
+    includeAssets: ['icon.svg'],
+    manifest: {
+      name: 'GCC Macro Tracker',
+      short_name: 'Macro Tracker',
+      description: 'Track food, calories and nutrition across the GCC.',
+      theme_color: '#0F9D8A',
+      background_color: '#F7F8FA',
+      display: 'standalone',
+      start_url: base,
+      scope: base,
+      icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
+    },
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
+      maximumFileSizeToCacheInBytes: 2_000_000
+    }
+  })],
+  worker: { format: 'es' },
+  build: { sourcemap: false, chunkSizeWarningLimit: 650 }
+});
