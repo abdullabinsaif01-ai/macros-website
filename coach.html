@@ -695,7 +695,7 @@ body[data-tool-page] .welcome h1{font-size:30px}
     <section class="card full" id="fitnessCoachCard">
       <div class="section-title">
         <h2>MACROS COACH</h2>
-        <span class="status" id="fitnessAccessBadge">Subscriber benefit</span>
+        <span class="status" id="fitnessAccessBadge">Free with any account</span>
       </div>
       <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
       <div id="fitnessLocked" class="fitness-day"><strong>Sign in to use MACROS COACH</strong><p>Create a free MACROS account or sign in to build your personal training programme, cardio schedule, progression and recovery plan.</p><a class="btn" href="login.html">Sign in / Create account</a></div>
@@ -2358,8 +2358,9 @@ function wireWorkoutInteractions(){
  updateCounts();
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
- if(!(await hasCoachAccess())){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
- event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
+ event.preventDefault();
+ if(!currentUser){showMessage("Please sign in to save your MACROS COACH profile.");location.href="login.html";return;}
+ const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
  const selectedSports=normalizeFitnessSports(fitnessChecked("fitnessSports")),primarySport=normalizeFitnessSport($("fitnessPrimarySport").value),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  const sports=primarySport?[primarySport,...selectedSports.filter(x=>x!==primarySport)]:selectedSports;
  if(!sports.length){showMessage("Choose at least one sport or activity.");return;} if(!primarySport){showMessage("Choose your primary sport.");return;}
