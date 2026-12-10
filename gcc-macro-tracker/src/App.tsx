@@ -60,12 +60,12 @@ function App(){
    <header className="topbar"><div><div className="eyebrow">YOUR EVERYDAY NUTRITION COMPANION</div><h1>{screen==='diary'?t('diary'):screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):t('settings')}</h1></div><div className="top-actions"><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
    {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
    <Routes>
-    <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch:setShowSearch,setMeal,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
-    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch:setShowSearch,setMeal,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg}}/>}/>
+    <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch:setShowSearch,setMeal,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
+    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch:setShowSearch,setMeal,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
     <Route path="/settings" element={<SettingsPage {...{t,targets,changeTargets,exportBackup,importBackup,countExercise,setCountExercise}}/>}/>
-    <Route path="*" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch:setShowSearch,setMeal,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg}}/>}/>
+    <Route path="*" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch:setShowSearch,setMeal,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
    </Routes>
    <footer className="app-footer">Meal nutrition is estimated from standard recipes. Your diary is private to your MACROS account.</footer>
   </main>
