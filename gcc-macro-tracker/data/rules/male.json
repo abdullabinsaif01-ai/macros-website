@@ -1,0 +1,13 @@
+{
+  "id": "male",
+  "label_en": "Male template",
+  "label_ar": "القالب الرجالي",
+  "modifiers": [
+    {"id": "hamstring-groin-prehab", "sports": ["football", "futsal", "basketball", "handball", "padel", "tennis"], "priority": "recommended", "why_en": "Includes progressive hamstring and adductor strength for field and racquet demands.", "why_ar": "يتضمن تقوية تدريجية لأوتار الركبة والعضلات المقربة بما يناسب الرياضات الميدانية ورياضات المضرب."},
+    {"id": "shoulder-health", "sports": ["swimming", "volleyball", "tennis", "badminton", "boxing"], "priority": "recommended", "why_en": "Includes rotator-cuff and scapular-control work for overhead and contact demands.", "why_ar": "يتضمن تمارين الكفة المدورة والتحكم بلوح الكتف للمتطلبات فوق الرأس والاحتكاك."},
+    {"id": "masters-tendon-management", "sports": ["*"], "priority": "age-gated", "why_en": "For masters users, manages tendon loading and allows additional recovery.", "why_ar": "للفئات العمرية المتقدمة، ينظم أحمال الأوتار ويتيح وقتاً إضافياً للتعافي."}
+  ],
+  "sources": [{"title": "ACSM resistance training guidance", "url": "https://www.acsm.org/"}],
+  "reviewed_by": null,
+  "review_date": null
+}
