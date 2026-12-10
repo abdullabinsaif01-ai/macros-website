@@ -1590,7 +1590,7 @@ $("foodDiaryForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=$("saveDiaryEntry"),message=$("diaryMessage");
  const name=$("diaryFoodName").value.trim(),when=$("diaryEatenAt").value;
  if(!name||!when){message.textContent="Enter the food name and time.";return;}
- const payload={customer_id:currentUser.id,food_name:name,meal_type:$("diaryMealType").value,serving_description:externalFoodSelected?.catalogPerServing?($("diaryServing").value.trim()+" serving(s)"):($("diaryServing").value.trim()?$("diaryServing").value.trim()+" g":null),calories:Number($("diaryCalories").value),protein_g:Number($("diaryProtein").value||0),carbohydrates_g:Number($("diaryCarbs").value||0),fat_g:Number($("diaryFat").value||0),eaten_at:new Date(when).toISOString(),notes:$("diaryNotes").value.trim()||null};
+ const payload={customer_id:currentUser.id,food_name:name,meal_type:$("diaryMealType").value,serving_description:externalFoodSelected?.catalogPerServing?(Number(externalFoodSelected.product._catalog?.serving_size_g)>0?$("diaryServing").value.trim()+" g":$("diaryServing").value.trim()+" serving(s)"):($("diaryServing").value.trim()?$("diaryServing").value.trim()+" g":null),calories:Number($("diaryCalories").value),protein_g:Number($("diaryProtein").value||0),carbohydrates_g:Number($("diaryCarbs").value||0),fat_g:Number($("diaryFat").value||0),eaten_at:new Date(when).toISOString(),notes:$("diaryNotes").value.trim()||null};
  if(!Number.isFinite(payload.calories)||payload.calories<0){message.textContent="Please enter valid calories.";return;}
  button.disabled=true;button.textContent="Saving…";message.textContent="";
  const {error}=await db.from("customer_food_diary").insert(payload);
