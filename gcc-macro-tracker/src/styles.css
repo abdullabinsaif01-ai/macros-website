@@ -25,3 +25,30 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .avatar{background:#eef0ff;color:#5368E8}
 .meal-icon{background:#f7f8fc}
 
+
+
+/* MACROS menu: an inline, scroll-down section rather than a database modal */
+.macros-menu-panel{scroll-margin-top:18px;gap:14px;border-radius:14px;padding:22px;margin-top:2px}
+.macros-menu-panel .section-head{margin:0;align-items:flex-start}
+.macros-menu-panel .section-head h2{font-size:19px;letter-spacing:-.45px}
+.menu-subtitle{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.menu-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}
+.menu-tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:9px 15px;border-radius:8px;font-size:11px;font-weight:700}
+.menu-tabs button.selected{background:#eef0ff;border-color:#dce1ff;color:#5368E8}
+.menu-search{max-width:none;background:#fafbff}
+.macros-menu-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.macros-menu-item{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.menu-food-mark{width:36px;height:36px;flex:0 0 36px;border-radius:9px;display:grid;place-items:center;background:#f1f3ff;color:#6578ed;font-size:13px;font-weight:800}
+.menu-food-copy{display:grid;gap:4px;min-width:0;flex:1}
+.menu-food-copy b{font-size:11px;line-height:1.4;font-weight:700;color:var(--text)}
+.menu-food-copy small{font-size:9px;color:var(--muted)}
+.menu-food-copy span{font-size:10px;color:#59627a}
+.menu-add-btn{min-height:33px;padding:0 10px;flex:0 0 auto;font-size:10px;border-radius:8px}
+.menu-estimate-note{margin:0;color:var(--muted);font-size:9px;line-height:1.6}
+@media(max-width:720px){
+ .macros-menu-panel{padding:15px}
+ .macros-menu-list{grid-template-columns:1fr}
+ .macros-menu-item{padding:11px}
+ .menu-add-btn{min-width:72px}
+ .macros-menu-panel .section-head h2{font-size:18px}
+}
