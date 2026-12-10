@@ -394,6 +394,18 @@ footer{padding:28px}
 
 
 /* CALORIES HISTORY */
+
+#caloriesHistoryCard{background:#f8f9fd}
+#caloriesHistoryCard>.section-title{margin-bottom:8px}
+#foodDiaryContent .calorie-hero{background:linear-gradient(120deg,#202438,#39436f)}
+#foodDiaryContent .calorie-day{box-shadow:0 4px 16px rgba(32,36,56,.035)}
+#foodDiaryContent [data-add-meal]{width:100%;text-align:left;margin-top:6px;border-style:dashed}
+#externalFoodResults button{width:100%;background:#fff;border:1px solid var(--border);border-radius:12px;color:var(--dark)}
+#externalFoodResults button:hover{border-color:var(--blue);background:var(--blue-light)}
+#foodDiaryForm{background:#f7f8fc;border:1px solid var(--border);border-radius:13px;padding:15px}
+#foodDiaryForm input,#foodDiaryForm select{background:#fff}
+@media(max-width:520px){#foodDiaryForm{padding:10px}.calorie-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 .calorie-hero{background:linear-gradient(120deg,#202438,#39436f);color:#fff;border-radius:15px;padding:22px;margin-bottom:16px}
 .calorie-hero h3{font-size:17px;letter-spacing:-.2px}
 .calorie-hero p{font-size:13px}
@@ -597,17 +609,17 @@ footer{padding:28px}
         <div class="calorie-day-head"><strong>Food diary · Log everything you eat</strong><span class="calorie-day-total">Food & drinks</span></div>
         <p class="muted">Add meals, snacks, drinks and food from outside MACROS. Enter nutrition from the package label or your best estimate.</p>
         <div class="fitness-day" style="margin-bottom:14px">
-          <strong>Find food outside MACROS</strong>
-          <p>Search packaged foods and drinks from the Open Food Facts community database, or look up a barcode. Choose a product to load its nutrition into your diary.</p>
+          <strong>Search the MACROS food database</strong>
+          <p>Search 181 MACROS menu items first, then browse packaged foods from Open Food Facts or scan a barcode manually. Choose a result to load its nutrition into your diary.</p>
           <div class="fitness-grid">
-            <div class="fitness-field"><label for="externalFoodSearch">Search food or brand</label><input id="externalFoodSearch" maxlength="100" placeholder="e.g. Greek yoghurt, protein bar, cereal"></div>
-            <div class="fitness-field" style="align-self:end"><button class="btn" type="button" id="searchExternalFood">Search food database</button></div>
+            <div class="fitness-field"><label for="externalFoodSearch">Search food, meal or brand</label><input id="externalFoodSearch" maxlength="100" placeholder="e.g. chicken breast, MACROS burger, yoghurt"></div>
+            <div class="fitness-field" style="align-self:end"><button class="btn" type="button" id="searchExternalFood">Search foods</button></div>
             <div class="fitness-field"><label for="externalFoodBarcode">Barcode / EAN</label><input id="externalFoodBarcode" inputmode="numeric" maxlength="14" placeholder="Enter product barcode"></div>
             <div class="fitness-field" style="align-self:end"><button class="secondary-btn" type="button" id="lookupExternalBarcode">Find barcode</button></div>
           </div>
           <div id="externalFoodMessage" class="muted" role="status" style="margin-top:8px"></div>
           <div id="externalFoodResults" style="display:grid;gap:8px;margin-top:10px"></div>
-          <small>Product coverage and label accuracy vary by country and brand. Check the package and correct the serving size before logging.</small>
+          <small>MACROS meal values are stored in our food catalogue. Packaged-food values come from Open Food Facts and may vary; check the product label.</small>
         </div>
         <form id="foodDiaryForm" class="fitness-grid">
           <div class="fitness-field"><label for="diaryMenuMeal">Choose a MACROS meal · optional</label><select id="diaryMenuMeal"><option value="">Outside food / enter manually</option></select><small>Choose a published MACROS meal to load its nutrition, then enter how many grams you actually ate.</small></div>
@@ -660,7 +672,7 @@ footer{padding:28px}
         <div class="fitness-field" style="margin-top:15px">
           <label>Sports and activities you do</label>
           <div class="fitness-options" id="fitnessSports">
-            <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength training</label><label class="fitness-chip"><input type="checkbox" value="tennis"> Tennis</label><label class="fitness-chip"><input type="checkbox" value="padel"> Padel</label><label class="fitness-chip"><input type="checkbox" value="badminton"> Badminton</label><label class="fitness-chip"><input type="checkbox" value="squash"> Squash</label><label class="fitness-chip"><input type="checkbox" value="muay_thai"> Muay Thai</label><label class="fitness-chip"><input type="checkbox" value="boxing"> Boxing</label><label class="fitness-chip"><input type="checkbox" value="kickboxing"> Kickboxing</label><label class="fitness-chip"><input type="checkbox" value="bjj"> Brazilian jiu-jitsu</label><label class="fitness-chip"><input type="checkbox" value="football"> Football</label><label class="fitness-chip"><input type="checkbox" value="running"> Running</label><label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label><label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label><label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label><label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label><label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label><label class="fitness-chip"><input type="checkbox" value="general"> General fitness</label>
+            <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength training</label><label class="fitness-chip"><input type="checkbox" value="tennis"> Tennis</label><label class="fitness-chip"><input type="checkbox" value="padel"> Padel</label><label class="fitness-chip"><input type="checkbox" value="badminton"> Badminton</label><label class="fitness-chip"><input type="checkbox" value="squash"> Squash</label><label class="fitness-chip"><input type="checkbox" value="muay_thai"> Muay Thai</label><label class="fitness-chip"><input type="checkbox" value="boxing"> Boxing</label><label class="fitness-chip"><input type="checkbox" value="kickboxing"> Kickboxing</label><label class="fitness-chip"><input type="checkbox" value="bjj"> Brazilian jiu-jitsu</label><label class="fitness-chip"><input type="checkbox" value="mma"> Mixed martial arts</label><label class="fitness-chip"><input type="checkbox" value="karate"> Karate</label><label class="fitness-chip"><input type="checkbox" value="taekwondo"> Taekwondo</label><label class="fitness-chip"><input type="checkbox" value="judo"> Judo</label><label class="fitness-chip"><input type="checkbox" value="wrestling"> Wrestling</label><label class="fitness-chip"><input type="checkbox" value="football"> Football</label><label class="fitness-chip"><input type="checkbox" value="running"> Running</label><label class="fitness-chip"><input type="checkbox" value="trail_running"> Trail running</label><label class="fitness-chip"><input type="checkbox" value="marathon"> Marathon training</label><label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label><label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label><label class="fitness-chip"><input type="checkbox" value="triathlon"> Triathlon</label><label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label><label class="fitness-chip"><input type="checkbox" value="volleyball"> Volleyball</label><label class="fitness-chip"><input type="checkbox" value="cricket"> Cricket</label><label class="fitness-chip"><input type="checkbox" value="rugby"> Rugby</label><label class="fitness-chip"><input type="checkbox" value="hockey"> Hockey</label><label class="fitness-chip"><input type="checkbox" value="baseball"> Baseball</label><label class="fitness-chip"><input type="checkbox" value="softball"> Softball</label><label class="fitness-chip"><input type="checkbox" value="golf"> Golf</label><label class="fitness-chip"><input type="checkbox" value="rowing"> Rowing</label><label class="fitness-chip"><input type="checkbox" value="canoeing"> Canoeing / kayaking</label><label class="fitness-chip"><input type="checkbox" value="surfing"> Surfing</label><label class="fitness-chip"><input type="checkbox" value="climbing"> Rock climbing</label><label class="fitness-chip"><input type="checkbox" value="gymnastics"> Gymnastics</label><label class="fitness-chip"><input type="checkbox" value="dance"> Dance</label><label class="fitness-chip"><input type="checkbox" value="handball"> Handball</label><label class="fitness-chip"><input type="checkbox" value="netball"> Netball</label><label class="fitness-chip"><input type="checkbox" value="lacrosse"> Lacrosse</label><label class="fitness-chip"><input type="checkbox" value="table_tennis"> Table tennis</label><label class="fitness-chip"><input type="checkbox" value="pickleball"> Pickleball</label><label class="fitness-chip"><input type="checkbox" value="skating"> Skating</label><label class="fitness-chip"><input type="checkbox" value="ice_hockey"> Ice hockey</label><label class="fitness-chip"><input type="checkbox" value="equestrian"> Horse riding</label><label class="fitness-chip"><input type="checkbox" value="sailing"> Sailing</label><label class="fitness-chip"><input type="checkbox" value="diving"> Diving</label><label class="fitness-chip"><input type="checkbox" value="water_polo"> Water polo</label><label class="fitness-chip"><input type="checkbox" value="jump_rope"> Jump rope</label><label class="fitness-chip"><input type="checkbox" value="powerlifting"> Powerlifting</label><label class="fitness-chip"><input type="checkbox" value="weightlifting"> Olympic weightlifting</label><label class="fitness-chip"><input type="checkbox" value="bodybuilding"> Bodybuilding</label><label class="fitness-chip"><input type="checkbox" value="crossfit"> CrossFit</label><label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label><label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label><label class="fitness-chip"><input type="checkbox" value="general"> General fitness</label>
           </div>
           <div class="fitness-field" style="margin-top:12px"><label for="fitnessPrimarySport">Primary sport · your main programme</label><select id="fitnessPrimarySport" disabled><option value="">Select sports first</option></select><small>Your other selected sports remain included as supporting activities. Your primary sport determines the main weekly training plan.</small></div>
         </div>
@@ -1434,9 +1446,9 @@ function offProductNutrition(product){
  };
 }
 function fillExternalFood(product){
- const macros=offProductNutrition(product);
+ const catalog=product._catalog||null;\n const macros=catalog&&catalog.nutrition_basis==="per_serving"?{calories:Number(catalog.calories),protein:Number(catalog.protein_g),carbs:Number(catalog.carbohydrates_g),fat:Number(catalog.fat_g)}:offProductNutrition(product);
  if(macros.calories===null){$("externalFoodMessage").textContent="This product has no usable calorie value. Please enter the package values manually.";return;}
- externalFoodSelected={macros,product};
+ externalFoodSelected={macros,product,catalogPerServing:!!(catalog&&catalog.nutrition_basis==="per_serving")};
  const name=[product.product_name,product.brands].filter(Boolean).join(" · ")||"Packaged food";
  $("diaryMenuMeal").value="";
  $("diaryFoodName").value=name.slice(0,120);
@@ -1446,19 +1458,19 @@ function fillExternalFood(product){
  $("diaryProtein").value=(macros.protein||0).toFixed(1);
  $("diaryCarbs").value=(macros.carbs||0).toFixed(1);
  $("diaryFat").value=(macros.fat||0).toFixed(1);
- $("diaryNotes").value="Open Food Facts · values per 100 g; verify against package label";
- $("externalFoodMessage").textContent="Loaded "+name+". Adjust the grams eaten to scale nutrition.";
+ $("diaryNotes").value=catalog?"MACROS food catalogue · "+(catalog.nutrition_basis==="per_serving"?"per serving":"per 100 g"):"Open Food Facts · values per 100 g; verify against package label";
+ $("externalFoodMessage").textContent="Loaded "+name+". Adjust the portion before saving.";
 }
 function scaleExternalFood(){
  if(!externalFoodSelected||$("diaryMenuMeal").value)return;
  const grams=Number($("diaryServing").value);
  if(!grams||grams<=0)return;
- const ratio=grams/100,m=externalFoodSelected.macros;
+ const ratio=externalFoodSelected.catalogPerServing?grams/Number($("diaryBaseGrams").value||1):grams/100,m=externalFoodSelected.macros;
  $("diaryCalories").value=Math.round((m.calories||0)*ratio);
  $("diaryProtein").value=((m.protein||0)*ratio).toFixed(1);
  $("diaryCarbs").value=((m.carbs||0)*ratio).toFixed(1);
  $("diaryFat").value=((m.fat||0)*ratio).toFixed(1);
- $("diaryNotes").value="Open Food Facts · "+grams+" g; scaled from values per 100 g";
+ $("diaryNotes").value=externalFoodSelected.catalogPerServing?"MACROS catalogue · "+grams+" serving(s)":"Open Food Facts · "+grams+" g; scaled from values per 100 g";
 }
 function renderExternalFoodResults(products){
  externalFoodResults=products;
@@ -1479,18 +1491,31 @@ function renderExternalFoodResults(products){
 async function searchExternalFoods(){
  const query=$("externalFoodSearch").value.trim(),message=$("externalFoodMessage");
  if(query.length<2){message.textContent="Enter at least two characters.";return;}
- const now=Date.now();
- if(now-lastExternalFoodSearchAt<8000){message.textContent="Please wait a few seconds before another database search.";return;}
- lastExternalFoodSearchAt=now;
- $("searchExternalFood").disabled=true;message.textContent="Searching product database…";
+ const now=Date.now();if(now-lastExternalFoodSearchAt<2500){message.textContent="Please wait a moment before another search.";return;}
+ lastExternalFoodSearchAt=now;$("searchExternalFood").disabled=true;message.textContent="Searching MACROS catalogue and packaged foods…";
  try{
-  const params=new URLSearchParams({search_terms:query,search_simple:"1",action:"process",json:"1",page_size:"12",fields:"code,product_name,brands,quantity,serving_size,nutriments,image_front_small_url"});
-  const response=await fetch("https://world.openfoodfacts.org/cgi/search.pl?"+params.toString(),{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Product database returned "+response.status);
-  const data=await response.json();
-  renderExternalFoodResults((data.products||[]).filter(p=>p.product_name));
-  message.textContent=(data.products||[]).length?"Choose a result to add it to your diary.":"No results found.";
- }catch(error){message.textContent="Food database unavailable right now. You can still enter nutrition manually.";console.warn("External food search:",error);}
+  const {data:catalog,error:catalogError}=await db.from("food_catalog").select("id,food_name,brand,category,serving_size_g,calories,protein_g,carbohydrates_g,fat_g,nutrition_basis,image_url,source_type").ilike("food_name","%"+query.replace(/[%_]/g,"\\$&")+"%").order("food_name").limit(20);
+  if(catalogError)console.warn("Food catalogue search:",catalogError);
+  const local=(catalog||[]).map(item=>({
+   product_name:item.food_name,brands:item.brand||"MACROS food catalogue",quantity:item.nutrition_basis==="per_serving"?"MACROS serving":"Per 100 g",
+   image_front_small_url:item.image_url||"",_catalog:item,
+   nutriments:{
+    "energy-kcal_100g":item.nutrition_basis==="per_100g"?Number(item.calories):null,
+    "proteins_100g":item.nutrition_basis==="per_100g"?Number(item.protein_g):null,
+    "carbohydrates_100g":item.nutrition_basis==="per_100g"?Number(item.carbohydrates_g):null,
+    "fat_100g":item.nutrition_basis==="per_100g"?Number(item.fat_g):null
+   }
+  }));
+  let external=[];
+  try{
+   const params=new URLSearchParams({search_terms:query,search_simple:"1",action:"process",json:"1",page_size:"10",fields:"code,product_name,brands,quantity,serving_size,nutriments,image_front_small_url"});
+   const response=await fetch("https://world.openfoodfacts.org/cgi/search.pl?"+params.toString(),{headers:{Accept:"application/json"}});
+   if(response.ok){const data=await response.json();external=(data.products||[]).filter(p=>p.product_name);}
+  }catch(e){console.warn("External product search:",e);}
+  const seen=new Set();const combined=[...local,...external].filter(p=>{const k=(p.product_name+"|"+(p.brands||"")).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
+  renderExternalFoodResults(combined);
+  message.textContent=local.length+" MACROS catalogue matches · "+external.length+" packaged-food matches. Select an item to add it.";
+ }catch(error){message.textContent="Food search is unavailable. You can still enter nutrition manually.";console.warn("Food search:",error);}
  finally{$("searchExternalFood").disabled=false;}
 }
 async function lookupExternalBarcode(){
@@ -1525,10 +1550,25 @@ function renderFoodDiary(){
  const target=$("foodDiaryContent");if(!target)return;
  const today=bahrainToday(),todays=foodDiaryRows.filter(row=>diaryDate(row)===today);
  const totals=todays.reduce((a,row)=>({calories:a.calories+Number(row.calories),protein:a.protein+Number(row.protein_g),carbs:a.carbs+Number(row.carbohydrates_g),fat:a.fat+Number(row.fat_g)}),{calories:0,protein:0,carbs:0,fat:0});
- const grouped=new Map();foodDiaryRows.forEach(row=>{const date=diaryDate(row);if(!grouped.has(date))grouped.set(date,[]);grouped.get(date).push(row);});
- const groups=[...grouped.entries()].map(([date,rows])=>'<div class="calorie-day"><div class="calorie-day-head"><strong>'+ (date===today?"Today":formatDate(date)) +'</strong><span class="calorie-day-total">'+Math.round(rows.reduce((s,r)=>s+Number(r.calories),0))+' kcal logged</span></div>'+rows.map(row=>'<div class="calorie-meal"><div class="calorie-meal-copy"><strong>'+escapeHTML(row.food_name)+' · '+escapeHTML(row.meal_type)+'</strong><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g'+(row.serving_description?" · "+escapeHTML(row.serving_description):"")+' · '+new Date(row.eaten_at).toLocaleTimeString("en-GB",{timeZone:"Asia/Bahrain",hour:"2-digit",minute:"2-digit"})+'</small></div><button type="button" data-delete-diary="'+row.id+'" class="secondary-btn">Delete</button></div>').join("")+'</div>').join("");
- target.innerHTML='<div class="calorie-day"><div class="calorie-day-head"><strong>Food diary totals · Today</strong><span class="calorie-day-total">'+Math.round(totals.calories)+' kcal</span></div><div class="calorie-day-macros"><div><strong>'+Math.round(totals.protein)+'g</strong><span>Protein</span></div><div><strong>'+Math.round(totals.carbs)+'g</strong><span>Carbs</span></div><div><strong>'+Math.round(totals.fat)+'g</strong><span>Fat</span></div><div><strong>'+todays.length+'</strong><span>Entries</span></div></div></div>'+(groups||'<div class="calorie-empty">No food logged yet. Add your first meal, snack or drink above.</div>');
+ const mealTypes=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snacks"],["drink","Drinks"]];
+ const groups=mealTypes.map(([key,label])=>{
+  const rows=todays.filter(row=>row.meal_type===key);
+  const total=rows.reduce((sum,row)=>sum+Number(row.calories),0);
+  return '<section class="calorie-day"><div class="calorie-day-head"><strong>'+label+'</strong><span class="calorie-day-total">'+Math.round(total)+' kcal</span></div>'+
+   (rows.length?rows.map(row=>'<div class="calorie-meal"><div class="calorie-meal-copy"><strong>'+escapeHTML(row.food_name)+'</strong><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g'+(row.serving_description?" · "+escapeHTML(row.serving_description):"")+' · '+new Date(row.eaten_at).toLocaleTimeString("en-GB",{timeZone:"Asia/Bahrain",hour:"2-digit",minute:"2-digit"})+'</small></div><button type="button" data-delete-diary="'+row.id+'" class="secondary-btn">Delete</button></div>').join(""):'<p class="muted" style="margin:4px 0 10px">Nothing logged yet.</p>')+
+   '<button type="button" class="secondary-btn" data-add-meal="'+key+'">+ Add '+label.toLowerCase()+'</button></section>';
+ }).join("");
+ target.innerHTML='<div class="calorie-hero"><h3>Today’s food diary</h3><p>Your meals, snacks and drinks in one place. Nutrition totals update as you log each item.</p><div class="calorie-stats"><div class="calorie-stat"><strong>'+Math.round(totals.calories)+'</strong><span>Calories eaten</span></div><div class="calorie-stat"><strong>'+Math.round(totals.protein)+'g</strong><span>Protein</span></div><div class="calorie-stat"><strong>'+Math.round(totals.carbs)+'g</strong><span>Carbohydrates</span></div></div></div>'+
+ '<div class="calorie-day"><div class="calorie-day-head"><strong>Daily nutrition summary</strong><span class="calorie-day-total">'+todays.length+' items logged</span></div><div class="calorie-day-macros"><div><strong>'+Math.round(totals.calories)+'</strong><span>kcal</span></div><div><strong>'+Math.round(totals.protein)+'g</strong><span>Protein</span></div><div><strong>'+Math.round(totals.carbs)+'g</strong><span>Carbs</span></div><div><strong>'+Math.round(totals.fat)+'g</strong><span>Fat</span></div></div></div>'+groups+
+ '<div class="calorie-day"><div class="calorie-day-head"><strong>Recent diary history</strong><span class="calorie-day-total">Last 300 entries</span></div>'+
+ foodDiaryRows.filter(row=>diaryDate(row)!==today).slice(0,12).map(row=>'<div class="calorie-meal"><div class="calorie-meal-copy"><strong>'+escapeHTML(row.food_name)+' · '+escapeHTML(row.meal_type)+' · '+formatDate(diaryDate(row))+'</strong><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g</small></div><button type="button" data-delete-diary="'+row.id+'" class="secondary-btn">Delete</button></div>').join("")+
+ '</div>';
  target.querySelectorAll("[data-delete-diary]").forEach(button=>button.addEventListener("click",()=>deleteFoodDiaryEntry(button)));
+ target.querySelectorAll("[data-add-meal]").forEach(button=>button.addEventListener("click",()=>{
+  $("diaryMealType").value=button.dataset.addMeal;
+  $("foodDiaryForm").scrollIntoView({behavior:"smooth",block:"center"});
+  $("diaryFoodName").focus();
+ }));
 }
 $("foodDiaryForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=$("saveDiaryEntry"),message=$("diaryMessage");
@@ -1738,6 +1778,48 @@ const FITNESS_SPORTS={
  walking:{label:"Walking / hiking",met:3.8,focus:"Brisk walking or a comfortable hike, gradually extending duration. Add simple calf, glute and balance exercises.",warm:"5 min easy walk and ankle/hip mobility."},
  general:{label:"General fitness",met:4.5,focus:"A balanced circuit of squat, hinge, push, pull, carry and core movements at a manageable pace.",warm:"5–10 min easy cardio and dynamic mobility."}
 };
+
+Object.assign(FITNESS_SPORTS,{
+ cricket:{label:"Cricket",met:5.5,focus:"Batting, bowling and fielding movement, rotational power, sprint repeatability, shoulder capacity and lower-body strength.",warm:"Easy jog, shoulder and thoracic mobility, progressive throwing and short accelerations."},
+ rugby:{label:"Rugby",met:8,focus:"Acceleration, contact-ready whole-body strength, repeated sprint fitness, safe tackling technique and neck/trunk stability.",warm:"Progressive running, mobility, landing mechanics and controlled rugby movement drills."},
+ volleyball:{label:"Volleyball",met:6,focus:"Jump mechanics, landing control, lateral movement, shoulder health, overhead power and repeated court efforts.",warm:"Light jog, ankle and hip mobility, landing practice and progressive overhead movement."},
+ hockey:{label:"Hockey",met:7,focus:"Change of direction, repeated accelerations, lower-body endurance, trunk rotation and stick-skill conditioning.",warm:"Easy run, dynamic hips and ankles, lateral shuffles and progressive stick work."},
+ baseball:{label:"Baseball",met:5,focus:"Rotational power, sprint acceleration, throwing shoulder care, hip mobility and balanced strength.",warm:"Dynamic shoulder and hip mobility, light throws and progressive sprint drills."},
+ softball:{label:"Softball",met:5,focus:"Rotational strength, throwing capacity, sprinting, lateral movement and shoulder stability.",warm:"Dynamic shoulder and hip mobility, light throws and progressive movement."},
+ golf:{label:"Golf",met:3.5,focus:"Rotational mobility, trunk control, hip strength, balance and walking endurance. Build strength without forcing spinal rotation.",warm:"Easy walk, thoracic and hip mobility, glute activation and progressive practice swings."},
+ rowing:{label:"Rowing",met:7,focus:"Aerobic base, posterior-chain strength, trunk endurance and technical stroke efficiency.",warm:"Easy ergometer row, hip mobility and progressive stroke-rate build-up."},
+ canoeing:{label:"Canoeing / kayaking",met:6,focus:"Upper-back endurance, trunk rotation control, shoulder stability and aerobic paddling capacity.",warm:"Easy paddle, shoulder/scapular activation and trunk mobility."},
+ surfing:{label:"Surfing",met:5,focus:"Paddling endurance, shoulder capacity, pop-up speed, balance, hip mobility and trunk control.",warm:"Shoulder activation, thoracic mobility, hip mobility and controlled pop-up practice."},
+ climbing:{label:"Rock climbing",met:7,focus:"Grip endurance, pulling strength, scapular control, core tension, hip mobility and finger-load management.",warm:"Easy traversing, wrist and shoulder preparation, scapular pulls and controlled mobility."},
+ gymnastics:{label:"Gymnastics",met:6,focus:"Body control, mobility, landing mechanics, progressive strength and skill practice matched to ability.",warm:"General pulse raiser, wrists, shoulders, hips and ankles, then easy skill progressions."},
+ dance:{label:"Dance",met:5.5,focus:"Rhythm, coordination, aerobic endurance, hip and ankle mobility, balance and lower-body strength.",warm:"Easy movement, dynamic mobility and gradually faster dance combinations."},
+ wrestling:{label:"Wrestling",met:8,focus:"Whole-body strength, grip, hip drive, trunk stability, repeat-effort conditioning and technical drilling.",warm:"Easy movement, joint mobility, stance motion and controlled technical drills."},
+ judo:{label:"Judo",met:8,focus:"Grip strength, pulling endurance, hip drive, balance, trunk control, safe falling technique and repeat-effort conditioning.",warm:"Easy movement, shoulder and hip mobility, breakfall practice and progressive drills."},
+ karate:{label:"Karate",met:7,focus:"Stance strength, balance, controlled striking speed, hip mobility, trunk stability and repeat-effort conditioning.",warm:"Light cardio, dynamic hips and ankles, stance transitions and progressive technique."},
+ taekwondo:{label:"Taekwondo",met:7.5,focus:"Kicking mobility, single-leg balance, hip power, trunk control, footwork and controlled repeated efforts.",warm:"Easy cardio, dynamic hip mobility, balance drills and progressive kicks."},
+ mma:{label:"Mixed martial arts",met:9,focus:"Integrated striking and grappling conditioning, whole-body strength, mobility and technical practice with appropriate recovery.",warm:"Easy cardio, joint mobility, shadow movement and progressive technical drills."},
+ fencing:{label:"Fencing",met:6,focus:"Fast footwork, unilateral leg strength, reaction, trunk control, shoulder endurance and repeat accelerations.",warm:"Easy cardio, ankle and hip mobility, lunges and progressive footwork."},
+ triathlon:{label:"Triathlon",met:7,focus:"Balanced swim-bike-run development, mostly aerobic base, transition practice and strength to support all three disciplines.",warm:"Discipline-specific easy warm-up with gradual intensity build."},
+ crossfit:{label:"CrossFit",met:8,focus:"Scalable strength and conditioning across lifting, gymnastics and aerobic work. Prioritise technique and avoid maximal fatigue every session.",warm:"Easy cardio, joint mobility and movement-specific warm-up sets."},
+ powerlifting:{label:"Powerlifting",met:5,focus:"Progressive squat, bench press and deadlift practice, technique, bracing and sufficient recovery between heavy sessions.",warm:"General warm-up followed by gradual ramp-up sets for the main lift."},
+ weightlifting:{label:"Olympic weightlifting",met:5.5,focus:"Progressive snatch and clean-and-jerk technique, mobility, speed, positions and strength accessories.",warm:"Ankle, hip, thoracic and shoulder mobility followed by light technique sets."},
+ bodybuilding:{label:"Bodybuilding",met:5,focus:"Progressive hypertrophy training, balanced muscle groups, controlled repetitions and recoverable weekly volume.",warm:"5–10 min easy cardio and warm-up sets for the first exercise."},
+ table_tennis:{label:"Table tennis",met:4,focus:"Quick footwork, reaction, lateral movement, trunk rotation and shoulder/forearm endurance.",warm:"Easy movement, ankle and hip mobility, lateral steps and progressive rallies."},
+ handball:{label:"Handball",met:7,focus:"Repeated sprinting, jumping and landing, throwing shoulder capacity, change of direction and trunk strength.",warm:"Progressive run, shoulder activation, lateral movement and controlled jumps."},
+ pickleball:{label:"Pickleball",met:5,focus:"Short court accelerations, lateral recovery, balance, shoulder endurance and repeat-effort conditioning.",warm:"Easy movement, ankle and hip mobility, lateral shuffles and progressive rallies."},
+ skating:{label:"Skating / roller skating",met:6,focus:"Balance, lateral leg strength, ankle stability, trunk control and aerobic endurance.",warm:"Easy skating, ankle and hip mobility, balance and gradual speed build."},
+ ice_hockey:{label:"Ice hockey",met:8,focus:"Skating power, repeated shifts, lower-body strength, trunk stability and shoulder capacity.",warm:"Easy skating, dynamic hips and ankles, progressive strides and stick handling."},
+ equestrian:{label:"Horse riding",met:4,focus:"Hip mobility, trunk endurance, posture, balance and adductor strength. Keep conditioning low-impact and progressive.",warm:"Easy walk, hip mobility, glute activation and trunk control."},
+ sailing:{label:"Sailing",met:4,focus:"Trunk stability, grip, shoulder endurance, balance and general aerobic conditioning.",warm:"Easy cardio, shoulder/scapular activation and trunk mobility."},
+ diving:{label:"Diving",met:4,focus:"Shoulder mobility, trunk control, body tension, balance and controlled strength. Skill practice should be supervised.",warm:"Easy cardio, shoulder and hip mobility and controlled body-position drills."},
+ water_polo:{label:"Water polo",met:8,focus:"Swimming endurance, eggbeater leg strength, shoulder capacity, trunk control and repeated high-intensity efforts.",warm:"Easy swim, shoulder mobility, eggbeater progression and gradual pace build."},
+ jump_rope:{label:"Jump rope",met:10,focus:"Progressive skipping intervals, calf and ankle capacity, rhythm, coordination and aerobic conditioning.",warm:"Brisk walk, ankle mobility, calf raises and short easy skipping rounds."},
+ trail_running:{label:"Trail running",met:8.5,focus:"Aerobic base, uphill strength, downhill control, ankle stability and terrain-specific pacing.",warm:"Easy jog, ankle and hip mobility and gradual terrain-specific strides."},
+ marathon:{label:"Marathon training",met:8,focus:"Progressive running volume, mostly easy aerobic work, long-run development and strength to support durability.",warm:"Easy jog, dynamic leg mobility and gradual strides."},
+ netball:{label:"Netball",met:6,focus:"Repeated accelerations, controlled stops, landing mechanics, lateral agility and shoulder endurance.",warm:"Progressive run, landing practice, lateral movement and passing drills."},
+ lacrosse:{label:"Lacrosse",met:7,focus:"Repeated sprint fitness, agility, stick skills, rotational strength and shoulder capacity.",warm:"Easy run, dynamic mobility, lateral movement and progressive stick drills."}
+});
+
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
@@ -1756,7 +1838,7 @@ function setCoachAccessUI(allowed,manager=false){
 function refreshPrimarySportOptions(selected){
  const select=$("fitnessPrimarySport");if(!select)return;
  const sports=fitnessChecked("fitnessSports");
- const labels={gym:"Gym / strength",football:"Football",running:"Running",cycling:"Cycling",swimming:"Swimming",boxing:"Boxing",kickboxing:"Kickboxing",muay_thai:"Muay Thai",bjj:"Brazilian jiu-jitsu",basketball:"Basketball",tennis:"Tennis",padel:"Padel",badminton:"Badminton",squash:"Squash",karting:"Karting",walking:"Walking / hiking",general:"General fitness"};
+ const labels=Object.fromEntries(Object.entries(FITNESS_SPORTS).map(([key,value])=>[key,value.label]));
  const current=selected||select.value;
  select.innerHTML=sports.map(key=>'<option value="'+key+'">'+(labels[key]||key)+'</option>').join("");
  if(sports.length){select.disabled=false;select.value=sports.includes(current)?current:sports[0];}
