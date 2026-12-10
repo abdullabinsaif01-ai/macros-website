@@ -1501,8 +1501,8 @@ async function searchExternalFoods(){
  try{
   const pattern="%"+query+"%";
   const [catalogResult,savedResult]=await Promise.all([
-   db.from("food_catalog").select("id,food_name,brand,category,serving_size_g,calories,protein_g,carbohydrates_g,fat_g,nutrition_basis,image_url,source_type").ilike("food_name",pattern).order("food_name").limit(20),
-   db.from("customer_saved_foods").select("id,food_name,brand,barcode,calories,protein_g,carbohydrates_g,fat_g,image_url").eq("customer_id",currentUser.id).ilike("food_name",pattern).limit(20)
+   db.from("food_catalog").select("id,food_name,brand,category,serving_size_g,calories,protein_g,carbohydrates_g,fat_g,nutrition_basis,image_url,source_type").or("food_name.ilike."+pattern+",brand.ilike."+pattern).order("food_name").limit(40),
+   db.from("customer_saved_foods").select("id,food_name,brand,barcode,calories,protein_g,carbohydrates_g,fat_g,image_url").eq("customer_id",currentUser.id).or("food_name.ilike."+pattern+",brand.ilike."+pattern).limit(20)
   ]);
   if(catalogResult.error)console.warn("Food catalogue search:",catalogResult.error);
   if(savedResult.error)console.warn("Saved food search:",savedResult.error);
