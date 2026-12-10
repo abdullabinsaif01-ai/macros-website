@@ -1452,13 +1452,15 @@ function fillExternalFood(product){
  const name=[product.product_name,product.brands].filter(Boolean).join(" · ")||"Packaged food";
  $("diaryMenuMeal").value="";
  $("diaryFoodName").value=name.slice(0,120);
- $("diaryServing").value=100;
- $("diaryBaseGrams").value=100;
+ $("diaryServing").value=catalog&&catalog.nutrition_basis==="per_serving"?1:100;
+ $("diaryBaseGrams").value=catalog&&catalog.nutrition_basis==="per_serving"?1:100;
  $("diaryCalories").value=Math.round(macros.calories);
  $("diaryProtein").value=(macros.protein||0).toFixed(1);
  $("diaryCarbs").value=(macros.carbs||0).toFixed(1);
  $("diaryFat").value=(macros.fat||0).toFixed(1);
  $("diaryNotes").value=catalog?"MACROS food catalogue · "+(catalog.nutrition_basis==="per_serving"?"per serving":"per 100 g"):"Open Food Facts · values per 100 g; verify against package label";
+ const servingLabel=document.querySelector('label[for="diaryServing"]');if(servingLabel)servingLabel.textContent=catalog&&catalog.nutrition_basis==="per_serving"?"Servings eaten":"Amount eaten (grams)";
+ const baseField=$("diaryBaseGrams")?.closest(".fitness-field");if(baseField)baseField.hidden=!!(catalog&&catalog.nutrition_basis==="per_serving");
  $("externalFoodMessage").textContent="Loaded "+name+". Adjust the portion before saving.";
 }
 function scaleExternalFood(){
@@ -1479,7 +1481,7 @@ function renderExternalFoodResults(products){
  target.innerHTML=products.map((p,i)=>{
   const name=[p.product_name,p.brands].filter(Boolean).join(" · ")||"Unnamed product";
   const m=offProductNutrition(p);
-  const kcal=m.calories===null?"Nutrition unavailable":Math.round(m.calories)+" kcal / 100 g";
+  const kcal=p._catalog&&p._catalog.nutrition_basis==="per_serving"?Math.round(Number(p._catalog.calories))+" kcal / serving":m.calories===null?"Nutrition unavailable":Math.round(m.calories)+" kcal / 100 g";
   const image=p.image_front_small_url?'<img src="'+escapeHTML(p.image_front_small_url)+'" alt="" loading="lazy" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff">':"";
   return '<button type="button" class="secondary-btn" data-external-food="'+i+'" style="display:flex;align-items:center;gap:10px;text-align:left;padding:10px">'+image+'<span><b>'+escapeHTML(name)+'</b><br><small>'+escapeHTML(kcal)+' · '+escapeHTML(p.quantity||"Serving information not listed")+'</small></span></button>';
  }).join("");
@@ -1580,7 +1582,7 @@ $("foodDiaryForm").addEventListener("submit",async event=>{
  const {error}=await db.from("customer_food_diary").insert(payload);
  button.disabled=false;button.textContent="Add to my food diary";
  if(error){message.textContent="Could not save: "+error.message;return;}
- $("foodDiaryForm").reset();externalFoodSelected=null;$("externalFoodResults").innerHTML="";$("externalFoodMessage").textContent="";$("diaryMenuMeal").value="";$("diaryBaseGrams").value="";$("diaryEatenAt").value=bahrainDateTimeInput();$("diaryMealType").value="snack";$("diaryProtein").value="0";$("diaryCarbs").value="0";$("diaryFat").value="0";
+ $("foodDiaryForm").reset();externalFoodSelected=null;const servingLabel=document.querySelector('label[for="diaryServing"]');if(servingLabel)servingLabel.textContent="Amount eaten (grams)";const baseField=$("diaryBaseGrams")?.closest(".fitness-field");if(baseField)baseField.hidden=false;$("externalFoodResults").innerHTML="";$("externalFoodMessage").textContent="";$("diaryMenuMeal").value="";$("diaryBaseGrams").value="";$("diaryEatenAt").value=bahrainDateTimeInput();$("diaryMealType").value="snack";$("diaryProtein").value="0";$("diaryCarbs").value="0";$("diaryFat").value="0";
  message.textContent="Added to your diary.";await loadFoodDiary();
 });
 async function deleteFoodDiaryEntry(button){
