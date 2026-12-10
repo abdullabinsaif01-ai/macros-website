@@ -18,6 +18,8 @@ for(const country of countries){
   const n=p.nutriments||{};const kcal=Number(n['energy-kcal_100g']??(Number(n.energy_100g)/4.184));
   const protein=Number(n.proteins_100g),carbs=Number(n.carbohydrates_100g),fat=Number(n.fat_100g);
   if(!p.product_name||!p.code||![kcal,protein,carbs,fat].every(Number.isFinite)||kcal<=0)continue;
+  const expected=4*protein+4*carbs+9*fat-2*Number(n.fiber_100g||0);
+  if(Math.abs(expected-kcal)/Math.max(1,kcal)>.25)continue;
   const name=String(p.product_name_en||p.product_name).trim();const brand=normalizeBrand(String(p.brands||'').split(',')[0]||'');
   const slug=(name+'-'+brand+'-'+p.code).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);
   output.push({id:`off-${slug}`,name_en:name,name_ar:String(p.product_name_ar||''),name_ar_missing:!p.product_name_ar,aliases:[],category:String(p.categories_tags?.[0]||'Packaged foods').replace(/^en:/,''),brand:brand||null,servings:[{label_en:'100 g',label_ar:'١٠٠ غ',grams:100,is_default:true}],per100g:{calories:kcal,protein,carbs,fat,fiber:Number(n.fiber_100g||0),sugar:Number(n.sugars_100g||0),sodium:Number(n.sodium_100g||0)*1000},barcode:String(p.code),countries:[iso[country]],source:'openfoodfacts',source_ref:`https://world.openfoodfacts.org/product/${p.code}`,verified:false,last_updated:new Date().toISOString().slice(0,10)});
