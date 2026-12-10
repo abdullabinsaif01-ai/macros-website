@@ -533,6 +533,23 @@ footer{padding:28px}
 .fitness-day .fitness-exercise-list{margin-top:9px}
 @media(max-width:520px){.fitness-week-stats{gap:6px}.fitness-week-stat{padding:10px 6px}.fitness-week-stat strong{font-size:17px}.fitness-session-heading{align-items:flex-start}.fitness-exercise img{width:68px;height:66px;flex-basis:68px}.fitness-day{padding:12px}.fitness-program-intro{padding:14px}}
 
+
+/* SEPARATE MACROS TOOLS */
+body[data-tool-page="coach"] .grid>section:not(#fitnessCoachCard),
+body[data-tool-page="food"] .grid>section:not(#caloriesHistoryCard){display:none!important}
+body[data-tool-page="coach"] main,body[data-tool-page="food"] main{max-width:1000px;padding-top:28px}
+body[data-tool-page="coach"] #fitnessCoachCard,body[data-tool-page="food"] #caloriesHistoryCard{display:block!important;border:0;border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 12px 34px rgba(32,36,56,.07)}
+.tool-back{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--brand-accent-dark);background:var(--brand-accent-soft);border:1px solid var(--brand-accent-border);border-radius:999px;padding:9px 13px;font-size:12px;font-weight:800;margin-bottom:15px}
+.account-tool-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 24px}
+.account-tool-link{display:flex;align-items:center;gap:15px;text-decoration:none;color:var(--dark);background:#fff;border:1px solid var(--border);border-radius:18px;padding:19px;box-shadow:0 7px 22px rgba(32,36,56,.04);transition:transform .18s,border-color .18s}
+.account-tool-link:hover{transform:translateY(-2px);border-color:var(--brand-accent-border)}
+.account-tool-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;background:var(--brand-accent-soft);font-size:24px}
+.account-tool-link strong{display:block;font-size:15px;margin-bottom:4px}.account-tool-link small{display:block;color:var(--muted);font-size:11px;line-height:1.5}.account-tool-arrow{margin-left:auto;color:var(--brand-accent-dark);font-size:22px}
+body[data-tool-page] .welcome{margin-bottom:8px}
+body[data-tool-page] .welcome h1{font-size:30px}
+@media(max-width:600px){.account-tool-links{grid-template-columns:1fr}.account-tool-link{padding:15px}}
+
+body:not([data-tool-page]) #caloriesHistoryCard,body:not([data-tool-page]) #fitnessCoachCard{display:none!important}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -559,7 +576,10 @@ footer{padding:28px}
 
   <div class="welcome">
     <h1>Welcome back, <span id="customerName">Customer</span></h1>
-    <p>Manage your MACROS subscription, meals and deliveries.</p><p><a href="#fitnessCoachCard">Go to MACROS COACH</a></p>
+    <p>Manage your subscription, meals and personal progress.</p><div class="account-tool-links">
+  <a class="account-tool-link" href="coach.html"><span class="account-tool-icon">🏋️</span><span><strong>MACROS Coach</strong><small>Your personal sports plan, workout combos and training progress.</small></span><span class="account-tool-arrow">›</span></a>
+  <a class="account-tool-link" href="food-tracker.html"><span class="account-tool-icon">🥗</span><span><strong>Food Tracker</strong><small>Log meals, track calories and macros, and view your nutrition charts.</small></span><span class="account-tool-arrow">›</span></a>
+</div>
   </div>
 
   <div id="pageMessage"></div>
@@ -632,6 +652,7 @@ footer{padding:28px}
     </section>
 
     <!-- CALORIES HISTORY -->
+    <style>.account-dashboard-tools-placeholder{display:none}</style>
     <section class="card full" id="caloriesHistoryCard">
       <div class="section-title">
         <h2>My nutrition</h2>
