@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Activity, Apple, Dumbbell, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { macrosMenu } from './data/macros-menu';
-import { exerciseLibrary } from './lib/planner/exercises';
 import { findProgramExercise, generateTrainingProgram, type GeneratedProgram, type ProgramGoal, type ProgramInput, type ProgramLevel, type ProgramSport } from './lib/planner/program-generator';
 import { useTracker } from './store/useTracker';
 import { exportAll, importAll, deleteAll, getDay, getProfile, saveProfile, getAllDays } from './db';
@@ -22,7 +21,7 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random()
 function App(){
  const {t,i18n}=useTranslation();const nav=useNavigate();const location=useLocation();
  const [authStatus,setAuthStatus]=useState<'checking'|'signed-in'|'signed-out'>('checking');
- const [isManager,setIsManager]=useState(false);const [isCoachEligible,setIsCoachEligible]=useState(false);const [roleReady,setRoleReady]=useState(false);
+ const [isCoachEligible,setIsCoachEligible]=useState(false);const [roleReady,setRoleReady]=useState(false);
  const {date,day,targets,weights,ready,refresh,setDate,addEntry,removeEntry,setWater,addExercise,removeExercise,setTargets}=useTracker();
  const [screen,setScreen]=useState('diary');const [query,setQuery]=useState('');const [showSearch,setShowSearch]=useState(false);
  const [range,setRange]=useState(7);const [profile,setProfile]=useState<Profile>({age:30,sex:'male',weightKg:80,heightCm:175,activity:'moderate',goal:'maintain'});
@@ -31,7 +30,7 @@ function App(){
 
  useEffect(()=>{let alive=true;const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(alive)setAuthStatus(session?'signed-in':'signed-out');});void supabase.auth.getSession().then(({data,error})=>{if(alive)setAuthStatus(!error&&data.session?'signed-in':'signed-out');}).catch(()=>{if(alive)setAuthStatus('signed-out');});return()=>{alive=false;listener.subscription.unsubscribe();};},[]);
 
- useEffect(()=>{if(authStatus!=='signed-in'){setIsManager(false);setIsCoachEligible(false);setRoleReady(authStatus==='signed-out');return;}setRoleReady(false);let alive=true;void (async()=>{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('No authenticated user');const [{data:roles,error:roleError},{data:subs,error:subError}]=await Promise.all([supabase.from('user_roles').select('role').eq('user_id',user.id),supabase.from('subscriptions').select('id').eq('customer_id',user.id).eq('status','active').eq('payment_status','approved').or('end_date.is.null,end_date.gte.'+today()).limit(1)]);if(roleError)throw roleError;if(subError)throw subError;const manager=(roles||[]).some((row:{role:string})=>['admin','manager','super_admin'].includes(row.role));const subscriber=(subs||[]).length>0;if(alive){setIsManager(manager);setIsCoachEligible(manager||subscriber);setRoleReady(true);}})().catch(error=>{console.error('MACROS Coach eligibility check:',error);if(alive){setIsManager(false);setIsCoachEligible(false);setRoleReady(true);}});return()=>{alive=false;};},[authStatus]);
+ useEffect(()=>{if(authStatus!=='signed-in'){setIsCoachEligible(false);setRoleReady(authStatus==='signed-out');return;}setRoleReady(false);let alive=true;void (async()=>{const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('No authenticated user');const [{data:roles,error:roleError},{data:subs,error:subError}]=await Promise.all([supabase.from('user_roles').select('role').eq('user_id',user.id),supabase.from('subscriptions').select('id').eq('customer_id',user.id).eq('status','active').eq('payment_status','approved').or('end_date.is.null,end_date.gte.'+today()).limit(1)]);if(roleError)throw roleError;if(subError)throw subError;const manager=(roles||[]).some((row:{role:string})=>['admin','manager','super_admin'].includes(row.role));const subscriber=(subs||[]).length>0;if(alive){setIsCoachEligible(manager||subscriber);setRoleReady(true);}})().catch(error=>{console.error('MACROS Coach eligibility check:',error);if(alive){setIsManager(false);setIsCoachEligible(false);setRoleReady(true);}});return()=>{alive=false;};},[authStatus]);
  useEffect(()=>{if(authStatus!=='signed-in')return;let alive=true;void syncFromCloud().then(async()=>{if(!alive)return;await refresh();const savedProfile=await getProfile();if(!alive)return;setProfile(savedProfile);}).catch(error=>{console.error('MACROS tracker account sync:',error);if(alive)setNotice('Your tracker could not sync. Please refresh and try again.');});return()=>{alive=false;};},[authStatus,refresh]);
  useEffect(()=>{setScreen(location.pathname.replace(/^\//,'')||'diary');},[location.pathname]);
  useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
@@ -140,32 +139,6 @@ function SettingsPage({t,targets,changeTargets,exportBackup,importBackup,countEx
 
 function ProfileModal({onClose,profile,setProfile,suggested,onApply}:any){const update=(k:keyof Profile,v:any)=>setProfile({...profile,[k]:v});return <div className="modal-backdrop" onClick={onClose}><div className="food-detail-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">PERSONAL CALCULATOR</span><h2>Your daily target</h2></div><button className="icon-btn" onClick={onClose}><X/></button></div><div className="settings-grid">{[['age','Age'],['weightKg','Weight (kg)'],['heightCm','Height (cm)']].map(([k,l]:any)=><label className="field-label">{l}<input type="number" value={profile[k]} onChange={e=>update(k,Number(e.target.value))}/></label>)}</div><label className="field-label">Sex<select value={profile.sex} onChange={e=>update('sex',e.target.value)}><option value="male">Male</option><option value="female">Female</option></select></label><label className="field-label">Activity<select value={profile.activity} onChange={e=>update('activity',e.target.value)}>{['sedentary','light','moderate','active','very active'].map(x=><option>{x}</option>)}</select></label><label className="field-label">Goal<select value={profile.goal} onChange={e=>update('goal',e.target.value)}><option value="lose">Lose weight</option><option value="maintain">Maintain</option><option value="gain">Gain weight</option></select></label><div className="detail-calories"><strong>{suggested.toLocaleString()} kcal</strong><span>Estimated daily target · Mifflin-St Jeor</span></div>{profile.age<18?<p className="warning-text">For users under 18, a calorie deficit is not suggested. Speak with a doctor or dietitian.</p>:suggested<(profile.sex==='male'?1500:1200)?<p className="warning-text">This estimate is below the general safety threshold. Please consult a qualified dietitian.</p>:null}<p className="disclaimer">Estimates only; not medical advice.</p><button className="primary-btn full-btn" onClick={onApply}>Apply calorie target</button></div></div>}
 
-
-function ExerciseIllustration({kind}:{kind:string}){
- const poses:Record<string,{head:[number,number];body:string;arms:string;legs:string}> = {
-  squat:{head:[75,25],body:'M75 39 L72 70',arms:'M72 48 L48 62 M72 48 L100 62',legs:'M72 70 L53 96 L42 121 M72 70 L94 94 L106 121'},
-  hinge:{head:[100,42],body:'M93 55 L66 77',arms:'M86 60 L56 86 M86 60 L112 78',legs:'M66 77 L56 103 L56 123 M66 77 L87 101 L91 123'},
-  'push-up':{head:[35,75],body:'M49 79 L96 86',arms:'M56 80 L61 103 M86 84 L90 105',legs:'M96 86 L117 95 L130 98'},
-  bridge:{head:[33,93],body:'M47 93 L82 73',arms:'M48 94 L39 108 M48 94 L57 108',legs:'M82 73 L105 83 L115 112 M82 73 L105 80 L125 80'},
-  lunge:{head:[75,24],body:'M75 39 L75 69',arms:'M75 48 L53 64 M75 48 L98 63',legs:'M75 69 L53 91 L43 119 M75 69 L97 84 L112 119'},
-  'bird-dog':{head:[43,57],body:'M52 65 L89 69',arms:'M59 65 L53 92 M83 67 L90 91',legs:'M89 69 L112 50 L130 48 M89 69 L110 83 L127 83'},
-  'calf-raise':{head:[75,22],body:'M75 37 L75 73',arms:'M75 47 L51 62 M75 47 L99 62',legs:'M75 73 L64 100 L64 117 M75 73 L86 100 L86 117'},
-  march:{head:[75,22],body:'M75 37 L75 70',arms:'M75 47 L54 66 M75 47 L97 60',legs:'M75 70 L56 91 L49 117 M75 70 L96 89 L105 111'},
-  shuffle:{head:[75,22],body:'M75 37 L75 69',arms:'M75 47 L49 58 M75 47 L101 58',legs:'M75 69 L55 90 L43 112 M75 69 L99 88 L116 105'},
-  'dead-bug':{head:[33,90],body:'M46 91 L86 91',arms:'M57 91 L53 58 M75 91 L85 61',legs:'M86 91 L104 67 L119 67 M86 91 L104 112 L120 112'},
-  balance:{head:[75,22],body:'M75 37 L75 72',arms:'M75 48 L50 65 M75 48 L99 65',legs:'M75 72 L74 103 L74 120 M75 72 L101 84 L111 92'},
-  rotation:{head:[43,45],body:'M48 58 L81 75',arms:'M53 61 L85 46 M53 61 L27 49',legs:'M81 75 L104 94 L116 111 M81 75 L58 97 L48 111'}
- };
- const p=poses[kind]||poses.squat;
- return <svg viewBox="0 0 150 135" role="img" aria-label="Exercise movement illustration" className="exercise-illustration">
-  <path d="M12 123 H138" stroke="#DCE2F5" strokeWidth="3" strokeLinecap="round"/>
-  <circle cx={p.head[0]} cy={p.head[1]} r="10" fill="#6B7FFF"/>
-  <path d={p.body} stroke="#5368E8" strokeWidth="8" strokeLinecap="round" fill="none"/>
-  <path d={p.arms} stroke="#6B7FFF" strokeWidth="7" strokeLinecap="round" fill="none"/>
-  <path d={p.legs} stroke="#5368E8" strokeWidth="8" strokeLinecap="round" fill="none"/>
-  <circle cx="130" cy="18" r="4" fill="#AAB5FF"/><circle cx="18" cy="22" r="3" fill="#AAB5FF"/>
- </svg>;
-}
 
 function TrainingCoach(){
  const [input,setInput]=useState<ProgramInput>({sport:'General fitness',goal:'general-fitness',level:'beginner',days:3,minutes:45,equipment:'bodyweight'});
