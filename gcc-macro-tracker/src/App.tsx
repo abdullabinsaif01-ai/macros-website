@@ -9,6 +9,8 @@ import { useTracker } from './store/useTracker';
 import { exportAll, importAll, deleteAll, getDay, getProfile, saveProfile, getCustomFoods, saveCustomFood, getAllDays } from './db';
 import type { Food, MealKey, DiaryEntry, Profile, Targets } from './types';
 import { APP_NAME } from './config';
+import { supabase } from './lib/supabase';
+import { syncFromCloud } from './db';
 
 const MEALS:MealKey[]=['breakfast','lunch','dinner','snacks'];
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
@@ -18,6 +20,7 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random()
 
 function App(){
  const {t,i18n}=useTranslation();const nav=useNavigate();const location=useLocation();
+ const [authStatus,setAuthStatus]=useState<'checking'|'signed-in'|'signed-out'>('checking');
  const {date,day,targets,weights,ready,refresh,setDate,addEntry,removeEntry,setWater,addExercise,removeExercise,setTargets}=useTracker();
  const [screen,setScreen]=useState('diary');const [query,setQuery]=useState('');const [showSearch,setShowSearch]=useState(false);
  const [selectedFood,setSelectedFood]=useState<Food|null>(null);const [grams,setGrams]=useState('100');const [meal,setMeal]=useState<MealKey>('breakfast');
@@ -27,12 +30,13 @@ function App(){
  const [searchResults,setSearchResults]=useState<Food[]>(foods.slice(0,8));
  const [foodData,setFoodData]=useState<Food[]>(foods);
  const [chunksLoaded,setChunksLoaded]=useState(false);
+ useEffect(()=>{let alive=true;const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(alive)setAuthStatus(session?'signed-in':'signed-out');});void supabase.auth.getSession().then(({data,error})=>{if(alive)setAuthStatus(!error&&data.session?'signed-in':'signed-out');}).catch(()=>{if(alive)setAuthStatus('signed-out');});return()=>{alive=false;listener.subscription.unsubscribe();};},[]);
  const searchWorker=useMemo(()=>new Worker(new URL('./workers/search.worker.ts',import.meta.url),{type:'module'}),[]);
  useEffect(()=>{searchWorker.onmessage=(event:MessageEvent)=>{if(event.data.type==='results')setSearchResults(event.data.items as Food[]);};return()=>searchWorker.terminate();},[searchWorker]);
  useEffect(()=>{searchWorker.postMessage({type:'index',foods:foodData});},[foodData,searchWorker]);
  useEffect(()=>{if((showSearch||screen==='foods')&&!chunksLoaded){void loadFoodChunks().then(extra=>{if(extra.length)setFoodData(current=>{const map=new Map(current.map(f=>[f.id,f]));extra.forEach(f=>map.set(f.id,f));return [...map.values()];});setChunksLoaded(true);});}},[showSearch,screen,chunksLoaded]);
  useEffect(()=>{if(query.trim())searchWorker.postMessage({type:'search',query});else setSearchResults(foodData.slice(0,8));},[query,searchWorker,foodData]);
- useEffect(()=>{void refresh();void getProfile().then(setProfile);void getCustomFoods().then(custom=>{if(custom.length)setFoodData(current=>[...current,...custom]);});},[refresh]);
+ useEffect(()=>{if(authStatus!=='signed-in')return;let alive=true;void syncFromCloud().then(async()=>{if(!alive)return;await refresh();const [savedProfile,custom]=await Promise.all([getProfile(),getCustomFoods()]);if(!alive)return;setProfile(savedProfile);if(custom.length)setFoodData(current=>[...current.filter(f=>!custom.some(c=>c.id===f.id)),...custom]);}).catch(error=>{console.error('MACROS tracker account sync:',error);if(alive)setNotice('Your tracker could not sync. Please refresh and try again.');});return()=>{alive=false;};},[authStatus,refresh]);
  useEffect(()=>{setScreen(location.pathname.replace(/^\//,'')||'diary');},[location.pathname]);
  useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
  const totals=useMemo(()=>day.entries.reduce((a,e)=>({calories:a.calories+e.nutrients.calories,protein:a.protein+e.nutrients.protein,carbs:a.carbs+e.nutrients.carbs,fat:a.fat+e.nutrients.fat,fiber:a.fiber+e.nutrients.fiber,sugar:a.sugar+e.nutrients.sugar,sodium:a.sodium+e.nutrients.sodium}),{calories:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodium:0}),[day.entries]);
@@ -52,13 +56,15 @@ function App(){
  const showScreen=(name:string)=>{setScreen(name);nav('/'+name);};
  const exportBackup=async()=>{const blob=new Blob([JSON.stringify(await exportAll(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gcc-macro-tracker-backup.json';a.click();URL.revokeObjectURL(a.href);};
  const importBackup=async(file:File)=>{try{await importAll(JSON.parse(await file.text()));await refresh();setNotice('Backup imported');}catch{setNotice('Backup could not be imported. Check the file format.');}};
- if(!ready)return <div className="loading"><div className="brand-mark">M</div><span>Preparing your tracker…</span></div>;
+ if(authStatus==='checking')return <div className="loading"><div className="brand-mark">M</div><span>Checking your MACROS account…</span></div>;
+ if(authStatus==='signed-out')return <div className="loading"><div className="brand-mark">M</div><h2>Sign in to MACROS</h2><span>Your nutrition diary is private and linked to your MACROS account.</span><a className="primary-btn" href="../login.html">Sign in / Create account</a></div>;
+ if(!ready)return <div className="loading"><div className="brand-mark">M</div><span>Syncing your personal nutrition data…</span></div>;
  return <div className="app-shell">
   <aside className="sidebar">
    <div className="brand"><div className="brand-mark">M</div><div><b>GCC MACRO</b><small>TRACKER</small></div></div>
    <div className="side-label">TRACK</div>
    <nav>{[['diary',Utensils,t('diary')],['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')],['foods',Search,t('foods')],['brands',Sparkles,t('brands')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
-   <div className="side-bottom"><button className="side-link" onClick={()=>showScreen('settings')}><Settings size={18}/><span>{t('settings')}</span></button><div className="offline-note"><span className="online-dot"/> Your data stays on this device</div></div>
+   <div className="side-bottom"><button className="side-link" onClick={()=>showScreen('settings')}><Settings size={18}/><span>{t('settings')}</span></button><div className="offline-note"><span className="online-dot"/> Synced to your MACROS account</div></div>
   </aside>
   <main className="main-area">
    <header className="topbar"><div><div className="eyebrow">YOUR EVERYDAY NUTRITION COMPANION</div><h1>{screen==='diary'?t('diary'):screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):screen==='foods'?t('foods'):screen==='brands'?t('brands'):t('settings')}</h1></div><div className="top-actions"><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
