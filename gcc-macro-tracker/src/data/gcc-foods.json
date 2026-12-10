@@ -1,0 +1,8283 @@
+[
+  {
+    "id": "machboos-chicken",
+    "name_en": "Machboos (chicken)",
+    "name_ar": "مجبوس دجاج",
+    "aliases": [
+      "machbous",
+      "majboos",
+      "machboos dajaj"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 150,
+      "protein": 8.5,
+      "carbs": 19,
+      "fat": 4.2,
+      "fiber": 0.8,
+      "sugar": 1,
+      "sodium": 330
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "machboos-lamb",
+    "name_en": "Machboos (lamb)",
+    "name_ar": "مجبوس لحم",
+    "aliases": [
+      "machbous laham",
+      "majboos lamb"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 175,
+      "protein": 8.5,
+      "carbs": 18.5,
+      "fat": 7.2,
+      "fiber": 0.8,
+      "sugar": 1,
+      "sodium": 340
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "machboos-fish",
+    "name_en": "Machboos (fish)",
+    "name_ar": "مجبوس سمك",
+    "aliases": [
+      "machbous samak",
+      "majboos fish"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 140,
+      "protein": 8,
+      "carbs": 19,
+      "fat": 3.5,
+      "fiber": 0.8,
+      "sugar": 1,
+      "sodium": 320
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "machboos-shrimp",
+    "name_en": "Machboos (shrimp)",
+    "name_ar": "مجبوس ربيان",
+    "aliases": [
+      "machbous rubyan",
+      "majboos shrimp"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 135,
+      "protein": 7.5,
+      "carbs": 19,
+      "fat": 3,
+      "fiber": 0.8,
+      "sugar": 1,
+      "sodium": 340
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "kabsa-chicken",
+    "name_en": "Kabsa (chicken)",
+    "name_ar": "كبسة دجاج",
+    "aliases": [
+      "kabsah",
+      "kabsa dajaj"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 160,
+      "protein": 9,
+      "carbs": 19.5,
+      "fat": 5,
+      "fiber": 0.9,
+      "sugar": 1.2,
+      "sodium": 320
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "kabsa-lamb",
+    "name_en": "Kabsa (lamb)",
+    "name_ar": "كبسة لحم",
+    "aliases": [
+      "kabsah laham"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 185,
+      "protein": 9,
+      "carbs": 19,
+      "fat": 8,
+      "fiber": 0.9,
+      "sugar": 1.2,
+      "sodium": 330
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "mandi-chicken",
+    "name_en": "Mandi (chicken)",
+    "name_ar": "مندي دجاج",
+    "aliases": [
+      "mandy",
+      "mandi dajaj"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 400,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 165,
+      "protein": 11,
+      "carbs": 18,
+      "fat": 5.5,
+      "fiber": 0.7,
+      "sugar": 0.8,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "mandi-lamb",
+    "name_en": "Mandi (lamb)",
+    "name_ar": "مندي لحم",
+    "aliases": [
+      "mandy laham"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 400,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 190,
+      "protein": 11,
+      "carbs": 17.5,
+      "fat": 8.5,
+      "fiber": 0.7,
+      "sugar": 0.8,
+      "sodium": 310
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "madfoon-chicken",
+    "name_en": "Madfoon (chicken)",
+    "name_ar": "مدفون دجاج",
+    "aliases": [
+      "madfun",
+      "madfoon"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 400,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 170,
+      "protein": 12,
+      "carbs": 17,
+      "fat": 6,
+      "fiber": 0.7,
+      "sugar": 0.8,
+      "sodium": 310
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "ouzi-lamb",
+    "name_en": "Ouzi (lamb with rice and nuts)",
+    "name_ar": "عوزي لحم",
+    "aliases": [
+      "ozi",
+      "lamb ouzi"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 400,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 210,
+      "protein": 11,
+      "carbs": 20,
+      "fat": 9,
+      "fiber": 1,
+      "sugar": 1.5,
+      "sodium": 320
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "biryani-chicken",
+    "name_en": "Biryani (chicken)",
+    "name_ar": "برياني دجاج",
+    "aliases": [
+      "briyani",
+      "biriyani"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 165,
+      "protein": 7.5,
+      "carbs": 21,
+      "fat": 5.5,
+      "fiber": 1,
+      "sugar": 1.5,
+      "sodium": 350
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "biryani-lamb",
+    "name_en": "Biryani (lamb)",
+    "name_ar": "برياني لحم",
+    "aliases": [
+      "briyani laham"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 185,
+      "protein": 8,
+      "carbs": 20,
+      "fat": 8,
+      "fiber": 1,
+      "sugar": 1.5,
+      "sodium": 360
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "biryani-vegetable",
+    "name_en": "Biryani (vegetable)",
+    "name_ar": "برياني خضار",
+    "aliases": [
+      "veg biryani"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 140,
+      "protein": 3.5,
+      "carbs": 23,
+      "fat": 3.5,
+      "fiber": 1.5,
+      "sugar": 2,
+      "sodium": 330
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "harees",
+    "name_en": "Harees",
+    "name_ar": "هريس",
+    "aliases": [
+      "haris",
+      "hareeseh"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 bowl",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 130,
+      "protein": 8,
+      "carbs": 14,
+      "fat": 4.5,
+      "fiber": 1.5,
+      "sugar": 0.5,
+      "sodium": 350
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "jareesh",
+    "name_en": "Jareesh",
+    "name_ar": "جريش",
+    "aliases": [
+      "greesh",
+      "jerish"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 bowl",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 125,
+      "protein": 5,
+      "carbs": 18,
+      "fat": 3.5,
+      "fiber": 2,
+      "sugar": 1,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "saleeg",
+    "name_en": "Saleeg",
+    "name_ar": "سليق",
+    "aliases": [
+      "saligh",
+      "salig"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 300,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 145,
+      "protein": 6.5,
+      "carbs": 19,
+      "fat": 4.5,
+      "fiber": 0.5,
+      "sugar": 1.5,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "muhammar",
+    "name_en": "Muhammar (sweet rice)",
+    "name_ar": "المحمر",
+    "aliases": [
+      "mhammar",
+      "muhammar"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 200,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 190,
+      "protein": 2.5,
+      "carbs": 38,
+      "fat": 3,
+      "fiber": 0.5,
+      "sugar": 14,
+      "sodium": 20
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "mujaddara",
+    "name_en": "Mujaddara (lentils and rice)",
+    "name_ar": "مجدرة",
+    "aliases": [
+      "mjadara",
+      "mudardara"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 140,
+      "protein": 5.5,
+      "carbs": 22,
+      "fat": 3.5,
+      "fiber": 3,
+      "sugar": 1,
+      "sodium": 250
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "rice-vermicelli",
+    "name_en": "Rice with vermicelli",
+    "name_ar": "أرز بالشعيرية",
+    "aliases": [
+      "rice shaareya"
+    ],
+    "category": "Rice dishes",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 160,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 150,
+      "protein": 3,
+      "carbs": 29,
+      "fat": 2.5,
+      "fiber": 0.8,
+      "sugar": 0.5,
+      "sodium": 250
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "rice-white-cooked",
+    "name_en": "White rice, cooked",
+    "name_ar": "أرز أبيض مطبوخ",
+    "aliases": [
+      "plain rice",
+      "ruz abyad"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 160,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 130,
+      "protein": 2.7,
+      "carbs": 28.2,
+      "fat": 0.3,
+      "fiber": 0.4,
+      "sugar": 0,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "rice-basmati-cooked",
+    "name_en": "Basmati rice, cooked",
+    "name_ar": "أرز بسمتي مطبوخ",
+    "aliases": [
+      "basmati"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 160,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 125,
+      "protein": 3,
+      "carbs": 27.5,
+      "fat": 0.4,
+      "fiber": 0.5,
+      "sugar": 0,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "rice-brown-cooked",
+    "name_en": "Brown rice, cooked",
+    "name_ar": "أرز بني مطبوخ",
+    "aliases": [
+      "brown rice"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 160,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 123,
+      "protein": 2.7,
+      "carbs": 25.6,
+      "fat": 1,
+      "fiber": 1.6,
+      "sugar": 0.2,
+      "sodium": 4
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "khubz-arabic",
+    "name_en": "Arabic bread (khubz)",
+    "name_ar": "خبز عربي",
+    "aliases": [
+      "pita",
+      "khubz",
+      "khobz"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 60,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 275,
+      "protein": 9,
+      "carbs": 55,
+      "fat": 1.2,
+      "fiber": 2.2,
+      "sugar": 1.5,
+      "sodium": 536
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "khubz-tannour",
+    "name_en": "Tannour bread",
+    "name_ar": "خبز تنور",
+    "aliases": [
+      "khubz tanoor",
+      "iranian bread"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 90,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 265,
+      "protein": 9,
+      "carbs": 52,
+      "fat": 1.5,
+      "fiber": 2.5,
+      "sugar": 1.5,
+      "sodium": 500
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "tamees",
+    "name_en": "Tamees bread",
+    "name_ar": "خبز تميس",
+    "aliases": [
+      "tameez",
+      "tamis"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 270,
+      "protein": 9,
+      "carbs": 52,
+      "fat": 2.5,
+      "fiber": 2.5,
+      "sugar": 1.5,
+      "sodium": 500
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "markook",
+    "name_en": "Markook (saj bread)",
+    "name_ar": "مرقوق",
+    "aliases": [
+      "markouk",
+      "saj"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 50,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 265,
+      "protein": 9,
+      "carbs": 54,
+      "fat": 1.5,
+      "fiber": 2.5,
+      "sugar": 1.5,
+      "sodium": 480
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "regag",
+    "name_en": "Regag (thin crisp bread)",
+    "name_ar": "رقاق",
+    "aliases": [
+      "rigag",
+      "ragag"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 300,
+      "protein": 8,
+      "carbs": 55,
+      "fat": 5,
+      "fiber": 2,
+      "sugar": 1,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "paratha",
+    "name_en": "Paratha",
+    "name_ar": "باراثا",
+    "aliases": [
+      "parotta",
+      "parantha"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 80,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 320,
+      "protein": 6.5,
+      "carbs": 42,
+      "fat": 14,
+      "fiber": 2,
+      "sugar": 2,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chapati",
+    "name_en": "Chapati",
+    "name_ar": "شباتي",
+    "aliases": [
+      "chapatti",
+      "roti",
+      "phulka"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 40,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 240,
+      "protein": 8,
+      "carbs": 45,
+      "fat": 3.5,
+      "fiber": 4,
+      "sugar": 1.5,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "samoon",
+    "name_en": "Samoon bread",
+    "name_ar": "صمون",
+    "aliases": [
+      "samun",
+      "samoon"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 80,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 270,
+      "protein": 9,
+      "carbs": 52,
+      "fat": 2.5,
+      "fiber": 2.5,
+      "sugar": 3,
+      "sodium": 500
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "naan",
+    "name_en": "Naan",
+    "name_ar": "نان",
+    "aliases": [
+      "nan",
+      "naan bread"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 90,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 290,
+      "protein": 9,
+      "carbs": 50,
+      "fat": 6,
+      "fiber": 2,
+      "sugar": 3,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "toast-white",
+    "name_en": "White toast bread",
+    "name_ar": "خبز توست أبيض",
+    "aliases": [
+      "toast",
+      "sliced bread"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 slice",
+        "label_ar": "",
+        "grams": 28,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 265,
+      "protein": 9,
+      "carbs": 49,
+      "fat": 3.2,
+      "fiber": 2.5,
+      "sugar": 5,
+      "sodium": 490
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "bread-wholewheat",
+    "name_en": "Whole wheat bread",
+    "name_ar": "خبز أسمر",
+    "aliases": [
+      "brown bread",
+      "wholemeal"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 slice",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 12,
+      "carbs": 43,
+      "fat": 3.5,
+      "fiber": 6,
+      "sugar": 5,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "croissant",
+    "name_en": "Croissant",
+    "name_ar": "كرواسون",
+    "aliases": [
+      "croissant plain"
+    ],
+    "category": "Breads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 60,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 406,
+      "protein": 8.2,
+      "carbs": 45.8,
+      "fat": 21,
+      "fiber": 2.4,
+      "sugar": 11,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "balaleet",
+    "name_en": "Balaleet",
+    "name_ar": "بلاليط",
+    "aliases": [
+      "balalit",
+      "baleelat"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 200,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 190,
+      "protein": 5.5,
+      "carbs": 28,
+      "fat": 6.5,
+      "fiber": 0.5,
+      "sugar": 10,
+      "sodium": 180
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "foul-medames",
+    "name_en": "Foul medames",
+    "name_ar": "فول مدمس",
+    "aliases": [
+      "ful",
+      "fool",
+      "foul"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 plate",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 110,
+      "protein": 7,
+      "carbs": 15,
+      "fat": 2,
+      "fiber": 5,
+      "sugar": 1,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shakshuka",
+    "name_en": "Shakshuka",
+    "name_ar": "شكشوكة",
+    "aliases": [
+      "shakshouka"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 serving",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 100,
+      "protein": 6,
+      "carbs": 5,
+      "fat": 6.5,
+      "fiber": 1.2,
+      "sugar": 3,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "omelette-plain",
+    "name_en": "Omelette (plain)",
+    "name_ar": "عجة",
+    "aliases": [
+      "omelet",
+      "egg omelette"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 omelette",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 154,
+      "protein": 11,
+      "carbs": 0.6,
+      "fat": 12,
+      "fiber": 0,
+      "sugar": 0.5,
+      "sodium": 160
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "egg-boiled",
+    "name_en": "Egg, boiled",
+    "name_ar": "بيض مسلوق",
+    "aliases": [
+      "boiled egg"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 large",
+        "label_ar": "",
+        "grams": 50,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 155,
+      "protein": 12.6,
+      "carbs": 1.1,
+      "fat": 10.6,
+      "fiber": 0,
+      "sugar": 1.1,
+      "sodium": 124
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "egg-fried",
+    "name_en": "Egg, fried",
+    "name_ar": "بيض مقلي",
+    "aliases": [
+      "fried egg"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 large",
+        "label_ar": "",
+        "grams": 46,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 196,
+      "protein": 13.6,
+      "carbs": 0.8,
+      "fat": 15,
+      "fiber": 0,
+      "sugar": 0.4,
+      "sodium": 207
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "egg-whole-raw",
+    "name_en": "Egg, whole, raw",
+    "name_ar": "بيض كامل",
+    "aliases": [
+      "egg"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 large",
+        "label_ar": "",
+        "grams": 50,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 143,
+      "protein": 12.6,
+      "carbs": 0.7,
+      "fat": 9.5,
+      "fiber": 0,
+      "sugar": 0.4,
+      "sodium": 142
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "egg-white",
+    "name_en": "Egg white",
+    "name_ar": "بياض البيض",
+    "aliases": [
+      "egg whites"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 large white",
+        "label_ar": "",
+        "grams": 33,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 52,
+      "protein": 10.9,
+      "carbs": 0.7,
+      "fat": 0.2,
+      "fiber": 0,
+      "sugar": 0.7,
+      "sodium": 166
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "halloumi",
+    "name_en": "Halloumi cheese",
+    "name_ar": "جبنة حلوم",
+    "aliases": [
+      "haloumi",
+      "halloum"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 slice",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 321,
+      "protein": 21,
+      "carbs": 2.2,
+      "fat": 25,
+      "fiber": 0,
+      "sugar": 1,
+      "sodium": 1200
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "labneh",
+    "name_en": "Labneh (full fat)",
+    "name_ar": "لبنة",
+    "aliases": [
+      "labna",
+      "labaneh"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "2 tbsp",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 160,
+      "protein": 6.5,
+      "carbs": 4,
+      "fat": 13,
+      "fiber": 0,
+      "sugar": 4,
+      "sodium": 400
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "cream-cheese-triangle",
+    "name_en": "Processed cream cheese triangle",
+    "name_ar": "جبنة مثلثات",
+    "aliases": [
+      "kiri",
+      "cheese triangles"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 triangle",
+        "label_ar": "",
+        "grams": 17,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 6,
+      "carbs": 6,
+      "fat": 22,
+      "fiber": 0,
+      "sugar": 4,
+      "sodium": 800
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "feta",
+    "name_en": "Feta cheese",
+    "name_ar": "جبنة فيتا",
+    "aliases": [
+      "feta"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "30 g",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 264,
+      "protein": 14,
+      "carbs": 4,
+      "fat": 21,
+      "fiber": 0,
+      "sugar": 4,
+      "sodium": 917
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "akkawi",
+    "name_en": "Akkawi cheese",
+    "name_ar": "جبنة عكاوي",
+    "aliases": [
+      "akawi"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "30 g",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 17,
+      "carbs": 2,
+      "fat": 20,
+      "fiber": 0,
+      "sugar": 1,
+      "sodium": 900
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "mozzarella",
+    "name_en": "Mozzarella cheese",
+    "name_ar": "جبنة موزاريلا",
+    "aliases": [
+      "mozarella"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "30 g",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 280,
+      "protein": 22,
+      "carbs": 2.2,
+      "fat": 22,
+      "fiber": 0,
+      "sugar": 1,
+      "sodium": 600
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "yogurt-plain",
+    "name_en": "Yogurt, plain full fat",
+    "name_ar": "زبادي",
+    "aliases": [
+      "yoghurt",
+      "zabadi"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 245,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 61,
+      "protein": 3.5,
+      "carbs": 4.7,
+      "fat": 3.3,
+      "fiber": 0,
+      "sugar": 4.7,
+      "sodium": 46
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "yogurt-greek",
+    "name_en": "Greek yogurt, plain",
+    "name_ar": "زبادي يوناني",
+    "aliases": [
+      "greek yoghurt"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 97,
+      "protein": 9,
+      "carbs": 3.9,
+      "fat": 5,
+      "fiber": 0,
+      "sugar": 3.5,
+      "sodium": 36
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "laban",
+    "name_en": "Laban (buttermilk drink)",
+    "name_ar": "لبن",
+    "aliases": [
+      "ayran",
+      "laban ayran",
+      "buttermilk"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 40,
+      "protein": 3.3,
+      "carbs": 4.8,
+      "fat": 0.9,
+      "fiber": 0,
+      "sugar": 4.8,
+      "sodium": 50
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "milk-full-fat",
+    "name_en": "Milk, full fat",
+    "name_ar": "حليب كامل الدسم",
+    "aliases": [
+      "whole milk"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 61,
+      "protein": 3.2,
+      "carbs": 4.8,
+      "fat": 3.3,
+      "fiber": 0,
+      "sugar": 4.8,
+      "sodium": 43
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "milk-skim",
+    "name_en": "Milk, skimmed",
+    "name_ar": "حليب خالي الدسم",
+    "aliases": [
+      "skim milk"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 34,
+      "protein": 3.4,
+      "carbs": 5,
+      "fat": 0.1,
+      "fiber": 0,
+      "sugar": 5,
+      "sodium": 42
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "milk-camel",
+    "name_en": "Camel milk",
+    "name_ar": "حليب الإبل",
+    "aliases": [
+      "camel milk",
+      "halib ibil"
+    ],
+    "category": "Dairy and eggs",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 57,
+      "protein": 3.1,
+      "carbs": 4.4,
+      "fat": 3,
+      "fiber": 0,
+      "sugar": 4.4,
+      "sodium": 60
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "manakish-zaatar",
+    "name_en": "Manakish zaatar",
+    "name_ar": "مناقيش زعتر",
+    "aliases": [
+      "manoushe zaatar",
+      "mankoushe"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 120,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 290,
+      "protein": 8,
+      "carbs": 40,
+      "fat": 11,
+      "fiber": 3,
+      "sugar": 1.5,
+      "sodium": 500
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "manakish-cheese",
+    "name_en": "Manakish cheese",
+    "name_ar": "مناقيش جبنة",
+    "aliases": [
+      "manoushe cheese"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 130,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 300,
+      "protein": 12,
+      "carbs": 33,
+      "fat": 13,
+      "fiber": 1.5,
+      "sugar": 1.5,
+      "sodium": 600
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "fatayer-spinach",
+    "name_en": "Fatayer (spinach)",
+    "name_ar": "فطاير سبانخ",
+    "aliases": [
+      "fatayer sabanekh"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 70,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 6,
+      "carbs": 34,
+      "fat": 10,
+      "fiber": 2.5,
+      "sugar": 2,
+      "sodium": 480
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "fatayer-cheese",
+    "name_en": "Fatayer (cheese)",
+    "name_ar": "فطاير جبنة",
+    "aliases": [
+      "fatayer jibneh"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 70,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 280,
+      "protein": 9,
+      "carbs": 32,
+      "fat": 13,
+      "fiber": 1.5,
+      "sugar": 2,
+      "sodium": 550
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "karak-tea",
+    "name_en": "Karak chai (with milk and sugar)",
+    "name_ar": "شاي كرك",
+    "aliases": [
+      "karak",
+      "chai karak",
+      "tea karak"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 200,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 70,
+      "protein": 2,
+      "carbs": 9,
+      "fat": 2.8,
+      "fiber": 0,
+      "sugar": 9,
+      "sodium": 30
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "tea-plain",
+    "name_en": "Tea, plain, no sugar",
+    "name_ar": "شاي سادة",
+    "aliases": [
+      "black tea"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 240,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 1,
+      "protein": 0,
+      "carbs": 0.2,
+      "fat": 0,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 3
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "energy_check_exempt": {
+      "reason": "very low energy value; rounding"
+    },
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "coffee-arabic",
+    "name_en": "Arabic coffee (gahwa)",
+    "name_ar": "قهوة عربية",
+    "aliases": [
+      "gahwa",
+      "qahwa",
+      "kahwa"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 small cup",
+        "label_ar": "",
+        "grams": 50,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 1,
+      "protein": 0.1,
+      "carbs": 0.2,
+      "fat": 0,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "energy_check_exempt": {
+      "reason": "very low energy value; rounding"
+    },
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "coffee-black",
+    "name_en": "Coffee, black",
+    "name_ar": "قهوة سوداء",
+    "aliases": [
+      "americano",
+      "black coffee"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 240,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 2,
+      "protein": 0.3,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 5
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "energy_check_exempt": {
+      "reason": "very low energy value; rounding"
+    },
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "cappuccino",
+    "name_en": "Cappuccino (whole milk)",
+    "name_ar": "كابتشينو",
+    "aliases": [
+      "capuccino"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 45,
+      "protein": 2.4,
+      "carbs": 3.8,
+      "fat": 2.2,
+      "fiber": 0,
+      "sugar": 3.8,
+      "sodium": 35
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "latte",
+    "name_en": "Latte (whole milk)",
+    "name_ar": "لاتيه",
+    "aliases": [
+      "cafe latte"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 350,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 55,
+      "protein": 3,
+      "carbs": 4.6,
+      "fat": 2.7,
+      "fiber": 0,
+      "sugar": 4.6,
+      "sodium": 45
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "sahlab",
+    "name_en": "Sahlab",
+    "name_ar": "سحلب",
+    "aliases": [
+      "salep",
+      "sahleb"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 90,
+      "protein": 3,
+      "carbs": 15,
+      "fat": 2.2,
+      "fiber": 0,
+      "sugar": 10,
+      "sodium": 40
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "hot-chocolate",
+    "name_en": "Hot chocolate (with milk)",
+    "name_ar": "شوكولاتة ساخنة",
+    "aliases": [
+      "hot choc"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 83,
+      "protein": 3.3,
+      "carbs": 12,
+      "fat": 2.4,
+      "fiber": 0.5,
+      "sugar": 10,
+      "sodium": 50
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "juice-orange",
+    "name_en": "Orange juice, fresh",
+    "name_ar": "عصير برتقال",
+    "aliases": [
+      "orange juice",
+      "burtuqal"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 glass",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 45,
+      "protein": 0.7,
+      "carbs": 10.4,
+      "fat": 0.2,
+      "fiber": 0.2,
+      "sugar": 8.4,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "juice-mango",
+    "name_en": "Mango juice",
+    "name_ar": "عصير مانجو",
+    "aliases": [
+      "mango juice"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 glass",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 60,
+      "protein": 0.4,
+      "carbs": 15,
+      "fat": 0.1,
+      "fiber": 0.3,
+      "sugar": 13,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "juice-pomegranate",
+    "name_en": "Pomegranate juice",
+    "name_ar": "عصير رمان",
+    "aliases": [
+      "rumman"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 glass",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 54,
+      "protein": 0.2,
+      "carbs": 13.1,
+      "fat": 0.3,
+      "fiber": 0.1,
+      "sugar": 12.7,
+      "sodium": 9
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "juice-carrot",
+    "name_en": "Carrot juice",
+    "name_ar": "عصير جزر",
+    "aliases": [
+      "jazar juice"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 glass",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 40,
+      "protein": 0.9,
+      "carbs": 9.3,
+      "fat": 0.1,
+      "fiber": 0.8,
+      "sugar": 4.5,
+      "sodium": 66
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "juice-lemon-mint",
+    "name_en": "Lemon mint juice (sweetened)",
+    "name_ar": "ليمون بالنعناع",
+    "aliases": [
+      "limon nana",
+      "lemon mint"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 glass",
+        "label_ar": "",
+        "grams": 300,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 40,
+      "protein": 0.2,
+      "carbs": 10,
+      "fat": 0,
+      "fiber": 0.2,
+      "sugar": 9,
+      "sodium": 5
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "jallab",
+    "name_en": "Jallab",
+    "name_ar": "جلاب",
+    "aliases": [
+      "jellab"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 glass",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 70,
+      "protein": 0.3,
+      "carbs": 17,
+      "fat": 0.1,
+      "fiber": 0.1,
+      "sugar": 16,
+      "sodium": 5
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "cola",
+    "name_en": "Cola soft drink",
+    "name_ar": "مشروب غازي كولا",
+    "aliases": [
+      "soda",
+      "pepsi",
+      "coca cola",
+      "cola"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 can",
+        "label_ar": "",
+        "grams": 330,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 42,
+      "protein": 0,
+      "carbs": 10.6,
+      "fat": 0,
+      "fiber": 0,
+      "sugar": 10.6,
+      "sodium": 4
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "energy-drink",
+    "name_en": "Energy drink",
+    "name_ar": "مشروب طاقة",
+    "aliases": [
+      "red bull style"
+    ],
+    "category": "Drinks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 can",
+        "label_ar": "",
+        "grams": 250,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 45,
+      "protein": 0.4,
+      "carbs": 11,
+      "fat": 0,
+      "fiber": 0,
+      "sugar": 11,
+      "sodium": 90
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shawarma-chicken-sandwich",
+    "name_en": "Chicken shawarma sandwich",
+    "name_ar": "ساندويتش شاورما دجاج",
+    "aliases": [
+      "shawerma",
+      "shawarma dajaj"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 sandwich",
+        "label_ar": "",
+        "grams": 220,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 215,
+      "protein": 12,
+      "carbs": 20,
+      "fat": 9.5,
+      "fiber": 1.5,
+      "sugar": 2,
+      "sodium": 520
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shawarma-meat-sandwich",
+    "name_en": "Meat shawarma sandwich",
+    "name_ar": "ساندويتش شاورما لحم",
+    "aliases": [
+      "shawerma laham"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 sandwich",
+        "label_ar": "",
+        "grams": 220,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 235,
+      "protein": 11,
+      "carbs": 20,
+      "fat": 12,
+      "fiber": 1.5,
+      "sugar": 2,
+      "sodium": 540
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shawarma-chicken-plate",
+    "name_en": "Chicken shawarma (meat only)",
+    "name_ar": "شاورما دجاج بدون خبز",
+    "aliases": [
+      "shawarma plate"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 190,
+      "protein": 22,
+      "carbs": 3,
+      "fat": 10,
+      "fiber": 0.3,
+      "sugar": 1,
+      "sodium": 480
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shish-tawook",
+    "name_en": "Shish tawook",
+    "name_ar": "شيش طاووق",
+    "aliases": [
+      "shish taouk",
+      "shish tawouk"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 165,
+      "protein": 25,
+      "carbs": 2,
+      "fat": 6,
+      "fiber": 0.2,
+      "sugar": 1,
+      "sodium": 420
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chicken-tikka",
+    "name_en": "Chicken tikka",
+    "name_ar": "دجاج تكا",
+    "aliases": [
+      "tikka"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 170,
+      "protein": 24,
+      "carbs": 3,
+      "fat": 7,
+      "fiber": 0.3,
+      "sugar": 1.5,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "kebab-lamb",
+    "name_en": "Lamb kebab (kofta)",
+    "name_ar": "كباب لحم",
+    "aliases": [
+      "kabab",
+      "kofta",
+      "kofte"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "3 pieces",
+        "label_ar": "",
+        "grams": 120,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 17,
+      "carbs": 3,
+      "fat": 19,
+      "fiber": 0.5,
+      "sugar": 1,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chicken-breast-grilled",
+    "name_en": "Chicken breast, grilled",
+    "name_ar": "صدر دجاج مشوي",
+    "aliases": [
+      "grilled chicken"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 165,
+      "protein": 31,
+      "carbs": 0,
+      "fat": 3.6,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 74
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chicken-breast-raw",
+    "name_en": "Chicken breast, raw",
+    "name_ar": "صدر دجاج نيء",
+    "aliases": [
+      "raw chicken"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 120,
+      "protein": 22.5,
+      "carbs": 0,
+      "fat": 2.6,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 45
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chicken-thigh-grilled",
+    "name_en": "Chicken thigh, grilled",
+    "name_ar": "فخذ دجاج مشوي",
+    "aliases": [
+      "thigh"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 thigh",
+        "label_ar": "",
+        "grams": 120,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 209,
+      "protein": 26,
+      "carbs": 0,
+      "fat": 10.9,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 95
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chicken-fried-broasted",
+    "name_en": "Fried chicken (broasted)",
+    "name_ar": "دجاج بروستد",
+    "aliases": [
+      "broast",
+      "fried chicken"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 260,
+      "protein": 22,
+      "carbs": 10,
+      "fat": 15,
+      "fiber": 0.5,
+      "sugar": 0.5,
+      "sodium": 600
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "lamb-grilled",
+    "name_en": "Lamb, grilled",
+    "name_ar": "لحم غنم مشوي",
+    "aliases": [
+      "lamb chops",
+      "mutton"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 282,
+      "protein": 25,
+      "carbs": 0,
+      "fat": 20,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 75
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "beef-steak-grilled",
+    "name_en": "Beef steak, grilled",
+    "name_ar": "ستيك لحم بقري",
+    "aliases": [
+      "steak"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 26,
+      "carbs": 0,
+      "fat": 16,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 60
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "beef-mince-cooked",
+    "name_en": "Minced beef, cooked",
+    "name_ar": "لحم بقري مفروم مطبوخ",
+    "aliases": [
+      "ground beef"
+    ],
+    "category": "Meat and poultry",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "100 g",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 26,
+      "carbs": 0,
+      "fat": 15.5,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 75
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "kibbeh-fried",
+    "name_en": "Kibbeh (fried)",
+    "name_ar": "كبة مقلية",
+    "aliases": [
+      "kebbeh",
+      "kubba"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 60,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 11,
+      "carbs": 20,
+      "fat": 14,
+      "fiber": 2,
+      "sugar": 1,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "samosa-meat",
+    "name_en": "Samosa (meat)",
+    "name_ar": "سمبوسة لحم",
+    "aliases": [
+      "sambousek",
+      "sambusa"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 40,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 260,
+      "protein": 8,
+      "carbs": 27,
+      "fat": 13,
+      "fiber": 1.5,
+      "sugar": 1.5,
+      "sodium": 480
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "samosa-veg",
+    "name_en": "Samosa (vegetable)",
+    "name_ar": "سمبوسة خضار",
+    "aliases": [
+      "veg samosa"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 40,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 245,
+      "protein": 5,
+      "carbs": 29,
+      "fat": 12,
+      "fiber": 2.5,
+      "sugar": 2,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "samosa-cheese",
+    "name_en": "Samosa (cheese)",
+    "name_ar": "سمبوسة جبن",
+    "aliases": [
+      "cheese sambousek"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 35,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 280,
+      "protein": 9,
+      "carbs": 28,
+      "fat": 14.5,
+      "fiber": 1,
+      "sugar": 1.5,
+      "sodium": 550
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "falafel",
+    "name_en": "Falafel",
+    "name_ar": "فلافل",
+    "aliases": [
+      "felafel",
+      "taameya"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 17,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 333,
+      "protein": 13.3,
+      "carbs": 31.8,
+      "fat": 17.8,
+      "fiber": 4.9,
+      "sugar": 2,
+      "sodium": 294
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "hummus",
+    "name_en": "Hummus",
+    "name_ar": "حمص",
+    "aliases": [
+      "hommos",
+      "humous"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "60 g",
+        "label_ar": "",
+        "grams": 60,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 177,
+      "protein": 7.9,
+      "carbs": 14.3,
+      "fat": 9.6,
+      "fiber": 6,
+      "sugar": 0.5,
+      "sodium": 379
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "mutabbal",
+    "name_en": "Mutabbal (eggplant tahini dip)",
+    "name_ar": "متبل",
+    "aliases": [
+      "moutabal",
+      "mtabbal",
+      "baba ghanoush"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "50 g",
+        "label_ar": "",
+        "grams": 50,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 150,
+      "protein": 3,
+      "carbs": 8,
+      "fat": 12,
+      "fiber": 3,
+      "sugar": 2,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "tabbouleh",
+    "name_en": "Tabbouleh",
+    "name_ar": "تبولة",
+    "aliases": [
+      "tabouleh",
+      "tabbouli"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 80,
+      "protein": 1.8,
+      "carbs": 7,
+      "fat": 5.5,
+      "fiber": 2,
+      "sugar": 1.5,
+      "sodium": 150
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "fattoush",
+    "name_en": "Fattoush",
+    "name_ar": "فتوش",
+    "aliases": [
+      "fatoush"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 80,
+      "protein": 2,
+      "carbs": 9,
+      "fat": 4,
+      "fiber": 2,
+      "sugar": 2,
+      "sodium": 200
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "salad-arabic",
+    "name_en": "Arabic salad (chopped)",
+    "name_ar": "سلطة عربية",
+    "aliases": [
+      "chopped salad",
+      "salata arabiya"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 55,
+      "protein": 1,
+      "carbs": 5,
+      "fat": 3.5,
+      "fiber": 1.5,
+      "sugar": 3,
+      "sodium": 100
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "vine-leaves",
+    "name_en": "Stuffed vine leaves (warak enab)",
+    "name_ar": "ورق عنب",
+    "aliases": [
+      "dolma",
+      "warak enab"
+    ],
+    "category": "Mezze and sides",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "5 pieces",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 150,
+      "protein": 3,
+      "carbs": 22,
+      "fat": 5.5,
+      "fiber": 2,
+      "sugar": 1,
+      "sodium": 400
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "grilled-hammour",
+    "name_en": "Hammour (grouper), grilled",
+    "name_ar": "هامور مشوي",
+    "aliases": [
+      "hamour",
+      "grouper"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 128,
+      "protein": 24,
+      "carbs": 0,
+      "fat": 3.5,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 85
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "fish-fried",
+    "name_en": "Fried fish",
+    "name_ar": "سمك مقلي",
+    "aliases": [
+      "samak maqli"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 220,
+      "protein": 20,
+      "carbs": 8,
+      "fat": 12,
+      "fiber": 0.3,
+      "sugar": 0,
+      "sodium": 350
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "fish-grilled-white",
+    "name_en": "White fish, grilled",
+    "name_ar": "سمك مشوي",
+    "aliases": [
+      "grilled fish",
+      "samak mashwi"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 130,
+      "protein": 24,
+      "carbs": 0,
+      "fat": 3.5,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 90
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shrimp-grilled",
+    "name_en": "Shrimp, grilled",
+    "name_ar": "ربيان مشوي",
+    "aliases": [
+      "prawns",
+      "rubyan"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "100 g",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 110,
+      "protein": 21,
+      "carbs": 1,
+      "fat": 2.5,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shrimp-fried",
+    "name_en": "Shrimp, fried (breaded)",
+    "name_ar": "ربيان مقلي",
+    "aliases": [
+      "fried prawns"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "100 g",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 230,
+      "protein": 17,
+      "carbs": 12,
+      "fat": 13,
+      "fiber": 0.5,
+      "sugar": 0.5,
+      "sodium": 450
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "shrimp-cooked",
+    "name_en": "Shrimp, cooked",
+    "name_ar": "ربيان مسلوق",
+    "aliases": [
+      "boiled shrimp"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "100 g",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 99,
+      "protein": 24,
+      "carbs": 0.2,
+      "fat": 0.3,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 111
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "tuna-canned-water",
+    "name_en": "Tuna, canned in water",
+    "name_ar": "تونة بالماء",
+    "aliases": [
+      "tuna"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 can drained",
+        "label_ar": "",
+        "grams": 120,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 116,
+      "protein": 26,
+      "carbs": 0,
+      "fat": 1,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 247
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "tuna-canned-oil",
+    "name_en": "Tuna, canned in oil, drained",
+    "name_ar": "تونة بالزيت",
+    "aliases": [
+      "tuna oil"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 can drained",
+        "label_ar": "",
+        "grams": 120,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 190,
+      "protein": 26,
+      "carbs": 0,
+      "fat": 9,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 354
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "salmon-cooked",
+    "name_en": "Salmon, cooked",
+    "name_ar": "سلمون مطبوخ",
+    "aliases": [
+      "salmon"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 206,
+      "protein": 22,
+      "carbs": 0,
+      "fat": 12,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 60
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "sardines-canned",
+    "name_en": "Sardines, canned",
+    "name_ar": "سردين معلب",
+    "aliases": [
+      "sardine"
+    ],
+    "category": "Seafood",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 can",
+        "label_ar": "",
+        "grams": 90,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 208,
+      "protein": 25,
+      "carbs": 0,
+      "fat": 11.5,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 307
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "kunafa",
+    "name_en": "Kunafa",
+    "name_ar": "كنافة",
+    "aliases": [
+      "knafeh",
+      "kunafeh",
+      "kanafa"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "100 g",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 350,
+      "protein": 7,
+      "carbs": 42,
+      "fat": 17,
+      "fiber": 1,
+      "sugar": 28,
+      "sodium": 250
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "umm-ali",
+    "name_en": "Umm Ali",
+    "name_ar": "أم علي",
+    "aliases": [
+      "om ali",
+      "oum ali"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 bowl",
+        "label_ar": "",
+        "grams": 200,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 220,
+      "protein": 5.5,
+      "carbs": 28,
+      "fat": 9.5,
+      "fiber": 0.5,
+      "sugar": 18,
+      "sodium": 120
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "basbousa",
+    "name_en": "Basbousa",
+    "name_ar": "بسبوسة",
+    "aliases": [
+      "basbousah",
+      "namoura"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 70,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 380,
+      "protein": 5,
+      "carbs": 56,
+      "fat": 15,
+      "fiber": 1,
+      "sugar": 35,
+      "sodium": 150
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "luqaimat",
+    "name_en": "Luqaimat",
+    "name_ar": "لقيمات",
+    "aliases": [
+      "lugaimat",
+      "loukoumades",
+      "luqmat"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "5 pieces",
+        "label_ar": "",
+        "grams": 75,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 330,
+      "protein": 5,
+      "carbs": 45,
+      "fat": 15,
+      "fiber": 1,
+      "sugar": 20,
+      "sodium": 120
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "halwa-bahraini",
+    "name_en": "Bahraini halwa",
+    "name_ar": "حلوى بحرينية",
+    "aliases": [
+      "halwa",
+      "halwa bahrainiya"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "30 g",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 350,
+      "protein": 1,
+      "carbs": 68,
+      "fat": 9,
+      "fiber": 0.5,
+      "sugar": 50,
+      "sodium": 30
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "baklava",
+    "name_en": "Baklava",
+    "name_ar": "بقلاوة",
+    "aliases": [
+      "baqlawa",
+      "baklawa"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 430,
+      "protein": 6.5,
+      "carbs": 45,
+      "fat": 25,
+      "fiber": 2,
+      "sugar": 28,
+      "sodium": 180
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "maamoul-dates",
+    "name_en": "Maamoul (dates)",
+    "name_ar": "معمول بالتمر",
+    "aliases": [
+      "mamoul"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 piece",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 410,
+      "protein": 4.5,
+      "carbs": 58,
+      "fat": 18,
+      "fiber": 3,
+      "sugar": 25,
+      "sodium": 100
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "mahalabia",
+    "name_en": "Mahalabia",
+    "name_ar": "مهلبية",
+    "aliases": [
+      "muhallabia",
+      "muhallebi"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 120,
+      "protein": 3,
+      "carbs": 20,
+      "fat": 3,
+      "fiber": 0,
+      "sugar": 16,
+      "sodium": 50
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "rice-pudding",
+    "name_en": "Rice pudding",
+    "name_ar": "رز بالحليب",
+    "aliases": [
+      "roz bi laban"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "150 g",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 130,
+      "protein": 3,
+      "carbs": 22,
+      "fat": 3.5,
+      "fiber": 0.2,
+      "sugar": 14,
+      "sodium": 60
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "ice-cream-vanilla",
+    "name_en": "Ice cream, vanilla",
+    "name_ar": "آيس كريم فانيلا",
+    "aliases": [
+      "ice cream"
+    ],
+    "category": "Sweets",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 scoop",
+        "label_ar": "",
+        "grams": 66,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 207,
+      "protein": 3.5,
+      "carbs": 24,
+      "fat": 11,
+      "fiber": 0.7,
+      "sugar": 21,
+      "sodium": 80
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "date-khalas",
+    "name_en": "Dates, Khalas",
+    "name_ar": "تمر خلاص",
+    "aliases": [
+      "khalas",
+      "khalaas"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 date",
+        "label_ar": "",
+        "grams": 12,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 290,
+      "protein": 2.2,
+      "carbs": 74,
+      "fat": 0.3,
+      "fiber": 7,
+      "sugar": 65,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "date-sukkari",
+    "name_en": "Dates, Sukkari",
+    "name_ar": "تمر سكري",
+    "aliases": [
+      "sukkary",
+      "sukari"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 date",
+        "label_ar": "",
+        "grams": 11,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 295,
+      "protein": 2,
+      "carbs": 76,
+      "fat": 0.3,
+      "fiber": 6.5,
+      "sugar": 68,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "date-ajwa",
+    "name_en": "Dates, Ajwa",
+    "name_ar": "تمر عجوة",
+    "aliases": [
+      "ajwah"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 date",
+        "label_ar": "",
+        "grams": 9,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 285,
+      "protein": 2.3,
+      "carbs": 73,
+      "fat": 0.3,
+      "fiber": 7.5,
+      "sugar": 63,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "date-medjool",
+    "name_en": "Dates, Medjool",
+    "name_ar": "تمر مجهول",
+    "aliases": [
+      "majhool",
+      "medjul"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 date",
+        "label_ar": "",
+        "grams": 24,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 277,
+      "protein": 1.8,
+      "carbs": 75,
+      "fat": 0.2,
+      "fiber": 6.7,
+      "sugar": 66,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "figs-dried",
+    "name_en": "Figs, dried",
+    "name_ar": "تين مجفف",
+    "aliases": [
+      "dried figs"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "2 figs",
+        "label_ar": "",
+        "grams": 40,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 249,
+      "protein": 3.3,
+      "carbs": 64,
+      "fat": 0.9,
+      "fiber": 9.8,
+      "sugar": 48,
+      "sodium": 10
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "almonds",
+    "name_en": "Almonds",
+    "name_ar": "لوز",
+    "aliases": [
+      "lawz"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 handful",
+        "label_ar": "",
+        "grams": 28,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 579,
+      "protein": 21,
+      "carbs": 22,
+      "fat": 50,
+      "fiber": 12.5,
+      "sugar": 4,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "pistachios",
+    "name_en": "Pistachios",
+    "name_ar": "فستق",
+    "aliases": [
+      "fustuq"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 handful",
+        "label_ar": "",
+        "grams": 28,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 560,
+      "protein": 20,
+      "carbs": 28,
+      "fat": 45,
+      "fiber": 10,
+      "sugar": 8,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "cashews",
+    "name_en": "Cashews",
+    "name_ar": "كاجو",
+    "aliases": [
+      "kaju"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 handful",
+        "label_ar": "",
+        "grams": 28,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 553,
+      "protein": 18,
+      "carbs": 30,
+      "fat": 44,
+      "fiber": 3.3,
+      "sugar": 6,
+      "sodium": 12
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "walnuts",
+    "name_en": "Walnuts",
+    "name_ar": "جوز",
+    "aliases": [
+      "jooz"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 handful",
+        "label_ar": "",
+        "grams": 28,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 654,
+      "protein": 15,
+      "carbs": 14,
+      "fat": 65,
+      "fiber": 6.7,
+      "sugar": 2.6,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "peanuts-roasted",
+    "name_en": "Peanuts, roasted",
+    "name_ar": "فول سوداني محمص",
+    "aliases": [
+      "groundnuts"
+    ],
+    "category": "Dates and nuts",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 handful",
+        "label_ar": "",
+        "grams": 28,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 585,
+      "protein": 24,
+      "carbs": 21,
+      "fat": 50,
+      "fiber": 8,
+      "sugar": 4,
+      "sodium": 6
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "banana",
+    "name_en": "Banana",
+    "name_ar": "موز",
+    "aliases": [
+      "mawz"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 118,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 89,
+      "protein": 1.1,
+      "carbs": 22.8,
+      "fat": 0.3,
+      "fiber": 2.6,
+      "sugar": 12,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "apple",
+    "name_en": "Apple",
+    "name_ar": "تفاح",
+    "aliases": [
+      "tuffah"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 182,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 52,
+      "protein": 0.3,
+      "carbs": 13.8,
+      "fat": 0.2,
+      "fiber": 2.4,
+      "sugar": 10,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "orange",
+    "name_en": "Orange",
+    "name_ar": "برتقال",
+    "aliases": [
+      "burtuqal"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 131,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 47,
+      "protein": 0.9,
+      "carbs": 11.8,
+      "fat": 0.1,
+      "fiber": 2.4,
+      "sugar": 9,
+      "sodium": 0
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "mango",
+    "name_en": "Mango",
+    "name_ar": "مانجو",
+    "aliases": [
+      "manga"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 165,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 60,
+      "protein": 0.8,
+      "carbs": 15,
+      "fat": 0.4,
+      "fiber": 1.6,
+      "sugar": 14,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "watermelon",
+    "name_en": "Watermelon",
+    "name_ar": "بطيخ",
+    "aliases": [
+      "battikh"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 152,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 30,
+      "protein": 0.6,
+      "carbs": 7.6,
+      "fat": 0.2,
+      "fiber": 0.4,
+      "sugar": 6,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "grapes",
+    "name_en": "Grapes",
+    "name_ar": "عنب",
+    "aliases": [
+      "inab"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 69,
+      "protein": 0.7,
+      "carbs": 18.1,
+      "fat": 0.2,
+      "fiber": 0.9,
+      "sugar": 15,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "pomegranate",
+    "name_en": "Pomegranate seeds",
+    "name_ar": "رمان",
+    "aliases": [
+      "rumman"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 174,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 83,
+      "protein": 1.7,
+      "carbs": 18.7,
+      "fat": 1.2,
+      "fiber": 4,
+      "sugar": 14,
+      "sodium": 3
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "strawberries",
+    "name_en": "Strawberries",
+    "name_ar": "فراولة",
+    "aliases": [
+      "farawla"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 32,
+      "protein": 0.7,
+      "carbs": 7.7,
+      "fat": 0.3,
+      "fiber": 2,
+      "sugar": 4.9,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "avocado",
+    "name_en": "Avocado",
+    "name_ar": "أفوكادو",
+    "aliases": [
+      "avocado"
+    ],
+    "category": "Fruit",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1/2 fruit",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 160,
+      "protein": 2,
+      "carbs": 8.5,
+      "fat": 14.7,
+      "fiber": 6.7,
+      "sugar": 0.7,
+      "sodium": 7
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "cucumber",
+    "name_en": "Cucumber",
+    "name_ar": "خيار",
+    "aliases": [
+      "khiyar"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 200,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 15,
+      "protein": 0.7,
+      "carbs": 3.6,
+      "fat": 0.1,
+      "fiber": 0.5,
+      "sugar": 1.7,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "tomato",
+    "name_en": "Tomato",
+    "name_ar": "طماطم",
+    "aliases": [
+      "banadora"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 123,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 18,
+      "protein": 0.9,
+      "carbs": 3.9,
+      "fat": 0.2,
+      "fiber": 1.2,
+      "sugar": 2.6,
+      "sodium": 5
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "carrot",
+    "name_en": "Carrot, raw",
+    "name_ar": "جزر",
+    "aliases": [
+      "jazar"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 61,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 41,
+      "protein": 0.9,
+      "carbs": 9.6,
+      "fat": 0.2,
+      "fiber": 2.8,
+      "sugar": 4.7,
+      "sodium": 69
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "lettuce-romaine",
+    "name_en": "Lettuce, romaine",
+    "name_ar": "خس",
+    "aliases": [
+      "khass"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "2 cups",
+        "label_ar": "",
+        "grams": 94,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 17,
+      "protein": 1.2,
+      "carbs": 3.3,
+      "fat": 0.3,
+      "fiber": 2.1,
+      "sugar": 1.2,
+      "sodium": 8
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "onion",
+    "name_en": "Onion",
+    "name_ar": "بصل",
+    "aliases": [
+      "basal"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 110,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 40,
+      "protein": 1.1,
+      "carbs": 9.3,
+      "fat": 0.1,
+      "fiber": 1.7,
+      "sugar": 4.2,
+      "sodium": 4
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "broccoli-cooked",
+    "name_en": "Broccoli, cooked",
+    "name_ar": "بروكلي مطبوخ",
+    "aliases": [
+      "broccoli"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 156,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 35,
+      "protein": 2.4,
+      "carbs": 7.2,
+      "fat": 0.4,
+      "fiber": 3.3,
+      "sugar": 1.4,
+      "sodium": 41
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "spinach-raw",
+    "name_en": "Spinach, raw",
+    "name_ar": "سبانخ",
+    "aliases": [
+      "sabanekh"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 23,
+      "protein": 2.9,
+      "carbs": 3.6,
+      "fat": 0.4,
+      "fiber": 2.2,
+      "sugar": 0.4,
+      "sodium": 79
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "potato-boiled",
+    "name_en": "Potato, boiled",
+    "name_ar": "بطاطس مسلوقة",
+    "aliases": [
+      "batata"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 150,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 87,
+      "protein": 1.9,
+      "carbs": 20,
+      "fat": 0.1,
+      "fiber": 1.8,
+      "sugar": 0.9,
+      "sodium": 5
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "sweet-potato-baked",
+    "name_en": "Sweet potato, baked",
+    "name_ar": "بطاطا حلوة مشوية",
+    "aliases": [
+      "batata halwa"
+    ],
+    "category": "Vegetables",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium",
+        "label_ar": "",
+        "grams": 130,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 90,
+      "protein": 2,
+      "carbs": 20.7,
+      "fat": 0.2,
+      "fiber": 3.3,
+      "sugar": 6.5,
+      "sodium": 36
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "fries",
+    "name_en": "French fries",
+    "name_ar": "بطاطس مقلية",
+    "aliases": [
+      "chips",
+      "batata maqliya"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 medium serving",
+        "label_ar": "",
+        "grams": 117,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 312,
+      "protein": 3.4,
+      "carbs": 41,
+      "fat": 15,
+      "fiber": 3.8,
+      "sugar": 0.3,
+      "sodium": 210
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "lentils-cooked",
+    "name_en": "Lentils, cooked",
+    "name_ar": "عدس مطبوخ",
+    "aliases": [
+      "adas"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 198,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 116,
+      "protein": 9,
+      "carbs": 20,
+      "fat": 0.4,
+      "fiber": 7.9,
+      "sugar": 1.8,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chickpeas-cooked",
+    "name_en": "Chickpeas, cooked",
+    "name_ar": "حمص مسلوق",
+    "aliases": [
+      "hummus beans",
+      "chana"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 164,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 164,
+      "protein": 8.9,
+      "carbs": 27.4,
+      "fat": 2.6,
+      "fiber": 7.6,
+      "sugar": 4.8,
+      "sodium": 7
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "kidney-beans-cooked",
+    "name_en": "Kidney beans, cooked",
+    "name_ar": "فاصوليا حمراء مطبوخة",
+    "aliases": [
+      "rajma"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 177,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 127,
+      "protein": 8.7,
+      "carbs": 22.8,
+      "fat": 0.5,
+      "fiber": 6.4,
+      "sugar": 0.3,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "fava-beans-cooked",
+    "name_en": "Fava beans, cooked",
+    "name_ar": "فول مطبوخ",
+    "aliases": [
+      "broad beans"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 170,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 110,
+      "protein": 7.6,
+      "carbs": 19.7,
+      "fat": 0.4,
+      "fiber": 5.4,
+      "sugar": 1.8,
+      "sodium": 5
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "pasta-cooked",
+    "name_en": "Pasta, cooked",
+    "name_ar": "معكرونة مطبوخة",
+    "aliases": [
+      "macaroni",
+      "spaghetti"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 140,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 158,
+      "protein": 5.8,
+      "carbs": 30.9,
+      "fat": 0.9,
+      "fiber": 1.8,
+      "sugar": 0.6,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "oats-dry",
+    "name_en": "Oats, dry",
+    "name_ar": "شوفان",
+    "aliases": [
+      "rolled oats"
+    ],
+    "category": "Legumes and grains",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "40 g",
+        "label_ar": "",
+        "grams": 40,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 379,
+      "protein": 13.2,
+      "carbs": 67.7,
+      "fat": 6.5,
+      "fiber": 10.1,
+      "sugar": 1,
+      "sodium": 6
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "oats-cooked",
+    "name_en": "Oats, cooked in water",
+    "name_ar": "شوفان مطبوخ",
+    "aliases": [
+      "oatmeal",
+      "porridge"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 cup",
+        "label_ar": "",
+        "grams": 234,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 71,
+      "protein": 2.5,
+      "carbs": 12,
+      "fat": 1.5,
+      "fiber": 1.7,
+      "sugar": 0.3,
+      "sodium": 4
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "cornflakes",
+    "name_en": "Corn flakes",
+    "name_ar": "كورن فليكس",
+    "aliases": [
+      "cereal"
+    ],
+    "category": "Breakfast",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "30 g",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 357,
+      "protein": 7,
+      "carbs": 84,
+      "fat": 0.4,
+      "fiber": 3,
+      "sugar": 8,
+      "sodium": 730
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "olive-oil",
+    "name_en": "Olive oil",
+    "name_ar": "زيت زيتون",
+    "aliases": [
+      "zayt zaytoun"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 13.5,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 884,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 100,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "ghee",
+    "name_en": "Ghee",
+    "name_ar": "سمن",
+    "aliases": [
+      "samn",
+      "samna"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 13,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 876,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 99.5,
+      "fiber": 0,
+      "sugar": 0,
+      "sodium": 2
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "butter",
+    "name_en": "Butter",
+    "name_ar": "زبدة",
+    "aliases": [
+      "zibda"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 14,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 717,
+      "protein": 0.9,
+      "carbs": 0.1,
+      "fat": 81,
+      "fiber": 0,
+      "sugar": 0.1,
+      "sodium": 11
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "tahini",
+    "name_en": "Tahini",
+    "name_ar": "طحينة",
+    "aliases": [
+      "tahina"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 15,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 595,
+      "protein": 17,
+      "carbs": 21,
+      "fat": 54,
+      "fiber": 9,
+      "sugar": 0.5,
+      "sodium": 115
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "peanut-butter",
+    "name_en": "Peanut butter",
+    "name_ar": "زبدة فول سوداني",
+    "aliases": [
+      "peanut butter"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 16,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 588,
+      "protein": 25,
+      "carbs": 20,
+      "fat": 50,
+      "fiber": 6,
+      "sugar": 9,
+      "sodium": 400
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chocolate-spread",
+    "name_en": "Chocolate hazelnut spread",
+    "name_ar": "شوكولاتة للدهن",
+    "aliases": [
+      "nutella style"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 20,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 535,
+      "protein": 6,
+      "carbs": 58,
+      "fat": 31,
+      "fiber": 3.4,
+      "sugar": 56,
+      "sodium": 42
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "honey",
+    "name_en": "Honey",
+    "name_ar": "عسل",
+    "aliases": [
+      "asal"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 21,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 304,
+      "protein": 0.3,
+      "carbs": 82,
+      "fat": 0,
+      "fiber": 0.2,
+      "sugar": 82,
+      "sodium": 4
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "date-syrup",
+    "name_en": "Date syrup (dibs)",
+    "name_ar": "دبس تمر",
+    "aliases": [
+      "dibs",
+      "rub",
+      "date molasses"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 20,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 290,
+      "protein": 1.5,
+      "carbs": 72,
+      "fat": 0.2,
+      "fiber": 1,
+      "sugar": 65,
+      "sodium": 10
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "jam",
+    "name_en": "Fruit jam",
+    "name_ar": "مربى",
+    "aliases": [
+      "marmalade",
+      "murabba"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tbsp",
+        "label_ar": "",
+        "grams": 20,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 250,
+      "protein": 0.4,
+      "carbs": 63,
+      "fat": 0.1,
+      "fiber": 1,
+      "sugar": 48,
+      "sodium": 32
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "sugar",
+    "name_en": "Sugar, white",
+    "name_ar": "سكر",
+    "aliases": [
+      "sukkar"
+    ],
+    "category": "Fats and spreads",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 tsp",
+        "label_ar": "",
+        "grams": 4,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 387,
+      "protein": 0,
+      "carbs": 100,
+      "fat": 0,
+      "fiber": 0,
+      "sugar": 100,
+      "sodium": 1
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "burger-cheese",
+    "name_en": "Cheeseburger (fast food)",
+    "name_ar": "تشيز برجر",
+    "aliases": [
+      "burger",
+      "beef burger"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 burger",
+        "label_ar": "",
+        "grams": 130,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 268,
+      "protein": 15,
+      "carbs": 25,
+      "fat": 12,
+      "fiber": 1.2,
+      "sugar": 6,
+      "sodium": 600
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "burger-chicken",
+    "name_en": "Chicken burger (fast food)",
+    "name_ar": "برجر دجاج",
+    "aliases": [
+      "zinger style",
+      "crispy chicken burger"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 burger",
+        "label_ar": "",
+        "grams": 170,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 260,
+      "protein": 14,
+      "carbs": 24,
+      "fat": 12,
+      "fiber": 1.5,
+      "sugar": 4,
+      "sodium": 580
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chicken-nuggets",
+    "name_en": "Chicken nuggets",
+    "name_ar": "ناجتس دجاج",
+    "aliases": [
+      "nuggets"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "6 pieces",
+        "label_ar": "",
+        "grams": 100,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 290,
+      "protein": 15,
+      "carbs": 17,
+      "fat": 18,
+      "fiber": 1,
+      "sugar": 0.5,
+      "sodium": 600
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "pizza-cheese",
+    "name_en": "Pizza, cheese",
+    "name_ar": "بيتزا جبن",
+    "aliases": [
+      "pizza margherita"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 slice",
+        "label_ar": "",
+        "grams": 107,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 266,
+      "protein": 11,
+      "carbs": 33,
+      "fat": 10,
+      "fiber": 2.3,
+      "sugar": 3.6,
+      "sodium": 598
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chips-potato",
+    "name_en": "Potato chips",
+    "name_ar": "رقائق بطاطس",
+    "aliases": [
+      "crisps"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 small bag",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 536,
+      "protein": 7,
+      "carbs": 53,
+      "fat": 34,
+      "fiber": 4.4,
+      "sugar": 0.3,
+      "sodium": 525
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "chocolate-milk-bar",
+    "name_en": "Milk chocolate bar",
+    "name_ar": "شوكولاتة بالحليب",
+    "aliases": [
+      "chocolate"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 bar",
+        "label_ar": "",
+        "grams": 40,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 535,
+      "protein": 7.7,
+      "carbs": 59,
+      "fat": 30,
+      "fiber": 3.4,
+      "sugar": 52,
+      "sodium": 79
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "high",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "biscuit-plain",
+    "name_en": "Plain sweet biscuit",
+    "name_ar": "بسكويت",
+    "aliases": [
+      "cookie",
+      "biscuits"
+    ],
+    "category": "Fast food and snacks",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "3 biscuits",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 450,
+      "protein": 7,
+      "carbs": 70,
+      "fat": 16,
+      "fiber": 2,
+      "sugar": 25,
+      "sodium": 350
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "whey-protein",
+    "name_en": "Whey protein powder",
+    "name_ar": "بروتين واي",
+    "aliases": [
+      "whey",
+      "protein powder"
+    ],
+    "category": "Supplements",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 scoop",
+        "label_ar": "",
+        "grams": 30,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 400,
+      "protein": 78,
+      "carbs": 8,
+      "fat": 6,
+      "fiber": 0,
+      "sugar": 4,
+      "sodium": 300
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "medium",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  },
+  {
+    "id": "protein-bar",
+    "name_en": "Protein bar (generic)",
+    "name_ar": "ألواح بروتين",
+    "aliases": [
+      "protein bar"
+    ],
+    "category": "Supplements",
+    "brand": null,
+    "servings": [
+      {
+        "label_en": "1 bar",
+        "label_ar": "",
+        "grams": 60,
+        "is_default": true
+      },
+      {
+        "label_en": "100 g",
+        "label_ar": "١٠٠ غرام",
+        "grams": 100,
+        "is_default": false
+      }
+    ],
+    "per100g": {
+      "calories": 370,
+      "protein": 33,
+      "carbs": 38,
+      "fat": 11,
+      "fiber": 8,
+      "sugar": 8,
+      "sodium": 250
+    },
+    "barcode": null,
+    "countries": [
+      "BH",
+      "SA",
+      "AE",
+      "KW",
+      "QA",
+      "OM"
+    ],
+    "source": "estimated",
+    "source_ref": null,
+    "confidence": "low",
+    "verified": false,
+    "last_updated": "2026-12-10"
+  }
+]
