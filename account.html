@@ -2094,6 +2094,91 @@ function buildWorkoutSchedule(p){
  const group=(title,items,sessionIndex,startIndex)=>'<section class="fitness-training-block"><h4>'+title+'</h4><ul class="fitness-exercise-list">'+items.map((item,i)=>exerciseHtml(item,sessionIndex,startIndex+i)).join("")+'</ul></section>';
  const makePower=(names)=>names.map(name=>power(name,cueFor(name)));
  const makeAccess=(names)=>names.map(name=>accessory(name,cueFor(name)));
+ const warmupLibrary={
+  racket_sports:[
+   ["Easy court movement","2 min","Walk, jog or cycle lightly until warm."],
+   ["Ankle rocks + calf pulses","60 sec","Drive knee gently over toes; keep heel down."],
+   ["Lateral shuffle + crossover step","2 × 10 m","Stay low, push the floor away and decelerate under control."],
+   ["Split-step reaction","2 × 5 reps","Small relaxed hop, land balanced and move in either direction."],
+   ["Thoracic rotation + arm circles","60 sec","Rotate through upper back; keep shoulder movement comfortable."],
+   ["Progressive shadow swings","2 × 5 each side","Start at half speed, then build to sport speed."]
+  ],
+  grappling:[
+   ["Easy movement / brisk walk","2 min","Raise body temperature without tiring yourself."],
+   ["Cat-camel + thoracic rotation","5 each","Move smoothly through a comfortable range."],
+   ["Hip escapes / technical stand-ups","2 × 5 each side","Use deliberate technique, not speed."],
+   ["Glute bridge + scapular push-up","10 each","Wake up hips and shoulder blades."],
+   ["Wrist circles + forearm pulses","45 sec","Prepare wrists gradually; no forced stretching."],
+   ["Progressive stance / level changes","2 × 20 sec","Build from easy to moderate technical movement."]
+  ],
+  striking:[
+   ["Easy skipping or brisk walk","2 min","Light rhythm; keep breathing relaxed."],
+   ["Ankle rocks + hip openers","5 each side","Prepare stance, pivots and kicks."],
+   ["Scapular push-up + arm circles","8 each","Keep shoulders controlled."],
+   ["Stance switches + pivots","2 × 20 sec","Stay balanced and avoid twisting the planted knee."],
+   ["Shadowboxing progression","3 × 20 sec","Easy technique, moderate rhythm, then brief sharp combinations."]
+  ],
+  mixed:[
+   ["Easy cardio","2 min","Choose a low-impact option and build gradually."],
+   ["Hip mobility flow","4 each side","Controlled hip switches and comfortable rotations."],
+   ["Scapular push-up + band pull-apart","8 each","Activate upper back and shoulder control."],
+   ["Technical stand-up + stance switch","5 each side","Move deliberately with stable foot placement."],
+   ["Shadow movement / level changes","2 × 20 sec","Progress from smooth movement to moderate pace."]
+  ],
+  field:[
+   ["Easy jog or brisk walk","2–3 min","Build temperature gradually."],
+   ["Ankle rocks + leg swings","8 each side","Use controlled forward/back and lateral swings."],
+   ["Marching A-skip or fast march","2 × 10 m","Tall posture, active arms and light contacts."],
+   ["Lateral shuffle + deceleration","2 × 10 m","Lower hips gradually and stop under control."],
+   ["Build-up runs","2 × 10–15 m","Start at 60%, then 75%; no all-out sprinting in warm-up."]
+  ],
+  running:[
+   ["Brisk walk to easy jog","3 min","Start very easy; breathing should remain comfortable."],
+   ["Ankle rocks + calf raises","10 each","Prepare ankles and calves."],
+   ["Leg swings + walking lunges","8 each side","Use comfortable ranges and steady balance."],
+   ["Marching drill","2 × 15 m","Tall posture, coordinated arms and relaxed feet."],
+   ["Optional relaxed strides","2 × 10 sec","Only if accustomed to strides; gradually accelerate, never sprint."]
+  ],
+  endurance:[
+   ["Easy discipline-specific movement","3 min","Easy spin, relaxed swim or brisk walk."],
+   ["Shoulder circles + thoracic rotations","8 each","Especially useful before swimming."],
+   ["Ankle rocks + hip openers","8 each","Prepare hips and ankles for repetitive movement."],
+   ["Technique rehearsal","2 min","Easy cadence, relaxed strokes or smooth running mechanics."],
+   ["Progressive build","2 × 20 sec","Increase effort slightly, then return to easy pace."]
+  ],
+  karting:[
+   ["Easy walk or bike","3 min","Raise temperature without fatiguing grip."],
+   ["Thoracic rotations","6 each side","Rotate through upper back; keep hips stable."],
+   ["Scapular circles + band pull-apart","10 each","Prepare upper back and shoulder blades."],
+   ["Wrist open-close + forearm rotations","30 sec","Move wrists gently; do not squeeze maximally."],
+   ["Gentle neck isometrics","2 × 5 sec each direction","Very light hand resistance, neutral neck only; skip if uncomfortable."]
+  ],
+  crossfit:[
+   ["Easy row, bike or brisk walk","3 min","Choose a low-impact machine or walk."],
+   ["Ankle, hip and thoracic mobility","5 each","Move dynamically, not into forced end ranges."],
+   ["Glute bridge + dead bug","8 each","Prime hips and trunk control."],
+   ["Scapular push-up + band row","8 each","Prepare shoulders and upper back."],
+   ["Movement rehearsal sets","2–3 gradual sets","Practise the first workout movement with very light effort."]
+  ],
+  strength_sports:[
+   ["Easy bike or brisk walk","3 min","Raise temperature without tiring the muscles."],
+   ["Ankle rocks + hip hinge drill","8 each","Rehearse squat and hinge patterns."],
+   ["Glute bridge + bird dog","8 each","Prime hips and trunk stability."],
+   ["Band pull-apart + scapular push-up","10 each","Prepare shoulder blades and upper back."],
+   ["Specific ramp-up sets","3–5 gradual sets","Start with an empty bar or very light load; increase gradually before work sets."]
+  ],
+  general:[
+   ["Easy walk, bike or march","2–3 min","Start gently and raise temperature."],
+   ["Ankle rocks + calf raises","10 each","Prepare lower legs."],
+   ["Hip openers + leg swings","8 each side","Use smooth, controlled movement."],
+   ["Thoracic rotations + arm circles","8 each","Prepare upper back and shoulders."],
+   ["Squat-to-stand + incline push-up","6 each","Rehearse the main movement patterns."],
+   ["First exercise ramp-up","2 easy sets","Build load gradually; do not count these as work sets."]
+  ]
+ };
+ const warmupSequence=warmupLibrary[planKey]||warmupLibrary.general;
+ const warmupTime=duration<=30?"6–7":duration<=45?"8–9":"10–12";
+ const warmup=()=>'<section class="fitness-training-block fitness-warmup"><h4>Warm-up · '+warmupTime+' minutes · do this before every session</h4><p>Follow the sequence in order. Keep the first minutes easy, then gradually increase movement speed. You should feel warmer and more mobile, not tired.</p><ol>'+warmupSequence.map((step,i)=>'<li><b>'+escapeHTML(step[0])+'</b> · '+escapeHTML(step[1])+'<br><small>'+escapeHTML(step[2])+'</small></li>').join("")+'</ol><p><b>Readiness check:</b> you should be able to move smoothly and pain-free. If stiff, repeat the easiest mobility drill; if a movement hurts, skip it and choose a comfortable alternative.</p></section>';
  const sessionsHtml=[];
  for(let n=0;n<sessions;n++){
   const template=templates[n%templates.length];
@@ -2102,14 +2187,14 @@ function buildWorkoutSchedule(p){
   const powerItems=powerAllowed?makePower(powerNames):[power("Snap-down to athletic stance","Practise a small hip hinge and quiet, balanced landing; skip jumps if unsure.")];
   const accessories=makeAccess(template.a.slice(0,duration>=60?3:2));
   const mainItems=main.slice(0,duration>=60?4:3);
-  const warmup='<section class="fitness-training-block"><h4>Warm-up · 8–10 minutes</h4><p>3 minutes easy movement, then ankle rocks, leg swings, hip openers, thoracic rotations and 2–3 progressively harder rehearsal sets for the first lift. Warm up without fatigue.</p></section>';
+  const warmupBlock=warmup();
   const powerBlock=group("A · Speed, power & plyometrics · low volume",powerItems,n,0);
   const mainBlock=group("B · Main strength",mainItems,n,10);
   const accessoryBlock=group("C · Accessories, prehab & core",accessories,n,20);
   const conditioning='<section class="fitness-training-block"><h4>D · Sport-specific conditioning</h4><p>'+escapeHTML(template.c)+'</p><p><b>Intensity:</b> RPE 6–8 for planned efforts; keep easy aerobic work conversational. Do not turn every session into a test.</p></section>';
   const cooldown='<section class="fitness-training-block"><h4>Cool-down · 4–6 minutes</h4><p>Walk easily and use comfortable calf, hip, chest and upper-back mobility with relaxed breathing. Stretching should not be painful.</p></section>';
   const title=days[n]+" · Session "+(n+1)+" — "+template.title;
-  sessionsHtml.push('<div class="fitness-day"><strong>'+escapeHTML(title)+'</strong><p><b>Session focus:</b> '+escapeHTML(template.title)+' · '+duration+' min target.</p>'+warmup+powerBlock+mainBlock+accessoryBlock+conditioning+'<p><b>Time management:</b> if short on time, keep warm-up and first 2–3 main lifts; remove accessories first. Equipment profile: '+escapeHTML(equipmentLabel)+'.</p>'+cooldown+'</div>');
+  sessionsHtml.push('<div class="fitness-day"><strong>'+escapeHTML(title)+'</strong><p><b>Session focus:</b> '+escapeHTML(template.title)+' · '+duration+' min target.</p>'+warmupBlock+powerBlock+mainBlock+accessoryBlock+conditioning+'<p><b>Time management:</b> if short on time, keep warm-up and first 2–3 main lifts; remove accessories first. Equipment profile: '+escapeHTML(equipmentLabel)+'.</p>'+cooldown+'</div>');
  }
  const cardioCount=Math.min(7,Math.max(0,Number(p.cardio_sessions_per_week)||0));
  const cardioMinutes=Math.max(5,Math.min(90,Number(p.cardio_minutes)||20));
