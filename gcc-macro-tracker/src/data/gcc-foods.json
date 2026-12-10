@@ -2860,9 +2860,7 @@
     "source_ref": null,
     "confidence": "high",
     "verified": false,
-    "energy_check_exempt": {
-      "reason": "very low energy value; rounding"
-    },
+    "energy_check_exempt": "very low energy value; rounding",
     "last_updated": "2026-12-10"
   },
   {
@@ -2912,9 +2910,7 @@
     "source_ref": null,
     "confidence": "medium",
     "verified": false,
-    "energy_check_exempt": {
-      "reason": "very low energy value; rounding"
-    },
+    "energy_check_exempt": "very low energy value; rounding",
     "last_updated": "2026-12-10"
   },
   {
@@ -2963,9 +2959,7 @@
     "source_ref": null,
     "confidence": "high",
     "verified": false,
-    "energy_check_exempt": {
-      "reason": "very low energy value; rounding"
-    },
+    "energy_check_exempt": "very low energy value; rounding",
     "last_updated": "2026-12-10"
   },
   {
