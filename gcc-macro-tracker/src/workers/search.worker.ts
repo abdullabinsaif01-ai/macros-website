@@ -9,6 +9,6 @@ workerScope.onmessage=(event:MessageEvent<RequestMessage>)=>{
  if(message.type==='index'){index=buildFoodIndex(message.foods);workerScope.postMessage({type:'ready'});return;}
  const query=normalizeArabic(message.query);
  const items:Food[]=index?.search(query).slice(0,30).map(x=>{const {_search,...food}=x.item as IndexedFood;return food;})||[];
- self.postMessage({type:'results',items});
+ workerScope.postMessage({type:'results',items});
 };
 export {};
