@@ -52,3 +52,66 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
  .menu-add-btn{min-width:72px}
  .macros-menu-panel .section-head h2{font-size:18px}
 }
+
+
+/* Training coach */
+.training-page{gap:18px}
+.training-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px 28px;border-radius:16px;background:linear-gradient(115deg,#eef0ff 0%,#f8f9ff 75%);border:1px solid #e5e8ff}
+.training-hero h2{font-size:25px;letter-spacing:-.8px;margin:8px 0}
+.training-hero p{font-size:12px;color:#6f7590;margin:0;line-height:1.65;max-width:520px}
+.training-hero-mark{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:#6B7FFF;color:white;flex:0 0 auto}
+.training-profile-card .section-head,.exercise-library-card .section-head{margin:0 0 18px}
+.draft-pill,.count-pill{border-radius:30px;background:#f0f2ff;color:#5368E8;padding:7px 10px;font-size:9px;font-weight:800;white-space:nowrap}
+.training-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.training-fields label,.session-name-field{display:grid;gap:7px;font-size:10px;color:#747990;font-weight:750}
+.training-fields select,.session-name-field input{width:100%;height:42px;border:1px solid #e5e7ef;border-radius:9px;padding:0 11px;background:#fff;color:#25283a;font-size:11px}
+.training-note{font-size:9px;color:#8b90a2;line-height:1.6;margin:13px 0 0}
+.training-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr);align-items:start;gap:15px}
+.training-search{height:42px;border:1px solid #e7e9f1;border-radius:9px;display:flex;align-items:center;gap:9px;padding:0 11px;color:#9298ad}
+.training-search input{border:0;outline:0;min-width:0;flex:1;font-size:11px;color:#25283a}
+.exercise-filters{display:flex;gap:6px;overflow:auto;padding:11px 0}
+.exercise-filters button{border:1px solid #e7e9f1;border-radius:8px;background:#fff;color:#81869a;padding:7px 10px;font-size:9px;font-weight:700;white-space:nowrap}
+.exercise-filters button.selected{background:#eef0ff;color:#5368E8;border-color:#dfe3ff}
+.exercise-catalog{display:grid;gap:10px}
+.exercise-tile{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:13px;align-items:start;border:1px solid #eceef4;border-radius:12px;padding:12px;background:#fff}
+.exercise-art{width:116px;height:116px;border-radius:10px;background:#f5f6ff;display:grid;place-items:center;overflow:hidden}
+.exercise-illustration{width:100%;height:100%}
+.exercise-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exercise-title-row h3{font-size:12px;margin:1px 0;color:#262a3d}
+.exercise-title-row span{font-size:8px;text-transform:capitalize;color:#727a9a;background:#f3f4f8;border-radius:20px;padding:4px 7px}
+.arabic-exercise{margin:3px 0 6px;font-size:11px;color:#6b78cf}
+.exercise-tile-copy>small{font-size:9px;color:#9095a5}
+.exercise-tile-copy>p:not(.arabic-exercise){font-size:10px;color:#656b7e;line-height:1.5;margin:7px 0}
+.exercise-meta{display:flex;gap:6px;flex-wrap:wrap}
+.exercise-meta span{font-size:8px;color:#737b96;background:#f5f6fa;padding:4px 7px;border-radius:20px}
+.exercise-detail{border-top:1px solid #f0f1f5;margin-top:9px;padding-top:8px}
+.exercise-detail>b{font-size:9px;color:#4f5877}
+.exercise-detail ul{padding-left:16px;margin:5px 0;color:#72778a;font-size:9px;line-height:1.6}
+.exercise-detail p{font-size:9px!important;margin:5px 0!important}
+.exercise-add{align-self:center;border:1px solid #dfe3ff;background:#f2f3ff;color:#5368E8;border-radius:8px;padding:8px 9px;font-size:9px;font-weight:800;white-space:nowrap}
+.exercise-add.added{background:#eef8f3;border-color:#d6eee1;color:#23805a}
+.session-builder{position:sticky;top:16px}
+.session-builder h2{font-size:18px;margin:5px 0 16px}
+.session-name-field{margin-bottom:14px}
+.session-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px;background:#f7f8fc;border-radius:10px}
+.session-summary small,.session-summary b{display:block}
+.session-summary small{font-size:8px;color:#9297a8;margin-bottom:4px}
+.session-summary b{font-size:10px;color:#34394e}
+.session-list{display:grid;gap:8px;margin:13px 0}
+.session-exercise{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #eceef4;border-radius:9px}
+.session-exercise>span{font-size:9px;color:#7a85d9;font-weight:800}
+.session-exercise>div{flex:1;min-width:0}
+.session-exercise b,.session-exercise small{display:block}
+.session-exercise b{font-size:10px}
+.session-exercise small{font-size:8px;color:#9297a8;margin-top:3px;text-transform:capitalize}
+.session-exercise button{border:0;background:transparent;color:#a0a4b1;font-size:19px}
+.session-empty{display:grid;justify-items:center;gap:8px;padding:25px 12px;text-align:center;color:#9aa0b1}
+.session-empty b{font-size:11px;color:#555b70}
+.session-empty span{font-size:9px;line-height:1.5}
+.saved-message{font-size:10px;color:#23805a;text-align:center}
+.training-safety{border:1px solid #f1e6cc;background:#fffbf2;border-radius:12px;padding:14px 16px}
+.training-safety b{font-size:11px;color:#8a6426}
+.training-safety p{font-size:9px;color:#887d68;line-height:1.7;margin:6px 0 0}
+@media(max-width:1000px){.training-workspace{grid-template-columns:1fr}.session-builder{position:static}.training-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.training-hero{padding:19px}.training-hero h2{font-size:21px}.training-hero-mark{width:50px;height:50px}.training-fields{grid-template-columns:1fr 1fr}.exercise-tile{grid-template-columns:84px minmax(0,1fr);gap:10px}.exercise-art{width:84px;height:84px;grid-row:span 2}.exercise-add{grid-column:2;justify-self:start}.exercise-title-row h3{font-size:11px}.session-summary{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.training-fields{grid-template-columns:1fr}.exercise-tile{grid-template-columns:70px minmax(0,1fr)}.exercise-art{width:70px;height:70px}}
