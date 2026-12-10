@@ -2,7 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const base = process.env.VITE_BASE_PATH || '/macros-website/gcc-macro-tracker/';
+import { DEFAULT_BASE_PATH } from './src/config';
+const base = process.env.VITE_BASE_PATH || DEFAULT_BASE_PATH;
 
 export default defineConfig({
   base,
