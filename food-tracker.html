@@ -698,7 +698,7 @@ body[data-tool-page] .welcome h1{font-size:30px}
         <span class="status" id="fitnessAccessBadge">Subscriber benefit</span>
       </div>
       <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
-      <div id="fitnessLocked" class="fitness-day"><strong>MACROS COACH is a subscriber benefit</strong><p>Activate a MACROS subscription to unlock your personal training programme, cardio schedule, progression and recovery plan.</p><a class="btn" href="index.html#plans">View MACROS plans</a></div>
+      <div id="fitnessLocked" class="fitness-day"><strong>Sign in to use MACROS COACH</strong><p>Create a free MACROS account or sign in to build your personal training programme, cardio schedule, progression and recovery plan.</p><a class="btn" href="login.html">Sign in / Create account</a></div>
       <form hidden id="fitnessProfileForm">
         <div class="fitness-grid">
           <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
@@ -1922,25 +1922,17 @@ Object.assign(FITNESS_SPORTS,{
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
- // Owner preview: trust the authenticated Supabase identity and bypass subscription/role lookups.
- const ownerId="08b32808-d9d1-4bb8-a03e-2da763a77707";
- const ownerEmail="abdullabinsaif01@gmail.com";
- const isOwner=!!currentUser&&(
-   currentUser.id===ownerId||
-   String(currentUser.email||"").trim().toLowerCase()===ownerEmail
- );
- if(isOwner){fitnessManagerAccess=true;return true;}
- const {data:roleRows,error:roleError}=await db.from("user_roles").select("role").eq("user_id",currentUser.id);
- fitnessManagerAccess=!roleError&&(roleRows||[]).some(row=>["admin","manager"].includes(String(row.role||"").toLowerCase()));
- const s=subscriptions.find(x=>x.status==="active"&&x.payment_status==="approved"&&(!x.end_date||x.end_date>=bahrainToday()));
- return fitnessManagerAccess||!!s;
+ // Every authenticated MACROS account can use Coach and Food Tracker.
+ // Data access remains restricted by RLS to the signed-in user's own rows.
+ fitnessManagerAccess=false;
+ return !!currentUser;
 }
 function setCoachAccessUI(allowed,manager=false){
  $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
  $("fitnessProfileForm").hidden=!allowed;$("fitnessProfileForm").style.display=allowed?"":"none";
  $("fitnessResults").hidden=!allowed;$("fitnessResults").style.display=allowed?"":"none";
  const badge=$("fitnessAccessBadge");
- if(badge)badge.textContent=manager?"Owner / Admin full access":"Subscriber benefit";
+ if(badge)badge.textContent=manager?"Owner / Admin full access":"Available to all accounts";
 }
 function normalizeFitnessSport(key){const map={tennis:"racket_sports",padel:"racket_sports",badminton:"racket_sports",squash:"racket_sports",table_tennis:"racket_sports",pickleball:"racket_sports",bjj:"grappling",wrestling:"grappling",judo:"grappling",boxing:"striking",muay_thai:"striking",kickboxing:"striking",karate:"striking",taekwondo:"striking",powerlifting:"strength_sports",weightlifting:"strength_sports",bodybuilding:"gym",general:"other",trail_running:"running",marathon:"running"};return map[key]||key;}
 function normalizeFitnessSports(values){return [...new Set((values||[]).map(normalizeFitnessSport).filter(key=>FITNESS_SPORTS[key]))];}
