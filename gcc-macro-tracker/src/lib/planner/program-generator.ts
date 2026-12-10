@@ -82,7 +82,6 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
   const count = Math.min(days, sport.strength.length);
   const warmupMinutes = minutes <= 40 ? 5 : 8;
   const cooldownMinutes = minutes <= 40 ? 3 : 5;
-  const strengthMinutes = Math.max(12, Math.round((minutes - warmupMinutes - cooldownMinutes) * 0.62));
   const cardioMinutes = Math.max(5, minutes - warmupMinutes - cooldownMinutes - strengthMinutes);
   const sessions: ProgramSession[] = Array.from({ length: count }, (_, index) => {
     const picks = sport.strength.slice(index, index + 3).concat(sport.strength.slice(0, Math.max(0, 3 - sport.strength.slice(index, index + 3).length)));
