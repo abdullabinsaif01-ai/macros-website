@@ -1,4 +1,5 @@
 import type { Food } from '../types';
+import gccFoodsData from './gcc-foods.json';
 
 const countries = ['BH','SA','AE','KW','QA','OM'];
 const day = '2026-12-10';
@@ -8,7 +9,7 @@ const f = (id:string,en:string,ar:string,category:string,grams:number,kcal:numbe
  per100g:{calories:kcal,protein:p,carbs:c,fat,fiber,sugar,sodium},barcode:null,countries,source,source_ref:null,verified:source==='usda'||source==='official',last_updated:day
 });
 
-export const foods: Food[] = [
+const legacyFoods: Food[] = [
  f('machboos-chicken','Chicken Machboos','مجبوس دجاج','Rice dishes',320,185,12,22,5.5,1.1,1.2,390,['machbous','majboos','mchboos','machboos']),
  f('machboos-meat','Meat Machboos','مجبوس لحم','Rice dishes',320,215,11,23,8.5,1.1,1.1,420,['machbous lahm','majboos meat']),
  f('chicken-kabsa','Chicken Kabsa','كبسة دجاج','Rice dishes',320,178,12.5,21,4.8,1.0,1.0,360,['kabsa']),
@@ -91,6 +92,10 @@ export const foods: Food[] = [
  f('whole-milk','Whole Milk','حليب كامل الدسم','Dairy',250,61,3.2,4.8,3.3,0,5.1,43,[],'estimated'),
  f('peanut-butter','Peanut Butter','زبدة الفول السوداني','Nuts',32,588,25,20,50,6,9,17,[],'estimated')
 ];
+
+const gccFoods = (gccFoodsData as Food[]).map(food => ({ ...food, name_ar_missing: !food.name_ar }));
+const gccFoodIds = new Set(gccFoods.map(food => food.id));
+export const foods: Food[] = [...gccFoods, ...legacyFoods.filter(food => !gccFoodIds.has(food.id))];
 
 export const brands = [
  {name:'Almarai',category:'Dairy & beverages',color:'#178B56'},
