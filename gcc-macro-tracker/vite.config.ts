@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-import { DEFAULT_BASE_PATH } from './src/config';
+import { APP_NAME, DEFAULT_BASE_PATH } from './src/config';
 const base = process.env.VITE_BASE_PATH || DEFAULT_BASE_PATH;
 
 export default defineConfig({
@@ -11,7 +11,7 @@ export default defineConfig({
     registerType: 'autoUpdate',
     includeAssets: ['icon.svg'],
     manifest: {
-      name: 'GCC Macro Tracker',
+      name: APP_NAME,
       short_name: 'Macro Tracker',
       description: 'Track food, calories and nutrition across the GCC.',
       theme_color: '#0F9D8A',
