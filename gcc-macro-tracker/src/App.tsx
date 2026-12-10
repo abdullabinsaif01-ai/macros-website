@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, ShieldCheck, Sparkles, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
+import { Activity, Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, ShieldCheck, Sparkles, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { foods, brands } from './data/foods';
 import { loadFoodChunks } from './data/loader';
 import { useTracker } from './store/useTracker';
-import { exportAll, importAll, deleteAll } from './db';
+import { exportAll, importAll, deleteAll, getDay, getProfile, saveProfile } from './db';
 import type { Food, MealKey, DiaryEntry, Profile, Targets } from './types';
 import { APP_NAME } from './config';
 
@@ -18,7 +18,7 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random()
 
 function App(){
  const {t,i18n}=useTranslation();const nav=useNavigate();const location=useLocation();
- const {date,day,targets,weights,ready,refresh,setDate,addEntry,removeEntry,setWater,setTargets,addWeight}=useTracker();
+ const {date,day,targets,weights,ready,refresh,setDate,addEntry,removeEntry,setWater,addExercise,removeExercise,setTargets,addWeight}=useTracker();
  const [screen,setScreen]=useState('diary');const [query,setQuery]=useState('');const [showSearch,setShowSearch]=useState(false);
  const [selectedFood,setSelectedFood]=useState<Food|null>(null);const [grams,setGrams]=useState('100');const [meal,setMeal]=useState<MealKey>('breakfast');
  const [range,setRange]=useState(7);const [profile,setProfile]=useState<Profile>({age:30,sex:'male',weightKg:80,heightCm:175,activity:'moderate',goal:'maintain'});
@@ -31,19 +31,21 @@ function App(){
  useEffect(()=>{searchWorker.postMessage({type:'index',foods:foodData});},[foodData,searchWorker]);
  useEffect(()=>{if((showSearch||screen==='foods')&&!chunksLoaded){void loadFoodChunks().then(extra=>{if(extra.length)setFoodData(current=>{const map=new Map(current.map(f=>[f.id,f]));extra.forEach(f=>map.set(f.id,f));return [...map.values()];});setChunksLoaded(true);});}},[showSearch,screen,chunksLoaded]);
  useEffect(()=>{if(query.trim())searchWorker.postMessage({type:'search',query});else setSearchResults(foodData.slice(0,8));},[query,searchWorker,foodData]);
- useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{void refresh();void getProfile().then(setProfile);},[refresh]);
  useEffect(()=>{setScreen(location.pathname.replace(/^\\//,'')||'diary');},[location.pathname]);
  useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
  const totals=useMemo(()=>day.entries.reduce((a,e)=>({calories:a.calories+e.nutrients.calories,protein:a.protein+e.nutrients.protein,carbs:a.carbs+e.nutrients.carbs,fat:a.fat+e.nutrients.fat,fiber:a.fiber+e.nutrients.fiber,sugar:a.sugar+e.nutrients.sugar,sodium:a.sodium+e.nutrients.sodium}),{calories:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodium:0}),[day.entries]);
- const remaining=targets.calories-totals.calories;
+ const exerciseCalories=day.exercises.reduce((sum,e)=>sum+e.calories,0);
+ const remaining=targets.calories-totals.calories+exerciseCalories;
  const results=searchResults;
  const bmr=10*profile.weightKg+6.25*profile.heightCm-5*profile.age+(profile.sex==='male'?5:-161);
  const factor={sedentary:1.2,light:1.375,moderate:1.55,active:1.725,'very active':1.9}[profile.activity];
- const suggested=Math.round(bmr*factor*(profile.goal==='lose'?.8:profile.goal==='gain'?1.1:1));
+ const suggested=Math.round(bmr*factor*(profile.age<18?1:profile.goal==='lose'?.8:profile.goal==='gain'?1.1:1));
  const openFood=(food:Food)=>{setSelectedFood(food);setGrams(String(food.servings.find(s=>s.is_default)?.grams||100));setShowSearch(false);};
  const addSelected=async()=>{if(!selectedFood)return;const amount=Math.max(0.1,Number(grams)||100);const entry:DiaryEntry={id:uid(),date,meal,foodId:selectedFood.id,foodName:i18n.language==='ar'&&selectedFood.name_ar?selectedFood.name_ar:selectedFood.name_en,grams:amount,nutrients:nutrient(selectedFood,amount)};await addEntry(entry);setSelectedFood(null);setQuery('');setNotice('Food added to your diary');setTimeout(()=>setNotice(''),2200);};
  const changeDay=(delta:number)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+delta);void setDate(todayString(d));};
  const changeTargets=async(k:keyof Targets,v:number)=>setTargets({...targets,[k]:v});
+ const copyPreviousDay=async()=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()-1);const previous=await getDay(todayString(d));for(const entry of previous.entries)await addEntry({...entry,id:uid(),date});setNotice(previous.entries.length?'Previous day copied':'No foods found on the previous day');setTimeout(()=>setNotice(''),2500);};
  const showScreen=(name:string)=>{setScreen(name);nav('/'+name);};
  const exportBackup=async()=>{const blob=new Blob([JSON.stringify(await exportAll(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gcc-macro-tracker-backup.json';a.click();URL.revokeObjectURL(a.href);};
  const importBackup=async(file:File)=>{try{await importAll(JSON.parse(await file.text()));await refresh();setNotice('Backup imported');}catch{setNotice('Backup could not be imported. Check the file format.');}};
@@ -59,7 +61,7 @@ function App(){
    <header className="topbar"><div><div className="eyebrow">YOUR EVERYDAY NUTRITION COMPANION</div><h1>{screen==='diary'?t('diary'):screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):screen==='foods'?t('foods'):screen==='brands'?t('brands'):t('settings')}</h1></div><div className="top-actions"><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
    {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
    <Routes>
-    <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate}}/>}/>
+    <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories,addExercise,removeExercise,copyPreviousDay}}/>}/>
     <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
@@ -73,20 +75,23 @@ function App(){
   <nav className="mobile-nav">{[['diary',Home],['nutrition',Apple],['progress',BarChart3],['foods',Search],['settings',Settings]].map(([id,Icon]:any)=><button key={id} className={screen===id?'mobile-active':''} onClick={()=>showScreen(id)}><Icon size={19}/><small>{t(id)}</small></button>)}</nav>
   {showSearch&&<div className="modal-backdrop" onClick={()=>setShowSearch(false)}><div className="search-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FOOD DATABASE</span><h2>{t('addFood')}</h2></div><button className="icon-btn" onClick={()=>setShowSearch(false)}><X/></button></div><div className="search-box"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('search')}/></div><div className="result-list">{results.map(food=><button className="food-result" key={food.id} onClick={()=>openFood(food)}><div className="food-avatar">{food.name_en.slice(0,1)}</div><div className="food-result-copy"><b>{i18n.language==='ar'&&food.name_ar?food.name_ar:food.name_en}</b><small>{food.category} · {fmt(food.per100g.calories)} kcal / 100g</small></div><SourceBadge source={food.source}/><Plus size={17}/></button>)}{!results.length&&<div className="empty-state">{t('noResults')}</div>}</div></div></div>}
   {selectedFood&&<div className="modal-backdrop" onClick={()=>setSelectedFood(null)}><div className="food-detail-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">{selectedFood.category}</span><h2>{i18n.language==='ar'&&selectedFood.name_ar?selectedFood.name_ar:selectedFood.name_en}</h2></div><button className="icon-btn" onClick={()=>setSelectedFood(null)}><X/></button></div><div className="detail-calories"><strong>{fmt(nutrient(selectedFood,Number(grams)||100).calories)}</strong><span>kcal for this serving</span></div><div className="detail-macros">{[['Protein',selectedFood.per100g.protein],['Carbs',selectedFood.per100g.carbs],['Fat',selectedFood.per100g.fat]].map(([n,v]:any)=><div><b>{Number(v).toFixed(1)}g</b><small>{n} / 100g</small></div>)}</div><label className="field-label">Serving size (grams)<input type="number" min="0.1" step="0.1" value={grams} onChange={e=>setGrams(e.target.value)}/></label><label className="field-label">Add to meal<select value={meal} onChange={e=>setMeal(e.target.value as MealKey)}>{MEALS.map(m=><option value={m}>{t(m)}</option>)}</select></label><div className="detail-footer"><SourceBadge source={selectedFood.source}/><button className="primary-btn" onClick={()=>void addSelected()}><Plus size={17}/>{t('addFood')}</button></div></div></div>}
-  {showProfile&&<ProfileModal onClose={()=>setShowProfile(false)} profile={profile} setProfile={setProfile} suggested={suggested} onApply={()=>{void changeTargets('calories',suggested);setShowProfile(false);}}/>}
+  {showProfile&&<ProfileModal onClose={()=>setShowProfile(false)} profile={profile} setProfile={setProfile} suggested={suggested} onApply={()=>{void saveProfile(profile).then(()=>setTargets({...targets,calories:suggested,protein:Math.round(profile.weightKg*1.8),fat:Math.round(suggested*.25/9),carbs:Math.max(0,Math.round((suggested-Math.round(profile.weightKg*1.8)*4-Math.round(suggested*.25/9)*9)/4))}));setShowProfile(false);}}/>}
  </div>;
 }
 function todayString(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function SourceBadge({source}:{source:Food['source']}){return <span className={'source-badge '+source}>{source==='usda'||source==='official'?<ShieldCheck size={12}/>:null}{source==='usda'?'Verified':source==='official'?'Official':source==='openfoodfacts'?'Community':'Estimated'}</span>;}
 function ProgressBar({label,value,goal,color,unit='g'}:{label:string;value:number;goal:number;color:string;unit?:string}){const pct=goal?value/goal*100:0;return <div className="macro-row"><div className="macro-top"><b>{label}</b><span>{value.toFixed(1)} / {goal}{unit} <em>{Math.round(pct)}%</em></span></div><div className="track"><div className="fill" style={{width:Math.min(100,pct)+'%',background:pct>100?'#EF4444':color}}/></div></div>;}
 function Diary(p:any){
- const {t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange}=p;
+ const {t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange,exerciseCalories,addExercise,removeExercise,copyPreviousDay}=p;
+ const [activity,setActivity]=useState('Walking');const [minutes,setMinutes]=useState('30');const [manualBurn,setManualBurn]=useState('');
+ const met:Record<string,number>={Walking:3.5,Running:8,Cycling:6.8,'Strength training':5.0,Swimming:7.0};
+ const estimatedBurn=Math.round((met[activity]||3.5)*80*(Math.max(1,Number(minutes)||30)/60));
  const water=day.waterMl;const dateLabel=new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
- const ring=Math.min(100,Math.max(0,totals.calories/targets.calories*100));
+ const ring=Math.min(100,Math.max(0,(totals.calories-exerciseCalories)/targets.calories*100));
  return <div className="page-content">
   <div className="date-row"><button className="icon-btn" onClick={()=>changeDay(-1)}><ArrowLeft size={18}/></button><div><CalendarDays size={17}/><b>{date===today()?'Today':dateLabel}</b><small>{dateLabel}</small></div><button className="icon-btn" onClick={()=>changeDay(1)}><ArrowRight size={18}/></button><input aria-label="Choose date" type="date" value={date} onChange={e=>void onDateChange(e.target.value)}/></div>
   <section className="hero-grid">
-   <div className="card calorie-card"><div className="card-heading"><div><span className="eyebrow">DAILY ENERGY</span><h2>Calorie balance</h2></div><span className="pill">kcal</span></div><div className="calorie-content"><div className="ring" style={{background:'conic-gradient(#0F9D8A '+ring+'%, #e9eff0 0)'}}><div className="ring-inner"><strong>{fmt(Math.abs(remaining))}</strong><small>{remaining>=0?t('remaining'):'Over'}</small></div></div><div className="equation"><div><small>{t('goal')}</small><b>{fmt(targets.calories)}</b></div><span>−</span><div><small>Food</small><b>{fmt(totals.calories)}</b></div><span>=</span><div className={remaining<0?'over':''}><small>{remaining>=0?t('remaining'):'Over'}</small><b>{fmt(Math.abs(remaining))}</b></div></div></div></div>
+   <div className="card calorie-card"><div className="card-heading"><div><span className="eyebrow">DAILY ENERGY</span><h2>Calorie balance</h2></div><span className="pill">kcal</span></div><div className="calorie-content"><div className="ring" style={{background:'conic-gradient(#0F9D8A '+ring+'%, #e9eff0 0)'}}><div className="ring-inner"><strong>{fmt(Math.abs(remaining))}</strong><small>{remaining>=0?t('remaining'):'Over'}</small></div></div><div className="equation"><div><small>{t('goal')}</small><b>{fmt(targets.calories)}</b></div><span>−</span><div><small>Food</small><b>{fmt(totals.calories)}</b></div><span>+</span><div><small>Exercise</small><b>{fmt(exerciseCalories)}</b></div><span>=</span><div className={remaining<0?'over':''}><small>{remaining>=0?t('remaining'):'Over'}</small><b>{fmt(Math.abs(remaining))}</b></div></div></div></div>
    <div className="card macro-card"><div className="card-heading"><div><span className="eyebrow">MACRO TARGETS</span><h2>Your daily macros</h2></div><Target size={20} className="muted-icon"/></div><ProgressBar label={t('carbs')} value={totals.carbs} goal={targets.carbs} color="#F5A524"/><ProgressBar label={t('protein')} value={totals.protein} goal={targets.protein} color="#3B82F6"/><ProgressBar label={t('fat')} value={totals.fat} goal={targets.fat} color="#EF6C5B"/></div>
   </section>
   <div className="section-head"><div><span className="eyebrow">YOUR FOOD JOURNAL</span><h2>Meals & snacks</h2></div><button className="primary-btn" onClick={()=>showSearch(true)}><Plus size={17}/>{t('addFood')}</button></div>
