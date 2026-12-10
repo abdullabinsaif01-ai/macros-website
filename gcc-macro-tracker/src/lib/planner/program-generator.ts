@@ -202,7 +202,7 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
     input: { ...input, athleteStyle, days, minutes },
     title,
     summary: `${days} circuit day(s) per week · ${minutes} minutes per session · ${input.level} level · ${circuitRounds} rounds`,
-    sportFocus: style.focus,
+    sportFocus: athleteStyle === 'balanced' ? sport.focus : style.focus,
     styleName: style.name,
     styleDescription: style.description,
     weeklySessions: sessions,
