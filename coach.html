@@ -1955,7 +1955,16 @@ function refreshPrimarySportOptions(selected){
 }
 document.querySelectorAll('#fitnessSports input[type="checkbox"]').forEach(input=>input.addEventListener("change",()=>refreshPrimarySportOptions()));
 async function loadFitnessProfile(){
- if(!(await hasCoachAccess())){fitnessProfile=null;setCoachAccessUI(false);return;}
+ if(!(await hasCoachAccess())){
+   fitnessProfile=null;setCoachAccessUI(false);
+   const diagnostic=document.createElement("p");
+   diagnostic.id="coachAccessDiagnostic";
+   diagnostic.className="small";
+   diagnostic.style.cssText="margin-top:12px;padding:10px;border:1px dashed #c7c9d5;border-radius:10px;word-break:break-word";
+   diagnostic.textContent="Access diagnostic · signed in as: "+(currentUser?.email||"email unavailable")+" · account ID: "+(currentUser?.id||"unavailable")+" · owner match: "+(!!currentUser&&(currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707"||String(currentUser.email||"").trim().toLowerCase()==="abdullabinsaif01@gmail.com")?"YES":"NO")+" · build: coach-owner-check-2026-12-10-b";
+   $("fitnessLocked").appendChild(diagnostic);
+   return;
+ }
  setCoachAccessUI(true,fitnessManagerAccess);
  const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
  if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
