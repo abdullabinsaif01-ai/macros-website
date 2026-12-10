@@ -1927,7 +1927,8 @@ async function hasCoachAccess(){
  fitnessManagerAccess=isOwner;
  if(isOwner)return true;
  // All other accounts must have an active, approved subscription.
- return await hasActiveApprovedSubscription();
+ const today=bahrainToday();
+ return (subscriptions||[]).some(sub=>sub.status==="active"&&sub.payment_status==="approved"&&(!sub.start_date||sub.start_date<=today)&&(!sub.end_date||sub.end_date>=today));
 }
 function setCoachAccessUI(allowed,manager=false){
  $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
