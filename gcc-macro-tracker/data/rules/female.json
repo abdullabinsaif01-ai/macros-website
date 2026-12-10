@@ -1,0 +1,14 @@
+{
+  "id": "female",
+  "label_en": "Female template",
+  "label_ar": "القالب النسائي",
+  "modifiers": [
+    {"id": "neuromuscular-prevention", "sports": ["football", "futsal", "basketball", "handball", "netball", "volleyball", "tennis", "padel", "badminton", "squash"], "priority": "required", "why_en": "Adds progressive landing, single-leg control, hamstring, hip and deceleration work where non-contact knee risk is relevant.", "why_ar": "يضيف تدريبات الهبوط والتحكم بساق واحدة وأوتار الركبة والورك والتباطؤ عند ارتباطها بمخاطر الركبة."},
+    {"id": "progressive-strength", "sports": ["*"], "priority": "required", "why_en": "Uses the same progressive resistance principles and appropriate loading as other templates.", "why_ar": "يستخدم مبادئ المقاومة التدريجية والأحمال المناسبة نفسها لجميع القوالب."},
+    {"id": "energy-availability", "sports": ["*"], "priority": "safety", "why_en": "Avoids aggressive energy restriction when training load or reported symptoms suggest low energy availability; seek qualified support.", "why_ar": "يتجنب التقييد الشديد للطاقة عند ارتفاع حمل التدريب أو ظهور أعراض مرتبطة بانخفاض توفر الطاقة، مع طلب دعم مختص."},
+    {"id": "pregnancy-postpartum-gate", "sports": ["*"], "priority": "safety", "why_en": "Pregnancy and postpartum modes require clinician clearance and conservative, symptom-aware modifications.", "why_ar": "يتطلب وضع الحمل وما بعد الولادة موافقة الطبيب وتعديلات محافظة تراعي الأعراض."}
+  ],
+  "sources": [{"title": "IOC consensus statement on Relative Energy Deficiency in Sport (REDs)", "url": "https://bjsm.bmj.com/content/57/17/1073"}],
+  "reviewed_by": null,
+  "review_date": null
+}
