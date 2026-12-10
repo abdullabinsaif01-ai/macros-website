@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Activity, Apple, Dumbbell, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { macrosMenu } from './data/macros-menu';
+import { exerciseLibrary } from './lib/planner/exercises';
 import { useTracker } from './store/useTracker';
 import { exportAll, importAll, deleteAll, getDay, getProfile, saveProfile, getAllDays } from './db';
 import type { Food, MealKey, DiaryEntry, Profile, Targets } from './types';
