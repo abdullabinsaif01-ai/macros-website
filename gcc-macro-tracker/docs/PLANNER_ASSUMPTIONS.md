@@ -12,3 +12,5 @@ This document records implementation assumptions for the local-first planner.
 - Estimates and educational guidance are not medical advice. Professional review is required before any plan is represented as approved.
 - The initial schema and engine contracts are intentionally small; sports, exercise catalogues, warm-ups, image pipeline, coach workflows and PDF export are delivered in later milestones.
 - Sport-specific evidence and clinical rules must be cited in the data files that introduce them. No unsupported sex-based or menstrual-phase load assumptions are permitted.
+
+- CI validation is mandatory before this milestone is considered complete; failed checks are fixed on this branch before later milestones are layered on.
