@@ -64,13 +64,13 @@ function App(){
    {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
    <Routes>
     <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay}}/>}/>
-    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories,addExercise,removeExercise,copyPreviousDay}}/>}/>
+    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
     <Route path="/foods" element={<FoodsPage {...{t,foods:foodData,openFood}}/>}/>
     <Route path="/brands" element={<BrandsPage {...{t,brands,foods,openFood}}/>}/>
     <Route path="/settings" element={<SettingsPage {...{t,targets,changeTargets,exportBackup,importBackup,countExercise,setCountExercise}}/>}/>
-    <Route path="*" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories,addExercise,removeExercise,copyPreviousDay}}/>}/>
+    <Route path="*" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay}}/>}/>
    </Routes>
    <footer className="app-footer">Nutrition values are estimates and are not medical advice. <span>Data version 1.0 · {foods.length} foods</span></footer>
   </main>
@@ -85,7 +85,7 @@ function todayString(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padS
 function SourceBadge({source}:{source:Food['source']}){return <span className={'source-badge '+source}>{source==='usda'||source==='official'?<ShieldCheck size={12}/>:null}{source==='usda'?'Verified':source==='official'?'Official':source==='openfoodfacts'?'Community':'Estimated'}</span>;}
 function ProgressBar({label,value,goal,color,unit='g'}:{label:string;value:number;goal:number;color:string;unit?:string}){const pct=goal?value/goal*100:0;return <div className="macro-row"><div className="macro-top"><b>{label}</b><span>{value.toFixed(1)} / {goal}{unit} <em>{Math.round(pct)}%</em></span></div><div className="track"><div className="fill" style={{width:Math.min(100,pct)+'%',background:pct>100?'#EF4444':color}}/></div></div>;}
 function Diary(p:any){
- const {t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange,exerciseCalories,addExercise,removeExercise,copyPreviousDay}=p;
+ const {t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay}=p;
  const [activity,setActivity]=useState('Walking');const [minutes,setMinutes]=useState('30');const [manualBurn,setManualBurn]=useState('');
  const met:Record<string,number>={Walking:3.5,Running:8,Cycling:6.8,'Strength training':5.0,Swimming:7.0};
  const estimatedBurn=Math.round((met[activity]||3.5)*80*(Math.max(1,Number(minutes)||30)/60));
