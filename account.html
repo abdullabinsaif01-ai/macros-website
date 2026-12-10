@@ -2399,8 +2399,8 @@ function wireWorkoutInteractions(){
  updateCounts();
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
- if(!(await hasCoachAccess())){showMessage("Please sign in to use MACROS COACH.");location.href="login.html";return;}
- event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
+ event.preventDefault();
+ if(!(await hasCoachAccess())){showMessage("Please sign in to use MACROS COACH.");location.href="login.html";return;}const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
  const selectedSports=normalizeFitnessSports(fitnessChecked("fitnessSports")),primarySport=normalizeFitnessSport($("fitnessPrimarySport").value),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  const sports=primarySport?[primarySport,...selectedSports.filter(x=>x!==primarySport)]:selectedSports;
  if(!sports.length){showMessage("Choose at least one sport or activity.");return;} if(!primarySport){showMessage("Choose your primary sport.");return;}
