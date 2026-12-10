@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GCC Macro Tracker food record",
+  "type": "object",
+  "required": ["id","name_en","name_ar","aliases","category","brand","servings","per100g","barcode","countries","source","source_ref","verified","last_updated"],
+  "properties": {
+    "id":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "name_en":{"type":"string","minLength":1},
+    "name_ar":{"type":"string"},
+    "name_ar_missing":{"type":"boolean"},
+    "aliases":{"type":"array","items":{"type":"string"}},
+    "category":{"type":"string"},
+    "brand":{"type":["string","null"]},
+    "servings":{"type":"array","minItems":1,"items":{"type":"object","required":["label_en","label_ar","grams","is_default"],"properties":{"label_en":{"type":"string"},"label_ar":{"type":"string"},"grams":{"type":"number","exclusiveMinimum":0},"is_default":{"type":"boolean"}}}},
+    "per100g":{"type":"object","required":["calories","protein","carbs","fat","fiber","sugar","sodium"],"properties":{"calories":{"type":"number","minimum":0,"maximum":900},"protein":{"type":"number","minimum":0},"carbs":{"type":"number","minimum":0},"fat":{"type":"number","minimum":0},"fiber":{"type":"number","minimum":0},"sugar":{"type":"number","minimum":0},"sodium":{"type":"number","minimum":0}}},
+    "barcode":{"type":["string","null"]},
+    "countries":{"type":"array","items":{"enum":["BH","SA","AE","KW","QA","OM"]}},
+    "source":{"enum":["usda","openfoodfacts","official","estimated"]},
+    "source_ref":{"type":["string","null"]},
+    "verified":{"type":"boolean"},
+    "last_updated":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}
+  }
+}
