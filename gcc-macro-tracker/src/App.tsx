@@ -2,14 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Fuse from 'fuse.js';
-import { Activity, Apple, ArrowDown, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, CircleHelp, Droplets, Flame, Globe2, Heart, Home, Plus, Search, Settings, ShieldCheck, Sparkles, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
+import { Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, ShieldCheck, Sparkles, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { foods, brands } from './data/foods';
 import { useTracker } from './store/useTracker';
 import { exportAll, importAll, deleteAll } from './db';
 import type { Food, MealKey, DiaryEntry, Profile, Targets } from './types';
 
-const APP_NAME='GCC Macro Tracker';
 const MEALS:MealKey[]=['breakfast','lunch','dinner','snacks'];
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 const fmt=(v:number)=>Math.round(v).toLocaleString();
@@ -51,8 +50,8 @@ function App(){
    <header className="topbar"><div><div className="eyebrow">YOUR EVERYDAY NUTRITION COMPANION</div><h1>{screen==='diary'?t('diary'):screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):screen==='foods'?t('foods'):screen==='brands'?t('brands'):t('settings')}</h1></div><div className="top-actions"><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
    {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
    <Routes>
-    <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood}}/>}/>
-    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood}}/>}/>
+    <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate}}/>}/>
+    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
     <Route path="/foods" element={<FoodsPage {...{t,foods,openFood}}/>}/>
@@ -72,11 +71,11 @@ function todayString(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padS
 function SourceBadge({source}:{source:Food['source']}){return <span className={'source-badge '+source}>{source==='usda'||source==='official'?<ShieldCheck size={12}/>:null}{source==='usda'?'Verified':source==='official'?'Official':source==='openfoodfacts'?'Community':'Estimated'}</span>;}
 function ProgressBar({label,value,goal,color,unit='g'}:{label:string;value:number;goal:number;color:string;unit?:string}){const pct=goal?value/goal*100:0;return <div className="macro-row"><div className="macro-top"><b>{label}</b><span>{value.toFixed(1)} / {goal}{unit} <em>{Math.round(pct)}%</em></span></div><div className="track"><div className="fill" style={{width:Math.min(100,pct)+'%',background:pct>100?'#EF4444':color}}/></div></div>;}
 function Diary(p:any){
- const {t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood}=p;
+ const {t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange}=p;
  const water=day.waterMl;const dateLabel=new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  const ring=Math.min(100,Math.max(0,totals.calories/targets.calories*100));
  return <div className="page-content">
-  <div className="date-row"><button className="icon-btn" onClick={()=>changeDay(-1)}><ArrowLeft size={18}/></button><div><CalendarDays size={17}/><b>{date===today()?'Today':dateLabel}</b><small>{dateLabel}</small></div><button className="icon-btn" onClick={()=>changeDay(1)}><ArrowRight size={18}/></button><input aria-label="Choose date" type="date" value={date} onChange={e=>p.changeDay(0)||undefined}/></div>
+  <div className="date-row"><button className="icon-btn" onClick={()=>changeDay(-1)}><ArrowLeft size={18}/></button><div><CalendarDays size={17}/><b>{date===today()?'Today':dateLabel}</b><small>{dateLabel}</small></div><button className="icon-btn" onClick={()=>changeDay(1)}><ArrowRight size={18}/></button><input aria-label="Choose date" type="date" value={date} onChange={e=>void onDateChange(e.target.value)}/></div>
   <section className="hero-grid">
    <div className="card calorie-card"><div className="card-heading"><div><span className="eyebrow">DAILY ENERGY</span><h2>Calorie balance</h2></div><span className="pill">kcal</span></div><div className="calorie-content"><div className="ring" style={{background:'conic-gradient(#0F9D8A '+ring+'%, #e9eff0 0)'}}><div className="ring-inner"><strong>{fmt(Math.abs(remaining))}</strong><small>{remaining>=0?t('remaining'):'Over'}</small></div></div><div className="equation"><div><small>{t('goal')}</small><b>{fmt(targets.calories)}</b></div><span>−</span><div><small>Food</small><b>{fmt(totals.calories)}</b></div><span>=</span><div className={remaining<0?'over':''}><small>{remaining>=0?t('remaining'):'Over'}</small><b>{fmt(Math.abs(remaining))}</b></div></div></div></div>
    <div className="card macro-card"><div className="card-heading"><div><span className="eyebrow">MACRO TARGETS</span><h2>Your daily macros</h2></div><Target size={20} className="muted-icon"/></div><ProgressBar label={t('carbs')} value={totals.carbs} goal={targets.carbs} color="#F5A524"/><ProgressBar label={t('protein')} value={totals.protein} goal={targets.protein} color="#3B82F6"/><ProgressBar label={t('fat')} value={totals.fat} goal={targets.fat} color="#EF6C5B"/></div>
