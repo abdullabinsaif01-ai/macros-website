@@ -1455,14 +1455,14 @@ function fillExternalFood(product){
  const name=[product.product_name,product.brands].filter(Boolean).join(" · ")||"Packaged food";
  $("diaryMenuMeal").value="";
  $("diaryFoodName").value=name.slice(0,120);
- $("diaryServing").value=catalog&&catalog.nutrition_basis==="per_serving"?1:100;
- $("diaryBaseGrams").value=catalog&&catalog.nutrition_basis==="per_serving"?1:100;
+ $("diaryServing").value=catalog&&catalog.nutrition_basis==="per_serving"?(Number(catalog.serving_size_g)||1):100;
+ $("diaryBaseGrams").value=catalog&&catalog.nutrition_basis==="per_serving"?(Number(catalog.serving_size_g)||1):100;
  $("diaryCalories").value=Math.round(macros.calories);
  $("diaryProtein").value=(macros.protein||0).toFixed(1);
  $("diaryCarbs").value=(macros.carbs||0).toFixed(1);
  $("diaryFat").value=(macros.fat||0).toFixed(1);
  $("diaryNotes").value=catalog?"MACROS food catalogue · "+(catalog.nutrition_basis==="per_serving"?"per serving":"per 100 g"):"Open Food Facts · values per 100 g; verify against package label";
- const servingLabel=document.querySelector('label[for="diaryServing"]');if(servingLabel)servingLabel.textContent=catalog&&catalog.nutrition_basis==="per_serving"?"Servings eaten":"Amount eaten (grams)";
+ const servingLabel=document.querySelector('label[for="diaryServing"]');if(servingLabel)servingLabel.textContent=catalog&&catalog.nutrition_basis==="per_serving"&&!Number(catalog.serving_size_g)?"Servings eaten":"Amount eaten (grams)";
  const baseField=$("diaryBaseGrams")?.closest(".fitness-field");if(baseField)baseField.hidden=!!(catalog&&catalog.nutrition_basis==="per_serving");
  $("externalFoodMessage").textContent="Loaded "+name+". Adjust the portion before saving.";
 }
@@ -1475,7 +1475,7 @@ function scaleExternalFood(){
  $("diaryProtein").value=((m.protein||0)*ratio).toFixed(1);
  $("diaryCarbs").value=((m.carbs||0)*ratio).toFixed(1);
  $("diaryFat").value=((m.fat||0)*ratio).toFixed(1);
- $("diaryNotes").value=externalFoodSelected.catalogPerServing?"MACROS catalogue · "+grams+" serving(s)":"Open Food Facts · "+grams+" g; scaled from values per 100 g";
+ $("diaryNotes").value=externalFoodSelected.catalogPerServing?(Number(externalFoodSelected.product._catalog?.serving_size_g)>0?"MACROS catalogue · "+grams+" g":"MACROS catalogue · "+grams+" serving(s)"):"Open Food Facts · "+grams+" g; scaled from values per 100 g";
 }
 function renderExternalFoodResults(products){
  externalFoodResults=products;
@@ -1507,7 +1507,7 @@ async function searchExternalFoods(){
   if(catalogResult.error)console.warn("Food catalogue search:",catalogResult.error);
   if(savedResult.error)console.warn("Saved food search:",savedResult.error);
   const local=(catalogResult.data||[]).map(item=>({
-   product_name:item.food_name,brands:item.brand||"MACROS food catalogue",quantity:item.nutrition_basis==="per_serving"?"MACROS serving":"Per 100 g",
+   product_name:item.food_name,brands:item.brand||"MACROS food catalogue",quantity:item.nutrition_basis==="per_serving"?(item.serving_size_g?("MACROS serving · "+item.serving_size_g+" g"):"MACROS serving"):"Per 100 g",
    image_front_small_url:item.image_url||"",_catalog:item,
    nutriments:{
     "energy-kcal_100g":item.nutrition_basis==="per_100g"?Number(item.calories):null,
