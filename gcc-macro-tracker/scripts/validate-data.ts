@@ -1,7 +1,11 @@
 import { foods } from '../src/data/foods';
+import { readFile } from 'node:fs/promises';
+import type { Food } from '../src/types';
+const imported:Food[]=[];try{imported.push(...JSON.parse(await readFile('data/imported/deduped.json','utf8')) as Food[]);}catch{/* no external import yet */}
+const allFoods=[...foods,...imported];
 const ids=new Set<string>();let failures=0,warnings=0;
 const fail=(message:string)=>{console.error('FAIL',message);failures++;};
-for(const food of foods){
+for(const food of allFoods){
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(food.id))fail(`Invalid id: ${food.id}`);
  if(ids.has(food.id))fail(`Duplicate id: ${food.id}`);ids.add(food.id);
  if(!food.name_en.trim())fail(`Missing English name: ${food.id}`);
@@ -19,5 +23,5 @@ for(const food of foods){
  if(food.barcode!==null&&!/^\d{8,14}$/.test(food.barcode))fail(`Invalid barcode: ${food.id}`);
  if(food.source==='estimated'&&food.verified)fail(`Estimated record cannot be verified: ${food.id}`);
 }
-console.log(`Validated ${foods.length} foods · ${warnings} energy warnings · ${failures} failures`);
+console.log(`Validated ${allFoods.length} foods · ${warnings} energy warnings · ${failures} failures`);
 if(failures)process.exit(1);
