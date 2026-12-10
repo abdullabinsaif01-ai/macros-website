@@ -86,7 +86,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
   },
   'brock-lesnar': {
     name: 'Power and strength circuit',
-    description: 'A high-output strength and work-capacity theme: controlled full-body resistance, trunk bracing and short conditioning.'
+    description: 'A high-output strength and work-capacity theme: controlled full-body resistance, trunk bracing and short conditioning.',
     focus: 'Full-body strength, hip drive, trunk stability and work capacity',
     exercises: ['bodyweight-squat','hip-hinge','incline-push-up','reverse-lunge','glute-bridge','bird-dog'],
     conditioning: 'Low-impact bike or brisk incline walking. Keep the effort strong but controlled; no maximal lifting or unsupervised combat drills.',
@@ -94,7 +94,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
   },
   'ale-galan': {
     name: 'Racket agility and rotation circuit',
-    description: 'A court movement theme focused on lateral coverage, controlled lunges, rotational mobility, balance and repeat-effort conditioning.'
+    description: 'A court movement theme focused on lateral coverage, controlled lunges, rotational mobility, balance and repeat-effort conditioning.',
     focus: 'Lateral agility, single-leg control, trunk rotation and court endurance',
     exercises: ['lateral-shuffle','reverse-lunge','single-leg-balance','open-book-rotation','glute-bridge','dead-bug'],
     conditioning: 'Court-style movement: 20 sec controlled lateral steps, 40 sec easy walk; repeat. Keep the floor clear and avoid sharp unplanned cuts.',
@@ -102,7 +102,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
   },
   'rafael-nadal': {
     name: 'Racket endurance and footwork circuit',
-    description: 'An endurance theme: repeated controlled footwork, lower-body resilience, balance, trunk rotation and aerobic recovery.'
+    description: 'An endurance theme: repeated controlled footwork, lower-body resilience, balance, trunk rotation and aerobic recovery.',
     focus: 'Tennis footwork, repeat-effort endurance, balance and rotational control',
     exercises: ['lateral-shuffle','reverse-lunge','calf-raise','single-leg-balance','open-book-rotation','glute-bridge'],
     conditioning: 'Alternate 30 sec controlled court footwork and 60 sec easy walking. Keep movement quality consistent rather than chasing exhaustion.',
@@ -110,7 +110,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
   },
   'floyd-mayweather': {
     name: 'Striking footwork and conditioning circuit',
-    description: 'A striking-sport conditioning theme built around footwork rhythm, coordination, trunk control and repeatable aerobic intervals.'
+    description: 'A striking-sport conditioning theme built around footwork rhythm, coordination, trunk control and repeatable aerobic intervals.',
     focus: 'Footwork rhythm, coordination, trunk endurance and boxing-style conditioning',
     exercises: ['marching-warmup','lateral-shuffle','incline-push-up','bodyweight-squat','dead-bug','open-book-rotation'],
     conditioning: 'Shadowboxing intervals: 30 sec relaxed technique and footwork, 30–45 sec easy walk. Keep punches light and never lock the elbows.',
@@ -118,7 +118,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
   },
   'usain-bolt': {
     name: 'Speed and acceleration circuit',
-    description: 'A speed development theme: lower-body strength, calf and hip capacity, balance, posture and progressive acceleration preparation.'
+    description: 'A speed development theme: lower-body strength, calf and hip capacity, balance, posture and progressive acceleration preparation.',
     focus: 'Sprint-support strength, acceleration posture, calf capacity and hip stability',
     exercises: ['bodyweight-squat','hip-hinge','reverse-lunge','calf-raise','glute-bridge','single-leg-balance'],
     conditioning: 'Brisk walking or easy cycling. Only add relaxed running strides if you already run pain-free and have a suitable surface; no all-out sprints.',
