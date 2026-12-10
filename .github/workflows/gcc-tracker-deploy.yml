@@ -26,15 +26,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Resolve and lock pinned dependencies
-        working-directory: gcc-macro-tracker
-        run: npm install --package-lock-only --ignore-scripts
       - name: Install, test and build tracker
         working-directory: gcc-macro-tracker
         env:
           VITE_BASE_PATH: /gcc-macro-tracker/
         run: |
-          npm ci
+          npm install --ignore-scripts --no-audit --no-fund
           npm run lint
           npm run typecheck
           npm test
