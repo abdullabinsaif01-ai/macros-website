@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://macrosbh.com/schemas/sport.schema.json",
+  "title": "Training sport profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name_en", "name_ar", "demands", "season_phases", "sources", "reviewed_by", "review_date"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "name_en": {"type": "string", "minLength": 2},
+    "name_ar": {"type": "string", "minLength": 2},
+    "demands": {
+      "type": "object",
+      "required": ["strength", "power", "speed", "agility", "endurance", "mobility", "technical_skill"],
+      "additionalProperties": false,
+      "properties": {
+        "strength": {"type": "integer", "minimum": 0, "maximum": 5},
+        "power": {"type": "integer", "minimum": 0, "maximum": 5},
+        "speed": {"type": "integer", "minimum": 0, "maximum": 5},
+        "agility": {"type": "integer", "minimum": 0, "maximum": 5},
+        "endurance": {"type": "integer", "minimum": 0, "maximum": 5},
+        "mobility": {"type": "integer", "minimum": 0, "maximum": 5},
+        "technical_skill": {"type": "integer", "minimum": 0, "maximum": 5}
+      }
+    },
+    "season_phases": {"type": "array", "minItems": 1, "items": {"enum": ["off-season", "pre-season", "in-season", "event-taper", "transition"]}},
+    "sources": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["title", "url"], "properties": {"title": {"type": "string"}, "url": {"type": "string", "format": "uri"}}}},
+    "reviewed_by": {"type": ["string", "null"]},
+    "review_date": {"type": ["string", "null"], "format": "date"}
+  }
+}
