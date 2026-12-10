@@ -75,7 +75,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
     description: 'A balanced full-body circuit combining strength, movement quality and aerobic fitness.',
     focus: 'Full-body strength, core control and repeatable conditioning',
     exercises: ['bodyweight-squat','hip-hinge','incline-push-up','reverse-lunge','dead-bug','glute-bridge'],
-    conditioning: 'Finish with 6–10 minutes of brisk walking, cycling or easy shadowboxing at a sustainable pace.',
+    conditioning: 'Brisk walking, cycling or easy shadowboxing at a sustainable pace.',
     warmup: ['3 min easy walk or march', '10 controlled bodyweight squats to a comfortable depth', '8 hip hinges and 8 alternating reverse steps', '30 sec easy marching with relaxed arm swings']
   },
   'brock-lesnar': {
@@ -83,7 +83,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
     description: 'A wrestling-inspired strength and work-capacity theme: controlled full-body resistance, trunk bracing and short conditioning. It is not a copy of Lesnar’s personal training.',
     focus: 'Full-body strength, hip drive, trunk stability and work capacity',
     exercises: ['bodyweight-squat','hip-hinge','incline-push-up','reverse-lunge','glute-bridge','bird-dog'],
-    conditioning: '6–8 minutes of low-impact bike or brisk incline walking. Keep the effort strong but controlled; no maximal lifting or unsupervised combat drills.',
+    conditioning: 'Low-impact bike or brisk incline walking. Keep the effort strong but controlled; no maximal lifting or unsupervised combat drills.',
     warmup: ['3 min easy bike or brisk walk', '8 slow squats and 8 hip hinges', '6 incline push-ups against a stable surface', '6 alternating reverse lunges with support if needed']
   },
   'ale-galan': {
@@ -91,7 +91,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
     description: 'A padel movement theme focused on lateral court coverage, controlled lunges, rotational mobility, balance and repeat-effort conditioning. Not a representation of Galán’s exact routine.',
     focus: 'Lateral agility, single-leg control, trunk rotation and court endurance',
     exercises: ['lateral-shuffle','reverse-lunge','single-leg-balance','open-book-rotation','glute-bridge','dead-bug'],
-    conditioning: '6–10 minutes of court-style movement: 20 sec controlled lateral steps, 40 sec easy walk; repeat. Keep the floor clear and avoid sharp unplanned cuts.',
+    conditioning: 'Court-style movement: 20 sec controlled lateral steps, 40 sec easy walk; repeat. Keep the floor clear and avoid sharp unplanned cuts.',
     warmup: ['3 min easy walk', '8 gentle side steps each way', '6 reverse lunges per side within a comfortable range', '6 open-book rotations per side', '20 sec easy athletic-stance movement']
   },
   'rafael-nadal': {
@@ -99,7 +99,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
     description: 'A tennis endurance theme: repeated controlled footwork, lower-body resilience, balance, trunk rotation and aerobic recovery. Not Nadal’s exact personal programme.',
     focus: 'Tennis footwork, repeat-effort endurance, balance and rotational control',
     exercises: ['lateral-shuffle','reverse-lunge','calf-raise','single-leg-balance','open-book-rotation','glute-bridge'],
-    conditioning: '8–12 minutes alternating 30 sec controlled court footwork and 60 sec easy walking. Keep movement quality consistent rather than chasing exhaustion.',
+    conditioning: 'Alternate 30 sec controlled court footwork and 60 sec easy walking. Keep movement quality consistent rather than chasing exhaustion.',
     warmup: ['3 min brisk walk', '10 ankle rocks and 10 calf raises', '8 gentle lateral steps each way', '6 alternating reverse lunges', '6 open-book rotations per side']
   },
   'floyd-mayweather': {
@@ -107,7 +107,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
     description: 'A boxing conditioning theme built around footwork rhythm, coordination, trunk control and repeatable aerobic intervals. No sparring, contact or claims about Mayweather’s exact routine.',
     focus: 'Footwork rhythm, coordination, trunk endurance and boxing-style conditioning',
     exercises: ['marching-warmup','lateral-shuffle','incline-push-up','bodyweight-squat','dead-bug','open-book-rotation'],
-    conditioning: '6–10 minutes of shadowboxing intervals: 30 sec relaxed technique and footwork, 30–45 sec easy walk. Keep punches light and never lock the elbows.',
+    conditioning: 'Shadowboxing intervals: 30 sec relaxed technique and footwork, 30–45 sec easy walk. Keep punches light and never lock the elbows.',
     warmup: ['2 min easy march', '30 sec relaxed stance and guard practice', '30 sec small forward/back steps', '30 sec gentle side steps', '8 bodyweight squats and 6 open-book rotations per side']
   },
   'usain-bolt': {
@@ -115,7 +115,7 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
     description: 'A sprint-athlete development theme: lower-body strength, calf and hip capacity, balance, posture and progressive acceleration preparation. No maximal sprinting is prescribed.',
     focus: 'Sprint-support strength, acceleration posture, calf capacity and hip stability',
     exercises: ['bodyweight-squat','hip-hinge','reverse-lunge','calf-raise','glute-bridge','single-leg-balance'],
-    conditioning: '6–8 minutes of brisk walking or easy cycling. Only add relaxed running strides if you already run pain-free and have a suitable surface; no all-out sprints.',
+    conditioning: 'Brisk walking or easy cycling. Only add relaxed running strides if you already run pain-free and have a suitable surface; no all-out sprints.',
     warmup: ['3 min easy walk', '10 ankle rocks and 10 calf raises', '8 controlled hip hinges', '6 alternating reverse lunges', '2 × 15 sec tall marching with 45 sec easy walking']
   }
 };
