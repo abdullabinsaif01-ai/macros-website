@@ -1,6 +1,6 @@
 import { openDB } from 'idb';
 import type { DBSchema } from 'idb';
-import type { DayRecord, Profile, Targets, WeightEntry } from '../types';
+import type { DayRecord, Food, Profile, Targets, WeightEntry } from '../types';
 
 interface TrackerDB extends DBSchema {
   days: { key: string; value: DayRecord };
@@ -8,16 +8,18 @@ interface TrackerDB extends DBSchema {
   targets: { key: string; value: Targets };
   weights: { key: string; value: WeightEntry };
   favorites: { key: string; value: string };
+  customFoods: { key: string; value: Food };
 }
 const DB_NAME = 'gcc-macro-tracker';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 export const dbPromise = openDB<TrackerDB>(DB_NAME, DB_VERSION, {
-  upgrade(db) {
+  upgrade(db, oldVersion) {
     db.createObjectStore('days', { keyPath: 'date' });
     db.createObjectStore('profile');
     db.createObjectStore('targets');
     db.createObjectStore('weights', { keyPath: 'date' });
     db.createObjectStore('favorites');
+    if(oldVersion<2)db.createObjectStore('customFoods',{keyPath:'id'});
   }
 });
 export async function getDay(date:string):Promise<DayRecord>{const db=await dbPromise;return (await db.get('days',date))||{date,waterMl:0,entries:[],exercises:[]};}
@@ -42,3 +44,5 @@ export async function importAll(data:unknown){
  await tx.done;
 }
 export async function deleteAll(){const db=await dbPromise;const tx=db.transaction(['days','targets','profile','weights','favorites'],'readwrite');for(const n of ['days','targets','profile','weights','favorites'] as const)await tx.objectStore(n).clear();await tx.done;}
+export async function getCustomFoods():Promise<Food[]>{const db=await dbPromise;return db.getAll('customFoods');}
+export async function saveCustomFood(food:Food){const db=await dbPromise;await db.put('customFoods',food);}
