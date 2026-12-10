@@ -11,7 +11,13 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate:data": "tsx scripts/validate-data.ts"
+    "validate:data": "tsx scripts/validate-data.ts",
+    "data:off": "tsx scripts/fetch-off.ts",
+    "data:usda": "tsx scripts/fetch-usda.ts",
+    "data:csv": "tsx scripts/import-csv.ts",
+    "data:dedupe": "tsx scripts/dedupe.ts",
+    "data:build": "tsx scripts/build-index.ts",
+    "data:import": "npm run data:off && npm run data:dedupe && npm run data:build"
   },
   "dependencies": {
     "@vitejs/plugin-react": "4.3.4",
@@ -46,6 +52,7 @@
     "typescript-eslint": "8.19.1",
     "vite": "6.0.7",
     "vitest": "2.1.8",
-    "vite-plugin-pwa": "0.21.1"
+    "vite-plugin-pwa": "0.21.1",
+    "@types/node": "22.10.5"
   }
 }
