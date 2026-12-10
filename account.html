@@ -2005,7 +2005,12 @@ function buildWorkoutSchedule(p){
  else if(primary==="karting")key="karting";
  const templates=plans[key]||plans.general;
  const adaptExercise=(name)=>{
-  if(gym||bands)return name;
+  if(gear.includes("gym"))return name;
+  if(gear.includes("medicine_ball")&&/medicine.ball/i.test(name))return name;
+  if(gear.includes("dumbbells")){
+   const db={"Squat or leg press":"Dumbbell goblet squat","Trap-bar deadlift or Romanian deadlift":"Dumbbell Romanian deadlift","Romanian deadlift":"Dumbbell Romanian deadlift","Rear-foot elevated split squat":"Dumbbell split squat","Front squat or goblet squat":"Dumbbell goblet squat","Dumbbell bench press":"Dumbbell floor press","Bench press or machine chest press":"Dumbbell floor press","Chest-supported row":"Bench-supported dumbbell row","Half-kneeling landmine press":"Half-kneeling dumbbell press","Lat pulldown":"Dumbbell pullover","Pull-up or lat pulldown":"One-arm dumbbell row","Pull-up":"One-arm dumbbell row","Face pull":"Dumbbell rear-delt fly","Farmer carry":"Dumbbell farmer carry","Medicine-ball chest pass":"Fast explosive push-up"};
+   return db[name]||name;
+  }
   const map={"Squat or leg press":"Tempo bodyweight squat","Trap-bar deadlift or Romanian deadlift":"Backpack Romanian deadlift","Romanian deadlift":"Backpack hip hinge","Rear-foot elevated split squat":"Split squat","Front squat or goblet squat":"Tempo bodyweight squat","Goblet squat":"Loaded backpack squat","Dumbbell bench press":"Push-up variation","Bench press or machine chest press":"Push-up variation","Chest-supported row":"One-arm backpack row","Half-kneeling landmine press":"Pike push-up","Lat pulldown":"Inverted row or backpack row","Pull-up or lat pulldown":"Inverted row or backpack row","Pull-up":"Inverted row or backpack row","Dumbbell shoulder press":"Pike push-up","Face pull":"Prone Y-T-W raise","Band external rotation":"Side-lying external rotation","Band row or assisted pull-up":"Backpack row","Medicine-ball rotational throw":"Fast standing trunk rotation","Medicine-ball chest pass":"Explosive incline push-up","Rotational medicine-ball throw":"Fast standing trunk rotation","Medicine-ball slam":"Fast squat-to-reach","Farmer carry":"Loaded backpack carry","Towel grip hold":"Towel squeeze hold","Trap-bar deadlift":"Backpack Romanian deadlift"};
   return map[name]||name;
  };
