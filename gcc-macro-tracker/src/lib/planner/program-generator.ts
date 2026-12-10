@@ -2,7 +2,7 @@ import { exerciseLibrary, type ExerciseDefinition } from './exercises';
 
 export type ProgramLevel = 'beginner' | 'intermediate' | 'advanced';
 export type ProgramGoal = 'general-fitness' | 'sport-performance' | 'strength' | 'endurance' | 'fat-loss' | 'mobility';
-export type ProgramSport = 'General fitness' | 'Football' | 'Futsal' | 'Basketball' | 'Volleyball' | 'Tennis' | 'Padel' | 'Badminton' | 'Swimming' | 'Running' | 'Cycling' | 'Boxing' | 'Karting';
+export type ProgramSport = 'General fitness' | 'Football' | 'Futsal' | 'Basketball' | 'Volleyball' | 'Tennis' | 'Padel' | 'Badminton' | 'Racket sports' | 'Striking sports' | 'Grappling sports' | 'Team sports' | 'Endurance sports' | 'Swimming' | 'Running' | 'Cycling' | 'Boxing' | 'Karting' | 'Motorsport';
 export type AthleteStyle = 'balanced' | 'brock-lesnar' | 'ale-galan' | 'rafael-nadal' | 'floyd-mayweather' | 'usain-bolt';
 
 export interface ProgramInput {
@@ -66,7 +66,13 @@ const sportProfiles: Record<ProgramSport, { focus: string; strength: string[]; c
   Running: { focus: 'Lower-body strength, calf capacity, trunk control and gradual aerobic development', strength: ['bodyweight-squat','hip-hinge','glute-bridge','calf-raise','reverse-lunge','dead-bug'], conditioning: 'Easy conversational-pace running or run/walk intervals. Increase total time gradually.' },
   Cycling: { focus: 'Hip and trunk strength, single-leg control and aerobic cycling endurance', strength: ['hip-hinge','glute-bridge','bodyweight-squat','bird-dog','calf-raise','dead-bug'], conditioning: 'Steady cycling at a conversational pace. Add moderate intervals only after easy volume feels comfortable.' },
   Boxing: { focus: 'Whole-body strength, trunk control, hip mobility and aerobic base', strength: ['bodyweight-squat','hip-hinge','reverse-lunge','dead-bug','open-book-rotation','glute-bridge'], conditioning: 'Controlled shadowboxing, brisk walking or cycling. This plan does not prescribe sparring.' },
-  Karting: { focus: 'Trunk endurance, hip stability, mobility and general aerobic capacity for sustained driving posture', strength: ['glute-bridge','bird-dog','dead-bug','hip-hinge','bodyweight-squat','open-book-rotation'], conditioning: 'Steady low-impact cardio such as walking or cycling. No neck loading or high-force grip work.' }
+  Karting: { focus: 'Trunk endurance, hip stability, mobility and general aerobic capacity for sustained driving posture', strength: ['glute-bridge','bird-dog','dead-bug','hip-hinge','bodyweight-squat','open-book-rotation'], conditioning: 'Steady low-impact cardio such as walking or cycling. No neck loading or high-force grip work.' },
+  'Racket sports': { focus: 'Court footwork, lateral movement, rotational control, single-leg strength and repeat-effort endurance', strength: ['lateral-shuffle','reverse-lunge','single-leg-balance','open-book-rotation','glute-bridge','calf-raise'], conditioning: 'Controlled court-footwork intervals alternating with easy walking. Keep direction changes planned and technically clean.' },
+  'Striking sports': { focus: 'Footwork rhythm, coordination, trunk endurance, hip mobility and aerobic conditioning', strength: ['bodyweight-squat','reverse-lunge','dead-bug','open-book-rotation','glute-bridge','lateral-shuffle'], conditioning: 'Shadowboxing and footwork intervals at a controlled pace, alternating short work periods with easy recovery. No sparring prescription.' },
+  'Grappling sports': { focus: 'Full-body strength, hip mobility, trunk bracing, grip-friendly conditioning and controlled work capacity', strength: ['bodyweight-squat','hip-hinge','glute-bridge','bird-dog','reverse-lunge','dead-bug'], conditioning: 'Low-impact intervals on a bike or brisk walking. Technical grappling practice should be planned separately with a qualified coach.' },
+  'Team sports': { focus: 'Acceleration preparation, single-leg strength, lateral movement and repeat-effort fitness', strength: ['bodyweight-squat','reverse-lunge','hip-hinge','calf-raise','single-leg-balance','lateral-shuffle'], conditioning: 'Controlled run/walk or court movement intervals with full recovery.' },
+  'Endurance sports': { focus: 'Aerobic base, lower-body strength, trunk stability and gradual workload progression', strength: ['bodyweight-squat','hip-hinge','glute-bridge','calf-raise','bird-dog','dead-bug'], conditioning: 'Build conversational-pace aerobic work gradually. Increase duration before intensity.' },
+  Motorsport: { focus: 'Trunk endurance, hip stability, mobility and general aerobic capacity for sustained driving posture', strength: ['glute-bridge','bird-dog','dead-bug','hip-hinge','bodyweight-squat','open-book-rotation'], conditioning: 'Steady low-impact cardio such as walking or cycling. Avoid neck loading and high-force grip work.' }
 };
 
 const athleteStyles: Record<AthleteStyle, { name: string; description: string; focus: string; exercises: string[]; conditioning: string; warmup: string[] }> = {
@@ -79,40 +85,40 @@ const athleteStyles: Record<AthleteStyle, { name: string; description: string; f
     warmup: ['3 min easy walk or march', '10 controlled bodyweight squats to a comfortable depth', '8 hip hinges and 8 alternating reverse steps', '30 sec easy marching with relaxed arm swings']
   },
   'brock-lesnar': {
-    name: 'Brock Lesnar-inspired strength circuit',
-    description: 'A wrestling-inspired strength and work-capacity theme: controlled full-body resistance, trunk bracing and short conditioning. It is not a copy of Lesnar’s personal training.',
+    name: 'Power and strength circuit',
+    description: 'A high-output strength and work-capacity theme: controlled full-body resistance, trunk bracing and short conditioning.',
     focus: 'Full-body strength, hip drive, trunk stability and work capacity',
     exercises: ['bodyweight-squat','hip-hinge','incline-push-up','reverse-lunge','glute-bridge','bird-dog'],
     conditioning: 'Low-impact bike or brisk incline walking. Keep the effort strong but controlled; no maximal lifting or unsupervised combat drills.',
     warmup: ['3 min easy bike or brisk walk', '8 slow squats and 8 hip hinges', '6 incline push-ups against a stable surface', '6 alternating reverse lunges with support if needed']
   },
   'ale-galan': {
-    name: 'Ale Galán-inspired padel circuit',
-    description: 'A padel movement theme focused on lateral court coverage, controlled lunges, rotational mobility, balance and repeat-effort conditioning. Not a representation of Galán’s exact routine.',
+    name: 'Racket agility and rotation circuit',
+    description: 'A court movement theme focused on lateral coverage, controlled lunges, rotational mobility, balance and repeat-effort conditioning.',
     focus: 'Lateral agility, single-leg control, trunk rotation and court endurance',
     exercises: ['lateral-shuffle','reverse-lunge','single-leg-balance','open-book-rotation','glute-bridge','dead-bug'],
     conditioning: 'Court-style movement: 20 sec controlled lateral steps, 40 sec easy walk; repeat. Keep the floor clear and avoid sharp unplanned cuts.',
     warmup: ['3 min easy walk', '8 gentle side steps each way', '6 reverse lunges per side within a comfortable range', '6 open-book rotations per side', '20 sec easy athletic-stance movement']
   },
   'rafael-nadal': {
-    name: 'Rafael Nadal-inspired tennis circuit',
-    description: 'A tennis endurance theme: repeated controlled footwork, lower-body resilience, balance, trunk rotation and aerobic recovery. Not Nadal’s exact personal programme.',
+    name: 'Racket endurance and footwork circuit',
+    description: 'An endurance theme: repeated controlled footwork, lower-body resilience, balance, trunk rotation and aerobic recovery.',
     focus: 'Tennis footwork, repeat-effort endurance, balance and rotational control',
     exercises: ['lateral-shuffle','reverse-lunge','calf-raise','single-leg-balance','open-book-rotation','glute-bridge'],
     conditioning: 'Alternate 30 sec controlled court footwork and 60 sec easy walking. Keep movement quality consistent rather than chasing exhaustion.',
     warmup: ['3 min brisk walk', '10 ankle rocks and 10 calf raises', '8 gentle lateral steps each way', '6 alternating reverse lunges', '6 open-book rotations per side']
   },
   'floyd-mayweather': {
-    name: 'Floyd Mayweather-inspired boxing circuit',
-    description: 'A boxing conditioning theme built around footwork rhythm, coordination, trunk control and repeatable aerobic intervals. No sparring, contact or claims about Mayweather’s exact routine.',
+    name: 'Striking footwork and conditioning circuit',
+    description: 'A striking-sport conditioning theme built around footwork rhythm, coordination, trunk control and repeatable aerobic intervals.',
     focus: 'Footwork rhythm, coordination, trunk endurance and boxing-style conditioning',
     exercises: ['marching-warmup','lateral-shuffle','incline-push-up','bodyweight-squat','dead-bug','open-book-rotation'],
     conditioning: 'Shadowboxing intervals: 30 sec relaxed technique and footwork, 30–45 sec easy walk. Keep punches light and never lock the elbows.',
     warmup: ['2 min easy march', '30 sec relaxed stance and guard practice', '30 sec small forward/back steps', '30 sec gentle side steps', '8 bodyweight squats and 6 open-book rotations per side']
   },
   'usain-bolt': {
-    name: 'Usain Bolt-inspired speed circuit',
-    description: 'A sprint-athlete development theme: lower-body strength, calf and hip capacity, balance, posture and progressive acceleration preparation. No maximal sprinting is prescribed.',
+    name: 'Speed and acceleration circuit',
+    description: 'A speed development theme: lower-body strength, calf and hip capacity, balance, posture and progressive acceleration preparation.',
     focus: 'Sprint-support strength, acceleration posture, calf capacity and hip stability',
     exercises: ['bodyweight-squat','hip-hinge','reverse-lunge','calf-raise','glute-bridge','single-leg-balance'],
     conditioning: 'Brisk walking or easy cycling. Only add relaxed running strides if you already run pain-free and have a suitable surface; no all-out sprints.',
