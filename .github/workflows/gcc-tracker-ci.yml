@@ -23,9 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Resolve and lock pinned dependencies
-        run: npm install --package-lock-only --ignore-scripts
-      - run: npm ci
+      - name: Install pinned dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
