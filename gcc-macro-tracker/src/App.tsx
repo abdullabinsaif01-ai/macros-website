@@ -201,11 +201,11 @@ function TrainingCoach(){
   {error&&<p className="training-note" role="alert">{error}</p>}
   {program&&<section className="generated-program">
    <div className="section-head"><div><span className="eyebrow">YOUR GENERATED WEEK</span><h2>{program.title}</h2><p className="menu-subtitle">{program.summary}</p></div><span className="draft-pill">{saved?'Saved':'Not saved'}</span></div>
-   <div className="card program-focus"><span className="eyebrow">WHY THIS PLAN</span><h3>{program.sportFocus}</h3><p>{program.input.sport} · {program.input.goal.replaceAll('-',' ')} · {program.input.level}</p></div>
+   <div className="card program-focus"><span className="eyebrow">WHY THIS PLAN</span><h3>{program.sportFocus}</h3><p>{program.goalGuidance}</p><p>{program.equipmentGuidance}</p><small>{program.input.sport} · {program.input.goal.replace(/-/g,' ')} · {program.input.level}</small></div>
    <div className="program-session-grid">{program.weeklySessions.map(session=><article className="card program-session" key={session.day}>
     <div className="program-session-head"><div><span className="eyebrow">DAY {session.day}</span><h3>{session.title}</h3><p>{session.focus}</p></div><span className="count-pill">{session.duration} min</span></div>
     <div className="program-section"><b>Warm-up</b><ul>{session.warmup.map((x,i)=><li key={i}>{x}</li>)}</ul></div>
-    <div className="program-section"><b>Strength and movement</b>{session.strength.map((item,i)=>{const ex=findProgramExercise(item.id);return <div className="program-exercise" key={item.id}><div><strong>{i+1}. {ex?.name||item.id}</strong><small>{item.sets} sets · {item.reps} · Rest {item.restSeconds}s</small>{ex&&<p>{ex.instructions[0]}</p>}</div></div>;})}</div>
+    <div className="program-section"><b>Strength and movement</b>{session.strength.map((item,i)=>{const ex=findProgramExercise(item.id);return <div className="program-exercise" key={item.id}><div><strong>{i+1}. {ex?.name||item.id}</strong><small>{item.sets} sets · {item.reps} · Rest {item.restSeconds}s</small>{ex&&<p>{ex.instructions[0]}</p>}<p className="program-coaching">{item.coaching}</p></div></div>;})}</div>
     <div className="program-section"><b>Cardio / sport conditioning</b><p>{session.conditioning}</p></div>
     <div className="program-section"><b>Cool-down</b><ul>{session.cooldown.map((x,i)=><li key={i}>{x}</li>)}</ul></div>
     <p className="program-recovery">{session.recovery}</p>
