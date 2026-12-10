@@ -149,3 +149,17 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 
 .program-coaching{font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px}
 .program-focus small{display:block;margin-top:8px;color:var(--muted);text-transform:capitalize}
+
+/* Athlete-inspired circuit programme */
+.circuit-section{background:linear-gradient(180deg,rgba(107,127,255,.055),transparent 70%);border:1px solid var(--border);border-radius:14px;padding:15px;margin:12px 0}
+.circuit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.circuit-heading>b{font-size:13px;color:var(--text)}
+.circuit-rounds{background:#6B7FFF;color:#fff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+.circuit-instructions{font-size:12px!important;line-height:1.6!important;color:var(--muted);margin:0 0 8px!important}
+.circuit-station{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--border)}
+.circuit-station-number{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#e9edff;color:#4258d5;font-size:12px;font-weight:850}
+.circuit-station-copy{min-width:0}
+.circuit-station-copy>strong{font-size:14px}
+.circuit-station-copy>small{line-height:1.55}
+.circuit-station-copy .circuit-cues{color:var(--muted);font-weight:500;font-size:11px}
+@media(max-width:720px){.circuit-section{padding:12px}.circuit-heading{align-items:flex-start}.circuit-rounds{font-size:10px}}

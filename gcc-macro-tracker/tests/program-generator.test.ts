@@ -7,7 +7,8 @@ const base: ProgramInput = {
   level: 'beginner',
   days: 3,
   minutes: 45,
-  equipment: 'bodyweight'
+  equipment: 'bodyweight',
+  athleteStyle: 'balanced'
 };
 
 describe('automatic customer training program', () => {
@@ -33,6 +34,19 @@ describe('automatic customer training program', () => {
     expect(strength.weeklySessions[0].strength[0].reps).toContain('6–10');
     expect(mobility.weeklySessions[0].strength[0].sets).toBe(2);
     expect(mobility.goalGuidance).toMatch(/mobility/i);
+  });
+
+  it('creates detailed athlete-inspired circuits for each selected profile', () => {
+    const styles = ['brock-lesnar', 'ale-galan', 'rafael-nadal', 'floyd-mayweather', 'usain-bolt'] as const;
+    for (const athleteStyle of styles) {
+      const plan = generateTrainingProgram({ ...base, athleteStyle, sport: athleteStyle === 'ale-galan' ? 'Padel' : athleteStyle === 'rafael-nadal' ? 'Tennis' : athleteStyle === 'floyd-mayweather' ? 'Boxing' : 'General fitness' });
+      expect(plan.title.length).toBeGreaterThan(8);
+      expect(plan.styleDescription.length).toBeGreaterThan(30);
+      expect(plan.weeklySessions[0].strength).toHaveLength(4);
+      expect(plan.weeklySessions[0].circuitRounds).toBe(2);
+      expect(plan.weeklySessions[0].stationRestSeconds).toBeGreaterThan(0);
+      expect(plan.weeklySessions[0].roundRestSeconds).toBeGreaterThan(0);
+    }
   });
 
   it('clamps unsafe or out-of-range schedule values to supported bounds', () => {
