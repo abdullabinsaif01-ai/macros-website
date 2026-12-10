@@ -12,9 +12,9 @@ export default defineConfig({
     includeAssets: ['icon.svg'],
     manifest: {
       name: APP_NAME,
-      short_name: 'Macro Tracker',
-      description: 'Track food, calories and nutrition across the GCC.',
-      theme_color: '#0F9D8A',
+      short_name: 'MACROS Tracker',
+      description: 'Your personal MACROS food diary, calories and nutrition progress.',
+      theme_color: '#6B7FFF',
       background_color: '#F7F8FA',
       display: 'standalone',
       start_url: base,
