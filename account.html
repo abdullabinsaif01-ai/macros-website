@@ -1446,7 +1446,8 @@ function offProductNutrition(product){
  };
 }
 function fillExternalFood(product){
- const catalog=product._catalog||null;\n const macros=catalog&&catalog.nutrition_basis==="per_serving"?{calories:Number(catalog.calories),protein:Number(catalog.protein_g),carbs:Number(catalog.carbohydrates_g),fat:Number(catalog.fat_g)}:offProductNutrition(product);
+ const catalog=product._catalog||null;
+ const macros=catalog&&catalog.nutrition_basis==="per_serving"?{calories:Number(catalog.calories),protein:Number(catalog.protein_g),carbs:Number(catalog.carbohydrates_g),fat:Number(catalog.fat_g)}:offProductNutrition(product);
  if(macros.calories===null){$("externalFoodMessage").textContent="This product has no usable calorie value. Please enter the package values manually.";return;}
  externalFoodSelected={macros,product,catalogPerServing:!!(catalog&&catalog.nutrition_basis==="per_serving")};
  const name=[product.product_name,product.brands].filter(Boolean).join(" · ")||"Packaged food";
