@@ -1599,11 +1599,9 @@ $("foodDiaryForm").addEventListener("submit",async event=>{
  $("foodDiaryForm").reset();externalFoodSelected=null;const servingLabel=document.querySelector('label[for="diaryServing"]');if(servingLabel)servingLabel.textContent="Amount eaten (grams)";const baseField=$("diaryBaseGrams")?.closest(".fitness-field");if(baseField)baseField.hidden=false;$("externalFoodResults").innerHTML="";$("externalFoodMessage").textContent="";$("diaryMenuMeal").value="";$("diaryBaseGrams").value="";$("diaryEatenAt").value=bahrainDateTimeInput();$("diaryMealType").value="snack";$("diaryProtein").value="0";$("diaryCarbs").value="0";$("diaryFat").value="0";
  if(externalFoodSelected&&!externalFoodSelected.catalogPerServing&&!externalFoodSelected.product._catalog){
   const product=externalFoodSelected.product,macros=externalFoodSelected.macros,barcode=String(product.code||"").trim()||null;
-  if(barcode){
-   const saved={customer_id:currentUser.id,barcode,food_name:String(product.product_name||name).slice(0,180),brand:String(product.brands||"").slice(0,120)||null,calories:Number(macros.calories||0),protein_g:Number(macros.protein||0),carbohydrates_g:Number(macros.carbs||0),fat_g:Number(macros.fat||0),image_url:product.image_front_small_url||null,source:"open_food_facts"};
-   const {error:savedError}=await db.from("customer_saved_foods").upsert(saved,{onConflict:"customer_id,barcode"});
-   if(savedError)console.warn("Could not save food to personal database:",savedError);
-  }
+  const saved={customer_id:currentUser.id,barcode,food_name:String(product.product_name||name).slice(0,180),brand:String(product.brands||"").slice(0,120)||null,calories:Number(macros.calories||0),protein_g:Number(macros.protein||0),carbohydrates_g:Number(macros.carbs||0),fat_g:Number(macros.fat||0),image_url:product.image_front_small_url||null,source:"open_food_facts"};
+  const saveResult=barcode?await db.from("customer_saved_foods").upsert(saved,{onConflict:"customer_id,barcode"}):await db.from("customer_saved_foods").insert(saved);
+  if(saveResult.error)console.warn("Could not save food to personal database:",saveResult.error);
  }
  message.textContent="Added to your diary.";await loadFoodDiary();
 });
