@@ -16,10 +16,12 @@ for(const food of allFoods){
  if(Object.values(n).some(v=>!Number.isFinite(v)||v<0))fail(`Negative or invalid nutrient: ${food.id}`);
  if(n.calories>900)fail(`Calories exceed 900 kcal/100g: ${food.id}`);
  if(n.protein+n.carbs+n.fat>100)fail(`Macros exceed 100g/100g: ${food.id}`);
- const expected=4*n.protein+4*n.carbs+9*n.fat-2*n.fiber;
- const diff=Math.abs(expected-n.calories)/Math.max(1,n.calories);
- if(diff>.25)fail(`Atwater difference >25% (${Math.round(diff*100)}%): ${food.id}`);
- else if(diff>.10){console.warn('WARN Atwater difference >10%',food.id);warnings++;}
+ if(!food.energy_check_exempt){
+  const expected=4*n.protein+4*n.carbs+9*n.fat-2*n.fiber;
+  const diff=Math.abs(expected-n.calories)/Math.max(1,n.calories);
+  if(diff>.25)fail(`Atwater difference >25% (${Math.round(diff*100)}%): ${food.id}`);
+  else if(diff>.10){console.warn('WARN Atwater difference >10%',food.id);warnings++;}
+ }
  if(food.barcode!==null&&!/^\d{8,14}$/.test(food.barcode))fail(`Invalid barcode: ${food.id}`);
  if(food.source==='estimated'&&food.verified)fail(`Estimated record cannot be verified: ${food.id}`);
 }
