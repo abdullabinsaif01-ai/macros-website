@@ -1,0 +1,2 @@
+id,name_en,name_ar,aliases,category,brand,serving_label_en,serving_label_ar,serving_grams,calories,protein,carbs,fat,fiber,sugar,sodium_mg,barcode,countries,source,source_ref,verified,last_updated
+example-food,Example food,مثال,alias one|alias two,Staples,,1 serving,حصة واحدة,100,100,5,10,2,1,2,100,,BH|SA|AE|KW|QA|OM,estimated,,false,2026-12-10
