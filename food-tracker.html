@@ -1566,7 +1566,7 @@ function renderExternalFoodResults(products){
  const chosenBrand=brandSelect?.value||"";
  const visible=chosenBrand?products.filter(p=>String(p.brands||"").split(",").map(x=>x.trim()).includes(chosenBrand)):products;
  if(!visible.length){target.innerHTML='<div class="calorie-empty">No matching products for this brand. Choose another brand or select All brands.</div>';return;}
- target.innerHTML=visible.map((p)=>{
+ target.innerHTML=visible.map((p,i)=>{
   const name=[p.product_name,p.brands].filter(Boolean).join(" · ")||"Unnamed product";
   const m=offProductNutrition(p);
   const kcal=p._catalog&&p._catalog.nutrition_basis==="per_serving"?Math.round(Number(p._catalog.calories))+" kcal / serving":m.calories===null?"Nutrition unavailable":Math.round(m.calories)+" kcal / 100 g";
