@@ -562,7 +562,16 @@ body[data-tool-page] .welcome h1{font-size:30px}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style id="macros-gender-theme">:root{--brand-accent:#6B7FFF;--brand-accent-mid:#6578f5;--brand-accent-dark:#4f63e8;--brand-accent-soft:#f1f3ff;--brand-accent-border:#dce1ff}html[data-macros-gender="female"]{--brand-accent:#e86b9a;--brand-accent-mid:#db5688;--brand-accent-dark:#c84275;--brand-accent-soft:#fff0f6;--brand-accent-border:#f6c5d8}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
-</head>
+<style id="coach-standalone-page">
+main .grid > .card:not(#fitnessCoachCard){display:none!important}
+#fitnessCoachCard{grid-column:1/-1!important;max-width:1120px;margin:0 auto 30px!important}
+#fitnessCoachCard .section-title h2{font-size:26px}
+#fitnessCoachCard .fitness-grid{gap:14px}
+#fitnessCoachCard .fitness-field input,#fitnessCoachCard .fitness-field select{min-height:44px;border-radius:11px}
+#fitnessCoachCard .fitness-options{gap:9px}
+#fitnessCoachCard .fitness-chip{border-radius:999px;padding:10px 14px}
+#fitnessCoachCard #fitnessResults{margin-top:20px}
+</style></head>
 
 <body data-tool-page="coach">
 
@@ -918,20 +927,26 @@ function showEmpty(elementId,text) {
 ========================================= */
 
 async function initialize() {
-  const {data,error} = await db.auth.getSession();
-
-  if (error || !data.session) {
-    location.href = "login.html";
-    return;
+  try {
+    const {data,error}=await db.auth.getSession();
+    if(error||!data.session){location.href="login.html";return;}
+    currentUser=data.session.user;
+    const savedGender=currentUser.user_metadata?.macros_gender||"male";
+    if(savedGender==="male"||savedGender==="female"){
+      localStorage.setItem("macros_gender",savedGender);
+      document.documentElement.setAttribute("data-macros-gender",savedGender);
+    }
+    // Coach is a standalone tool: do not wait for subscription, delivery,
+    // notification or loyalty dashboard requests to finish.
+    const profileResult=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+    if(!profileResult.error)profile=profileResult.data||null;
+    await loadFitnessProfile();
+  } catch(error) {
+    console.error("MACROS Coach startup:",error);
+    if(currentUser){setCoachAccessUI(true,fitnessManagerAccess);}
+    showMessage("Coach could not finish loading. Refresh the page; your account access is not subscription-gated.");
   }
-
-  currentUser = data.session.user;
-  const savedGender=currentUser.user_metadata?.macros_gender||"male";
-  if(savedGender==="male"||savedGender==="female"){localStorage.setItem("macros_gender",savedGender);document.documentElement.setAttribute("data-macros-gender",savedGender);}
-
-  await loadDashboard();
 }
-
 $("signOutButton").addEventListener("click",async () => {
   const {error} = await db.auth.signOut();
 
