@@ -574,6 +574,66 @@ body[data-tool-page] .welcome h1{font-size:30px}
  #externalFoodBrandFilter{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:#fff;color:var(--dark)}
  @media(max-width:560px){#externalFoodResults{grid-template-columns:1fr;max-height:420px}#externalFoodResults .secondary-btn{min-height:76px}}
  </style>
+
+<style id="macros-food-tracker-blue">
+:root{--blue:#3558f5;--blue-light:#e9efff;--dark:#15245b;--muted:#6878a6;--border:#dbe4ff;--bg:#edf2ff;--green:#159b70;--red:#d94b6a;--orange:#e89b32}
+body{background:linear-gradient(180deg,#e7edff 0,#f1f5ff 330px,#eaf0ff 100%);color:#15245b}
+header{background:linear-gradient(105deg,#172b85 0%,#3558f5 68%,#5273ff 100%);border:0;box-shadow:0 8px 28px rgba(32,63,180,.2);color:#fff}
+.logo,.header-right span{color:#fff!important}.logo{letter-spacing:5px}.header-right .btn.secondary{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.22)}
+main{max-width:1120px;padding-top:28px}
+.welcome{padding:26px 28px;border-radius:23px;background:linear-gradient(120deg,#203aaf,#4266ff 70%,#6683ff);color:#fff;box-shadow:0 15px 35px rgba(37,70,190,.2);margin-bottom:20px}
+.welcome h1{font-size:30px;letter-spacing:-.8px}.welcome p{color:#e0e8ff}.welcome .tool-back{color:#d9e3ff!important}
+.tool-switch{margin:0 0 18px}.tool-switch a{background:#dfe8ff;border:1px solid #cbd8ff;color:#2343c5;border-radius:12px;padding:12px 16px}
+.grid{grid-template-columns:minmax(0,1fr);gap:15px}
+.card{background:#f8faff;border:1px solid #d5e0ff;border-radius:20px;box-shadow:0 10px 28px rgba(36,65,156,.07);padding:22px}
+#caloriesHistoryCard{background:linear-gradient(145deg,#fff 0%,#f2f6ff 100%);border-color:#cbd8ff}
+#caloriesHistoryCard>.section-title h2{font-size:22px;color:#1d369d}
+#caloriesHistoryCard>.muted{max-width:760px}
+#caloriesHistoryCard>.calorie-day{background:#eaf0ff;border:1px solid #d6e1ff;border-radius:18px;padding:18px}
+#caloriesHistoryCard .fitness-day{background:#e8efff;border:1px solid #cfdbff;border-radius:18px;padding:18px}
+#caloriesHistoryCard .fitness-day>strong{font-size:18px;color:#1c369d}
+#caloriesHistoryCard .fitness-day>p{color:#6174a8}
+#caloriesHistoryCard #foodDiaryForm{background:#f3f6ff;border:1px solid #dbe4ff;border-radius:16px;padding:18px;margin-top:14px}
+#caloriesHistoryCard .fitness-field input,#caloriesHistoryCard .fitness-field select{background:#fff;border-color:#ccd8ff;border-radius:11px;min-height:43px}
+#caloriesHistoryCard .btn{background:linear-gradient(110deg,#3154f4,#5475ff);border-radius:11px;box-shadow:0 6px 15px rgba(53,88,245,.2)}
+#caloriesHistoryCard .secondary-btn{border-radius:10px}
+#fitnessCoachCard,#caloriesHistoryCard~.card{display:none!important}
+main>.grid>section.card:not(#caloriesHistoryCard){display:none!important}
+.food-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.food-search-button{min-height:44px;padding:0 22px;white-space:nowrap}
+.food-search-button span{font-size:18px;margin-left:6px}
+.food-quick-search{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 16px}
+.food-quick-search>span{font-size:11px;font-weight:800;color:#6174a8;margin-right:3px}
+.food-quick-search button{border:1px solid #cbd8ff;background:#fff;color:#2948c9;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:750}
+.food-quick-search button:hover{background:#e5ecff;border-color:#8ea5ff}
+.food-barcode-tools{margin:10px 0 16px;padding:11px 13px;background:#f5f7ff;border:1px solid #dce5ff;border-radius:12px}
+.food-barcode-tools summary{cursor:pointer;color:#3654c5;font-size:12px;font-weight:800}
+.food-barcode-tools .food-search-row{margin-top:12px}
+.food-results-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:8px}
+.food-results-heading>div:first-child{display:flex;flex-direction:column;gap:4px}
+.food-results-heading b{font-size:14px;color:#1e369e}
+.food-results-heading small{font-size:11px;color:#7381aa}
+.food-brand-filter{width:min(220px,45%)}
+.food-brand-filter label{font-size:10px}
+#externalFoodBrandFilter{width:100%;min-height:39px;padding:8px 10px;border:1px solid #cbd8ff;border-radius:10px;background:#fff;color:#1c348e}
+#externalFoodResults{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px!important;max-height:520px;overflow-y:auto;overscroll-behavior:contain;padding:5px 7px 9px 2px;scrollbar-width:thin}
+#externalFoodResults .secondary-btn{min-height:86px;border:1px solid #d6e1ff!important;border-radius:15px!important;background:#fff!important;box-shadow:0 5px 15px rgba(37,65,150,.06);transition:transform .18s,border-color .18s,box-shadow .18s;align-items:center!important}
+#externalFoodResults .secondary-btn:hover{transform:translateY(-2px);border-color:#829bff!important;box-shadow:0 10px 20px rgba(37,65,150,.12)}
+#externalFoodResults .secondary-btn img{width:64px!important;height:64px!important;flex:0 0 64px;border-radius:12px!important;background:#eef3ff!important}
+#externalFoodResults .secondary-btn span{min-width:0;line-height:1.45}
+#externalFoodResults .secondary-btn b{font-size:12px;color:#1b328a}
+#externalFoodResults .secondary-btn small{display:inline-block;margin-top:4px;color:#7280a7;font-size:10px}
+.food-data-note{margin-top:12px;padding:10px 12px;border-radius:11px;background:#e8efff;color:#5e70a1;font-size:10px;line-height:1.5}
+.calorie-hero{background:linear-gradient(120deg,#203aaf,#4266ff)!important;color:#fff!important;border-radius:18px!important;padding:20px!important}
+.calorie-hero p,.calorie-hero span{color:#e0e8ff!important}
+.calorie-stat,.calorie-day-macros>div{background:#fff!important;border:1px solid #dce5ff!important;border-radius:13px!important}
+.calorie-stat strong,.calorie-day-macros strong{color:#2545c7!important}
+.calorie-day{background:#f2f6ff;border:1px solid #dce5ff;border-radius:15px;padding:14px;margin-top:12px}
+.calorie-day-head strong{color:#203a9e}
+.status{background:#e2eaff;color:#3153d2}
+@media(max-width:650px){main{padding:18px 12px 55px}.welcome{padding:22px 18px;border-radius:18px}.welcome h1{font-size:25px}.card{padding:15px}.food-search-row{grid-template-columns:1fr}.food-search-button{width:100%}.food-results-heading{align-items:stretch;flex-direction:column}.food-brand-filter{width:100%}#externalFoodResults{grid-template-columns:1fr;max-height:440px}#caloriesHistoryCard #foodDiaryForm{padding:12px}}
+</style>
+
 </head>
 
 <body data-tool-page="food">
@@ -1632,6 +1692,8 @@ async function lookupExternalBarcode(){
  finally{$("lookupExternalBarcode").disabled=false;}
 }
 $("externalFoodBrandFilter").addEventListener("change",()=>renderExternalFoodResults(externalFoodResults));
+ document.querySelectorAll("[data-food-query]").forEach(button=>button.addEventListener("click",()=>{$("externalFoodSearch").value=button.dataset.foodQuery;searchExternalFoods();}));
+
 $("searchExternalFood").addEventListener("click",searchExternalFoods);
 $("externalFoodSearch").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchExternalFoods();}});
 $("lookupExternalBarcode").addEventListener("click",lookupExternalBarcode);
