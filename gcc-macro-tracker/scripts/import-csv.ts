@@ -1,0 +1,6 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import type { Food } from '../src/types';
+const file=process.argv[2];if(!file){console.error('Usage: npm run data:csv -- path/to/foods.csv');process.exit(1);}
+const text=await readFile(file,'utf8');const rows=text.trim().split(/\r?\n/);const headers=rows.shift()!.split(',');const records:Food[]=[];
+for(const line of rows){const cols=line.split(',');const r=Object.fromEntries(headers.map((h,i)=>[h,cols[i]||'']));records.push({id:r.id,name_en:r.name_en,name_ar:r.name_ar,name_ar_missing:!r.name_ar,aliases:r.aliases?r.aliases.split('|'):[],category:r.category,brand:r.brand||null,servings:[{label_en:r.serving_label_en,label_ar:r.serving_label_ar,grams:Number(r.serving_grams),is_default:true}],per100g:{calories:Number(r.calories),protein:Number(r.protein),carbs:Number(r.carbs),fat:Number(r.fat),fiber:Number(r.fiber),sugar:Number(r.sugar),sodium:Number(r.sodium_mg)},barcode:r.barcode||null,countries:r.countries.split('|'),source:r.source as Food['source'],source_ref:r.source_ref||null,verified:r.verified==='true',last_updated:r.last_updated});}
+await mkdir('data/imported',{recursive:true});await writeFile('data/imported/manual.json',JSON.stringify(records,null,2));console.log(`Converted ${records.length} manual food records. Review and dedupe before publishing.`);

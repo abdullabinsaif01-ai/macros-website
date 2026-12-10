@@ -1,0 +1,57 @@
+name: Deploy MACROS site and GCC Macro Tracker
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.svg'
+      - '*.webmanifest'
+      - 'CNAME'
+      - 'gcc-macro-tracker/**'
+      - '.github/workflows/gcc-tracker-deploy.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install, test and build tracker
+        working-directory: gcc-macro-tracker
+        env:
+          VITE_BASE_PATH: /gcc-macro-tracker/
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run validate:data
+          npm run data:build
+          npm run build
+      - name: Assemble existing MACROS site with tracker
+        run: |
+          mkdir -p _site/gcc-macro-tracker
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' --exclude='gcc-macro-tracker' ./ _site/
+          cp -R gcc-macro-tracker/dist/. _site/gcc-macro-tracker/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
