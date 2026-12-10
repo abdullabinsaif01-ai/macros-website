@@ -4,7 +4,7 @@ import { foods } from '../src/data/foods';
 
 describe('Arabic normalization',()=>{
  it('normalizes alef variants',()=>expect(normalizeArabic('أإآ')) .toBe('ااا'));
- it('removes tashkeel',()=>expect(normalizeArabic('مَجْبُوس')).toBe('مجيوس'));
+ it('removes tashkeel',()=>expect(normalizeArabic('مَجْبُوس')).toBe('مجبوس'));
  it('removes tatweel',()=>expect(normalizeArabic('مـجبوس')).toBe('مجبوس'));
  it('normalizes yaa maqsura',()=>expect(normalizeArabic('على')).toBe('علي'));
  it('normalizes taa marbuta',()=>expect(normalizeArabic('وجبة')).toBe('وجبه'));
