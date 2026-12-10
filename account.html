@@ -1820,6 +1820,10 @@ const FITNESS_SPORTS={
  karting:{label:"Karting",met:3,focus:"Neck isometrics, trunk stability, grip endurance, shoulder control and aerobic base. Use short sets and controlled resistance; avoid aggressive neck loading.",warm:"5–8 min easy cardio, comfortable neck mobility and shoulder/scapular activation."},
  walking:{label:"Walking / hiking",met:3.8,focus:"Brisk walking or a comfortable hike, gradually extending duration. Add simple calf, glute and balance exercises.",warm:"5 min easy walk and ankle/hip mobility."},
  general:{label:"General fitness",met:4.5,focus:"A balanced circuit of squat, hinge, push, pull, carry and core movements at a manageable pace.",warm:"5–10 min easy cardio and dynamic mobility."}
+,
+ mma:{label:"Mixed martial arts",met:9,focus:"A balanced mix of grappling, striking, footwork, trunk strength, repeat-effort conditioning and recovery.",warm:"Progressive pulse raiser, joint mobility, stance movement and gradual technical drills."},
+ crossfit:{label:"CrossFit",met:8,focus:"Strength skill, controlled power, aerobic capacity and technique-first conditioning. Scale volume and avoid racing poor movement.",warm:"Easy cardio, joint preparation and progressive rehearsal sets."},
+ triathlon:{label:"Triathlon",met:8,focus:"Balanced swim, bike and run endurance with low-volume strength, mobility and recovery between disciplines.",warm:"Easy discipline-specific warm-up and progressive technique work."}
 };
 
 Object.assign(FITNESS_SPORTS,{
@@ -2053,7 +2057,12 @@ function buildWorkoutSchedule(p){
    {title:"Athletic capacity + unilateral strength",p:["Lateral bound and stick","5–10 m acceleration"],m:[0,2,4],a:["Calf raise","Farmer carry","Bird dog"],c:"6 × 20 sec controlled work / 40 sec recovery."}
   ]
  };
- const planKey=primary==="racket_sports"?"racket_sports":primary==="grappling"?"grappling":primary==="striking"?"striking":primary==="mma"?"grappling":["football","basketball"].includes(primary)?"field":primary==="running"?"running":["cycling","swimming","triathlon"].includes(primary)?"endurance":primary==="karting"?"karting":primary==="crossfit"?"crossfit":primary==="strength_sports"?"strength_sports":"general";
+ sportPlans.mixed=[
+  {title:"MMA strength + grappling base",p:["Broad jump and stick","Medicine-ball slam"],m:[0,1,4],a:["Farmer carry","Towel grip hold","Pallof press"],c:"4 × 90 sec controlled grappling movement; 60–90 sec recovery."},
+  {title:"Striking power + shoulder durability",p:["Rotational medicine-ball throw","Medicine-ball chest pass"],m:[4,5,3],a:["Band external rotation","Calf raise","Dead bug"],c:"4 × 2 min technical striking rounds at controlled pace; 1 min rest."},
+  {title:"Integrated MMA athletic conditioning",p:["Lateral bound and stick","5 m acceleration"],m:[0,2,4],a:["Copenhagen plank","Suitcase carry","Side plank"],c:"3 × 3 min controlled mixed technical rounds; 90 sec recovery. Hard sparring is separate."}
+ ];
+ const planKey=primary==="racket_sports"?"racket_sports":primary==="grappling"?"grappling":primary==="striking"?"striking":primary==="mma"?"mixed":["football","basketball"].includes(primary)?"field":primary==="running"?"running":["cycling","swimming","triathlon"].includes(primary)?"endurance":primary==="karting"?"karting":primary==="crossfit"?"crossfit":primary==="strength_sports"?"strength_sports":"general";
  const templates=sportPlans[planKey]||sportPlans.general;
  const powerAllowed=gear.includes("medicine_ball")||gear.includes("plyo_box")||gear.includes("track");
  const adaptPower=name=>{
@@ -2116,9 +2125,9 @@ function buildWorkoutSchedule(p){
 function recommendCardio(p){
  const goal=p.fitness_goal||"maintain",level=p.experience_level||"beginner";
  const activity=p.daily_activity||"sitting",steps=Number(p.daily_steps)||0;
- const sports=p.sports||[];
- const cardioSports=sports.filter(x=>["running","cycling","swimming","football","boxing","basketball","tennis","walking"].includes(x));
- const beginner=level==="beginner",lowActivity=activity==="sitting"||steps<5000;
+ const sports=normalizeFitnessSports(p.sports||[]);
+ const cardioSports=sports.filter(x=>["running","cycling","swimming","football","basketball","racket_sports","striking","mma","triathlon","walking","crossfit"].includes(x));
+ const beginner=level==="beginner",lowActivity=activity==="mostly_sitting"||activity==="sitting"||steps<5000;
  let minutes=beginner?100:level==="intermediate"?150:180;
  if(lowActivity)minutes=beginner?90:120;
  if(goal==="lose_fat")minutes=Math.max(minutes,beginner?120:150);
@@ -2129,8 +2138,8 @@ function recommendCardio(p){
  if(sports.includes("cycling"))mode="Easy-to-moderate cycling";
  else if(sports.includes("swimming"))mode="Steady swimming";
  else if(sports.includes("walking"))mode="Brisk walking";
- else if(cardioSports.length)mode="Low-impact walking or cycling on non-sport days";
- const caution=cardioSports.length?"Your sport already contributes meaningful cardio. Count those sessions toward your weekly total rather than stacking hard cardio on top.":"Keep most cardio conversational; you should be able to speak in short sentences.";
+ else if(cardioSports.length)mode="Easy aerobic work on non-sport days";
+ const caution=cardioSports.length?"Your selected sport already contributes to weekly activity. Count those sessions rather than stacking extra hard cardio; use easy cardio only if recovery allows.":"Keep most cardio conversational; build duration gradually.";
  return {minutes,sessions,duration,mode,caution,lowActivity};
 }
 function renderFitnessPlan(){
