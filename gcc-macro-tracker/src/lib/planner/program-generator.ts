@@ -26,6 +26,7 @@ export interface ProgramSession {
   title: string;
   focus: string;
   duration: number;
+  strengthMinutes: number;
   warmup: string[];
   strength: ProgramExercise[];
   conditioning: string;
@@ -82,7 +83,9 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
   const count = Math.min(days, sport.strength.length);
   const warmupMinutes = minutes <= 40 ? 5 : 8;
   const cooldownMinutes = minutes <= 40 ? 3 : 5;
-  const cardioMinutes = Math.max(5, minutes - warmupMinutes - cooldownMinutes - strengthMinutes);
+  const workMinutes = minutes - warmupMinutes - cooldownMinutes;
+  const cardioMinutes = Math.max(5, Math.round(workMinutes * 0.25));
+  const strengthMinutes = workMinutes - cardioMinutes;
   const sessions: ProgramSession[] = Array.from({ length: count }, (_, index) => {
     const picks = sport.strength.slice(index, index + 3).concat(sport.strength.slice(0, Math.max(0, 3 - sport.strength.slice(index, index + 3).length)));
     const strength = picks.map((id, n) => ({ ...prescription(input.level, input.goal, input.equipment, n), id }));
@@ -94,6 +97,7 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
       title: `Session ${index + 1}`,
       focus,
       duration: minutes,
+      strengthMinutes,
       warmup: [`${warmupMinutes} min easy movement (marching or brisk walking)`, 'Gentle dynamic mobility for the joints you will use', 'One easy practice set of the first movement'],
       strength,
       conditioning: `${cardioMinutes} min: ${sport.conditioning}`,
