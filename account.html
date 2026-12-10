@@ -1910,6 +1910,7 @@ async function loadFitnessProfile(){
  const normalizedSports=normalizeFitnessSports(p.sports||[]);
  [["fitnessSports",normalizedSports],["fitnessDays",p.available_days||[]],["fitnessEquipment",p.equipment||[]]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
  refreshPrimarySportOptions(normalizeFitnessSport(p.primary_sport||(p.sports||[])[0]));
+ if($("fitnessMethod")&&!$("fitnessMethod").value)$("fitnessMethod").value="auto";
  if(fitnessProfile)renderFitnessPlan();
 }
 function calculateFitnessTargets(p){
@@ -1977,6 +1978,16 @@ function buildWorkoutSchedule(p){
    {title:"Single-leg strength + shoulder durability",power:["Medicine-ball chest pass"],main:["Split squat","Hip thrust","Lat pulldown"],access:["Dumbbell press","Face pull","Side plank"],conditioning:"6 × 1 min moderate / 1 min easy; skip if sport load is high."},
    {title:"Movement quality + mobility",power:["Low pogo hops"],main:["Step-up","Single-leg hinge","Incline push-up"],access:["Cable or band row","Calf/soleus raise","Bird dog"],conditioning:"15–20 min easy aerobic recovery."}
   ],
+  mixed:[
+   {title:"Grappling strength + hip drive",power:["Broad jump and stick","Medicine-ball slam"],main:["Trap-bar deadlift or Romanian deadlift","Chest-supported row","Split squat"],access:["Farmer carry","Towel grip hold","Pallof press"],conditioning:"4 × 90 sec technical grappling movement, 60 sec recovery."},
+   {title:"Striking power + shoulder durability",power:["Rotational medicine-ball throw","Medicine-ball chest pass"],main:["Dumbbell bench press","One-arm row","Landmine press"],access:["Band external rotation","Calf raise","Dead bug"],conditioning:"4 × 2 min controlled striking combinations, 1 min rest."},
+   {title:"Integrated MMA athletic conditioning",power:["Lateral bound and stick","5 m acceleration"],main:["Goblet squat","Pull-up or lat pulldown","Push-up"],access:["Copenhagen plank","Suitcase carry","Side plank"],conditioning:"3–4 × 3 min controlled mixed technical rounds, 90 sec rest; avoid hard sparring as conditioning."}
+  ],
+  karting:[
+   {title:"Trunk endurance + grip",power:["Medicine-ball chest pass"],main:["Chest-supported row","Goblet squat","Backpack hip hinge"],access:["Farmer carry","Side plank","Dead bug"],conditioning:"10–15 min easy aerobic base."},
+   {title:"Upper-back + anti-rotation",power:["Rotational medicine-ball throw"],main:["Lat pulldown","Dumbbell row","Split squat"],access:["Pallof press","Suitcase carry","Band pull-apart"],conditioning:"6 × 20 sec moderate effort / 40 sec easy."},
+   {title:"Lower-body + mobility",power:["Low pogo hops"],main:["Step-up","Romanian deadlift","Calf raise"],access:["Incline push-up","Bird dog","Gentle neck isometric in neutral"],conditioning:"20 min easy walk or bike. No neck bridges or loaded neck flexion."}
+  ],
   general:[
    {title:"Full-body strength + landing mechanics",power:["Squat jump to stick","Medicine-ball chest pass"],main:lower.slice(0,3).concat(upper.slice(0,2)),access:["Calf raise","Pallof press","Dead bug"],conditioning:"8–12 min easy-moderate intervals, 1 min work / 1 min easy."},
    {title:"Upper / lower strength + power",power:["Broad jump and stick","Rotational medicine-ball throw"],main:upper.slice(0,3).concat(lower.slice(0,2)),access:["Face pull","Single-leg balance","Side plank"],conditioning:"10–15 min conversational cardio."},
@@ -1986,11 +1997,12 @@ function buildWorkoutSchedule(p){
  let key="general";
  if(primary==="racket_sports")key="racket_sports";
  else if(primary==="grappling")key="grappling_sports";
- else if(primary==="striking"||primary==="mma")key="striking";
+ else if(primary==="striking")key="striking";
+ else if(primary==="mma")key="mixed";
  else if(primary==="football"||primary==="basketball")key="football";
  else if(primary==="running")key="running";
  else if(["cycling","swimming","triathlon"].includes(primary))key="endurance";
- else if(primary==="karting")key="general";
+ else if(primary==="karting")key="karting";
  const templates=plans[key]||plans.general;
  const adaptExercise=(name)=>{
   if(gym||bands)return name;
