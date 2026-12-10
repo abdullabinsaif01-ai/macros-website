@@ -1922,10 +1922,16 @@ Object.assign(FITNESS_SPORTS,{
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
- // Owner preview is tied to the authenticated Supabase user ID, never editable profile metadata.
- const isOwnerAccount=!!currentUser&&currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707";
+ // Owner preview: trust the authenticated Supabase identity and bypass subscription/role lookups.
+ const ownerId="08b32808-d9d1-4bb8-a03e-2da763a77707";
+ const ownerEmail="abdullabinsaif01@gmail.com";
+ const isOwner=!!currentUser&&(
+   currentUser.id===ownerId||
+   String(currentUser.email||"").trim().toLowerCase()===ownerEmail
+ );
+ if(isOwner){fitnessManagerAccess=true;return true;}
  const {data:roleRows,error:roleError}=await db.from("user_roles").select("role").eq("user_id",currentUser.id);
- fitnessManagerAccess=isOwnerAccount||(!roleError&&(roleRows||[]).some(row=>["admin","manager"].includes(String(row.role||"").toLowerCase())));
+ fitnessManagerAccess=!roleError&&(roleRows||[]).some(row=>["admin","manager"].includes(String(row.role||"").toLowerCase()));
  const s=subscriptions.find(x=>x.status==="active"&&x.payment_status==="approved"&&(!x.end_date||x.end_date>=bahrainToday()));
  return fitnessManagerAccess||!!s;
 }
