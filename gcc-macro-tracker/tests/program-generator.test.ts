@@ -49,6 +49,16 @@ describe('automatic customer training program', () => {
     }
   });
 
+
+  it('supports broad sport categories for customer programme generation', () => {
+    for (const sport of ['Striking sports', 'Grappling sports', 'Racket sports', 'Team sports', 'Endurance sports', 'Motorsport'] as const) {
+      const plan = generateTrainingProgram({ ...base, sport });
+      expect(plan.weeklySessions).toHaveLength(base.days);
+      expect(plan.sportFocus.length).toBeGreaterThan(15);
+      expect(plan.weeklySessions[0].strength).toHaveLength(4);
+    }
+  });
+
   it('clamps unsafe or out-of-range schedule values to supported bounds', () => {
     const plan = generateTrainingProgram({ ...base, days: 9, minutes: 10 });
     expect(plan.weeklySessions).toHaveLength(6);
