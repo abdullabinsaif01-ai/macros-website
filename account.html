@@ -552,6 +552,13 @@ body[data-tool-page] .welcome h1{font-size:30px}
 #caloriesHistoryCard,#fitnessCoachCard{display:none!important}
 
 .nutrition-progress-card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:16px;margin:12px 0 16px}.nutrition-progress-title,.nutrition-progress-label{display:flex;justify-content:space-between;align-items:center;gap:10px}.nutrition-progress-title{margin-bottom:14px}.nutrition-progress-title strong{font-size:13px}.nutrition-progress-title span,.nutrition-progress-label span{font-size:10px;color:var(--muted)}.nutrition-progress-row{margin:13px 0}.nutrition-progress-label strong{font-size:11px}.nutrition-progress-track{height:10px;background:#eef0f7;border-radius:99px;overflow:hidden;margin-top:7px}.nutrition-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand-accent-mid),#8e9aff);transition:width .25s}.nutrition-progress-empty{font-size:12px;color:var(--muted);line-height:1.6}
+.account-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 20px;padding:5px;background:#e9ecfb;border-radius:13px;width:max-content;max-width:100%}
+.account-tab{border:1px solid transparent;background:transparent;color:#65708f;border-radius:9px;padding:11px 17px;font-size:12px;font-weight:800;cursor:pointer}
+.account-tab.active{background:#fff;color:var(--brand-accent-dark);border-color:var(--brand-accent-border);box-shadow:0 3px 10px rgba(32,36,56,.06)}
+.account-tracker-panel{display:none;background:#fff;border:1px solid var(--border);border-radius:17px;overflow:hidden;box-shadow:var(--shadow)}
+.account-tracker-panel.active{display:block}
+.account-tracker-frame{display:block;width:100%;height:calc(100vh - 210px);min-height:820px;border:0;background:#f7f8fa}
+@media(max-width:760px){.account-tabs{width:100%}.account-tab{flex:1;padding:11px 9px}.account-tracker-frame{height:calc(100vh - 175px);min-height:790px}}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -597,13 +604,13 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
     <h1>Welcome back, <span id="customerName">Customer</span></h1>
     <p>Manage your subscription, meals and personal progress.</p>
   </div>
-  <nav class="account-tool-links" id="accountToolLinks" aria-label="MACROS tools">
-    <a class="account-tool-link" href="./gcc-macro-tracker/"><span class="account-tool-icon">🥑</span><span><strong>GCC Macro Tracker</strong><small>Track GCC foods, calories, protein, carbs, fats, water and your daily nutrition progress.</small></span><span class="account-tool-arrow">›</span></a>
+  <nav class="account-tabs" aria-label="My MACROS sections">
+    <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
+    <button type="button" class="account-tab" data-account-tab="tracker">Nutrition tracker</button>
   </nav>
 
-
   <div id="pageMessage"></div>
-
+  <div id="accountDashboardPanel">
   <div class="grid">
 
     <!-- CUSTOMER PROFILE -->
@@ -832,6 +839,18 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
     </section>
 
   </div>
+  </div>
+
+  <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS nutrition tracker">
+    <iframe
+      id="accountTrackerFrame"
+      class="account-tracker-frame"
+      title="MACROS Nutrition Tracker"
+      src="./gcc-macro-tracker/?embedded=1"
+      loading="lazy"
+      referrerpolicy="same-origin"
+    ></iframe>
+  </section>
 </main>
 
 <footer>
@@ -881,6 +900,17 @@ let customizationOptions = [];
 let savedCustomizationChoiceKeys = new Set();
 
 const $ = id => document.getElementById(id);
+function switchAccountTab(tab){
+  const tracker=tab==='tracker';
+  document.getElementById('accountDashboardPanel').hidden=tracker;
+  document.getElementById('accountTrackerPanel').classList.toggle('active',tracker);
+  document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===tab));
+  const url=new URL(location.href);
+  if(tracker)url.searchParams.set('tab','tracker');else url.searchParams.delete('tab');
+  history.replaceState({},'',url);
+}
+document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>switchAccountTab(button.dataset.accountTab)));
+if(new URLSearchParams(location.search).get('tab')==='tracker')switchAccountTab('tracker');
 const accountToolMode=null; // Legacy Coach and Tracker views are retired; the new GCC Macro Tracker is standalone.
 
 function escapeHTML(value) {
