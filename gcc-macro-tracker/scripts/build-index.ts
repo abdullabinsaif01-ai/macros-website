@@ -1,7 +1,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { foods } from '../src/data/foods';
 import type { Food } from '../src/types';
-const imported:Food[]=[];for(const name of ['openfoodfacts.json','usda.json','manual.json','deduped.json']){try{const rows=JSON.parse(await readFile(`data/imported/${name}`,'utf8')) as Food[];imported.push(...rows);}catch{/* optional import file */}}
+const imported:Food[]=[];
+try {
+ const deduped=JSON.parse(await readFile('data/imported/deduped.json','utf8')) as Food[];
+ imported.push(...deduped);
+} catch {
+ for(const name of ['openfoodfacts.json','usda.json','manual.json']) {
+  try { const rows=JSON.parse(await readFile(`data/imported/${name}`,'utf8')) as Food[]; imported.push(...rows); } catch {/* optional import file */}
+ }
+}
 const byId=new Map<string,Food>();for(const item of [...foods,...imported])byId.set(item.id,item);
 const all=[...byId.values()];const groups=new Map<string,Food[]>();
 for(const food of all){const key=food.category.toLowerCase().replace(/[^a-z0-9]+/g,'-');groups.set(key,[...(groups.get(key)||[]),food]);}
