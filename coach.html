@@ -698,7 +698,7 @@ body[data-tool-page] .welcome h1{font-size:30px}
         <span class="status" id="fitnessAccessBadge">Admin access only</span>
       </div>
       <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
-      <div id="fitnessLocked" class="fitness-day"><strong>MACROS COACH is an admin benefit</strong><p>Sign in with the MACROS owner/admin account to access the full training programme, cardio schedule, progression and recovery plan. Other accounts need an eligible active subscription.</p><a class="btn" href="login.html">Sign in</a></div>
+      <div id="fitnessLocked" class="fitness-day"><strong>Your training journey starts here</strong><p>Create a free MACROS account or sign in to build your personal training programme, cardio schedule, progression and recovery plan. No subscription required.</p><a class="btn" href="login.html">Sign in / Create account</a></div>
       <form hidden id="fitnessProfileForm">
         <div class="fitness-grid">
           <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
@@ -1922,25 +1922,16 @@ Object.assign(FITNESS_SPORTS,{
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
- if(!currentUser){fitnessManagerAccess=false;return false;}
- // Owner account always has complimentary super-admin access.
- const isOwner=currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707"||String(currentUser.email||"").trim().toLowerCase()==="abdullabinsaif01@gmail.com";
- if(isOwner){fitnessManagerAccess=true;return true;}
- // Also grant full access to accounts explicitly assigned admin or manager in MACROS roles.
- const {data:roleRows,error:roleError}=await db.from("user_roles").select("role").eq("user_id",currentUser.id);
- const isManager=!roleError&&(roleRows||[]).some(row=>["admin","manager"].includes(String(row.role||"").toLowerCase()));
- if(isManager){fitnessManagerAccess=true;return true;}
- fitnessManagerAccess=false;
- // All other accounts must have an active, approved subscription.
- const today=bahrainToday();
- return (subscriptions||[]).some(sub=>sub.status==="active"&&sub.payment_status==="approved"&&(!sub.start_date||sub.start_date<=today)&&(!sub.end_date||sub.end_date>=today));
+ // Every registered MACROS account can use Coach. Subscription status is not required.
+ fitnessManagerAccess=!!currentUser&&(currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707"||String(currentUser.email||"").trim().toLowerCase()==="abdullabinsaif01@gmail.com");
+ return !!currentUser;
 }
 function setCoachAccessUI(allowed,manager=false){
  $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
  $("fitnessProfileForm").hidden=!allowed;$("fitnessProfileForm").style.display=allowed?"":"none";
  $("fitnessResults").hidden=!allowed;$("fitnessResults").style.display=allowed?"":"none";
  const badge=$("fitnessAccessBadge");
- if(badge)badge.textContent=manager?"Owner / Admin full access":(allowed?"Included with active subscription":"Admin account or active subscription required");
+ if(badge)badge.textContent=allowed?(manager?"Owner / Admin full access":"Free with your MACROS account"):"Sign in required";
 }
 function normalizeFitnessSport(key){const map={tennis:"racket_sports",padel:"racket_sports",badminton:"racket_sports",squash:"racket_sports",table_tennis:"racket_sports",pickleball:"racket_sports",bjj:"grappling",wrestling:"grappling",judo:"grappling",boxing:"striking",muay_thai:"striking",kickboxing:"striking",karate:"striking",taekwondo:"striking",powerlifting:"strength_sports",weightlifting:"strength_sports",bodybuilding:"gym",general:"other",trail_running:"running",marathon:"running"};return map[key]||key;}
 function normalizeFitnessSports(values){return [...new Set((values||[]).map(normalizeFitnessSport).filter(key=>FITNESS_SPORTS[key]))];}
