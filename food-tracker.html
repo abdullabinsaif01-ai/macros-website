@@ -634,7 +634,12 @@ main>.grid>section.card:not(#caloriesHistoryCard){display:none!important}
 @media(max-width:650px){main{padding:18px 12px 55px}.welcome{padding:22px 18px;border-radius:18px}.welcome h1{font-size:25px}.card{padding:15px}.food-search-row{grid-template-columns:1fr}.food-search-button{width:100%}.food-results-heading{align-items:stretch;flex-direction:column}.food-brand-filter{width:100%}#externalFoodResults{grid-template-columns:1fr;max-height:440px}#caloriesHistoryCard #foodDiaryForm{padding:12px}}
 </style>
 
-</head>
+<style id="tracker-standalone-page">
+main .grid > .card:not(#caloriesHistoryCard){display:none!important}
+#caloriesHistoryCard{grid-column:1/-1!important;max-width:1120px;margin:0 auto 30px!important}
+#caloriesHistoryCard>.section-title h2{font-size:26px}
+#caloriesHistoryCard>.calorie-day{margin-top:14px}
+</style></head>
 
 <body data-tool-page="food">
 
@@ -731,17 +736,17 @@ main>.grid>section.card:not(#caloriesHistoryCard){display:none!important}
         <div class="calorie-day-head"><strong>Food diary · Log everything you eat</strong><span class="calorie-day-total">Food & drinks</span></div>
         <p class="muted">Add meals, snacks, drinks and food from outside MACROS. Enter nutrition from the package label or your best estimate.</p>
         <div class="fitness-day" style="margin-bottom:14px">
-          <strong>Explore foods by name or brand</strong>
-          <p>Find MACROS meals and packaged products by food name or brand. Browse the results, filter by brand, or scan a barcode. Tap any item to add its nutrition to your diary.</p>
-          <div class="fitness-grid">
-            <div class="fitness-field"><label for="externalFoodSearch">Search food, meal or brand</label><input id="externalFoodSearch" maxlength="100" placeholder="Try Almarai, Oreo, KDD, chicken breast…"></div>
-            <div class="fitness-field" style="align-self:end"><button class="btn" type="button" id="searchExternalFood">Search foods</button></div>
-            <div class="fitness-field"><label for="externalFoodBarcode">Barcode / EAN</label><input id="externalFoodBarcode" inputmode="numeric" maxlength="14" placeholder="Enter product barcode"></div>
-            <div class="fitness-field" style="align-self:end"><button class="secondary-btn" type="button" id="lookupExternalBarcode">Find barcode</button></div>
+          <div class="food-explorer-heading"><div><strong>Explore the food database</strong><p>Search 319+ MACROS foods and global packaged products. Filter by brand, tap a food and add your portion to today's diary.</p></div><span class="food-count-pill">Food library</span></div>
+          <div class="food-search-row">
+            <div class="fitness-field"><label for="externalFoodSearch">Search by food, brand or restaurant</label><input id="externalFoodSearch" maxlength="100" placeholder="Try chicken breast, Almarai, KDD, Oreo…"></div>
+            <button class="btn food-search-button" type="button" id="searchExternalFood">Search foods</button>
           </div>
-          <div class="fitness-field" style="margin-top:12px"><label for="externalFoodBrandFilter">Browse by brand</label><select id="externalFoodBrandFilter"><option value="">All brands</option></select></div><div id="externalFoodMessage" class="muted" role="status" style="margin-top:8px"></div>
+          <div class="food-quick-search"><span>Quick picks</span><button type="button" data-food-query="chicken">Chicken</button><button type="button" data-food-query="eggs">Eggs</button><button type="button" data-food-query="rice">Rice</button><button type="button" data-food-query="banana">Fruit</button><button type="button" data-food-query="yogurt">Yogurt</button><button type="button" data-food-query="Almarai">Almarai</button><button type="button" data-food-query="KDD">KDD</button></div>
+          <details class="food-barcode-tools"><summary>Search using a barcode</summary><div class="food-search-row"><div class="fitness-field"><label for="externalFoodBarcode">Barcode / EAN</label><input id="externalFoodBarcode" inputmode="numeric" maxlength="14" placeholder="Enter product barcode"></div><button class="secondary-btn" type="button" id="lookupExternalBarcode">Find product</button></div></details>
+          <div class="food-results-heading"><div><b>Food database</b><small id="foodResultCount">Loading MACROS food catalogue…</small></div><div class="fitness-field food-brand-filter"><label for="externalFoodBrandFilter">Filter by brand</label><select id="externalFoodBrandFilter"><option value="">All brands</option></select></div></div>
+          <div id="externalFoodMessage" class="muted" role="status" style="margin-top:8px"></div>
           <div id="externalFoodResults" style="display:grid;gap:8px;margin-top:10px"></div>
-          <small>MACROS meal values are stored in our food catalogue. Packaged-food values come from Open Food Facts and may vary; check the product label.</small>
+          <small class="food-data-note">Packaged-food nutrition is generally shown per 100 g. Always check the label on the exact product you use.</small>
         </div>
         <form id="foodDiaryForm" class="fitness-grid">
           <div class="fitness-field"><label for="diaryMenuMeal">Choose a MACROS meal · optional</label><select id="diaryMenuMeal"><option value="">Outside food / enter manually</option></select><small>Choose a published MACROS meal to load its nutrition, then enter how many grams you actually ate.</small></div>
@@ -990,20 +995,32 @@ function showEmpty(elementId,text) {
 ========================================= */
 
 async function initialize() {
-  const {data,error} = await db.auth.getSession();
-
-  if (error || !data.session) {
-    location.href = "login.html";
-    return;
+  try {
+    const {data,error}=await db.auth.getSession();
+    if(error||!data.session){location.href="login.html";return;}
+    currentUser=data.session.user;
+    const savedGender=currentUser.user_metadata?.macros_gender||"male";
+    if(savedGender==="male"||savedGender==="female"){
+      localStorage.setItem("macros_gender",savedGender);
+      document.documentElement.setAttribute("data-macros-gender",savedGender);
+    }
+    // Food Tracker loads only the data it needs; unrelated dashboard calls
+    // must never prevent the diary or food catalogue from appearing.
+    const profileResult=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+    if(!profileResult.error)profile=profileResult.data||null;
+    await loadFitnessProfile();
+    await loadFoodDiary();
+    await loadPopularFoodCatalogue();
+  } catch(error) {
+    console.error("Food Tracker startup:",error);
+    if(currentUser){
+      const target=$("foodDiaryContent");
+      if(target)target.innerHTML='<div class="calorie-empty">Your diary could not load. Please refresh and try again.</div>';
+      const msg=$("externalFoodMessage");
+      if(msg)msg.textContent="The food catalogue is temporarily unavailable. Try searching again.";
+    }
   }
-
-  currentUser = data.session.user;
-  const savedGender=currentUser.user_metadata?.macros_gender||"male";
-  if(savedGender==="male"||savedGender==="female"){localStorage.setItem("macros_gender",savedGender);document.documentElement.setAttribute("data-macros-gender",savedGender);}
-
-  await loadDashboard();
 }
-
 $("signOutButton").addEventListener("click",async () => {
   const {error} = await db.auth.signOut();
 
@@ -1637,6 +1654,34 @@ function renderExternalFoodResults(products){
   const product=visible[Number(button.dataset.externalFood)];
   if(product)fillExternalFood(product);
  }));
+}
+async function loadPopularFoodCatalogue(){
+ const target=$("externalFoodResults"),message=$("externalFoodMessage"),count=$("foodResultCount");
+ if(!target)return;
+ target.innerHTML='<div class="calorie-empty">Loading foods from the MACROS database…</div>';
+ const {data,error}=await db.from("food_catalog")
+  .select("id,food_name,brand,category,serving_size_g,calories,protein_g,carbohydrates_g,fat_g,nutrition_basis,image_url,source_type")
+  .order("food_name").limit(80);
+ if(error){
+  console.error("Food catalogue initial load:",error);
+  target.innerHTML='<div class="calorie-empty">Could not load the food catalogue. Please refresh or search again.</div>';
+  if(message)message.textContent="Database error: "+error.message;
+  return;
+ }
+ const products=(data||[]).map(item=>({
+  product_name:item.food_name,brands:item.brand||"MACROS food catalogue",
+  quantity:item.nutrition_basis==="per_serving"?(item.serving_size_g?("Serving · "+item.serving_size_g+" g"):"Serving"):"Per 100 g",
+  image_front_small_url:item.image_url||"",_catalog:item,
+  nutriments:{
+   "energy-kcal_100g":item.nutrition_basis==="per_100g"?Number(item.calories):null,
+   "proteins_100g":item.nutrition_basis==="per_100g"?Number(item.protein_g):null,
+   "carbohydrates_100g":item.nutrition_basis==="per_100g"?Number(item.carbohydrates_g):null,
+   "fat_100g":item.nutrition_basis==="per_100g"?Number(item.fat_g):null
+  }
+ }));
+ renderExternalFoodResults(products);
+ if(count)count.textContent=(data||[]).length+" foods loaded · search to find more";
+ if(message)message.textContent="Showing foods from the shared MACROS database. Search to add global packaged products.";
 }
 async function searchExternalFoods(){
  const query=$("externalFoodSearch").value.trim(),message=$("externalFoodMessage");
