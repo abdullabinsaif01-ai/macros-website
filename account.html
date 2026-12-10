@@ -672,9 +672,24 @@ footer{padding:28px}
         <div class="fitness-field" style="margin-top:15px">
           <label>Sports and activities you do</label>
           <div class="fitness-options" id="fitnessSports">
-            <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength training</label><label class="fitness-chip"><input type="checkbox" value="tennis"> Tennis</label><label class="fitness-chip"><input type="checkbox" value="padel"> Padel</label><label class="fitness-chip"><input type="checkbox" value="badminton"> Badminton</label><label class="fitness-chip"><input type="checkbox" value="squash"> Squash</label><label class="fitness-chip"><input type="checkbox" value="muay_thai"> Muay Thai</label><label class="fitness-chip"><input type="checkbox" value="boxing"> Boxing</label><label class="fitness-chip"><input type="checkbox" value="kickboxing"> Kickboxing</label><label class="fitness-chip"><input type="checkbox" value="bjj"> Brazilian jiu-jitsu</label><label class="fitness-chip"><input type="checkbox" value="mma"> Mixed martial arts</label><label class="fitness-chip"><input type="checkbox" value="karate"> Karate</label><label class="fitness-chip"><input type="checkbox" value="taekwondo"> Taekwondo</label><label class="fitness-chip"><input type="checkbox" value="judo"> Judo</label><label class="fitness-chip"><input type="checkbox" value="wrestling"> Wrestling</label><label class="fitness-chip"><input type="checkbox" value="football"> Football</label><label class="fitness-chip"><input type="checkbox" value="running"> Running</label><label class="fitness-chip"><input type="checkbox" value="trail_running"> Trail running</label><label class="fitness-chip"><input type="checkbox" value="marathon"> Marathon training</label><label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label><label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label><label class="fitness-chip"><input type="checkbox" value="triathlon"> Triathlon</label><label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label><label class="fitness-chip"><input type="checkbox" value="volleyball"> Volleyball</label><label class="fitness-chip"><input type="checkbox" value="cricket"> Cricket</label><label class="fitness-chip"><input type="checkbox" value="rugby"> Rugby</label><label class="fitness-chip"><input type="checkbox" value="hockey"> Hockey</label><label class="fitness-chip"><input type="checkbox" value="baseball"> Baseball</label><label class="fitness-chip"><input type="checkbox" value="softball"> Softball</label><label class="fitness-chip"><input type="checkbox" value="golf"> Golf</label><label class="fitness-chip"><input type="checkbox" value="rowing"> Rowing</label><label class="fitness-chip"><input type="checkbox" value="canoeing"> Canoeing / kayaking</label><label class="fitness-chip"><input type="checkbox" value="surfing"> Surfing</label><label class="fitness-chip"><input type="checkbox" value="climbing"> Rock climbing</label><label class="fitness-chip"><input type="checkbox" value="gymnastics"> Gymnastics</label><label class="fitness-chip"><input type="checkbox" value="dance"> Dance</label><label class="fitness-chip"><input type="checkbox" value="handball"> Handball</label><label class="fitness-chip"><input type="checkbox" value="netball"> Netball</label><label class="fitness-chip"><input type="checkbox" value="lacrosse"> Lacrosse</label><label class="fitness-chip"><input type="checkbox" value="table_tennis"> Table tennis</label><label class="fitness-chip"><input type="checkbox" value="pickleball"> Pickleball</label><label class="fitness-chip"><input type="checkbox" value="skating"> Skating</label><label class="fitness-chip"><input type="checkbox" value="ice_hockey"> Ice hockey</label><label class="fitness-chip"><input type="checkbox" value="equestrian"> Horse riding</label><label class="fitness-chip"><input type="checkbox" value="sailing"> Sailing</label><label class="fitness-chip"><input type="checkbox" value="diving"> Diving</label><label class="fitness-chip"><input type="checkbox" value="water_polo"> Water polo</label><label class="fitness-chip"><input type="checkbox" value="jump_rope"> Jump rope</label><label class="fitness-chip"><input type="checkbox" value="powerlifting"> Powerlifting</label><label class="fitness-chip"><input type="checkbox" value="weightlifting"> Olympic weightlifting</label><label class="fitness-chip"><input type="checkbox" value="bodybuilding"> Bodybuilding</label><label class="fitness-chip"><input type="checkbox" value="crossfit"> CrossFit</label><label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label><label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label><label class="fitness-chip"><input type="checkbox" value="general"> General fitness</label>
+            <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength training</label>
+            <label class="fitness-chip"><input type="checkbox" value="racket_sports"> Racket sports</label>
+            <label class="fitness-chip"><input type="checkbox" value="grappling"> Grappling</label>
+            <label class="fitness-chip"><input type="checkbox" value="striking"> Striking sports · boxing / Muay Thai / kickboxing</label>
+            <label class="fitness-chip"><input type="checkbox" value="mma"> Mixed martial arts</label>
+            <label class="fitness-chip"><input type="checkbox" value="football"> Football</label>
+            <label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label>
+            <label class="fitness-chip"><input type="checkbox" value="running"> Running</label>
+            <label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label>
+            <label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label>
+            <label class="fitness-chip"><input type="checkbox" value="triathlon"> Triathlon</label>
+            <label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label>
+            <label class="fitness-chip"><input type="checkbox" value="crossfit"> CrossFit</label>
+            <label class="fitness-chip"><input type="checkbox" value="strength_sports"> Powerlifting / Olympic lifting</label>
+            <label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label>
+            <label class="fitness-chip"><input type="checkbox" value="other"> Other / general fitness</label>
           </div>
-          <div class="fitness-field" style="margin-top:12px"><label for="fitnessPrimarySport">Primary sport · your main programme</label><select id="fitnessPrimarySport" disabled><option value="">Select sports first</option></select><small>Your other selected sports remain included as supporting activities. Your primary sport determines the main weekly training plan.</small></div>
+          <div class="fitness-field" style="margin-top:12px"><label for="fitnessPrimarySport">Primary sport · your main programme</label><select id="fitnessPrimarySport" disabled><option value="">Select sports first</option></select><small>Choose one main focus. Other activities are considered when balancing weekly training load.</small></div>
         </div>
         <div class="fitness-field" style="margin-top:15px">
           <label>Days you can train</label>
@@ -1782,6 +1797,11 @@ async function toggleConsumedMeal(button) {
 /* FITNESS COACH CALCULATIONS */
 let fitnessProfile=null;
 const FITNESS_SPORTS={
+ racket_sports:{label:"Racket sports",met:7,focus:"Court movement, acceleration, deceleration, lateral strength, rotational power, shoulder durability and repeat-effort conditioning.",warm:"Progressive pulse raiser, ankle/hip mobility, lateral shuffles, split-step reactions and progressive racket drills."},
+ grappling:{label:"Grappling",met:8,focus:"Whole-body pulling strength, grip endurance, hip drive, trunk stiffness, mobility and repeat-effort conditioning.",warm:"Easy movement, hip escapes, bridges, scapular activation and progressive technical drills."},
+ striking:{label:"Striking sports",met:8.5,focus:"Footwork, striking mechanics, rotational power, lower-body drive, shoulder durability and repeat-effort conditioning.",warm:"Easy cardio, dynamic hip/ankle/shoulder mobility, footwork and progressive shadowboxing."},
+ strength_sports:{label:"Strength sports",met:5.5,focus:"Progressive lifting technique, strength development, bracing, mobility and recovery.",warm:"General pulse raiser, joint preparation and gradual ramp-up sets."},
+ other:{label:"Other / general fitness",met:4.5,focus:"Balanced strength, aerobic fitness, mobility, coordination and sustainable progression.",warm:"5–10 minutes easy cardio followed by dynamic full-body mobility."},
  gym:{label:"Gym / strength",met:5,focus:"Full-body strength: squat, hip hinge, push, pull and core. Use controlled technique and leave 1–3 reps in reserve.",warm:"5–10 min easy cardio and dynamic mobility."},
  football:{label:"Football",met:7,focus:"Football skills, passing, dribbling, small-sided play and short intervals. Add one short strength session for legs, hips and trunk.",warm:"10–15 min progressive running, mobility, skips and ball touches."},
  running:{label:"Running",met:8,focus:"Mostly easy conversational running; add one controlled interval or tempo session only after building a base.",warm:"5–10 min brisk walk/jog and dynamic leg mobility."},
@@ -1857,9 +1877,11 @@ function setCoachAccessUI(allowed,manager=false){
  const badge=$("fitnessAccessBadge");
  if(badge)badge.textContent=manager?"Manager preview access":"Subscriber benefit";
 }
+function normalizeFitnessSport(key){const map={tennis:"racket_sports",padel:"racket_sports",badminton:"racket_sports",squash:"racket_sports",table_tennis:"racket_sports",pickleball:"racket_sports",bjj:"grappling",wrestling:"grappling",judo:"grappling",boxing:"striking",muay_thai:"striking",kickboxing:"striking",karate:"striking",taekwondo:"striking",powerlifting:"strength_sports",weightlifting:"strength_sports",bodybuilding:"gym",general:"other",trail_running:"running",marathon:"running"};return map[key]||key;}
+function normalizeFitnessSports(values){return [...new Set((values||[]).map(normalizeFitnessSport).filter(key=>FITNESS_SPORTS[key]))];}
 function refreshPrimarySportOptions(selected){
  const select=$("fitnessPrimarySport");if(!select)return;
- const sports=fitnessChecked("fitnessSports");
+ const sports=normalizeFitnessSports(fitnessChecked("fitnessSports"));
  const labels=Object.fromEntries(Object.entries(FITNESS_SPORTS).map(([key,value])=>[key,value.label]));
  const current=selected||select.value;
  select.innerHTML=sports.map(key=>'<option value="'+key+'">'+(labels[key]||key)+'</option>').join("");
@@ -1884,8 +1906,9 @@ async function loadFitnessProfile(){
   const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations",training_method:"fitnessMethod",cardio_type:"fitnessCardioType",cardio_sessions_per_week:"fitnessCardioSessions",cardio_minutes:"fitnessCardioMinutes"}[key];
   if(p[key]!==null&&p[key]!==undefined&&$(id))$(id).value=p[key];
  });
- [["fitnessSports",p.sports||[]],["fitnessDays",p.available_days||[]],["fitnessEquipment",p.equipment||[]]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
- refreshPrimarySportOptions(p.primary_sport||(p.sports||[])[0]);
+ const normalizedSports=normalizeFitnessSports(p.sports||[]);
+ [["fitnessSports",normalizedSports],["fitnessDays",p.available_days||[]],["fitnessEquipment",p.equipment||[]]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
+ refreshPrimarySportOptions(normalizeFitnessSport(p.primary_sport||(p.sports||[])[0]));
  if(fitnessProfile)renderFitnessPlan();
 }
 function calculateFitnessTargets(p){
@@ -2040,7 +2063,7 @@ function wireWorkoutInteractions(){
 $("fitnessProfileForm").addEventListener("submit",async event=>{
  if(!(await hasCoachAccess())){showMessage("MACROS COACH is available to customers with an active, approved subscription.");return;}
  event.preventDefault();const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
- const selectedSports=fitnessChecked("fitnessSports"),primarySport=$("fitnessPrimarySport").value,days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
+ const selectedSports=normalizeFitnessSports(fitnessChecked("fitnessSports")),primarySport=normalizeFitnessSport($("fitnessPrimarySport").value),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
  const sports=primarySport?[primarySport,...selectedSports.filter(x=>x!==primarySport)]:selectedSports;
  if(!sports.length){showMessage("Choose at least one sport or activity.");return;} if(!primarySport){showMessage("Choose your primary sport.");return;}
  if(!days.length&&Number($("fitnessSessions").value)>0){showMessage("Choose the days you are available to train.");return;}
