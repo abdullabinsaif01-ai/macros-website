@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, ShieldCheck, Sparkles, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { foods, brands } from './data/foods';
+import { loadFoodChunks } from './data/loader';
 import { useTracker } from './store/useTracker';
 import { exportAll, importAll, deleteAll } from './db';
 import type { Food, MealKey, DiaryEntry, Profile, Targets } from './types';
@@ -23,9 +24,13 @@ function App(){
  const [range,setRange]=useState(7);const [profile,setProfile]=useState<Profile>({age:30,sex:'male',weightKg:80,heightCm:175,activity:'moderate',goal:'maintain'});
  const [showProfile,setShowProfile]=useState(false);const [notice,setNotice]=useState('');
  const [searchResults,setSearchResults]=useState<Food[]>(foods.slice(0,8));
+ const [foodData,setFoodData]=useState<Food[]>(foods);
+ const [chunksLoaded,setChunksLoaded]=useState(false);
  const searchWorker=useMemo(()=>new Worker(new URL('./workers/search.worker.ts',import.meta.url),{type:'module'}),[]);
- useEffect(()=>{searchWorker.onmessage=(event:MessageEvent)=>{if(event.data.type==='results')setSearchResults(event.data.items as Food[]);};searchWorker.postMessage({type:'index',foods});return()=>searchWorker.terminate();},[searchWorker]);
- useEffect(()=>{if(query.trim())searchWorker.postMessage({type:'search',query});else setSearchResults(foods.slice(0,8));},[query,searchWorker]);
+ useEffect(()=>{searchWorker.onmessage=(event:MessageEvent)=>{if(event.data.type==='results')setSearchResults(event.data.items as Food[]);};return()=>searchWorker.terminate();},[searchWorker]);
+ useEffect(()=>{searchWorker.postMessage({type:'index',foods:foodData});},[foodData,searchWorker]);
+ useEffect(()=>{if((showSearch||screen==='foods')&&!chunksLoaded){void loadFoodChunks().then(extra=>{if(extra.length)setFoodData(current=>{const map=new Map(current.map(f=>[f.id,f]));extra.forEach(f=>map.set(f.id,f));return [...map.values()];});setChunksLoaded(true);});}},[showSearch,screen,chunksLoaded]);
+ useEffect(()=>{if(query.trim())searchWorker.postMessage({type:'search',query});else setSearchResults(foodData.slice(0,8));},[query,searchWorker,foodData]);
  useEffect(()=>{void refresh();},[refresh]);
  useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
  const totals=useMemo(()=>day.entries.reduce((a,e)=>({calories:a.calories+e.nutrients.calories,protein:a.protein+e.nutrients.protein,carbs:a.carbs+e.nutrients.carbs,fat:a.fat+e.nutrients.fat,fiber:a.fiber+e.nutrients.fiber,sugar:a.sugar+e.nutrients.sugar,sodium:a.sodium+e.nutrients.sodium}),{calories:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodium:0}),[day.entries]);
@@ -57,7 +62,7 @@ function App(){
     <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood,onDateChange:setDate}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
-    <Route path="/foods" element={<FoodsPage {...{t,foods,openFood}}/>}/>
+    <Route path="/foods" element={<FoodsPage {...{t,foods:foodData,openFood}}/>}/>
     <Route path="/brands" element={<BrandsPage {...{t,brands,foods,openFood}}/>}/>
     <Route path="/settings" element={<SettingsPage {...{t,targets,changeTargets,exportBackup,importBackup}}/>}/>
     <Route path="*" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showSearch,setMeal,removeEntry,setWater,openFood}}/>}/>
