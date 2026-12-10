@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, ShieldCheck, Sparkles, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -17,7 +17,7 @@ const nutrient=(food:Food,grams:number)=>Object.fromEntries(Object.entries(food.
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random());
 
 function App(){
- const {t,i18n}=useTranslation();const nav=useNavigate();
+ const {t,i18n}=useTranslation();const nav=useNavigate();const location=useLocation();
  const {date,day,targets,weights,ready,refresh,setDate,addEntry,removeEntry,setWater,setTargets,addWeight}=useTracker();
  const [screen,setScreen]=useState('diary');const [query,setQuery]=useState('');const [showSearch,setShowSearch]=useState(false);
  const [selectedFood,setSelectedFood]=useState<Food|null>(null);const [grams,setGrams]=useState('100');const [meal,setMeal]=useState<MealKey>('breakfast');
@@ -32,6 +32,7 @@ function App(){
  useEffect(()=>{if((showSearch||screen==='foods')&&!chunksLoaded){void loadFoodChunks().then(extra=>{if(extra.length)setFoodData(current=>{const map=new Map(current.map(f=>[f.id,f]));extra.forEach(f=>map.set(f.id,f));return [...map.values()];});setChunksLoaded(true);});}},[showSearch,screen,chunksLoaded]);
  useEffect(()=>{if(query.trim())searchWorker.postMessage({type:'search',query});else setSearchResults(foodData.slice(0,8));},[query,searchWorker,foodData]);
  useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{setScreen(location.pathname.replace(/^\\//,'')||'diary');},[location.pathname]);
  useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
  const totals=useMemo(()=>day.entries.reduce((a,e)=>({calories:a.calories+e.nutrients.calories,protein:a.protein+e.nutrients.protein,carbs:a.carbs+e.nutrients.carbs,fat:a.fat+e.nutrients.fat,fiber:a.fiber+e.nutrients.fiber,sugar:a.sugar+e.nutrients.sugar,sodium:a.sodium+e.nutrients.sodium}),{calories:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodium:0}),[day.entries]);
  const remaining=targets.calories-totals.calories;
