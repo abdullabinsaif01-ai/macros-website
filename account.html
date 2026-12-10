@@ -1496,8 +1496,14 @@ async function searchExternalFoods(){
  const now=Date.now();if(now-lastExternalFoodSearchAt<2500){message.textContent="Please wait a moment before another search.";return;}
  lastExternalFoodSearchAt=now;$("searchExternalFood").disabled=true;message.textContent="Searching MACROS catalogue and packaged foods…";
  try{
-  const {data:catalog,error:catalogError}=await db.from("food_catalog").select("id,food_name,brand,category,serving_size_g,calories,protein_g,carbohydrates_g,fat_g,nutrition_basis,image_url,source_type").ilike("food_name","%"+query.replace(/[%_]/g,"\\$&")+"%").order("food_name").limit(20);
+  const pattern="%"+query.replace(/[%_]/g,"\\const {data:catalog,error:catalogError}=await db.from("food_catalog").select("id,food_name,brand,category,serving_size_g,calories,protein_g,carbohydrates_g,fat_g,nutrition_basis,image_url,source_type").ilike("food_name","%"+query.replace(/[%_]/g,"\\$&")+"%").order("food_name").limit(20);
   if(catalogError)console.warn("Food catalogue search:",catalogError);
+  const local=(catalog||[]).map(item=>({")+"%";
+  const [{data:catalog,error:catalogError},{data:savedFoods,error:savedFoodError}]=await Promise.all([
+   db.from("food_catalog").select("id,food_name,brand,category,serving_size_g,calories,protein_g,carbohydrates_g,fat_g,nutrition_basis,image_url,source_type").ilike("food_name",pattern).order("food_name").limit(20),
+   db.from("customer_saved_foods").select("id,food_name,brand,barcode,calories,protein_g,carbohydrates_g,fat_g,image_url").eq("customer_id",currentUser.id).ilike("food_name",pattern).limit(20)
+  ]);
+  if(catalogError)console.warn("Food catalogue search:",catalogError);if(savedFoodError)console.warn("Saved food search:",savedFoodError);
   const local=(catalog||[]).map(item=>({
    product_name:item.food_name,brands:item.brand||"MACROS food catalogue",quantity:item.nutrition_basis==="per_serving"?"MACROS serving":"Per 100 g",
    image_front_small_url:item.image_url||"",_catalog:item,
@@ -1507,7 +1513,7 @@ async function searchExternalFoods(){
     "carbohydrates_100g":item.nutrition_basis==="per_100g"?Number(item.carbohydrates_g):null,
     "fat_100g":item.nutrition_basis==="per_100g"?Number(item.fat_g):null
    }
-  }));
+  })).concat((savedFoods||[]).map(item=>({product_name:item.food_name,brands:item.brand||"My saved foods",quantity:"Per 100 g",image_front_small_url:item.image_url||"",_catalog:{...item,nutrition_basis:"per_100g"},nutriments:{"energy-kcal_100g":Number(item.calories),"proteins_100g":Number(item.protein_g),"carbohydrates_100g":Number(item.carbohydrates_g),"fat_100g":Number(item.fat_g)}})));
   let external=[];
   try{
    const params=new URLSearchParams({search_terms:query,search_simple:"1",action:"process",json:"1",page_size:"10",fields:"code,product_name,brands,quantity,serving_size,nutriments,image_front_small_url"});
@@ -1583,6 +1589,14 @@ $("foodDiaryForm").addEventListener("submit",async event=>{
  button.disabled=false;button.textContent="Add to my food diary";
  if(error){message.textContent="Could not save: "+error.message;return;}
  $("foodDiaryForm").reset();externalFoodSelected=null;const servingLabel=document.querySelector('label[for="diaryServing"]');if(servingLabel)servingLabel.textContent="Amount eaten (grams)";const baseField=$("diaryBaseGrams")?.closest(".fitness-field");if(baseField)baseField.hidden=false;$("externalFoodResults").innerHTML="";$("externalFoodMessage").textContent="";$("diaryMenuMeal").value="";$("diaryBaseGrams").value="";$("diaryEatenAt").value=bahrainDateTimeInput();$("diaryMealType").value="snack";$("diaryProtein").value="0";$("diaryCarbs").value="0";$("diaryFat").value="0";
+ if(externalFoodSelected&&!externalFoodSelected.catalogPerServing&&!externalFoodSelected.product._catalog){
+  const product=externalFoodSelected.product,macros=externalFoodSelected.macros,barcode=String(product.code||"").trim()||null;
+  if(barcode){
+   const saved={customer_id:currentUser.id,barcode,food_name:String(product.product_name||name).slice(0,180),brand:String(product.brands||"").slice(0,120)||null,calories:Number(macros.calories||0),protein_g:Number(macros.protein||0),carbohydrates_g:Number(macros.carbs||0),fat_g:Number(macros.fat||0),image_url:product.image_front_small_url||null,source:"open_food_facts"};
+   const {error:savedError}=await db.from("customer_saved_foods").upsert(saved,{onConflict:"customer_id,barcode"});
+   if(savedError)console.warn("Could not save food to personal database:",savedError);
+  }
+ }
  message.textContent="Added to your diary.";await loadFoodDiary();
 });
 async function deleteFoodDiaryEntry(button){
