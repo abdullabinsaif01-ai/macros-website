@@ -1,13 +1,13 @@
 /// <reference lib="webworker" />
-import Fuse from 'fuse.js';
 import type { Food } from '../types';
-import { normalizeArabic } from '../lib/search';
+import { buildFoodIndex, normalizeArabic, type IndexedFood } from '../lib/search';
 type RequestMessage={type:'index';foods:Food[]}|{type:'search';query:string};
-let index:Fuse<Food>|null=null;
+let index:ReturnType<typeof buildFoodIndex>|null=null;
 self.onmessage=(event:MessageEvent<RequestMessage>)=>{
  const message=event.data;
- if(message.type==='index'){index=new Fuse(message.foods,{keys:['name_en','name_ar','aliases','brand'],threshold:.38,ignoreLocation:true});self.postMessage({type:'ready'});return;}
+ if(message.type==='index'){index=buildFoodIndex(message.foods);self.postMessage({type:'ready'});return;}
  const query=normalizeArabic(message.query);
- self.postMessage({type:'results',items:index?.search(query).slice(0,30).map(x=>x.item)||[]});
+ const items:Food[]=index?.search(query).slice(0,30).map(x=>{const {_search,...food}=x.item as IndexedFood;return food;})||[];
+ self.postMessage({type:'results',items});
 };
 export {};
