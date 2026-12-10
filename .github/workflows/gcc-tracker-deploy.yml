@@ -44,7 +44,7 @@ jobs:
       - name: Assemble existing MACROS site with tracker
         run: |
           mkdir -p _site/gcc-macro-tracker
-          rsync -a --exclude='.git' --exclude='.github' --exclude='gcc-macro-tracker' ./ _site/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' --exclude='gcc-macro-tracker' ./ _site/
           cp -R gcc-macro-tracker/dist/. _site/gcc-macro-tracker/
       - uses: actions/upload-pages-artifact@v3
         with:
