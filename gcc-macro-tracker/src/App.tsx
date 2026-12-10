@@ -61,7 +61,7 @@ function App(){
  if(!ready)return <div className="loading"><div className="brand-mark">M</div><span>Syncing your personal nutrition data…</span></div>;
  return <div className="app-shell">
   <aside className="sidebar">
-   <div className="brand"><div className="brand-mark">M</div><div><b>GCC MACRO</b><small>TRACKER</small></div></div>
+   <div className="brand"><div className="brand-mark">M</div><div><b>MACROS</b><small>NUTRITION TRACKER</small></div></div>
    <div className="side-label">TRACK</div>
    <nav>{[['diary',Utensils,t('diary')],['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')],['foods',Search,t('foods')],['brands',Sparkles,t('brands')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
    <div className="side-bottom"><button className="side-link" onClick={()=>showScreen('settings')}><Settings size={18}/><span>{t('settings')}</span></button><div className="offline-note"><span className="online-dot"/> Synced to your MACROS account</div></div>
