@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
 import { MUSCLE_ANATOMY, type MuscleEntry } from './lib/coach-anatomy';
+import {
+  getMuscleExerciseRecommendations,
+  type MuscleExerciseDifficulty,
+  type MuscleExerciseEquipment,
+  type MuscleExerciseGoal,
+  type MuscleExerciseSport
+} from './lib/coach-engine';
 
 type View = 'front' | 'back';
 type Point = { id: string; x: number; y: number; label: string };
@@ -84,8 +91,14 @@ export default function MuscleMap() {
   const [view,setView]=useState<View>('front');
   const [selectedId,setSelectedId]=useState('pectoralis-major');
   const [query,setQuery]=useState('');
+  const [exerciseSearch,setExerciseSearch]=useState('');
+  const [equipment,setEquipment]=useState<MuscleExerciseEquipment>('all');
+  const [difficulty,setDifficulty]=useState<MuscleExerciseDifficulty>('all');
+  const [sport,setSport]=useState<MuscleExerciseSport>('all');
+  const [goal,setGoal]=useState<MuscleExerciseGoal>('all');
   const selected=useMemo(()=>MUSCLE_ANATOMY.find(m=>m.id===selectedId) || MUSCLE_ANATOMY[0],[selectedId]);
   const filtered=MUSCLE_ANATOMY.filter(m=>(m.name+' '+m.arabic+' '+m.region).toLowerCase().includes(query.toLowerCase()));
+  const recommendedExercises=useMemo(()=>getMuscleExerciseRecommendations(selectedId,{equipment,difficulty,sport,goal,search:exerciseSearch}),[selectedId,equipment,difficulty,sport,goal,exerciseSearch]);
   const select=(id:string)=>setSelectedId(id);
   return <div className="muscle-map">
     <div className="muscle-map-toolbar">
@@ -108,6 +121,38 @@ export default function MuscleMap() {
         <div className="muscle-exercise-links"><b>Exercises that train it</b><div>{selected.commonExercises.map(ex=><span key={ex}>{ex}</span>)}</div></div>
       </article>
     </div>
+    <section className="muscle-recommendations">
+      <div className="muscle-recommendations-head">
+        <div><span className="coach-kicker">MACROS EXERCISE LIBRARY</span><h4>Exercises for {selected.name}</h4><p>Live results from the same structured library used by Coach programmes.</p></div>
+        <span className="muscle-result-count">{recommendedExercises.length} matches</span>
+      </div>
+      <div className="muscle-filter-grid">
+        <label><span>Equipment</span><select value={equipment} onChange={e=>setEquipment(e.target.value as MuscleExerciseEquipment)}>
+          <option value="all">Any equipment</option><option value="bodyweight">Bodyweight / basic</option><option value="dumbbell">Dumbbells</option><option value="band">Resistance bands</option><option value="kettlebell">Kettlebell</option><option value="barbell">Barbell / trap bar</option><option value="cable">Cable</option><option value="machine">Machines / sled</option>
+        </select></label>
+        <label><span>Difficulty</span><select value={difficulty} onChange={e=>setDifficulty(e.target.value as MuscleExerciseDifficulty)}>
+          <option value="all">Any level</option><option value="beginner">Beginner and easier</option><option value="intermediate">Up to intermediate</option><option value="advanced">All levels</option>
+        </select></label>
+        <label><span>Sport</span><select value={sport} onChange={e=>setSport(e.target.value as MuscleExerciseSport)}>
+          <option value="all">All sports / goals</option><option value="striking">Striking</option><option value="grappling">Grappling</option><option value="motorsport">Motorsport</option><option value="racket">Racket sports</option><option value="team">Team sports</option><option value="endurance">Endurance</option><option value="climbing">Climbing</option><option value="physique">Physique</option><option value="women">Women’s training</option><option value="general">General fitness</option>
+        </select></label>
+        <label><span>Training goal</span><select value={goal} onChange={e=>setGoal(e.target.value as MuscleExerciseGoal)}>
+          <option value="all">All goals</option><option value="strength">Strength</option><option value="hypertrophy">Muscle growth</option><option value="power">Power / explosiveness</option><option value="conditioning">Conditioning</option><option value="mobility">Mobility</option><option value="stability">Stability / prehab</option>
+        </select></label>
+      </div>
+      <div className="muscle-exercise-search"><input value={exerciseSearch} onChange={e=>setExerciseSearch(e.target.value)} placeholder="Search exercise name, equipment or target…"/><button type="button" onClick={()=>{setExerciseSearch('');setEquipment('all');setDifficulty('all');setSport('all');setGoal('all');}}>Reset filters</button></div>
+      <div className="muscle-exercise-grid">
+        {recommendedExercises.map(exercise=><article className="muscle-exercise-card" key={exercise.id}>
+          <div className="muscle-exercise-title"><b>{exercise.name}</b><span>{exercise.level}</span></div>
+          <p className="muscle-exercise-target">Targets: {exercise.muscles}</p>
+          <div className="muscle-exercise-tags"><span>{exercise.role}</span><span>{exercise.pattern.replace(/_/g,' ')}</span>{exercise.equipment.map(item=><span key={item}>{item}</span>)}</div>
+          <p>{exercise.why}</p>
+          <div className="muscle-exercise-cues"><b>Coaching cues</b><ul>{exercise.cues.slice(0,3).map(cue=><li key={cue}>{cue}</li>)}</ul></div>
+          <div className="muscle-exercise-alternatives"><span><b>Easier:</b> {exercise.easier}</span><span><b>Harder:</b> {exercise.harder}</span><span><b>Home:</b> {exercise.home}</span></div>
+        </article>)}
+        {!recommendedExercises.length&&<div className="muscle-exercise-empty"><b>No exact matches for these filters.</b><p>Try another equipment type, level, sport or goal. Some muscles—such as the diaphragm—do not yet have a dedicated exercise entry in the MACROS library.</p></div>}
+      </div>
+    </section>
     <div className="muscle-index">
       <label><span>Muscle index</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search muscles in English or Arabic…"/></label>
       <div className="muscle-index-list">
