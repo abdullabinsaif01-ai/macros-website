@@ -327,3 +327,11 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .coach-visual-triptych img:first-child{object-position:48% center}
 .coach-visual-triptych img:nth-child(2){object-position:55% center}
 .coach-visual-triptych img:nth-child(3){object-position:50% center}
+
+.coach-section-nav{position:sticky;top:8px;z-index:20;display:flex;gap:7px;overflow-x:auto;padding:9px;background:#fff;border:1px solid #e5e9f4;border-radius:16px;box-shadow:0 8px 24px #1c27400a;scrollbar-width:thin}
+.coach-section-nav button{flex:0 0 auto;border:0;border-radius:10px;background:#f3f5fa;color:#536078;padding:11px 15px;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.coach-section-nav button:hover{transform:translateY(-1px);background:#e9edff;color:#4f63dc}
+.coach-section-nav button.active{background:#6B7FFF;color:#fff;box-shadow:0 5px 14px #6b7fff35}
+.coach-page>.cp-section{margin:0}
+.coach-page>.coach-visual-picks,.coach-page>.coach-method-library,.coach-page>.coach-anatomy{margin-top:0}
+@media(max-width:640px){.coach-section-nav{top:4px;padding:6px;border-radius:13px}.coach-section-nav button{padding:10px 12px;font-size:11px}.coach-hero{grid-template-columns:1fr;padding:24px}.coach-hero-art{min-height:130px}.coach-orbit{width:140px;height:140px}.orbit-two{width:105px;height:105px}}
