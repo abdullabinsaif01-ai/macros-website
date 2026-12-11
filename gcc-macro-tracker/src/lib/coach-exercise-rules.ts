@@ -113,7 +113,7 @@ export function detectLimitationRegions(limitations: string): LimitationRegion[]
   if (/shoulder|rotator cuff|collarbone/.test(text)) regions.push('shoulder');
   if (/wrist|hand|finger|thumb|grip/.test(text)) regions.push('wrist');
   if (/neck|cervical/.test(text)) regions.push('neck');
-  if (/\\bback\\b|\\bspine\\b|\\bdisc\\b|sciatica|lumbar/.test(text)) regions.push('back');
+  if (/\bback\b|\bspine\b|\bdisc\b|sciatica|lumbar/.test(text)) regions.push('back');
   if (/hip|groin|adductor/.test(text)) regions.push('hip');
   if (/ankle|achilles|foot|heel/.test(text)) regions.push('ankle');
   if (/elbow|tennis elbow|golfer.?s elbow/.test(text)) regions.push('elbow');
