@@ -35,4 +35,19 @@ describe('MACROS exercise intelligence', () => {
     expect(result.reps).toContain('min');
     expect(result.progression).toMatch(/duration/i);
   });
+  it('recognises movement patterns and prioritises variety in a session', () => {
+    const candidates = [
+      { name: 'Goblet squat' },
+      { name: 'Goblet box squat' },
+      { name: 'Romanian deadlift' },
+      { name: 'Push-up' },
+      { name: 'Single-arm dumbbell row' }
+    ];
+    expect(movementPattern('Goblet squat')).toBe('squat');
+    const selected = selectDiverseExercises(candidates, x => x.name, 4);
+    expect(selected.map(x => x.name)).toEqual([
+      'Goblet squat', 'Romanian deadlift', 'Push-up', 'Single-arm dumbbell row'
+    ]);
+  });
+
 });
