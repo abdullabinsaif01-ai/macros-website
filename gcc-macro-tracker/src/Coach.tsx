@@ -106,8 +106,8 @@ export default function Coach() {
     if (e) throw e;
   };
 
-  const send = async () => {
-    const prompt = request.trim();
+  const send = async (override?: string) => {
+    const prompt = (override ?? request).trim();
     if (mode!=='plan' && !prompt) { setError(mode==='checkin'?'Add a short report of your last week first.':'Tell the coach what you need help with.'); return; }
     if (mode==='plan' && !profile.focus.trim()) { setError('Add your sport or main goal so the coach can build the right plan.'); return; }
     setBusy(true); setError(''); setSaved(false);
