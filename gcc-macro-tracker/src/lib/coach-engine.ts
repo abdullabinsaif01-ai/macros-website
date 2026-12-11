@@ -194,8 +194,9 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  }
  const names=pregnancyMode?['Sit-to-stand','Glute bridge','Bird dog and glute bridge circuit','Thoracic rotations','Hip 90/90 mobility','Supported single-leg balance']:sport==='general'?physiqueNames(focus,p.category):SPORT_GROUPS.find(g=>g.id===sport)!.priority;
  const available=selectExercises(names,pregnancyMode?'Bodyweight only':p.equipment,p.injuries,Math.min(6,Math.max(3,Math.floor((minutes-15)/8))));
+ const trainingDays=Math.min(days,6);
  const sessionCount=pregnancyMode?Math.min(trainingDays,3):p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:level==='intermediate'?3:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
- const trainingDays=Math.min(days,6);\n const weekly=Array.from({length:trainingDays},(_,i)=>i+1);
+ const weekly=Array.from({length:trainingDays},(_,i)=>i+1);
  const schedule=weekly.map((d)=> {
    if(p.category==='sport' && d>sessionCount) return {day:d,focus:'Sport practice / easy aerobic recovery',type:'recovery'};
    return {day:d,focus:available[(d-1)%available.length]?.groups.includes('motorsport')?'Sport-specific strength & durability':d%2?'Primary strength + sport qualities':'Secondary strength + prehab',type:'strength'};
