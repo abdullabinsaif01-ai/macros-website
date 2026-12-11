@@ -25,8 +25,8 @@ describe('MACROS exercise intelligence', () => {
 
   it('prescribes mobility and isometrics differently from strength', () => {
     expect(prescribeExercise('Hip 90/90 mobility', 'advanced').role).toBe('mobility');
-    expect(prescribeExercise('Plank / side plank', 'intermediate').role).toBe('isometric');
-    expect(prescribeExercise('Romanian deadlift', 'intermediate').role).toBe('compound');
+    expect(prescribeExercise('Plank / side plank', 'advanced').role).toBe('isometric');
+    expect(prescribeExercise('Romanian deadlift', 'advanced').role).toBe('compound');
   });
 
   it('keeps conditioning prescription separate from resistance sets', () => {
