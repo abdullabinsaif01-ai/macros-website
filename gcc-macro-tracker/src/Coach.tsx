@@ -6,6 +6,7 @@ import { searchTrainingTerms } from './lib/coach-anatomy';
 import MuscleMap from './MuscleMap';
 import TrainingMethods from './TrainingMethods';
 import TrainingVisuals from './TrainingVisuals';
+import CoachPerformance from './CoachPerformance';
 
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
@@ -178,6 +179,8 @@ export default function Coach() {
     </section>
 
     <TrainingMethods />
+
+    <CoachPerformance userId={userId} />
 
     <div className="coach-workspace">
       <section className="coach-panel coach-intake">
