@@ -3,7 +3,7 @@ import { buildFourWeekProgression, buildWeeklyBlueprint, selectExerciseRotation 
 
 describe('MACROS local programming engine', () => {
   it('builds a schedule matching the selected training days', () => {
-    const plan = buildWeeklyBlueprint('motorsport', 4, 45, 'intermediate', 3);
+    const plan = buildWeeklyBlueprint('motorsport', 4, 45, 'advanced', 3);
     expect(plan).toHaveLength(4);
     expect(plan[0].emphasis).toMatch(/trunk|posterior|strength/i);
     expect(plan[3].kind).toBe('recovery');
