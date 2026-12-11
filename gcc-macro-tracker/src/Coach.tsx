@@ -11,7 +11,7 @@ import CoachPerformance from './CoachPerformance';
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
 type Level = 'beginner' | 'advanced';
-type CoachSection = 'dashboard'|'focus'|'builder'|'anatomy'|'methods'|'tests'|'progress'|'recovery'|'nutrition';
+type CoachSection = 'dashboard'|'focus'|'builder'|'anatomy'|'methods'|'tests'|'progress'|'recovery';
 const normalizeLevel = (value: unknown): Level => value === 'advanced' || value === 'elite' ? 'advanced' : 'beginner';
 type CoachProfile = {
   category: Category; focus: string; level: Level; days: number; minutes: number;
@@ -148,7 +148,7 @@ export default function Coach() {
       {([
         ['dashboard','Dashboard'],['focus','Training focus'],['builder','Build programme'],
         ['anatomy','Anatomy'],['methods','Methods'],
-        ['tests','Fitness tests'],['progress','Progress'],['recovery','Recovery'],['nutrition','Nutrition']
+        ['tests','Fitness tests'],['progress','Progress'],['recovery','Recovery']
       ] as [CoachSection,string][]).map(([id,label])=><button type="button" key={id} className={section===id?'active':''} onClick={()=>setSection(id)}>{label}</button>)}
     </nav>
     {section==='dashboard'&&<CoachPerformance userId={userId} initialTab="overview" hideTabs />}
@@ -177,7 +177,6 @@ export default function Coach() {
     {section==='tests'&&<CoachPerformance userId={userId} initialTab="assessment" hideTabs />}
     {section==='progress'&&<CoachPerformance userId={userId} initialTab="progress" hideTabs />}
     {section==='recovery'&&<CoachPerformance userId={userId} initialTab="recovery" hideTabs />}
-    {section==='nutrition'&&<CoachPerformance userId={userId} initialTab="nutrition" hideTabs />}
 
     {section==='builder'&&<>
       <section className="coach-panel coach-simple-builder">
