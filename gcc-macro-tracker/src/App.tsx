@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Activity, Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Globe2, Home, Plus, Search, Settings, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
+import { Activity, Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Dumbbell, Globe2, Home, Plus, Search, Settings, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { macrosMenu } from './data/macros-menu';
 import { useTracker } from './store/useTracker';
@@ -10,6 +10,7 @@ import type { Food, MealKey, DiaryEntry, Profile, Targets } from './types';
 import { APP_NAME } from './config';
 import { supabase } from './lib/supabase';
 import { syncFromCloud } from './db';
+import Coach from './Coach';
 
 const MEALS:MealKey[]=['breakfast','lunch','dinner','snacks'];
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
@@ -52,13 +53,14 @@ function App(){
   <aside className="sidebar">
    <div className="brand"><div className="brand-mark">M</div><div><b>MACROS</b><small>NUTRITION TRACKER</small></div></div>
    <div className="side-label">YOUR TOOLS</div>
-   <nav>{[['diary',Utensils,'Food Tracker'],['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
+   <nav>{[['diary',Utensils,'Food Tracker'],['coach',Dumbbell,'Coach'],['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
    <div className="side-bottom"><button className="side-link" onClick={()=>showScreen('settings')}><Settings size={18}/><span>{t('settings')}</span></button><div className="offline-note"><span className="online-dot"/> Synced to your MACROS account</div></div>
   </aside>
   <main className="main-area">
-   <header className="topbar"><div><div className="eyebrow">MACROS · {'FOOD TRACKER'}</div><h1>{screen==='diary'?'Food Tracker':screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):t('settings')}</h1></div><div className="top-actions"><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
+   <header className="topbar"><div><div className="eyebrow">MACROS · {'FOOD TRACKER'}</div><h1>{screen==='diary'?'Food Tracker':screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):screen==='coach'?'MACROS Coach':t('settings')}</h1></div><div className="top-actions"><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
    {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
    <Routes>
+    <Route path="/coach" element={<Coach/>}/>
     <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
     <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
@@ -68,7 +70,7 @@ function App(){
    </Routes>
    <footer className="app-footer">Meal nutrition is estimated from standard recipes. Your diary is private to your MACROS account.</footer>
   </main>
-  <nav className="mobile-nav">{[['diary',Home],['nutrition',Apple],['progress',BarChart3],['settings',Settings]].map(([id,Icon]:any)=><button key={id} className={screen===id?'mobile-active':''} onClick={()=>showScreen(String(id))}><Icon size={19}/><small>{id==='diary'?'Food Tracker':t(String(id))}</small></button>)}</nav>
+  <nav className="mobile-nav">{[['diary',Home],['coach',Dumbbell],['nutrition',Apple],['progress',BarChart3],['settings',Settings]].map(([id,Icon]:any)=><button key={id} className={screen===id?'mobile-active':''} onClick={()=>showScreen(String(id))}><Icon size={19}/><small>{id==='diary'?'Food Tracker':t(String(id))}</small></button>)}</nav>
 
   {showProfile&&<ProfileModal onClose={()=>setShowProfile(false)} profile={profile} setProfile={setProfile} suggested={suggested} onApply={()=>{void saveProfile(profile).then(()=>setTargets({...targets,calories:suggested,protein:Math.round(profile.weightKg*1.8),fat:Math.round(suggested*.25/9),carbs:Math.max(0,Math.round((suggested-Math.round(profile.weightKg*1.8)*4-Math.round(suggested*.25/9)*9)/4))}));setShowProfile(false);}}/>}
  </div>;
