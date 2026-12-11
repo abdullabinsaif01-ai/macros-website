@@ -181,9 +181,9 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
    const hit=answers.find(([re])=>re.test(t));
    return `MACROS COACH\n\n${hit?hit[1]:'Based on the MACROS coaching framework: prioritise progressive training, appropriate recovery, gradual load changes and food that supports the goal. Tell me the exact exercise, sport or issue and I can apply the relevant programme rules.'}\n\n${protein(p)}`;
  }
- const names=sport==='general'?physiqueNames(focus,p.category):SPORT_GROUPS.find(g=>g.id===sport)!.priority;
- const available=selectExercises(names,p.equipment,p.injuries,Math.min(6,Math.max(4,Math.ceil(minutes/12))));
- const sessionCount=p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:level==='intermediate'?3:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
+ const names=pregnancyMode?['Sit-to-stand','Glute bridge','Bird dog and glute bridge circuit','Thoracic rotations','Hip 90/90 mobility','Supported single-leg balance']:sport==='general'?physiqueNames(focus,p.category):SPORT_GROUPS.find(g=>g.id===sport)!.priority;
+ const available=selectExercises(names,pregnancyMode?'Bodyweight only':p.equipment,p.injuries,Math.min(6,Math.max(3,Math.floor((minutes-15)/8))));
+ const sessionCount=pregnancyMode?Math.min(trainingDays,3):p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:level==='intermediate'?3:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
  const trainingDays=Math.min(days,6);\n const weekly=Array.from({length:trainingDays},(_,i)=>i+1);
  const schedule=weekly.map((d)=> {
    if(p.category==='sport' && d>sessionCount) return {day:d,focus:'Sport practice / easy aerobic recovery',type:'recovery'};
