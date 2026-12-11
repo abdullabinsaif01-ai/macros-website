@@ -75,8 +75,8 @@ export type MovementPattern = 'squat' | 'hinge' | 'single_leg' | 'push' | 'pull'
 
 export function movementPattern(name: string): MovementPattern {
   const n = name.toLowerCase();
-  if (/rotational throw|skater jump|lateral bound|jump rope|kettlebell swing/.test(n)) return 'power';
-  if (/zone 2|interval|swimming technique/.test(n)) return 'conditioning';
+  if (/rotational throw|skater jump|lateral bound|kettlebell swing/.test(n)) return 'power';
+  if (/zone 2|interval|swimming technique|jump rope/.test(n)) return 'conditioning';
   if (/split squat|lunge|step-up|single-leg/.test(n)) return 'single_leg';
   if (/squat|leg press|sit-to-stand/.test(n)) return 'squat';
   if (/deadlift|hip thrust|glute bridge|hip hinge|kickback/.test(n)) return 'hinge';
@@ -84,9 +84,9 @@ export function movementPattern(name: string): MovementPattern {
   if (/push-up|bench press|chest press/.test(n)) return 'push';
   if (/pallof|thoracic rotation|rotation/.test(n)) return 'rotation';
   if (/farmer carry|carry|hang|wrist curl/.test(n)) return 'grip_carry';
+  if (/neck|copenhagen|nordic|calf raise|external rotation/.test(n)) return 'prehab';
   if (/plank|dead bug|bird dog/.test(n)) return 'trunk';
   if (/mobility|cat-cow|ankle rocks|chin tuck|wall angel|90\/90/.test(n)) return 'mobility';
-  if (/neck|copenhagen|nordic|calf raise|external rotation/.test(n)) return 'prehab';
   return 'other';
 }
 
