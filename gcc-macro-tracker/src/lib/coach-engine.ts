@@ -1,6 +1,6 @@
 import { macrosMenu } from '../data/macros-menu';
 import { buildFourWeekProgression, buildWeeklyBlueprint, selectExerciseRotation, type CoachSport } from './coach-programming';
-import { prescribeExercise, type ProgrammingLevel } from './coach-exercise-rules';
+import { prescribeExercise, selectDiverseExercises, type ProgrammingLevel } from './coach-exercise-rules';
 export type CoachMode = 'plan' | 'checkin' | 'swap' | 'explain';
 export type CoachInput = {
   category: 'sport' | 'physique' | 'women' | 'general';
@@ -97,7 +97,7 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
  const picks=names.map(findExercise).filter((e):e is Exercise=>!!e);
  const filtered=picks.filter(available);
  const safePool=filtered.length?filtered:LIBRARY.filter(available);
- return safePool.slice(0,limit);
+ return selectDiverseExercises(safePool,e=>e.name,limit);
 };
 const fmt=(e:Exercise,level:string)=>{
  const prescription=prescribeExercise(e.name,(level==='elite'?'elite':level==='advanced'?'advanced':level==='intermediate'?'intermediate':'beginner') as ProgrammingLevel);
