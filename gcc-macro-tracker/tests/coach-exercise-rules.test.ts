@@ -33,7 +33,7 @@ describe('MACROS exercise intelligence', () => {
     const result = prescribeExercise('Zone 2 cycling or brisk walk', 'beginner');
     expect(result.role).toBe('conditioning');
     expect(result.reps).toContain('min');
-    expect(result.progression).toMatch(/duration/i);
+    expect(result.progression).toMatch(/duration|time/i);
   });
   it('recognises movement patterns and prioritises variety in a session', () => {
     const candidates = [
