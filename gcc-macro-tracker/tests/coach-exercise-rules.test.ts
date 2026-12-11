@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyExercise, movementPattern, prescribeExercise, selectDiverseExercises } from '../src/lib/coach-exercise-rules';
+import { classifyExercise, detectLimitationRegions, isExerciseSuitableForLimitations, movementPattern, prescribeExercise, selectDiverseExercises } from '../src/lib/coach-exercise-rules';
 
 describe('MACROS exercise intelligence', () => {
   it('classifies explosive movements as power work', () => {
@@ -50,6 +50,15 @@ describe('MACROS exercise intelligence', () => {
     expect(selected.map(x => x.name)).toEqual([
       'Goblet squat', 'Romanian deadlift', 'Push-up', 'Single-arm dumbbell row'
     ]);
+  });
+
+  it('detects common limitation regions and filters matching movement patterns', () => {
+    expect(detectLimitationRegions('history of knee pain')).toContain('knee');
+    expect(detectLimitationRegions('shoulder and wrist discomfort')).toEqual(['shoulder','wrist']);
+    expect(isExerciseSuitableForLimitations('Goblet squat','Quads, glutes','squat','knee pain')).toBe(false);
+    expect(isExerciseSuitableForLimitations('Dumbbell bench press','Chest, triceps','push','shoulder pain')).toBe(false);
+    expect(isExerciseSuitableForLimitations('Romanian deadlift','Hamstrings, glutes','hinge','knee pain')).toBe(true);
+    expect(isExerciseSuitableForLimitations('Neck isometric holds','Neck muscles','prehab','neck pain')).toBe(false);
   });
 
 });
