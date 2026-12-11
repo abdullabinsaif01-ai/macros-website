@@ -165,11 +165,12 @@ export default function Coach() {
       ] as [CoachSection,string][]).map(([id,label])=><button type="button" key={id} className={section===id?'active':''} onClick={()=>setSection(id)}>{label}</button>)}
     </nav>
     {section==='dashboard'&&<CoachPerformance userId={userId} initialTab="overview" hideTabs />}
-    {section==='focus'&&<TrainingVisuals onSelect={({category,focus})=>{update('category',category);update('focus',focus);setMode('plan');setError('');setSection('builder');}} />
+    {section==='focus'&&<TrainingVisuals onSelect={({category,focus})=>{update('category',category);update('focus',focus);setMode('plan');setError('');setSection('builder');}} />}
 
     {section==='builder'&&<>
     <div className="coach-mode-row">{modes.map(m=>{const Icon=m.icon;return <button key={m.id} className={mode===m.id?'coach-mode active':'coach-mode'} onClick={()=>{setMode(m.id);setError('');}}><Icon size={17}/><span>{m.label}</span></button>;})}</div>
     <p className="coach-mode-hint">{modes.find(m=>m.id===mode)?.hint}</p>
+    </>}
     {section==='anatomy'&&<section className="coach-anatomy">
       <div className="coach-anatomy-head">
         <div><span className="coach-kicker">MACROS KNOWLEDGE BASE</span><h3><BookOpen size={19}/> Muscle anatomy & training terms <span lang="ar">| تشريح العضلات</span></h3>
@@ -195,6 +196,7 @@ export default function Coach() {
     {section==='recovery'&&<CoachPerformance userId={userId} initialTab="recovery" hideTabs />}
     {section==='nutrition'&&<CoachPerformance userId={userId} initialTab="nutrition" hideTabs />}
 
+    {section==='builder'&&<>
     <div className="coach-workspace">
       <section className="coach-panel coach-intake">
         <div className="coach-panel-heading"><div><span className="coach-kicker">YOUR PROFILE</span><h3>Let's build around you</h3></div><span className="coach-step">01 / 02</span></div>
