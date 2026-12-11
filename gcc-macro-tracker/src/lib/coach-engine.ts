@@ -92,7 +92,8 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
  };
  const picks=names.map(findExercise).filter((e):e is Exercise=>!!e);
  const filtered=picks.filter(available);
- const safePool=filtered.length?filtered:LIBRARY.filter(available);\n return safePool.slice(0,limit);
+ const safePool=filtered.length?filtered:LIBRARY.filter(available);
+ return safePool.slice(0,limit);
 };
 const fmt=(e:Exercise,level:string)=>{
  const sets=level==='beginner'?2:level==='intermediate'?3:4;
