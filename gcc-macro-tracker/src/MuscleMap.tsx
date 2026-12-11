@@ -131,7 +131,7 @@ export default function MuscleMap() {
           <option value="all">Any equipment</option><option value="bodyweight">Bodyweight / basic</option><option value="dumbbell">Dumbbells</option><option value="band">Resistance bands</option><option value="kettlebell">Kettlebell</option><option value="barbell">Barbell / trap bar</option><option value="cable">Cable</option><option value="machine">Machines / sled</option>
         </select></label>
         <label><span>Difficulty</span><select value={difficulty} onChange={e=>setDifficulty(e.target.value as MuscleExerciseDifficulty)}>
-          <option value="all">Any level</option><option value="beginner">Beginner and easier</option><option value="intermediate">Up to intermediate</option><option value="advanced">All levels</option>
+          <option value="all">Any level</option><option value="beginner">Beginner</option><option value="advanced">Advanced</option>
         </select></label>
         <label><span>Sport</span><select value={sport} onChange={e=>setSport(e.target.value as MuscleExerciseSport)}>
           <option value="all">All sports / goals</option><option value="striking">Striking</option><option value="grappling">Grappling</option><option value="motorsport">Motorsport</option><option value="racket">Racket sports</option><option value="team">Team sports</option><option value="endurance">Endurance</option><option value="climbing">Climbing</option><option value="physique">Physique</option><option value="women">Women’s training</option><option value="general">General fitness</option>
