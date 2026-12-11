@@ -247,3 +247,35 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .muscle-index-list button small{color:var(--muted,#8790a5);font-size:10px}
 .muscle-index-list>p{grid-column:1/-1;color:var(--muted,#8790a5);font-size:11px}
 @media(max-width:720px){.muscle-map-layout{grid-template-columns:1fr}.muscle-figures{min-height:400px}.muscle-figure-wrap{height:390px}.muscle-detail{padding:15px}.muscle-index>label{align-items:flex-start;flex-direction:column}.muscle-index>label input{width:100%}}
+
+
+/* Muscle-to-exercise library filters and results */
+.muscle-recommendations{display:grid;gap:13px;padding:15px;border:1px solid rgba(107,127,255,.2);border-radius:15px;background:rgba(107,127,255,.035)}
+.muscle-recommendations-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muscle-recommendations-head h4{margin:5px 0 3px;font-size:16px}
+.muscle-recommendations-head p{margin:0;color:var(--muted,#8790a5);font-size:11px}
+.muscle-result-count{flex:none;padding:7px 10px;border-radius:9px;background:rgba(107,127,255,.12);color:#8e9cff;font-size:11px;font-weight:800}
+.muscle-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.muscle-filter-grid label{display:grid;gap:6px;color:var(--muted,#8790a5);font-size:10px;font-weight:700}
+.muscle-filter-grid select,.muscle-exercise-search input{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--border,rgba(130,140,160,.2));border-radius:9px;background:var(--surface,rgba(255,255,255,.035));color:inherit;font:inherit;font-size:11px}
+.muscle-filter-grid select option{background:#171b2b;color:#fff}
+.muscle-exercise-search{display:flex;gap:8px}
+.muscle-exercise-search button{flex:none;padding:8px 11px;border:1px solid rgba(107,127,255,.3);border-radius:9px;background:rgba(107,127,255,.09);color:inherit;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.muscle-exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.muscle-exercise-card{display:grid;align-content:start;gap:9px;padding:13px;border:1px solid var(--border,rgba(130,140,160,.16));border-radius:12px;background:var(--surface,rgba(255,255,255,.025))}
+.muscle-exercise-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.muscle-exercise-title b{font-size:12px}
+.muscle-exercise-title>span{flex:none;padding:4px 6px;border-radius:6px;background:rgba(107,127,255,.12);color:#9aa7ff;font-size:9px;text-transform:capitalize}
+.muscle-exercise-card>p{margin:0;color:var(--muted,#8790a5);font-size:10px;line-height:1.55}
+.muscle-exercise-card .muscle-exercise-target{color:var(--text,#c8cbd5);font-size:10px}
+.muscle-exercise-tags{display:flex;flex-wrap:wrap;gap:5px}
+.muscle-exercise-tags span{padding:4px 6px;border-radius:6px;background:rgba(120,130,150,.09);color:var(--muted,#a0a7b8);font-size:9px;text-transform:capitalize}
+.muscle-exercise-cues{padding-top:8px;border-top:1px solid var(--border,rgba(130,140,160,.13))}
+.muscle-exercise-cues>b{font-size:10px}
+.muscle-exercise-cues ul{display:grid;gap:4px;margin:6px 0 0;padding-left:16px;color:var(--muted,#8790a5);font-size:10px}
+.muscle-exercise-alternatives{display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--border,rgba(130,140,160,.13));color:var(--muted,#8790a5);font-size:9px;line-height:1.5}
+.muscle-exercise-alternatives b{color:var(--text,#c8cbd5)}
+.muscle-exercise-empty{grid-column:1/-1;padding:17px;border:1px dashed var(--border,rgba(130,140,160,.2));border-radius:10px;color:var(--muted,#8790a5);font-size:11px}
+.muscle-exercise-empty p{margin:6px 0 0;line-height:1.6}
+@media(max-width:850px){.muscle-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.muscle-recommendations{padding:11px}.muscle-recommendations-head{align-items:flex-start}.muscle-exercise-grid{grid-template-columns:1fr}.muscle-exercise-search{flex-direction:column}.muscle-exercise-search button{align-self:flex-start}}
