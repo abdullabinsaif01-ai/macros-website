@@ -11,8 +11,8 @@ type Exercise = {
   name: string; muscles: string; equipment: string[]; groups: string[];
   why: string; cues: string[]; avoid: string; easier: string; harder: string; home: string;
 };
-const ex = (name:string,muscles:string,equipment:string[],groups:string[],why:string,cues:string[],avoid:string,easier:string,harder:string,home:string):Exercise =>
-  ({name,muscles,equipment,groups,why,cues,avoid,easier,harder,home});
+const ex = (name:string,muscles:string,equipment:string[],groups:string,why:string,cues:string[],avoid:string,easier:string,harder:string,home:string):Exercise =>
+  ({name,muscles,equipment,groups:groups.split(' '),why,cues,avoid,easier,harder,home});
 const LIBRARY: Exercise[] = [
  ex('Goblet squat','Quads, glutes, core',['dumbbell','kettlebell'],'striking grappling racket team physique women general','Builds leg drive, stance strength and controlled lower-body force.',['Keep the whole foot grounded','Brace before descending','Track knees over toes','Use a depth you can control'],'Knees collapsing inward or heels lifting.','Box squat','Front squat','Bodyweight squat'),
  ex('Romanian deadlift','Hamstrings, glutes, back',['dumbbell','barbell'],'striking grappling motorsport racket team endurance physique women','Develops the posterior chain for sprinting, hip extension and robust movement.',['Soften knees','Push hips back','Keep weights close','Finish tall without leaning back'],'Rounding the back or turning it into a squat.','Dowel hip hinge','Barbell RDL','Backpack hip hinge'),
