@@ -3,7 +3,7 @@
  * Local deterministic rules only; no model/API dependency.
  */
 export type ExerciseRole = 'power' | 'compound' | 'accessory' | 'isometric' | 'mobility' | 'conditioning';
-export type ProgrammingLevel = 'beginner' | 'intermediate' | 'advanced' | 'elite';
+export type ProgrammingLevel = 'beginner' | 'advanced';
 
 export interface ExercisePrescription {
   role: ExerciseRole;
@@ -28,7 +28,7 @@ export function classifyExercise(name: string): ExerciseRole {
 export function prescribeExercise(name: string, level: ProgrammingLevel): ExercisePrescription {
   const role = classifyExercise(name);
   const beginner = level === 'beginner';
-  const advanced = level === 'advanced' || level === 'elite';
+  const advanced = level === 'advanced';
 
   if (role === 'power') return {
     role, sets: beginner ? 2 : 3, reps: '3-5 quality reps',
@@ -56,10 +56,10 @@ export function prescribeExercise(name: string, level: ProgrammingLevel): Exerci
     progression: 'Add 5 seconds or a small distance before adding load.'
   };
   if (role === 'compound') return {
-    role, sets: beginner ? 2 : advanced ? 4 : 3,
-    reps: beginner ? '8-10' : advanced ? '5-8' : '6-10',
+    role, sets: beginner ? 2 : 4,
+    reps: beginner ? '8-10' : '5-8',
     rest: '90-180 sec',
-    effort: beginner ? '3-4 reps in reserve' : advanced ? '1-3 reps in reserve; no forced reps' : '2-3 reps in reserve',
+    effort: beginner ? '3-4 reps in reserve' : '1-3 reps in reserve; no forced reps',
     execution: 'Use a controlled range and consistent technique on every rep.',
     progression: 'When all sets reach the top of the rep range cleanly, add the smallest load increment.'
   };
