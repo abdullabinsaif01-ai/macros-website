@@ -66,11 +66,11 @@ function App(){
    <Routes>
     <Route path="/coach" element={<Coach/>}/>
     <Route path="/" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,foodLibrary,addMenuMeal,addLibraryFood,query,setQuery}}/>}/>
-    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
+    <Route path="/diary" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,foodLibrary,addMenuMeal,addLibraryFood,query,setQuery}}/>}/>
     <Route path="/nutrition" element={<Nutrition {...{t,totals,targets,day}}/>}/>
     <Route path="/progress" element={<Progress {...{t,weights,range,setRange,targets}}/>}/>
     <Route path="/settings" element={<SettingsPage {...{t,targets,changeTargets,exportBackup,importBackup,countExercise,setCountExercise}}/>}/>
-    <Route path="*" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,addMenuMeal,query,setQuery}}/>}/>
+    <Route path="*" element={<Diary {...{t,date,day,totals,targets,remaining,changeDay,showMenu:showSearch,showSearch:setShowSearch,removeEntry,setWater,onDateChange:setDate,exerciseCalories:budgetExercise,addExercise,removeExercise,copyPreviousDay,profileWeight:profile.weightKg,menuFoods:macrosMenu,foodLibrary,addMenuMeal,addLibraryFood,query,setQuery}}/>}/>
    </Routes>
    <footer className="app-footer">Meal nutrition is estimated from standard recipes. Your diary is private to your MACROS account.</footer>
   </main>
