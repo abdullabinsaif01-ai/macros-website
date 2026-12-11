@@ -51,6 +51,18 @@ describe('MACROS bilingual anatomy reference', () => {
 });
 
 describe('MACROS Coach engine integration', () => {
+  it('uses an equipment-matched replacement with the same pattern and role', () => {
+    const response = generateCoachResponse({ ...baseProfile, equipment: 'Bodyweight only' }, 'plan', '');
+    expect(response).toContain('Substitute for: Goblet squat');
+  });
+
+  it('does not force knee-loaded exercise substitutions when knee limitations are reported', () => {
+    const response = generateCoachResponse({ ...baseProfile, injuries: 'knee pain' }, 'plan', '');
+    expect(response).toContain('LIMITATION FILTER');
+    expect(response).toContain('knee');
+    expect(response).not.toContain('Goblet squat —');
+  });
+
   it('uses the local sport blueprint to reserve recovery and sport-practice days', () => {
     const response = generateCoachResponse(baseProfile, 'plan', '');
     expect(response).toContain('DAY 3 — RECOVERY / SPORT PRACTICE');
