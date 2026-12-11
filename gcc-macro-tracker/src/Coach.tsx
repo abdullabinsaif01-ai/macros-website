@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Activity, ArrowRight, BookOpen, CheckCircle2, ClipboardList, Dumbbell, HeartPulse, MessageCircle, RefreshCw, Search, ShieldCheck, Sparkles, Target, WandSparkles } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import { generateCoachResponse } from './lib/coach-engine';
-import { searchMuscleAnatomy, searchTrainingTerms } from './lib/coach-anatomy';
+import { searchTrainingTerms } from './lib/coach-anatomy';
+import MuscleMap from './MuscleMap';
 
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
@@ -91,7 +92,6 @@ export default function Coach() {
 
   const update = (key:keyof CoachProfile,value:string|number) => setProfile(p=>({...p,[key]:value}));
 
-  const muscleResults = searchMuscleAnatomy(anatomyQuery);
   const termResults = searchTrainingTerms(anatomyQuery);
 
   const persistProfile = async () => {
@@ -169,15 +169,10 @@ export default function Coach() {
           <button type="button" className={anatomyTab==='muscles'?'active':''} onClick={()=>{setAnatomyTab('muscles');setAnatomyQuery('');}}>Muscle groups</button>
           <button type="button" className={anatomyTab==='terms'?'active':''} onClick={()=>{setAnatomyTab('terms');setAnatomyQuery('');}}>Training terminology</button>
         </div>
-        <label className="coach-anatomy-search"><Search size={16}/><input value={anatomyQuery} onChange={e=>setAnatomyQuery(e.target.value)} placeholder={anatomyTab==='muscles'?'Search muscle, body region or Arabic name…':'Search term, definition or Arabic translation…'}/></label>
+        {anatomyTab==='terms' &&         <label className="coach-anatomy-search"><Search size={16}/><input value={anatomyQuery} onChange={e=>setAnatomyQuery(e.target.value)} placeholder={anatomyTab==='muscles'?'Search muscle, body region or Arabic name…':'Search term, definition or Arabic translation…'}/></label>}
       </div>
-      {anatomyTab==='muscles' ? <div className="coach-anatomy-grid">
-        {muscleResults.map(m=><article className="coach-anatomy-card" key={m.id}>
-          <div><b>{m.name}</b><span>{m.arabic}</span></div><small>{m.region}</small><p>{m.function}</p><p className="coach-anatomy-ar" dir="rtl">{m.arabicFunction}</p><footer>Exercises: {m.commonExercises.join(' · ')}</footer>
-        </article>)}
-        {!muscleResults.length&&<p className="coach-anatomy-empty">No match. Try a muscle name such as quadriceps, lats, deltoids or glutes.</p>}
-      </div> : <div className="coach-terms-list">
-        {termResults.map((term,i)=><article className="coach-term-row" key={term.term}><div><b>{term.term}</b><span>{term.arabic}</span></div><p>{term.meaning}</p><small>Example: {term.example}</small></article>)}
+      {anatomyTab==='muscles' ? <MuscleMap /> : <div className="coach-terms-list">
+        {termResults.map(term=><article className="coach-term-row" key={term.term}><div><b>{term.term}</b><span>{term.arabic}</span></div><p>{term.meaning}</p><small>Example: {term.example}</small></article>)}
         {!termResults.length&&<p className="coach-anatomy-empty">No match. Try ROM, RIR, RPE, hypertrophy, eccentric or isometric.</p>}
       </div>}
     </section>
