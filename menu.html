@@ -47,6 +47,25 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style id="macros-gender-theme">:root{--brand-accent:#6B7FFF;--brand-accent-mid:#6578f5;--brand-accent-dark:#4f63e8;--brand-accent-soft:#f1f3ff;--brand-accent-border:#dce1ff}html[data-macros-gender="female"]{--brand-accent:#e86b9a;--brand-accent-mid:#db5688;--brand-accent-dark:#c84275;--brand-accent-soft:#fff0f6;--brand-accent-border:#f6c5d8}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
+<style id="macros-iphone-layout">
+@media(max-width:600px){
+ html,body{max-width:100%;overflow-x:hidden}
+ header{min-height:62px;height:auto;padding:10px 16px;gap:10px}
+ header .logo{font-size:20px;letter-spacing:4px}
+ main{width:100%;padding:28px 16px 36px}
+ .intro h1{font-size:32px;line-height:1.1}
+ .toolbar{display:flex;flex-direction:column;gap:12px}
+ .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+ .filter{min-width:0;font-size:11px}
+ .toolbar select{width:100%;min-height:46px}
+ .grid{grid-template-columns:1fr;gap:14px}
+ .meal{min-width:0}
+ .photo{height:220px}
+ .details{padding:16px}
+ .bottom{padding:22px 16px}
+ .btn{min-height:46px;width:100%}
+}
+</style>
 </head>
 <body>
 <header><a class="logo" href="./">MACROS</a><a class="header-link" href="login.html">Create account / Log in</a></header>
