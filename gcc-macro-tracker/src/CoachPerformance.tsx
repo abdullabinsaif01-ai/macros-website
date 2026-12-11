@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, BarChart3, ClipboardCheck, HeartPulse, Save, Target, Utensils } from 'lucide-react';
+import { Activity, BarChart3, ClipboardCheck, HeartPulse, Target, Utensils } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import { macrosMenu } from './data/macros-menu';
 import './coach-performance.css';
@@ -31,18 +31,17 @@ export default function CoachPerformance({userId}:{userId:string}) {
  const [notice,setNotice]=useState('');
  const [testName,setTestName]=useState('squat');
  const [testValue,setTestValue]=useState('');
- const [entry,setEntry]=useState<Entry>({id:'',date:today(),weight:'',sessions:'',sleep:'',energy:'3',soreness:'3',note:''});
+ const [entry,setEntry]=useState<Entry>({id:makeId(),date:today(),weight:'',sessions:'',sleep:'',energy:'3',soreness:'3',note:''});
  const [recovery,setRecovery]=useState<Recovery>(empty.recovery);
  const [nutrition,setNutrition]=useState<Nutrition>(empty.nutrition);
  useEffect(()=>{let live=true;(async()=>{const {data:row,error}=await supabase.from('macro_coach_activity').select('payload').eq('user_id',userId).maybeSingle();if(error)throw error;if(!live)return;const p=(row?.payload||{}) as Partial<Data>;setData({...empty,...p,tests:p.tests||[],entries:p.entries||[]});setRecovery({...empty.recovery,...p.recovery});setNutrition({...empty.nutrition,...p.nutrition,selectedMeals:p.nutrition?.selectedMeals||[]});setLoaded(true);})().catch(()=>{if(live){setLoaded(true);setNotice('Activity data could not be loaded. You can still enter data and try saving.');}});return()=>{live=false;};},[userId]);
  const save = async (next:Data) => {setSaving(true);setNotice('');try{const {error}=await supabase.from('macro_coach_activity').upsert({user_id:userId,payload:next,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;setData(next);setNotice('Saved securely to your MACROS account.');}catch(e:any){setNotice(e?.message||'Could not save. Please try again.');}finally{setSaving(false);}};
  const addTest=()=>{if(!testValue.trim())return;const option=testOptions.find(x=>x[0]===testName)!;const next={...data,tests:[...data.tests,{id:makeId(),label:option[1],unit:option[2],value:testValue.trim()}]};setTestValue('');void save(next);};
- const addEntry=()=>{if(!entry.weight&&!entry.sessions&&!entry.sleep&&!entry.note)return;const next={...data,entries:[entry,...data.entries].slice(0,60)};setEntry({id:'',date:today(),weight:'',sessions:'',sleep:'',energy:'3',soreness:'3',note:''});void save(next);};
+ const addEntry=()=>{if(!entry.weight&&!entry.sessions&&!entry.sleep&&!entry.note)return;const next={...data,entries:[{...entry,id:makeId()},...data.entries].slice(0,60)};setEntry({id:'',date:today(),weight:'',sessions:'',sleep:'',energy:'3',soreness:'3',note:''});void save(next);};
  const latest=data.entries[0];
- const completion=latest?.sessions?Math.min(100,Math.round(Number(latest.sessions)/7*100)):0;
  const avgSleep=useMemo(()=>{const values=data.entries.slice(0,7).map(x=>Number(x.sleep)).filter(x=>x>0);return values.length?(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1):'—';},[data.entries]);
  const updateRecovery=(key:keyof Recovery,value:string)=>setRecovery(p=>({...p,[key]:value}));
- const updateNutrition=(key:keyof Nutrition,value:string)=>setNutrition(p=>({...p,[key]:value}));
+ const updateNutrition=<K extends keyof Nutrition,>(key:K,value:Nutrition[K])=>setNutrition(p=>({...p,[key]:value}));
  const saveRecovery=()=>void save({...data,recovery,nutrition});
  const saveNutrition=()=>void save({...data,recovery,nutrition});
  const mealTotals=useMemo(()=>nutrition.selectedMeals.reduce((sum,id)=>{const meal=macrosMenu.find(m=>m.id===id);if(!meal)return sum;const serving=meal.servings.find(x=>x.is_default)||meal.servings[0];const factor=serving.grams/100;return {calories:sum.calories+meal.per100g.calories*factor,protein:sum.protein+meal.per100g.protein*factor,carbs:sum.carbs+meal.per100g.carbs*factor,fat:sum.fat+meal.per100g.fat*factor};},{calories:0,protein:0,carbs:0,fat:0}),[nutrition.selectedMeals]);
