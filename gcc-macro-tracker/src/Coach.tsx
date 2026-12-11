@@ -4,10 +4,12 @@ import { supabase } from './lib/supabase';
 import { generateCoachResponse } from './lib/coach-engine';
 import { searchTrainingTerms } from './lib/coach-anatomy';
 import MuscleMap from './MuscleMap';
+import TrainingMethods from './TrainingMethods';
 
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
-type Level = 'beginner' | 'intermediate' | 'advanced' | 'elite';
+type Level = 'beginner' | 'advanced';
+const normalizeLevel = (value: unknown): Level => value === 'advanced' || value === 'elite' ? 'advanced' : 'beginner';
 type CoachProfile = {
   category: Category; focus: string; level: Level; days: number; minutes: number;
   equipment: string; injuries: string; age: string; weight: string; height: string;
@@ -58,13 +60,8 @@ export default function Coach() {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if(active) setAccess('locked'); return; }
-      const [{data: roles},{data: subscriptions}] = await Promise.all([
-        supabase.from('user_roles').select('role').eq('user_id',user.id),
-        supabase.from('subscriptions').select('id').eq('customer_id',user.id)
-          .eq('status','active').eq('payment_status','approved')
-          .or('end_date.is.null,end_date.gte.' + new Date().toISOString().slice(0,10)).limit(1)
-      ]);
-      const entitled = (roles||[]).some((r:any)=>['admin','manager','super_admin'].includes(r.role)) || !!subscriptions?.length;
+      const {data: roles} = await supabase.from('user_roles').select('role').eq('user_id',user.id);
+      const entitled = (roles||[]).some((r:any)=>['admin','manager','super_admin'].includes(r.role));
       if (!active) return;
       setUserId(user.id);
       setAccess(entitled?'allowed':'locked');
@@ -77,14 +74,14 @@ export default function Coach() {
       if (fitness) setProfile(p=>({...p,
         category: fitness.training_profile==='ladies'?'women':p.category,
         focus: (fitness.sports||[])[0] || fitness.fitness_goal || p.focus,
-        level: fitness.experience_level || p.level, days: fitness.sessions_per_week ?? p.days,
+        level: normalizeLevel(fitness.experience_level), days: fitness.sessions_per_week ?? p.days,
         minutes: fitness.session_minutes ?? p.minutes,
         equipment: (fitness.equipment||[]).join(', ') || p.equipment,
         injuries: fitness.limitations || '', weight: fitness.weight_kg ? String(fitness.weight_kg) : '',
         height: fitness.height_cm ? String(fitness.height_cm) : '',
         sex: fitness.sex_for_calculation==='male'?'Male':fitness.sex_for_calculation==='female'?'Female':'Prefer not to say'
       }));
-      if (plan?.payload?.plan) { setPlanText(plan.payload.plan); setProfile(p=>({...p,...(plan.payload.profile||{})})); setAnswer(plan.payload.latestResponse || plan.payload.plan); setMessages(Array.isArray(plan.payload.messages)?plan.payload.messages:[]); setSavedPlan(true); }
+      if (plan?.payload?.plan) { setPlanText(plan.payload.plan); setProfile(p=>({...p,...(plan.payload.profile||{}),level:normalizeLevel(plan.payload.profile?.level ?? p.level)})); setAnswer(plan.payload.latestResponse || plan.payload.plan); setMessages(Array.isArray(plan.payload.messages)?plan.payload.messages:[]); setSavedPlan(true); }
     };
     void load().catch(()=>{if(active)setError('We could not load your coaching access. Refresh and try again.');});
     return ()=>{active=false;};
@@ -105,7 +102,7 @@ export default function Coach() {
       height_cm:profile.height?Number(profile.height):null, weight_kg:profile.weight?Number(profile.weight):null,
       fitness_goal:goal, sports:profile.category==='sport'&&profile.focus?[profile.focus]:[],
       sessions_per_week:profile.days, session_minutes:profile.minutes,
-      experience_level:profile.level==='elite'?'advanced':profile.level,
+      experience_level:profile.level,
       equipment:profile.equipment.split(',').map(x=>x.trim()).filter(Boolean),
       limitations:profile.injuries || null, training_profile:profile.category==='women'?'ladies':'standard',
       cardio_type:({'Mixed':'mixed','Incline walk':'incline_walk','Steady cardio':'steady','Intervals':'intervals','Cycling':'cycling','Swimming':'swimming','Sport practice':'sport'} as Record<string,string>)[profile.cardio] || 'mixed', updated_at:new Date().toISOString()
@@ -141,7 +138,7 @@ export default function Coach() {
   if (access==='locked') return <section className="coach-gate">
     <div className="coach-orb"><ShieldCheck size={27}/></div>
     <span className="coach-kicker">MACROS COACH</span><h2>Your coaching space</h2>
-    <p>Personalized coaching is available with an active MACROS subscription. Manager and admin accounts also have full access.</p>
+    <p>MACROS Coach is restricted to authorized MACROS admin and manager accounts. Sign in with an approved account to continue.</p>
     <a className="primary-btn" href="../account.html">View your MACROS account <ArrowRight size={16}/></a>
   </section>;
 
@@ -177,6 +174,8 @@ export default function Coach() {
       </div>}
     </section>
 
+    <TrainingMethods />
+
     <div className="coach-workspace">
       <section className="coach-panel coach-intake">
         <div className="coach-panel-heading"><div><span className="coach-kicker">YOUR PROFILE</span><h3>Let's build around you</h3></div><span className="coach-step">01 / 02</span></div>
@@ -185,7 +184,7 @@ export default function Coach() {
         </div></div>
         <div className="coach-field-group"><label>{profile.category==='sport'?'Sport':profile.category==='physique'?'Physique or strength goal':profile.category==='women'?'Main fitness focus':'Health or mobility focus'}</label><input className="coach-input" value={profile.focus} onChange={e=>update('focus',e.target.value)} placeholder={profile.category==='sport'?'e.g. Boxing, BJJ, padel, karting, running':profile.category==='physique'?'e.g. Fat loss, muscle gain, strength, V-taper':profile.category==='women'?'e.g. Glutes, strength, toning, athletic fitness':'e.g. Mobility, posture, back-friendly strength'}/></div>
         <div className="coach-field-grid">
-          <div className="coach-field-group"><label>Experience level</label><select className="coach-input" value={profile.level} onChange={e=>update('level',e.target.value)}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="elite">Elite / competitive</option></select></div>
+          <div className="coach-field-group"><label>Experience level</label><select className="coach-input" value={profile.level} onChange={e=>update('level',e.target.value)}><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select></div>
           <div className="coach-field-group"><label>Sessions per week</label><select className="coach-input" value={profile.days} onChange={e=>update('days',Number(e.target.value))}>{[1,2,3,4,5,6,7].map(n=><option key={n} value={n}>{n} days</option>)}</select></div>
           <div className="coach-field-group"><label>Minutes per session</label><select className="coach-input" value={profile.minutes} onChange={e=>update('minutes',Number(e.target.value))}>{[20,30,40,45,60,75,90,120].map(n=><option key={n} value={n}>{n} min</option>)}</select></div>
           <div className="coach-field-group"><label>Equipment</label><select className="coach-input" value={profile.equipment} onChange={e=>update('equipment',e.target.value)}><option>Full gym</option><option>Home basics</option><option>Bodyweight only</option><option>Resistance bands</option><option>Outdoors</option><option>Full gym, outdoors</option></select></div>
