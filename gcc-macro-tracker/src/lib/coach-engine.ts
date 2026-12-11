@@ -12,7 +12,7 @@ export type CoachInput = {
 };
 type Exercise = {
   id: string; name: string; muscles: string; equipment: string[]; groups: string[];
-  pattern: MovementPattern; role: ExerciseRole; level: 'beginner' | 'intermediate' | 'advanced'; substitutionFor?: string;
+  pattern: MovementPattern; role: ExerciseRole; level: 'beginner' | 'advanced'; substitutionFor?: string;
   why: string; cues: string[]; avoid: string; easier: string; harder: string; home: string;
 };
 const ex = (name:string,muscles:string,equipment:string[],groups:string,why:string,cues:string[],avoid:string,easier:string,harder:string,home:string):Exercise =>
