@@ -1,7 +1,4 @@
 import { Activity, Target } from 'lucide-react';
-import strength from './assets/coach-strength.svg';
-import striking from './assets/coach-striking.svg';
-import grappling from './assets/coach-grappling.svg';
 import racket from './assets/coach-racket.svg';
 import general from './assets/coach-general.svg';
 
