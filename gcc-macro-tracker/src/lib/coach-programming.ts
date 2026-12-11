@@ -4,7 +4,7 @@
  * Every recommendation is traceable to the profile inputs and local exercise data.
  */
 export type CoachSport = 'striking' | 'grappling' | 'motorsport' | 'racket' | 'team' | 'endurance' | 'climbing' | 'other' | 'general';
-export type CoachLevel = 'beginner' | 'intermediate' | 'advanced' | 'elite';
+export type CoachLevel = 'beginner' | 'advanced';
 export type SessionKind = 'strength' | 'power' | 'prehab' | 'recovery' | 'conditioning';
 
 export interface SessionBlueprint {
@@ -43,7 +43,7 @@ export function buildWeeklyBlueprint(sport: CoachSport, daysInput: number, minut
   const minutes = Math.max(20, Math.min(120, Math.floor(minutesInput || 45)));
   const profile = SPORT_BLUEPRINTS[sport] || SPORT_BLUEPRINTS.general;
   const template = WEEKLY_TEMPLATES[days] || WEEKLY_TEMPLATES[3];
-  const levelCap = level === 'beginner' ? 3 : level === 'intermediate' ? 4 : 5;
+  const levelCap = level === 'beginner' ? 3 : 5;
   const maxStrength = sport === 'general' ? Math.min(levelCap, days) : Math.min(days, levelCap, Math.max(1, Math.floor(sportSessions)));
   const sportDays = sport === 'general' ? 0 : maxStrength;
   return Array.from({ length: days }, (_, index) => {
