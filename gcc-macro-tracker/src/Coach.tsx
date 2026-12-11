@@ -117,7 +117,15 @@ export default function Coach() {
         body:{mode,profile,request:prompt,history:messages.slice(-8)}
       });
       if (invokeError) {
-        const msg = invokeError.message || 'The coach could not respond.';
+        let msg = invokeError.message || 'The coach could not respond.';
+        try {
+          const context = (invokeError as any).context;
+          if (context && typeof context.clone === 'function') {
+            const body = await context.clone().json();
+            if (body?.error) msg = body.error;
+            if (body?.message) msg = body.message;
+          }
+        } catch {}
         if (/OPENAI_API_KEY|not configured|configuration/i.test(msg)) throw new Error('The AI coach connection needs its API key. Add OPENAI_API_KEY in Supabase → Project Settings → Edge Functions → Secrets.');
         throw new Error(msg);
       }
