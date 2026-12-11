@@ -90,7 +90,7 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
  };
  const picks=names.map(findExercise).filter((e):e is Exercise=>!!e);
  const filtered=picks.filter(available);
- return (filtered.length>=Math.min(3,limit)?filtered:picks.filter(e=>!(/knee|shoulder|wrist|neck|back/.test(injuries.toLowerCase()) && /jump|heavy|neck/i.test(e.name)))).slice(0,limit);
+ const safePool=filtered.length?filtered:LIBRARY.filter(available);\n return safePool.slice(0,limit);
 };
 const fmt=(e:Exercise,level:string,index:number)=>{
  const sets=level==='beginner'?2:level==='intermediate'?3:4;
@@ -173,8 +173,8 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  }
  const names=sport==='general'?physiqueNames(focus,p.category):SPORT_GROUPS.find(g=>g.id===sport)!.priority;
  const available=selectExercises(names,p.equipment,p.injuries,Math.min(6,Math.max(4,Math.ceil(minutes/12))));
- const sessionCount=p.category==='sport'?Math.min(days,level==='beginner'?2:level==='intermediate'?3:4):Math.min(days,days<=3?days:Math.min(5,days));
- const weekly=Array.from({length:days},(_,i)=>i+1);
+ const sessionCount=p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:level==='intermediate'?3:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
+ const trainingDays=Math.min(days,6);\n const weekly=Array.from({length:trainingDays},(_,i)=>i+1);
  const schedule=weekly.map((d)=> {
    if(p.category==='sport' && d>sessionCount) return {day:d,focus:'Sport practice / easy aerobic recovery',type:'recovery'};
    return {day:d,focus:available[(d-1)%available.length]?.groups.includes('motorsport')?'Sport-specific strength & durability':d%2?'Primary strength + sport qualities':'Secondary strength + prehab',type:'strength'};
