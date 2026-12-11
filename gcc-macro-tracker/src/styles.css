@@ -353,3 +353,29 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .coach-simple-submit{width:100%;min-height:48px;justify-content:center;margin-top:2px}
 .coach-section-nav{margin-bottom:6px}
 @media(max-width:600px){.coach-simple-builder{padding:16px;gap:13px}.coach-simple-header h2{font-size:20px}}
+
+/* User-selectable Web / Mobile layouts */
+.view-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.view-switch button{display:flex;align-items:center;gap:6px;border:0;border-radius:8px;padding:7px 10px;background:transparent;color:var(--muted);font-size:11px;font-weight:750}
+.view-switch button.selected{background:#6B7FFF18;color:var(--teal-dark)}
+:root[data-theme=dark] .view-switch button.selected{color:#AAB4FF}
+.app-shell.view-mobile{max-width:460px;min-height:100vh;margin:0 auto;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+.app-shell.view-mobile .sidebar{width:100%;height:68px;inset:auto 0 0;padding:5px 8px;background:var(--surface);border-right:0;border-top:1px solid var(--line);display:flex;flex-direction:row;align-items:center;justify-content:center}
+.app-shell.view-mobile .brand,.app-shell.view-mobile .side-label,.app-shell.view-mobile .side-bottom{display:none}
+.app-shell.view-mobile .sidebar nav{width:100%;display:flex;justify-content:space-around;gap:3px}
+.app-shell.view-mobile .sidebar nav .side-link{height:52px;min-width:0;padding:4px 8px;display:flex;flex:1;flex-direction:column;justify-content:center;gap:3px;text-align:center;font-size:9px}
+.app-shell.view-mobile .sidebar nav .side-link svg{width:17px;height:17px}
+.app-shell.view-mobile .main-area{margin-left:0;padding:18px 14px 88px;max-width:100%;width:100%}
+.app-shell.view-mobile .topbar{gap:8px;margin-bottom:18px;align-items:flex-start}
+.app-shell.view-mobile .topbar h1{font-size:22px}
+.app-shell.view-mobile .top-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.app-shell.view-mobile .view-switch button{padding:6px 7px;font-size:10px}
+.app-shell.view-mobile .icon-btn{padding:7px 8px}
+@media(max-width:760px){
+ .app-shell:not(.view-mobile) .sidebar{width:100%;height:68px;inset:auto 0 0;padding:5px 8px;border-right:0;border-top:1px solid var(--line);display:flex;flex-direction:row;align-items:center;justify-content:center}
+ .app-shell:not(.view-mobile) .brand,.app-shell:not(.view-mobile) .side-label,.app-shell:not(.view-mobile) .side-bottom{display:none}
+ .app-shell:not(.view-mobile) .sidebar nav{width:100%;display:flex;justify-content:space-around;gap:3px}
+ .app-shell:not(.view-mobile) .sidebar nav .side-link{height:52px;min-width:0;padding:4px 8px;display:flex;flex:1;flex-direction:column;justify-content:center;gap:3px;text-align:center;font-size:9px}
+ .app-shell:not(.view-mobile) .sidebar nav .side-link svg{width:17px;height:17px}
+ .app-shell:not(.view-mobile) .main-area{margin-left:0;padding:18px 14px 88px}
+}
