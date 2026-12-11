@@ -279,3 +279,25 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .muscle-exercise-empty p{margin:6px 0 0;line-height:1.6}
 @media(max-width:850px){.muscle-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.muscle-recommendations{padding:11px}.muscle-recommendations-head{align-items:flex-start}.muscle-exercise-grid{grid-template-columns:1fr}.muscle-exercise-search{flex-direction:column}.muscle-exercise-search button{align-self:flex-start}}
+
+/* MACROS Coach training methods library */
+.coach-method-library{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:var(--shadow)}
+.coach-method-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:17px}
+.coach-method-heading h3{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:19px}
+.coach-method-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6;max-width:700px}
+.coach-method-count{white-space:nowrap;padding:7px 10px;border-radius:999px;background:#eef0ff;color:#596be8;font-size:10px;font-weight:800}
+.coach-method-controls{display:grid;gap:12px;margin-bottom:14px}
+.coach-method-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.coach-method-tabs button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--muted);font-size:10px;font-weight:750}
+.coach-method-tabs button.active{background:#6b7fff;color:#fff;border-color:#6b7fff}
+.coach-method-search{display:flex;align-items:center;gap:8px;max-width:360px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--muted)}
+.coach-method-search input{width:100%;min-width:0;border:0;outline:0;padding:10px 0;background:transparent;color:var(--text);font:inherit;font-size:11px}
+.coach-method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.coach-method-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.coach-method-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px;border:0;background:transparent;color:var(--text);text-align:left}
+.coach-method-toggle>span{display:grid;gap:5px}
+.coach-method-toggle b{font-size:11px}
+.coach-method-toggle small{font-size:10px;color:var(--muted);line-height:1.5}
+.coach-method-toggle svg{flex:0 0 auto;color:#6b7fff}
+.coach-method-card>p{margin:0;padding:0 13px 13px;color:var(--muted);font-size:10px;line-height:1.65}
+@media(max-width:700px){.coach-method-library{padding:15px}.coach-method-heading{flex-direction:column}.coach-method-grid{grid-template-columns:1fr}.coach-method-tabs{display:grid;grid-template-columns:1fr 1fr}.coach-method-tabs button{text-align:left}}
