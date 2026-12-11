@@ -44,6 +44,8 @@ describe('MACROS exercise intelligence', () => {
       { name: 'Single-arm dumbbell row' }
     ];
     expect(movementPattern('Goblet squat')).toBe('squat');
+    expect(movementPattern('Copenhagen plank')).toBe('prehab');
+    expect(movementPattern('Jump rope')).toBe('conditioning');
     const selected = selectDiverseExercises(candidates, x => x.name, 4);
     expect(selected.map(x => x.name)).toEqual([
       'Goblet squat', 'Romanian deadlift', 'Push-up', 'Single-arm dumbbell row'
