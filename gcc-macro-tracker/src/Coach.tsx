@@ -126,13 +126,12 @@ export default function Coach() {
       const userMessage = prompt || 'Build my personalized plan using the profile above.';
       const next = [...messages,{role:'user' as const,content:userMessage},{role:'assistant' as const,content:data.answer}];
       setMessages(next); setAnswer(data.answer); setRequest('');
-      if (mode==='plan') {
-        const {error:saveError} = await supabase.from('macro_training_plans').upsert({
-          user_id:userId,payload:{profile,plan:data.answer,messages:next.slice(-12),updated_at:new Date().toISOString()}
-        },{onConflict:'user_id'});
-        if (saveError) throw saveError;
-        setSavedPlan(true); setSaved(true);
-      }
+      const planToKeep = mode==='plan' ? data.answer : (answer || data.answer);
+      const {error:saveError} = await supabase.from('macro_training_plans').upsert({
+        user_id:userId,payload:{profile,plan:planToKeep,latestResponse:data.answer,lastMode:mode,messages:next.slice(-12),updated_at:new Date().toISOString()}
+      },{onConflict:'user_id'});
+      if (saveError) throw saveError;
+      setSavedPlan(true); setSaved(true);
     } catch (e:any) {
       setError(e?.message || 'Something went wrong. Please try again.');
     } finally { setBusy(false); }
