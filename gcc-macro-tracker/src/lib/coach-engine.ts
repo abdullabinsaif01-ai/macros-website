@@ -82,7 +82,9 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
  const equip=equipment.toLowerCase(), issue=injuries.toLowerCase();
  const available=(e:Exercise)=> {
    const noGear=/bodyweight|none|outdoors/.test(equip);
-   const hasEquipment=e.equipment.some(x=>equip.includes(x)) || e.equipment.includes('none') || (noGear && e.equipment.every(x=>['none','floor','wall','chair','hands'].includes(x)));
+   const homeBasics=/home basics/.test(equip);
+   const fullGym=/full gym/.test(equip);
+   const hasEquipment=fullGym || e.equipment.includes('none') || e.equipment.some(x=>equip.includes(x) || (homeBasics && ['floor','wall','chair','hands','dumbbell','dumbbells','bench','resistance band','band'].includes(x)) || (noGear && ['floor','wall','chair','hands'].includes(x)));
    const knee=/knee/.test(issue) && /squat|lunge|jump|step-up|running/i.test(e.name);
    const shoulder=/shoulder/.test(issue) && /press|throw|pull-up|hang|push-up|external rotation/i.test(e.name);
    const wrist=/wrist|hand/.test(issue) && /push-up|hang|wrist|throw/i.test(e.name);
