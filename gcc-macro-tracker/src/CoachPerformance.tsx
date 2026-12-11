@@ -23,8 +23,8 @@ const testOptions = [
  ['jump','Vertical jump','cm'],['mobility','Sit-and-reach','cm']
 ];
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-export default function CoachPerformance({userId}:{userId:string}) {
- const [tab,setTab]=useState<Tab>('overview');
+export default function CoachPerformance({userId,initialTab='overview',hideTabs=false}:{userId:string;initialTab?:Tab;hideTabs?:boolean}) {
+ const [tab,setTab]=useState<Tab>(initialTab);
  const [data,setData]=useState<Data>(empty);
  const [loaded,setLoaded]=useState(false);
  const [saving,setSaving]=useState(false);
@@ -53,7 +53,7 @@ export default function CoachPerformance({userId}:{userId:string}) {
  if(!loaded)return <section className="cp-card"><p>Loading your performance data…</p></section>;
  return <section className="cp-section">
   <header className="cp-heading"><div><span className="coach-kicker">ATHLETE DEVELOPMENT</span><h3>Performance centre</h3><p>Your assessments, training history, recovery and MACROS nutrition targets in one place.</p></div><span className="cp-private">Private athlete record</span></header>
-  <nav className="cp-tabs">{nav.map(([id,label,Icon])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={16}/>{label}</button>)}</nav>
+  {!hideTabs&&<nav className="cp-tabs">{nav.map(([id,label,Icon])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={16}/>{label}</button>)}</nav>}
   {tab==='overview'&&<div className="cp-overview">
    <div className="cp-stats"><article><span>Fitness tests</span><b>{data.tests.length}</b><small>Recorded results</small></article><article><span>Progress entries</span><b>{data.entries.length}</b><small>Training history</small></article><article><span>Recent sleep</span><b>{avgSleep}{avgSleep!=='—'?'h':''}</b><small>Average of last 7 entries</small></article><article><span>Latest sessions</span><b>{latest?.sessions||'—'}</b><small>Sessions completed</small></article></div>
    <div className="cp-overview-grid"><article><h4><Target size={17}/> Latest assessment</h4>{data.tests.slice(-4).reverse().map(t=><p key={t.id}><b>{t.label}</b><span>{t.value} {t.unit}</span></p>)}{!data.tests.length&&<small>Record your first fitness test to start building a baseline.</small>}<button onClick={()=>setTab('assessment')}>Open fitness tests →</button></article><article><h4><HeartPulse size={17}/> Recovery check</h4><p>Energy <b>{recovery.energy}/5</b></p><p>Soreness <b>{recovery.soreness}/5</b></p><p>Readiness <b>{recovery.readiness}/5</b></p><small>Use these ratings to guide training intensity—not as a medical assessment.</small><button onClick={()=>setTab('recovery')}>Log recovery →</button></article></div>
