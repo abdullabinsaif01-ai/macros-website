@@ -60,7 +60,7 @@ export default function Coach() {
   const [mode,setMode] = useState<Mode>('plan');
   const [messages,setMessages] = useState<Message[]>([]);
   const [answer,setAnswer] = useState('');
-  const [request,setRequest] = useState('');
+  const [request,setRequest] = useState('Balanced programme');
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [access,setAccess] = useState<'checking'|'allowed'|'locked'>('checking');
@@ -180,7 +180,7 @@ export default function Coach() {
     {section==='focus'&&<TrainingVisuals onSelect={({category,focus})=>{update('category',category);update('focus',focus);setMode('plan');setError('');setSection('builder');}} />}
 
     {section==='builder'&&<>
-    <div className="coach-mode-row">{modes.map(m=>{const Icon=m.icon;return <button key={m.id} className={mode===m.id?'coach-mode active':'coach-mode'} onClick={()=>{setMode(m.id);setError('');}}><Icon size={17}/><span>{m.label}</span></button>;})}</div>
+    <div className="coach-mode-row">{modes.map(m=>{const Icon=m.icon;return <button key={m.id} className={mode===m.id?'coach-mode active':'coach-mode'} onClick={()=>{setMode(m.id);setRequest(quickRequests[m.id][0]);setError('');}}><Icon size={17}/><span>{m.label}</span></button>;})}</div>
     <p className="coach-mode-hint">{modes.find(m=>m.id===mode)?.hint}</p>
     </>}
     {section==='anatomy'&&<section className="coach-anatomy">
@@ -237,8 +237,8 @@ export default function Coach() {
 
       <section className="coach-panel coach-request-panel">
         <div className="coach-panel-heading"><div><span className="coach-kicker">YOUR REQUEST</span><h3>{mode==='plan'?'Build your programme':mode==='checkin'?'How was last week?':mode==='swap'?'What needs changing?':'Ask anything'}</h3></div><span className="coach-step">02 / 02</span></div>
-        <p className="coach-request-intro">{mode==='plan'?'Choose a training priority. MACROS will build the programme from your profile.':mode==='checkin'?'Choose the option that best describes your week.':mode==='swap'?'Choose why you need an exercise alternative.':'Choose a topic to explore.'}</p>
-        <select className="coach-input" value={request} onChange={e=>setRequest(e.target.value)}><option value="">Select an option</option>{quickRequests[mode].map(option=><option key={option} value={option}>{option}</option>)}</select>
+        <p className="coach-request-intro">{mode==='plan'?'Choose a goal, then build your plan.':mode==='checkin'?'Choose the option that best describes your week.':mode==='swap'?'Choose why you need an exercise alternative.':'Choose a topic to explore.'}</p>
+        <div className="coach-quick-choices" role="group" aria-label="Choose a training priority">{quickRequests[mode].map(option=><button type="button" key={option} className={request===option?'coach-quick-choice selected':'coach-quick-choice'} aria-pressed={request===option} onClick={()=>setRequest(option)}>{option}</button>)}</div>
         <div className="coach-action-row"><button className="primary-btn coach-submit" disabled={busy} onClick={()=>void send()}>{busy?<><span className="coach-spinner"/> Building your programme…</>:<><Sparkles size={16}/>{mode==='plan'?'Build my plan':mode==='checkin'?'Review my week':mode==='swap'?'Find my replacement':'Ask MACROS Coach'}</>}</button><span className="coach-powered">Generated from MACROS coaching data</span></div>
         {error&&<div className="coach-error">{error}</div>}
         <div className="coach-safety-mini"><ShieldCheck size={16}/><span>Coaching adapts around injuries, medical conditions and recovery. It does not diagnose or replace a qualified professional.</span></div>
