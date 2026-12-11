@@ -25,6 +25,18 @@ const initialProfile: CoachProfile = {
   equipment: 'Full gym', injuries: '', age: '', weight: '', height: '',
   sex: 'Prefer not to say', mealGoal: 'Maintain', cardio: 'Mixed', womenContext: '', extra: ''
 };
+const focusOptions: Record<Category,string[]> = {
+  sport: ['Boxing','MMA','Brazilian jiu-jitsu','Wrestling','Kickboxing','Padel','Tennis','Football','Basketball','Running','Triathlon','Karting','Swimming','Cycling'],
+  physique: ['Muscle gain','Fat loss','Strength','Hypertrophy','Powerlifting','Athletic physique'],
+  women: ['General fitness','Strength','Muscle gain','Fat loss','Glutes & lower body','Mobility','Post-pregnancy return'],
+  general: ['General fitness','Mobility','Posture','Core strength','Healthy ageing','Low-impact fitness']
+};
+const quickRequests: Record<Mode,string[]> = {
+  plan: ['Balanced programme','Build strength','Build muscle','Improve conditioning','Improve sport performance','Fat loss'],
+  checkin: ['Completed all sessions','Missed some sessions','Low energy this week','Muscles stayed sore','Ready to progress'],
+  swap: ['No equipment available','Exercise feels uncomfortable','Exercise is too difficult','Need an easier alternative'],
+  explain: ['How do I build muscle?','How do I improve recovery?','How much cardio should I do?','How do I improve strength?']
+};
 const categoryLabels: Record<Category,string> = {
   sport: 'Sport performance', physique: 'Physique & strength',
   women: "Women's fitness", general: 'General health & mobility'
@@ -117,7 +129,7 @@ export default function Coach() {
 
   const send = async (override?: string) => {
     const prompt = (override ?? request).trim();
-    if (mode!=='plan' && !prompt) { setError(mode==='checkin'?'Add a short report of your last week first.':'Tell the coach what you need help with.'); return; }
+    if (mode!=='plan' && !prompt) { setError('Choose an option first.'); return; }
     if (mode==='plan' && !profile.focus.trim()) { setError('Add your sport or main goal so the coach can build the right plan.'); return; }
     setBusy(true); setError(''); setSaved(false);
     try {
@@ -203,14 +215,14 @@ export default function Coach() {
         <div className="coach-field-group"><label>What are we working on?</label><div className="coach-category-grid">
           {(['sport','physique','women','general'] as Category[]).map(c=><button type="button" key={c} className={profile.category===c?'coach-category selected':'coach-category'} onClick={()=>update('category',c)}><span>{c==='sport'?'⚡':c==='physique'?'🏋️':c==='women'?'✦':'🧘'}</span><b>{categoryLabels[c]}</b></button>)}
         </div></div>
-        <div className="coach-field-group"><label>{profile.category==='sport'?'Sport':profile.category==='physique'?'Physique or strength goal':profile.category==='women'?'Main fitness focus':'Health or mobility focus'}</label><input className="coach-input" value={profile.focus} onChange={e=>update('focus',e.target.value)} placeholder={profile.category==='sport'?'e.g. Boxing, BJJ, padel, karting, running':profile.category==='physique'?'e.g. Fat loss, muscle gain, strength, V-taper':profile.category==='women'?'e.g. Glutes, strength, toning, athletic fitness':'e.g. Mobility, posture, back-friendly strength'}/></div>
+        <div className="coach-field-group"><label>{profile.category==='sport'?'Choose your sport':profile.category==='physique'?'Choose your goal':profile.category==='women'?'Choose your fitness focus':'Choose your health focus'}</label><select className="coach-input" value={profile.focus} onChange={e=>update('focus',e.target.value)}><option value="">Select one</option>{profile.focus&&!focusOptions[profile.category].includes(profile.focus)&&<option value={profile.focus}>{profile.focus}</option>}{focusOptions[profile.category].map(option=><option key={option} value={option}>{option}</option>)}</select></div>
         <div className="coach-field-grid">
           <div className="coach-field-group"><label>Experience level</label><select className="coach-input" value={profile.level} onChange={e=>update('level',e.target.value)}><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select></div>
           <div className="coach-field-group"><label>Sessions per week</label><select className="coach-input" value={profile.days} onChange={e=>update('days',Number(e.target.value))}>{[1,2,3,4,5,6,7].map(n=><option key={n} value={n}>{n} days</option>)}</select></div>
           <div className="coach-field-group"><label>Minutes per session</label><select className="coach-input" value={profile.minutes} onChange={e=>update('minutes',Number(e.target.value))}>{[20,30,40,45,60,75,90,120].map(n=><option key={n} value={n}>{n} min</option>)}</select></div>
           <div className="coach-field-group"><label>Equipment</label><select className="coach-input" value={profile.equipment} onChange={e=>update('equipment',e.target.value)}><option>Full gym</option><option>Home basics</option><option>Bodyweight only</option><option>Resistance bands</option><option>Outdoors</option><option>Full gym, outdoors</option></select></div>
         </div>
-        <div className="coach-field-group"><label>Injuries, pain or limitations <small>Optional but important</small></label><textarea className="coach-input coach-textarea" value={profile.injuries} onChange={e=>update('injuries',e.target.value)} placeholder="Tell us what hurts, what movements to avoid, or write 'none'."/></div>
+        <div className="coach-field-group"><label>Any injury or movement limitation?</label><select className="coach-input" value={profile.injuries} onChange={e=>update('injuries',e.target.value)}><option value="">None</option><option value="Knee limitation">Knee</option><option value="Shoulder limitation">Shoulder</option><option value="Lower-back limitation">Lower back</option><option value="Hip limitation">Hip</option><option value="Wrist or elbow limitation">Wrist or elbow</option><option value="Multiple limitations">More than one area</option></select></div>
         <details className="coach-optional"><summary>More details for a more precise plan</summary><div className="coach-field-grid">
           <div className="coach-field-group"><label>Age</label><input className="coach-input" type="number" min="13" max="100" value={profile.age} onChange={e=>update('age',e.target.value)} placeholder="Optional"/></div>
           <div className="coach-field-group"><label>Weight (kg)</label><input className="coach-input" type="number" min="25" max="350" value={profile.weight} onChange={e=>update('weight',e.target.value)} placeholder="Optional"/></div>
@@ -218,15 +230,15 @@ export default function Coach() {
           <div className="coach-field-group"><label>Sex (optional)</label><select className="coach-input" value={profile.sex} onChange={e=>update('sex',e.target.value)}><option>Prefer not to say</option><option>Male</option><option>Female</option></select></div>
           <div className="coach-field-group"><label>Meal goal</label><select className="coach-input" value={profile.mealGoal} onChange={e=>update('mealGoal',e.target.value)}><option>Maintain</option><option>Fat loss</option><option>Build muscle</option><option>Performance</option></select></div>
           <div className="coach-field-group"><label>Cardio preference</label><select className="coach-input" value={profile.cardio} onChange={e=>update('cardio',e.target.value)}><option>Mixed</option><option>Incline walk</option><option>Steady cardio</option><option>Intervals</option><option>Cycling</option><option>Swimming</option><option>Sport practice</option></select></div>
-          {profile.category==='women'&&<div className="coach-field-group" style={{gridColumn:'1 / -1'}}><label>Women's training context <small>Optional · share only if you want it considered</small></label><textarea className="coach-input coach-textarea" value={profile.womenContext} onChange={e=>update('womenContext',e.target.value)} placeholder="Cycle-related symptoms, pregnancy/postpartum status, menopause, or leave blank."/></div>}
+          {profile.category==='women'&&<div className="coach-field-group"><label>Optional training consideration</label><select className="coach-input" value={profile.womenContext} onChange={e=>update('womenContext',e.target.value)}><option value="">No preference</option><option value="Cycle-aware training">Cycle-aware training</option><option value="Pregnancy or postpartum">Pregnancy or postpartum</option><option value="Menopause">Menopause</option></select></div>}
         </div></details>
         <div className="coach-privacy"><ShieldCheck size={15}/> Health and body details are used only to tailor your coaching. Share only what you're comfortable sharing.</div>
       </section>
 
       <section className="coach-panel coach-request-panel">
         <div className="coach-panel-heading"><div><span className="coach-kicker">YOUR REQUEST</span><h3>{mode==='plan'?'Build your programme':mode==='checkin'?'How was last week?':mode==='swap'?'What needs changing?':'Ask anything'}</h3></div><span className="coach-step">02 / 02</span></div>
-        <p className="coach-request-intro">{mode==='plan'?'Add any details that will help the coach make this plan genuinely yours.':mode==='checkin'?'Include sessions completed, soreness, energy, sleep, performance and weight trend if relevant.':mode==='swap'?'Name the exercise and explain whether it is painful, unavailable, disliked or too difficult.':'Ask about training, technique, recovery, cardio or nutrition.'}</p>
-        <textarea className="coach-input coach-request-input" value={request} onChange={e=>setRequest(e.target.value)} placeholder={mode==='plan'?'What matters most? Upcoming competition, weak points, preferred training style, days you practise your sport…':mode==='checkin'?'I completed 3 of 4 sessions. Energy was good, but my legs stayed sore…':mode==='swap'?'Replace barbell back squats: I only have dumbbells and the movement bothers my knee…':'How should I balance cardio with strength training?'} />
+        <p className="coach-request-intro">{mode==='plan'?'Choose a training priority. MACROS will build the programme from your profile.':mode==='checkin'?'Choose the option that best describes your week.':mode==='swap'?'Choose why you need an exercise alternative.':'Choose a topic to explore.'}</p>
+        <select className="coach-input" value={request} onChange={e=>setRequest(e.target.value)}><option value="">Select an option</option>{quickRequests[mode].map(option=><option key={option} value={option}>{option}</option>)}</select>
         <div className="coach-action-row"><button className="primary-btn coach-submit" disabled={busy} onClick={()=>void send()}>{busy?<><span className="coach-spinner"/> Building your programme…</>:<><Sparkles size={16}/>{mode==='plan'?'Build my plan':mode==='checkin'?'Review my week':mode==='swap'?'Find my replacement':'Ask MACROS Coach'}</>}</button><span className="coach-powered">Generated from MACROS coaching data</span></div>
         {error&&<div className="coach-error">{error}</div>}
         <div className="coach-safety-mini"><ShieldCheck size={16}/><span>Coaching adapts around injuries, medical conditions and recovery. It does not diagnose or replace a qualified professional.</span></div>
@@ -236,7 +248,7 @@ export default function Coach() {
     {(answer||messages.length>0)&&<section className="coach-result">
       <div className="coach-result-head"><div><span className="coach-kicker">YOUR COACHING NOTES</span><h3>{savedPlan?'Your current programme':'Coach response'}</h3></div><div className="coach-result-status">{saved?<><CheckCircle2 size={15}/> Saved to your account</>:savedPlan?'Saved programme':'Latest response'}</div></div>
       <div className="coach-answer">{linkify(answer)}</div>
-      <div className="coach-followup"><label>Continue with your coach</label><div className="coach-followup-row"><input className="coach-input" value={profile.extra} onChange={e=>update('extra',e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!busy){void send(profile.extra);update('extra','');}}} placeholder="Ask for a change, more detail or a clarification…"/><button className="primary-btn" disabled={busy||!profile.extra.trim()} onClick={()=>{void send(profile.extra);update('extra','');}}><ArrowRight size={17}/></button></div></div>
+      
     </section>}
     </>}
     <div className="coach-meals-link"><div className="coach-meal-icon"><Activity size={21}/></div><div><b>Training and nutrition work together.</b><p>Align your training-day meals, protein and recovery with the MACROS menu.</p></div><a href="../menu.html">Explore MACROS meals <ArrowRight size={15}/></a></div>
