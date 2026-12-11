@@ -1,4 +1,7 @@
 import { macrosMenu } from '../data/macros-menu';
+import { buildFourWeekProgression, buildWeeklyBlueprint, selectExerciseRotation, type CoachSport } from './coach-programming';
+import { classifyExercise, detectLimitationRegions, isExerciseSuitableForLimitations, movementPattern, prescribeExercise, selectDiverseExercises, type ExerciseRole, type MovementPattern, type ProgrammingLevel } from './coach-exercise-rules';
+import { MUSCLE_ANATOMY, TRAINING_TERMS, searchMuscleAnatomy, searchTrainingTerms } from './coach-anatomy';
 export type CoachMode = 'plan' | 'checkin' | 'swap' | 'explain';
 export type CoachInput = {
   category: 'sport' | 'physique' | 'women' | 'general';
@@ -8,11 +11,12 @@ export type CoachInput = {
   mealGoal: string; cardio: string; womenContext: string; extra: string;
 };
 type Exercise = {
-  name: string; muscles: string; equipment: string[]; groups: string[];
+  id: string; name: string; muscles: string; equipment: string[]; groups: string[];
+  pattern: MovementPattern; role: ExerciseRole; level: 'beginner' | 'intermediate' | 'advanced'; substitutionFor?: string;
   why: string; cues: string[]; avoid: string; easier: string; harder: string; home: string;
 };
 const ex = (name:string,muscles:string,equipment:string[],groups:string,why:string,cues:string[],avoid:string,easier:string,harder:string,home:string):Exercise =>
-  ({name,muscles,equipment,groups:groups.split(' '),why,cues,avoid,easier,harder,home});
+  ({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),name,muscles,equipment,groups:groups.split(' '),pattern:movementPattern(name),role:classifyExercise(name),level:/nordic|trap-bar|weighted|advanced|rotational throw|skater jump/i.test(name)?'advanced':/single-leg|bulgarian|turkish get-up|kettlebell swing/i.test(name)?'intermediate':'beginner',why,cues,avoid,easier,harder,home});
 const LIBRARY: Exercise[] = [
  ex('Goblet squat','Quads, glutes, core',['dumbbell','kettlebell'],'striking grappling racket team physique women general','Builds leg drive, stance strength and controlled lower-body force.',['Keep the whole foot grounded','Brace before descending','Track knees over toes','Use a depth you can control'],'Knees collapsing inward or heels lifting.','Box squat','Front squat','Bodyweight squat'),
  ex('Romanian deadlift','Hamstrings, glutes, back',['dumbbell','barbell'],'striking grappling motorsport racket team endurance physique women','Develops the posterior chain for sprinting, hip extension and robust movement.',['Soften knees','Push hips back','Keep weights close','Finish tall without leaning back'],'Rounding the back or turning it into a squat.','Dowel hip hinge','Barbell RDL','Backpack hip hinge'),
@@ -65,8 +69,148 @@ const LIBRARY: Exercise[] = [
  ex('Cat-cow and ankle rocks','Spine, ankles',['floor'],'general','Gentle movement to prepare joints and reduce stiffness before training.',['Move with breath','Stay comfortable','Avoid forcing end range','Repeat smoothly'],'Bouncing or stretching into pain.','Small range','Longer controlled sequence','Small range'),
  ex('Chin tuck and wall angel','Deep neck flexors, upper back',['wall'],'general','Builds postural awareness and upper-back movement for desk-based routines.',['Keep chin level','Slide arms only as far as comfortable','Keep ribs down','Breathe steadily'],'Forcing neck position or arching back.','Chin tuck only','Wall angel with pause','Seated chin tuck'),
  ex('Sit-to-stand','Quads, glutes',['chair'],'general','Builds practical leg strength and confidence with a stable support.',['Feet under knees','Lean forward slightly','Stand smoothly','Lower with control'],'Dropping onto chair or pushing through pain.','Higher chair with hands','Loaded sit-to-stand','Supported partial stand'),
- ex('Supported single-leg balance','Foot, ankle, hip stabilisers',['wall','chair'],'general','Builds balance and control with a safe hand support nearby.',['Stand near support','Keep gaze steady','Use light fingertip support','Switch sides'],'Closing eyes or removing support before ready.','Two-foot weight shifts','Reach variations','Supported weight shifts')
+ ex('Supported single-leg balance','Foot, ankle, hip stabilisers',['wall','chair'],'general','Builds balance and control with a safe hand support nearby.',['Stand near support','Keep gaze steady','Use light fingertip support','Switch sides'],'Closing eyes or removing support before ready.','Two-foot weight shifts','Reach variations','Supported weight shifts'),
+ ex('Reverse lunge','Quads, glutes, adductors',['none','dumbbells'],'striking grappling racket team physique women general','Builds unilateral leg strength with a controllable step-back pattern.',['Step back far enough to stay balanced','Lower vertically under control','Keep front foot planted','Push through the whole front foot'],'Front knee collapsing or losing balance.','Supported shallow reverse lunge','Loaded reverse lunge','Bodyweight supported reverse lunge'),
+ ex('Front-foot elevated split squat','Quads, glutes',['small step','dumbbell'],'striking grappling racket team physique women','Builds single-leg strength through a longer comfortable range when mobility allows.',['Use a low stable elevation','Keep pelvis level','Lower slowly','Drive through front foot'],'Forcing depth or allowing the front heel to lift.','Regular supported split squat','Loaded front-foot elevated split squat','Bodyweight split squat'),
+ ex('Chest-supported dumbbell row','Lats, rhomboids, rear delts',['incline bench','dumbbells'],'grappling motorsport racket team physique women climbing','Builds upper-back pulling strength while reducing the need to brace the lower back.',['Set bench to a low incline','Keep chest supported','Pull elbows toward hips','Lower without shrugging'],'Lifting chest off bench or jerking weights.','Light band row','Heavier chest-supported row','Prone W raise'),
+ ex('Seated cable row','Lats, mid-back, biceps',['cable'],'grappling motorsport racket team physique women climbing','Builds repeatable horizontal pulling strength for posture and grip-related sports.',['Sit tall','Start with shoulders controlled','Pull toward lower ribs','Return slowly'],'Rocking torso to move the load.','Resistance-band row','Heavier cable row','Seated band row'),
+ ex('Incline dumbbell press','Upper chest, shoulders, triceps',['incline bench','dumbbells'],'striking racket team physique women','Develops upper-body pressing strength through a controlled range.',['Use a modest bench angle','Keep wrists stacked','Lower under control','Stop at a comfortable depth'],'Excessive arching or painful shoulder range.','Incline push-up','Heavier incline dumbbell press','Incline wall push-up'),
+ ex('Landmine press','Shoulders, upper chest, trunk',['landmine','barbell'],'striking grappling racket team motorsport physique','Builds angled pressing strength with a stable trunk and shoulder-friendly path for many users.',['Brace gently','Press forward and upward','Keep ribs stacked','Control the return'],'Leaning back or forcing shoulder range.','Half-kneeling light press','Standing heavier landmine press','Band diagonal press'),
+ ex('Assisted pull-up','Lats, biceps, upper back',['assisted pull-up machine','resistance band'],'grappling motorsport racket team climbing physique women','Builds vertical pulling strength with assistance matched to current ability.',['Start from a controlled hang','Pull elbows toward ribs','Avoid swinging','Lower smoothly'],'Kipping or painful shoulder range.','Band pulldown','Reduce assistance gradually','Resistance-band pulldown'),
+ ex('Hamstring curl','Hamstrings',['machine','resistance band'],'team endurance physique women general','Adds direct knee-flexion hamstring work to complement hip-hinge exercises.',['Align knee with machine pivot','Curl smoothly','Pause briefly','Return slowly'],'Using momentum or cramping through the set.','Standing band curl','Single-leg curl','Prone band curl'),
+ ex('Tibialis raise','Front of lower leg',['wall'],'racket team endurance motorsport general','Develops anterior lower-leg capacity to complement calf work and foot control.',['Lean against wall','Lift toes toward shins','Keep heels grounded','Lower slowly'],'Rocking body or rushing repetitions.','Seated toe raises','Loaded tibialis raise','Seated toe raises'),
+ ex('Single-leg calf raise','Calves, Achilles complex',['step','wall'],'racket team endurance general','Builds unilateral calf strength and controlled ankle capacity.',['Use support for balance','Rise through big toe base','Pause at top','Lower slowly'],'Bouncing or forcing painful range.','Double-leg calf raise','Loaded single-leg calf raise','Supported floor calf raise'),
+ ex('Pogo hops','Calves, ankles, elastic stiffness',['none'],'striking racket team endurance','Develops low-amplitude elastic ankle stiffness for athletes already tolerating impact.',['Start with tiny hops','Keep contacts quiet','Stay tall','Stop when contacts become heavy'],'Using high volume before impact tolerance is established.','Calf raise and quick march','Short repeated pogo sets','Fast low-impact calf raises'),
+ ex('Box jump and stick','Glutes, quads, calves, landing control',['box'],'team racket striking','Develops explosive intent and landing skill with a low box and full reset between repetitions.',['Choose a low box','Jump with full intent','Land softly and hold','Step down carefully'],'Jumping down or increasing height before landing skill.','Squat to calf raise','Slightly higher box jump','Fast sit-to-stand'),
+ ex('Deceleration snap-down','Quads, glutes, calves, trunk',['none'],'team racket striking','Practises absorbing force and aligning joints before higher-speed changes of direction.',['Rise onto toes','Drop into athletic stance','Land quietly','Hold stable position'],'Knees collapsing or adding speed before control.','Slow quarter squat to hold','Faster snap-down','Supported athletic stance drill'),
+ ex('Band-resisted lateral walk','Glute medius, hip stabilisers',['resistance band'],'racket team physique women general','Trains hip-abductor endurance for pelvic control and lateral movement.',['Use light band tension','Keep toes forward','Take small steps','Keep pelvis level'],'Rocking torso or dragging feet.','Side-lying hip abduction','Stronger band or longer steps','Side-lying hip abduction'),
+ ex('Suitcase carry','Obliques, grip, trunk, hips',['dumbbell','kettlebell'],'motorsport grappling racket team general','Trains anti-lateral-flexion trunk control while walking under a one-sided load.',['Hold weight at one side','Stay tall','Keep shoulders level','Walk slowly and breathe'],'Leaning toward or away from the load.','Light one-hand carry','Heavier suitcase carry','Loaded shopping-bag carry'),
+ ex('Cable wood chop','Obliques, hips, shoulders',['cable'],'striking racket team general','Builds controlled diagonal force transfer through hips and trunk.',['Set cable around chest height','Rotate through upper back and hips','Keep knees soft','Control both directions'],'Pulling only with arms or twisting through pain.','Light band diagonal press','Half-kneeling heavier chop','Standing self-resisted diagonal press'),
+ ex('Half-kneeling cable lift','Obliques, shoulders, hips',['cable'],'striking racket team motorsport','Trains diagonal trunk control with a stable half-kneeling base.',['Squeeze rear glute gently','Keep pelvis facing forward','Lift diagonally with control','Breathe throughout'],'Arching lower back or rotating uncontrollably.','Light band lift','Tall-kneeling cable lift','Half-kneeling band lift'),
+ ex('Medicine-ball chest pass','Chest, triceps, trunk',['medicine ball','wall'],'striking racket team','Develops upper-body explosive intent with a light ball and controlled catch or rebound.',['Use a light ball','Brace before passing','Push explosively','Reset each repetition'],'Using a heavy ball or continuing when speed drops.','Fast incline push-up','Heavier ball only if crisp','Fast wall push-up'),
+ ex('Sled push','Quads, glutes, calves, trunk',['sled'],'striking grappling team endurance','Builds horizontal force and repeatable conditioning with load adjusted to keep movement quality.',['Keep trunk braced','Drive through whole foot','Use short powerful steps','Maintain steady breathing'],'Excessive load that changes posture or stride.','Light incline treadmill walk','Heavier short pushes','Incline walk'),
+ ex('Bike intervals','Aerobic and anaerobic systems',['stationary bike'],'striking grappling motorsport racket team endurance general','Builds repeat-effort conditioning with low impact and measurable work-rest intervals.',['Start with easy warm-up','Keep early intervals repeatable','Recover fully enough to repeat','Cool down gradually'],'All-out intervals without a base or through symptoms.','Easy steady cycling','Add one interval before raising effort','Brisk walk intervals'),
+ ex('Incline treadmill walk','Aerobic system, calves, glutes',['treadmill'],'motorsport endurance team general physique women','Builds low-impact aerobic volume at a controlled conversational intensity.',['Start with modest incline','Walk tall','Use a conversational pace','Increase duration gradually'],'Holding rails tightly or forcing steep incline.','Flat brisk walk','Longer walk or modest incline increase','Outdoor brisk walk'),
+ ex('Tempo run intervals','Aerobic system, legs',['track','outdoors'],'striking racket team endurance','Builds sustained aerobic power after an easy running base has been established.',['Warm up progressively','Keep pace controlled','Maintain relaxed form','Cool down easily'],'Starting tempo work without a running base or through pain.','Run-walk steady blocks','Longer tempo blocks','Brisk walk intervals'),
+ ex('Shoulder controlled articular rotations','Shoulders, scapular control',['none'],'striking grappling motorsport racket climbing general','Develops active shoulder control through a comfortable range.',['Move slowly','Keep ribs quiet','Use a small range first','Avoid shrugging hard'],'Forcing end range or moving through pain.','Small-range shoulder circles','Longer controlled rotations','Small-range shoulder circles'),
+ ex('Ankle knee-to-wall rocks','Ankle mobility, calves',['wall'],'striking grappling racket team endurance general','Practises controlled ankle dorsiflexion useful for squatting, landing and running mechanics.',['Keep heel down','Track knee over middle toes','Move gently toward wall','Stay pain-free'],'Heel lifting or forcing a painful stretch.','Short-range ankle rocks','Increase comfortable distance','Seated ankle rocks'),
+ ex('Hip flexor mobility lunge','Hip flexors, glutes',['floor'],'striking grappling motorsport racket endurance general','Supports comfortable hip extension for running, stance and seated posture.',['Use a short split stance','Squeeze rear glute lightly','Keep ribs stacked','Shift forward gently'],'Arching lower back or forcing the stretch.','Standing split-stance stretch','Controlled overhead reach','Standing hip extension drill'),
+ ex('Hollow-body hold progression','Abdominals, trunk','floor'.split(' '),'striking grappling climbing general physique','Builds anterior trunk endurance while maintaining controlled rib and pelvis position.',['Start with bent knees','Keep lower back gently supported','Breathe steadily','Shorten lever if form changes'],'Holding breath or forcing a long lever.','Dead bug hold','Long-lever hollow hold','Bent-knee dead bug hold'),
+ ex('Prone Y-T-W raise','Lower traps, rear delts, rotator cuff',['floor'],'motorsport racket striking climbing physique women','Builds low-load scapular control and upper-back endurance.',['Use light effort','Lift arms without shrugging','Keep neck relaxed','Pause briefly'],'Lifting through pain or using momentum.','Wall slide','Light prone Y-T-W sequence','Standing wall slide'),
+ ex('Wall slide','Serratus, upper back, shoulders',['wall'],'motorsport racket striking climbing general','Practises upward scapular movement and comfortable overhead control.',['Keep ribs stacked','Slide only through comfortable range','Reach gently at top','Move slowly down'],'Arching lower back or forcing shoulder range.','Short-range wall slide','Band-resisted wall slide','Seated shoulder flexion slide'),
+ ex('Easy rowing machine','Aerobic system, legs, back',['rowing machine'],'grappling endurance team general','Provides controlled aerobic work with coordinated full-body movement.',['Use light leg drive first','Keep sequence legs-body-arms','Recover arms-body-legs','Keep effort conversational'],'Rounding under fatigue or sprinting every interval.','Easy walk or cycle','Longer steady row','Brisk walk')
 ];
+
+export function getCoachExerciseCatalog(): ReadonlyArray<Exercise> {
+  return LIBRARY;
+}
+
+
+export type MuscleExerciseGoal = 'all' | 'strength' | 'hypertrophy' | 'power' | 'conditioning' | 'mobility' | 'stability';
+export type MuscleExerciseEquipment = 'all' | 'bodyweight' | 'dumbbell' | 'band' | 'kettlebell' | 'barbell' | 'cable' | 'machine';
+export type MuscleExerciseDifficulty = 'all' | 'beginner' | 'intermediate' | 'advanced';
+export type MuscleExerciseSport = 'all' | 'striking' | 'grappling' | 'motorsport' | 'racket' | 'team' | 'endurance' | 'climbing' | 'physique' | 'women' | 'general';
+
+export interface MuscleExerciseFilters {
+  equipment?: MuscleExerciseEquipment;
+  difficulty?: MuscleExerciseDifficulty;
+  sport?: MuscleExerciseSport;
+  goal?: MuscleExerciseGoal;
+  search?: string;
+}
+
+const MUSCLE_TARGET_TERMS: Record<string, RegExp> = {
+  'pectoralis-major': /chest|pectoralis|pecs?/i,
+  'pectoralis-minor': /chest|pectoralis|shoulder|scapula/i,
+  'latissimus-dorsi': /lats?|latissimus|upper back/i,
+  trapezius: /traps?|trapezius|upper back|neck/i,
+  rhomboids: /rhomboid|upper back|mid back/i,
+  'erector-spinae': /erector|lower back|spinal|back/i,
+  deltoids: /shoulder|deltoid/i,
+  'rotator-cuff': /rotator cuff|shoulder|external rotator/i,
+  'biceps-brachii': /biceps|arms?/i,
+  'triceps-brachii': /triceps|arms?/i,
+  'forearm-flexors-extensors': /forearm|grip|wrist/i,
+  'rectus-abdominis': /abs?|abdominal|core/i,
+  obliques: /oblique|core/i,
+  'transverse-abdominis': /deep core|core|abdominal/i,
+  multifidus: /deep back|spinal|core|back/i,
+  diaphragm: /breathing|diaphragm/i,
+  'gluteus-maximus': /glutes?|gluteus/i,
+  'gluteus-medius-minimus': /glutes?|gluteus|hip abductors?/i,
+  'hip-flexors': /hip flexor|hips?/i,
+  adductors: /adductors?|inner thigh|groin/i,
+  quadriceps: /quads?|quadriceps|thighs?|legs?/i,
+  hamstrings: /hamstrings?|posterior chain/i,
+  'gastrocnemius-soleus': /calves|gastrocnemius|soleus/i,
+  'tibialis-anterior': /tibialis|shins?/i,
+  'neck-muscles': /neck|cervical/i
+};
+
+const EQUIPMENT_FILTER_TERMS: Record<Exclude<MuscleExerciseEquipment, 'all'>, RegExp> = {
+  bodyweight: /floor|wall|chair|hand|bodyweight|none|outdoor/i,
+  dumbbell: /dumbbell/i,
+  band: /band/i,
+  kettlebell: /kettlebell/i,
+  barbell: /barbell|trap.?bar/i,
+  cable: /cable/i,
+  machine: /machine|leg press|sled/i
+};
+
+const GOAL_ROLES: Record<Exclude<MuscleExerciseGoal, 'all'>, ExerciseRole[]> = {
+  strength: ['compound'],
+  hypertrophy: ['compound', 'accessory'],
+  power: ['power'],
+  conditioning: ['conditioning'],
+  mobility: ['mobility'],
+  stability: ['isometric', 'mobility']
+};
+
+const DIFFICULTY_RANK: Record<Exclude<MuscleExerciseDifficulty, 'all'>, number> = {
+  beginner: 0, intermediate: 1, advanced: 2
+};
+
+export function getMuscleExerciseRecommendations(
+  muscleId: string,
+  filters: MuscleExerciseFilters = {}
+): ReadonlyArray<Exercise> {
+  const muscle = MUSCLE_ANATOMY.find(item => item.id === muscleId);
+  if (!muscle) return [];
+  const targetTerms = MUSCLE_TARGET_TERMS[muscleId];
+  const commonNames = muscle.commonExercises.map(name => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
+  const query = (filters.search || '').trim().toLowerCase();
+  const equipmentRule = filters.equipment && filters.equipment !== 'all' ? EQUIPMENT_FILTER_TERMS[filters.equipment] : null;
+  const maxDifficulty = filters.difficulty && filters.difficulty !== 'all' ? DIFFICULTY_RANK[filters.difficulty] : 2;
+  const goalRoles = filters.goal && filters.goal !== 'all' ? GOAL_ROLES[filters.goal] : null;
+  return LIBRARY.filter(exercise => {
+    const exerciseName = exercise.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const exactCommonMatch = commonNames.some(name => name === exerciseName || name.includes(exerciseName) || exerciseName.includes(name));
+    const muscleMatch = Boolean(targetTerms?.test(exercise.muscles)) || exactCommonMatch;
+    if (!muscleMatch) return false;
+    if (equipmentRule && !exercise.equipment.some(tag => equipmentRule.test(tag))) return false;
+    if (filters.difficulty && filters.difficulty !== 'all' && DIFFICULTY_RANK[exercise.level] > maxDifficulty) return false;
+    if (filters.sport && filters.sport !== 'all' && !exercise.groups.includes(filters.sport)) return false;
+    if (goalRoles && !goalRoles.includes(exercise.role)) return false;
+    if (query && ![exercise.name, exercise.muscles, exercise.equipment.join(' '), exercise.groups.join(' '), exercise.why].join(' ').toLowerCase().includes(query)) return false;
+    return true;
+  }).sort((a, b) => {
+    const aExact = commonNames.includes(a.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()) ? 1 : 0;
+    const bExact = commonNames.includes(b.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()) ? 1 : 0;
+    return bExact - aExact || a.name.localeCompare(b.name);
+  });
+}
+
+export function getCoachExerciseCatalogSummary() {
+  const movementPatterns = LIBRARY.reduce<Record<string, number>>((counts, exercise) => {
+    counts[exercise.pattern] = (counts[exercise.pattern] || 0) + 1;
+    return counts;
+  }, {});
+  const sportGroups = LIBRARY.reduce<Record<string, number>>((counts, exercise) => {
+    exercise.groups.forEach(group => { counts[group] = (counts[group] || 0) + 1; });
+    return counts;
+  }, {});
+  return { total: LIBRARY.length, movementPatterns, sportGroups };
+}
 const SPORT_GROUPS = [
  {id:'striking',terms:['boxing','muay','kickboxing','karate','taekwondo','striking'],label:'Striking',priority:['Medicine-ball rotational throw','Goblet squat','Romanian deadlift','Bulgarian split squat','Pull-up / lat pulldown','Push-up','Pallof press','Face pull / band pull-apart','Neck isometric holds','Wrist curl and reverse curl','Jump rope','Hip 90/90 mobility']},
  {id:'grappling',terms:['bjj','jiu','wrestling','judo','mma','sambo','grappling'],label:'Grappling',priority:['Pull-up / lat pulldown','Single-arm dumbbell row','Romanian deadlift','Kettlebell swing','Goblet squat','Walking lunge','Hip thrust / glute bridge','Turkish get-up','Farmer carry','Dead hang / towel hang','Copenhagen plank','Neck isometric holds']},
@@ -79,30 +223,37 @@ const SPORT_GROUPS = [
 ];
 const findExercise=(name:string)=>LIBRARY.find(e=>e.name===name);
 const selectExercises=(names:string[],equipment:string,injuries:string,limit:number)=>{
- const equip=equipment.toLowerCase(), issue=injuries.toLowerCase();
- const available=(e:Exercise)=> {
-   const noGear=/bodyweight|none|outdoors/.test(equip);
-   const homeBasics=/home basics/.test(equip);
-   const fullGym=/full gym/.test(equip);
-   const hasEquipment=fullGym || e.equipment.includes('none') || e.equipment.some(x=>equip.includes(x) || (homeBasics && ['floor','wall','chair','hands','dumbbell','dumbbells','bench','resistance band','band'].includes(x)) || (noGear && ['floor','wall','chair','hands'].includes(x)));
-   const knee=/knee/.test(issue) && /squat|lunge|jump|step-up|running/i.test(e.name);
-   const shoulder=/shoulder/.test(issue) && /press|throw|pull-up|hang|push-up|external rotation/i.test(e.name);
-   const wrist=/wrist|hand/.test(issue) && /push-up|hang|wrist|throw/i.test(e.name);
-   const neck=/neck/.test(issue) && /neck/i.test(e.name);
-   const back=/back|spine/.test(issue) && /deadlift|swing|back extension/i.test(e.name);
-   return hasEquipment && !(knee||shoulder||wrist||neck||back);
+ const equip=equipment.toLowerCase();
+ const noGear=/bodyweight|no equipment|none|outdoors/.test(equip);
+ const homeBasics=/home basics|basic home|bands and dumbbells/.test(equip);
+ const fullGym=/full gym|gym/.test(equip);
+ const normalise=(value:string)=>{const text=value.toLowerCase().replace(/_/g,' ');return text.endsWith('s')?text.slice(0,-1):text;};
+ const available=(e:Exercise)=>{
+   const tags=e.equipment.map(normalise);
+   const hasEquipment=fullGym || tags.includes('none') ||
+     tags.some(tag=>equip.includes(tag) || (homeBasics && ['floor','wall','chair','hand','dumbbell','bench','resistance band','band','step'].includes(tag)) ||
+       (noGear && ['floor','wall','chair','hand','outdoor'].includes(tag)));
+   return hasEquipment && isExerciseSuitableForLimitations(e.name,e.muscles,e.pattern,injuries);
  };
- const picks=names.map(findExercise).filter((e):e is Exercise=>!!e);
- const filtered=picks.filter(available);
- const safePool=filtered.length?filtered:LIBRARY.filter(available);
- return safePool.slice(0,limit);
+ const planned=names.map(findExercise).filter((e):e is Exercise=>!!e);
+ const chosen:Exercise[]=[];
+ for(const exercise of planned){
+   if(chosen.some(item=>item.id===exercise.id)) continue;
+   if(available(exercise)){ chosen.push(exercise); continue; }
+   const related=LIBRARY.filter(candidate=>
+     candidate.id!==exercise.id &&
+     candidate.pattern===exercise.pattern && candidate.role===exercise.role &&
+     candidate.groups.some(group=>exercise.groups.includes(group) || group==='general') &&
+     !chosen.some(item=>item.id===candidate.id) &&
+     available(candidate)
+   ).sort((a,b)=>Number(b.role===exercise.role)-Number(a.role===exercise.role));
+   if(related[0]) chosen.push({...related[0],substitutionFor:exercise.name});
+ }
+ return selectDiverseExercises(chosen,e=>e.name,limit);
 };
 const fmt=(e:Exercise,level:string)=>{
- const sets=level==='beginner'?2:level==='intermediate'?3:4;
- const reps=level==='beginner'?'8-10':level==='intermediate'?'8-12':'6-10';
- const rest=/carry|plank|hang|isometric|zone 2/i.test(e.name)?'45-75 sec':'90-150 sec';
- const rir=level==='beginner'?'2-3 RIR':level==='intermediate'?'1-3 RIR':'0-2 RIR (only on safe final sets)';
- return `• ${e.name} — ${e.muscles}\n  ${sets} sets × ${reps} | Rest: ${rest} | Effort: ${rir}\n  Cues: ${e.cues.join('; ')}.\n  Avoid: ${e.avoid}\n  Why: ${e.why}\n  Easier: ${e.easier} | Harder: ${e.harder} | Home: ${e.home}\n  Photo: https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e.name+' proper form')}\n  Video: https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' proper form')}`;
+ const prescription=prescribeExercise(e.name,(level==='elite'?'elite':level==='advanced'?'advanced':level==='intermediate'?'intermediate':'beginner') as ProgrammingLevel);
+ return `• ${e.name} — ${e.muscles} [${prescription.role}]\n  ${prescription.sets} sets × ${prescription.reps} | Rest: ${prescription.rest} | Effort: ${prescription.effort}\n  Execution: ${prescription.execution}\n  Progression: ${prescription.progression}\n  ${e.substitutionFor?`Substitute for: ${e.substitutionFor} — selected to preserve the movement pattern with available equipment and current filters.`:''}\n  Cues: ${e.cues.join('; ')}.\n  Avoid: ${e.avoid}\n  Why: ${e.why}\n  Easier: ${e.easier} | Harder: ${e.harder} | Home: ${e.home}\n  Photo: https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e.name+' proper form')}\n  Video: https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' proper form')}`;
 };
 const warmup=(sport:string)=>sport==='motorsport'?'5 min easy cycle, shoulder and thoracic mobility, gentle neck isometrics, wrist and grip warm-up.':sport==='racket'?'3 min easy movement, ankle rocks, hip mobility, lateral shuffles, split-step practice, band external rotations.':sport==='striking'?'3 min easy skipping or march, hip 90/90, thoracic rotations, scapular activation, progressive shadowboxing.':sport==='grappling'?'Easy movement, hip escapes and technical stand-ups, shoulder activation, hip mobility and progressive grip warm-up.':sport==='endurance'?'5 min easy walk or cycle, ankle rocks, leg swings, glute activation and gradual pace build.':'5 min easy movement, joint mobility, glute and trunk activation, then 2 lighter practice sets.';
 const conditioning=(sport:string)=>sport==='other'?'Easy skill practice or low-impact conditioning 20-30 min; for hiking build walking duration gradually, for golf add controlled trunk rotation and mobility.':sport==='motorsport'?'Zone 2 cycling/walking 20-40 min at conversational effort; reaction drills 5-8 min.':sport==='striking'?'Shadowboxing or bag: 3 min controlled work / 1 min easy × 4-6 rounds; add easy cycle 15-20 min on a separate day.':sport==='grappling'?'Technical drilling or controlled rounds; start 3-4 × 3-5 min with full recovery. Add one easy aerobic session weekly.':sport==='racket'?'Footwork intervals: 15-20 sec controlled lateral movement / 40 sec easy × 6-8; keep landings quiet.':sport==='team'?'Short acceleration and change-of-direction drills only when fresh; add 15-25 min easy aerobic work.':sport==='endurance'?'Mostly conversational Zone 2. Add only one controlled interval session after an aerobic base is established.': '20-30 min brisk walk, easy cycling or swimming at a pace where you can speak in sentences.';
@@ -180,6 +331,16 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  }
  if(mode==='explain'){
    const t=request.toLowerCase();
+   const muscleMatches=searchMuscleAnatomy(request);
+   const termMatches=searchTrainingTerms(request);
+   if(/muscle|anatom|تشريح|عضلة|عضلات|pector|quadricep|hamstring|glute|latissimus|deltoid|bicep|tricep|calf|oblique/i.test(t)){
+     const matches=(muscleMatches.length?muscleMatches:MUSCLE_ANATOMY).slice(0,8);
+     return `MACROS MUSCLE ANATOMY | تشريح العضلات\n\n${matches.length?matches.map(m=>`${m.name} — ${m.arabic} [${m.region}]\nFunction: ${m.function}\nالوظيفة: ${m.arabicFunction}\nExercises: ${m.commonExercises.join(', ')}`).join('\n\n'):'No exact muscle match. Try a muscle name or region such as chest, back, shoulders, arms, core, glutes or legs.'}\n\nReference entries: ${MUSCLE_ANATOMY.length} muscles and muscle groups.`;
+   }
+   if(/term|glossary|مصطلح|مصطلحات|concentric|eccentric|isometric|rom|rir|rpe|hypertrophy|planes|plane of motion/i.test(t)){
+     const matches=(termMatches.length?termMatches:TRAINING_TERMS).slice(0,12);
+     return `MACROS TRAINING TERMINOLOGY | مصطلحات التدريب\n\n${matches.length?matches.map(term=>`${term.term} — ${term.arabic}\n${term.meaning}\nExample: ${term.example}`).join('\n\n'):'No exact term match. Try ROM, RIR, RPE, hypertrophy, progressive overload, concentric, eccentric or isometric.'}\n\nReference entries: ${TRAINING_TERMS.length} terms.`;
+   }
    const answers:[RegExp,string][]=[
     [/\brir\b|reps in reserve/,'RIR means reps in reserve: how many good-quality reps you could still do at the end of a set. 2 RIR means you stop when about two clean reps remain.'],
     [/\brpe\b|effort/,'RPE is effort on a 1-10 scale. RPE 7 feels like you could do about three more reps; RPE 9 leaves about one.'],
@@ -193,22 +354,34 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
    return `MACROS COACH\n\n${hit?hit[1]:'Based on the MACROS coaching framework: prioritise progressive training, appropriate recovery, gradual load changes and food that supports the goal. Tell me the exact exercise, sport or issue and I can apply the relevant programme rules.'}\n\n${protein(p)}`;
  }
  const names=pregnancyMode?['Sit-to-stand','Glute bridge','Bird dog and glute bridge circuit','Thoracic rotations','Hip 90/90 mobility','Supported single-leg balance']:p.category==='general'?['Cat-cow and ankle rocks','Thoracic rotations','Hip 90/90 mobility','Bird dog and glute bridge circuit','Sit-to-stand','Supported single-leg balance','Neck and shoulder mobility']:sport==='general'?physiqueNames(focus,p.category):SPORT_GROUPS.find(g=>g.id===sport)!.priority;
- const available=selectExercises(names,pregnancyMode?'Bodyweight only':p.equipment,p.injuries,Math.min(6,Math.max(3,Math.floor((minutes-15)/8))));
- const trainingDays=Math.min(days,6);
+ const requestedExerciseCount=Math.min(6,Math.max(3,Math.floor((minutes-15)/8)));
+ const available=selectExercises(names,pregnancyMode?'Bodyweight only':p.equipment,p.injuries,requestedExerciseCount);
+ const limitationRegions=detectLimitationRegions(p.injuries);
+ const trainingDays=Math.min(days,7);
  const sessionCount=pregnancyMode?Math.min(trainingDays,3):p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:level==='intermediate'?3:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
- const weekly=Array.from({length:trainingDays},(_,i)=>i+1);
- const schedule=weekly.map((d)=> {
-   if(p.category==='sport' && d>sessionCount) return {day:d,focus:'Sport practice / easy aerobic recovery',type:'recovery'};
-   return {day:d,focus:available[(d-1)%available.length]?.groups.includes('motorsport')?'Sport-specific strength & durability':d%2?'Primary strength + sport qualities':'Secondary strength + prehab',type:'strength'};
- });
+ const programmingSport:CoachSport = p.category!=='sport' ? 'general' : (['striking','grappling','motorsport','racket','team','endurance','climbing','other'].includes(sport)?sport as CoachSport:'general');
+ const blueprint=buildWeeklyBlueprint(programmingSport,trainingDays,minutes,level,sessionCount);
+ const schedule=blueprint.map(s=>({
+   day:s.day,
+   focus:`${s.title} — ${s.emphasis}`,
+   type:s.kind==='recovery'?'recovery':s.kind,
+   durationMinutes:s.durationMinutes,
+   rationale:s.rationale
+ }));
  const why=p.category==='sport'? `Your ${focus} plan prioritises the physical qualities listed in the MACROS ${sport==='general'?'general fitness':SPORT_GROUPS.find(g=>g.id===sport)?.label||'sport'} programme. Strength supports sport practice; it does not replace technical sessions. Sessions are limited by your ${level} level and ${days}-day schedule.`:`Your programme is built around ${focus}, your ${level} experience, ${days} available days and the equipment you selected. It combines progressive resistance work with recovery and cardio rather than relying on one training style.`;
- let out=`YOUR MACROS PROGRAMME\n\n1. WHY THIS PLAN FITS\n${why}\n\n2. WEEKLY OVERVIEW\n${schedule.map(s=>`Day ${s.day}: ${s.focus} — ${s.type==='recovery'?Math.min(30,minutes):minutes} min`).join('\n')}\n\n3. TRAINING SESSIONS\n`;
+ let out=`YOUR MACROS PROGRAMME\n\n1. WHY THIS PLAN FITS\n${why}\n\n2. WEEKLY OVERVIEW\n${schedule.map(s=>`Day ${s.day}: ${s.focus} — ${s.durationMinutes} min`).join('\n')}\n\n3. TRAINING SESSIONS\n`;
+ if(available.length<requestedExerciseCount){
+   out+=`\nEXERCISE SAFETY / SUBSTITUTIONS\nMACROS selected ${available.length} suitable exercises from ${requestedExerciseCount} requested. ${available.length===0?'No exercise in the selected programme passed the current equipment and limitation filters. Do not force a substitute; seek a qualified coach or clinician to review the limitation and select an appropriate option.':'Some movements were omitted because no suitable same-pattern alternative was available for the equipment and limitations entered.'}\n`;
+ }
+ if(limitationRegions.length) out+=`\nLIMITATION FILTER\nThe following areas were detected in your notes: ${limitationRegions.join(', ')}. Matching movement patterns are conservatively withheld. This keyword filter is not a diagnosis or medical clearance; only use pain-free movements cleared by an appropriate professional.\n`;
  for(const s of schedule){
-   if(s.type==='recovery'){out+=`\nDAY ${s.day} — RECOVERY / SPORT PRACTICE\nDo your normal technical sport session if scheduled. Otherwise choose ${conditioning(sport)}\nFinish with 5 min easy movement and mobility.\n`;continue;}
-   const rotated=[...available.slice((s.day-1)%available.length),...available.slice(0,(s.day-1)%available.length)].slice(0,Math.min(5,available.length));
-   out+=`\nDAY ${s.day} — ${s.focus.toUpperCase()}\nWarm-up (8-10 min): ${pregnancyMode?'Easy walk, comfortable joint mobility and relaxed breathing.':warmup(sport)}\nMain work:\n${rotated.map(e=>fmt(e,level)).join('\n\n')}\nConditioning: ${pregnancyMode?'Easy walk or stationary cycling at a comfortable talk-test pace, only if symptom-free.':conditioning(sport)}\nCool-down (5 min): easy walk and gentle hip, calf, chest or thoracic mobility; no forced stretching.\n`;
+   if(s.type==='recovery'){out+=`\nDAY ${s.day} — RECOVERY / SPORT PRACTICE\n${s.rationale}\nDo your normal technical sport session if scheduled. Otherwise choose ${conditioning(sport)}\nFinish with 5 min easy movement and mobility.\n`;continue;}
+   if(s.type==='conditioning'){out+=`\nDAY ${s.day} — ${s.focus.toUpperCase()}\n${s.rationale}\nWarm-up: 5-8 min easy movement.\nConditioning: ${pregnancyMode?'Comfortable talk-test walk or cycling, only if symptom-free.':conditioning(sport)}\nKeep the effort controlled; this session is not another heavy strength day.\nCool-down: 5 min easy movement.\n`;continue;}
+   const exerciseCount=s.type==='prehab'?Math.min(3,available.length):Math.min(5,available.length);
+   const rotated=selectExerciseRotation(available,s.day-1,exerciseCount);
+   out+=`\nDAY ${s.day} — ${s.focus.toUpperCase()}\n${s.rationale}\nWarm-up (8-10 min): ${pregnancyMode?'Easy walk, comfortable joint mobility and relaxed breathing.':warmup(sport)}\nMain work:\n${rotated.map(e=>fmt(e,s.type==='prehab'?'beginner':level)).join('\n\n')}\nConditioning: ${pregnancyMode?'Easy walk or stationary cycling at a comfortable talk-test pace, only if symptom-free.':conditioning(sport)}\nCool-down (5 min): easy walk and gentle hip, calf, chest or thoracic mobility; no forced stretching.\n`;
  }
  const womenNote=p.category==='women' || p.sex==='Female'?'\nWOMEN’S MODIFIERS\nUse the same progressive strength principles. Add landing, single-leg, hamstring and hip-control work for relevant court/field sports. Cycle-related changes are optional and symptom-led, never rigid phase rules. Pregnancy/postpartum requires clinician clearance.':'';
- out+=`\n4. DAILY ACTIVITY\nUse your chosen cardio preference (${p.cardio}) on recovery days. Start with a comfortable daily walking target and build gradually; avoid adding hard conditioning on top of every sport session.\n\n5. FOUR-WEEK PROGRESSION\nWeek 1: learn the movements and leave 2-3 reps in reserve. Week 2: add 1-2 reps per set or a small load. Week 3: add a small load or one set if recovery is good (effort about 7-8/10). Week 4: reduce total sets by about 30-50% if fatigue is accumulating; otherwise progress with good technique.\n\n6. TRACKING\nRecord load × reps, sessions completed, session effort, sleep, soreness, energy and weekly body-weight average only if useful to your goal. Review trends over several weeks, not one day.\n\n7. MISSED SESSION\nDo not double up. Resume on the next scheduled day. After two or more weeks away, repeat the last week with slightly lower loads.\n\n8. RECOVERY AND NUTRITION\n${protein(p)}\nHave carbohydrate plus moderate protein 1-3 hours before training. After training, aim for 20-40 g protein with carbohydrates within about 2 hours. Baseline fluids: roughly 30-40 ml/kg/day, more with Bahrain heat and sweat. Sleep 7-9 hours. MACROS meal ideas from our current menu:\n${macrosMealSuggestions()}\nThese recipe values are launch estimates, not verified lab values. Check your current serving and ingredients in the food tracker. Browse: https://macrosbh.com/menu.html\n${womenNote}\n\n9. SAFETY\n${flags.length?flags.join('\n'):'No limitations were entered. Increase training load gradually and stop for unusual symptoms.'}\n\nThis plan is general guidance, not medical advice. Stop if you feel sharp pain, dizziness, or chest discomfort, and consult a professional if unsure.\n\nNext: use Weekly check-in to adapt the plan, or Exercise swap to replace a movement.`;
+ out+=`\n4. DAILY ACTIVITY\nUse your chosen cardio preference (${p.cardio}) on recovery days. Start with a comfortable daily walking target and build gradually; avoid adding hard conditioning on top of every sport session.\n\n5. FOUR-WEEK PROGRESSION\n${buildFourWeekProgression(level,/pain|sore|fatigue|tired|poor sleep|stress|exhaust/i.test(request)?'poor':'average').map(w=>`Week ${w.week} — ${w.phase.toUpperCase()}: ${w.instruction} Volume guide: ${Math.round(w.volumeMultiplier*100)}% of normal. Effort: ${w.effort}.`).join('\n')}\n\n6. TRACKING\nRecord load × reps, sessions completed, session effort, sleep, soreness, energy and weekly body-weight average only if useful to your goal. Review trends over several weeks, not one day.\n\n7. MISSED SESSION\nDo not double up. Resume on the next scheduled day. After two or more weeks away, repeat the last week with slightly lower loads.\n\n8. RECOVERY AND NUTRITION\n${protein(p)}\nHave carbohydrate plus moderate protein 1-3 hours before training. After training, aim for 20-40 g protein with carbohydrates within about 2 hours. Baseline fluids: roughly 30-40 ml/kg/day, more with Bahrain heat and sweat. Sleep 7-9 hours. MACROS meal ideas from our current menu:\n${macrosMealSuggestions()}\nThese recipe values are launch estimates, not verified lab values. Check your current serving and ingredients in the food tracker. Browse: https://macrosbh.com/menu.html\n${womenNote}\n\n9. SAFETY\n${flags.length?flags.join('\n'):'No limitations were entered. Increase training load gradually and stop for unusual symptoms.'}\n\nThis plan is general guidance, not medical advice. Stop if you feel sharp pain, dizziness, or chest discomfort, and consult a professional if unsure.\n\nNext: use Weekly check-in to adapt the plan, or Exercise swap to replace a movement.`;
  return out;
 }
