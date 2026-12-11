@@ -134,7 +134,7 @@ export function isExerciseSuitableForLimitations(
   const n = name.toLowerCase();
   const m = muscles.toLowerCase();
   if (regions.includes('knee') && (
-    pattern === 'squat' || pattern === 'single_leg' ||
+    pattern === 'squat' || pattern === 'single_leg' || pattern === 'power' ||
     /jump|hop|run|step-up|lunge|leg press|knee extension|pogo/.test(n) ||
     /quadriceps|patellar/.test(m)
   )) return false;
