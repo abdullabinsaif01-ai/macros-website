@@ -12,7 +12,7 @@ export type CoachInput = {
 };
 type Exercise = {
   id: string; name: string; muscles: string; equipment: string[]; groups: string[];
-  pattern: MovementPattern; role: ExerciseRole; level: 'beginner' | 'intermediate' | 'advanced';
+  pattern: MovementPattern; role: ExerciseRole; level: 'beginner' | 'intermediate' | 'advanced'; substitutionFor?: string;
   why: string; cues: string[]; avoid: string; easier: string; harder: string; home: string;
 };
 const ex = (name:string,muscles:string,equipment:string[],groups:string,why:string,cues:string[],avoid:string,easier:string,harder:string,home:string):Exercise =>
@@ -152,13 +152,13 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
      !chosen.some(item=>item.id===candidate.id) &&
      available(candidate)
    ).sort((a,b)=>Number(b.role===exercise.role)-Number(a.role===exercise.role));
-   if(related[0]) chosen.push(related[0]);
+   if(related[0]) chosen.push({...related[0],substitutionFor:exercise.name});
  }
  return selectDiverseExercises(chosen,e=>e.name,limit);
 };
 const fmt=(e:Exercise,level:string)=>{
  const prescription=prescribeExercise(e.name,(level==='elite'?'elite':level==='advanced'?'advanced':level==='intermediate'?'intermediate':'beginner') as ProgrammingLevel);
- return `• ${e.name} — ${e.muscles} [${prescription.role}]\n  ${prescription.sets} sets × ${prescription.reps} | Rest: ${prescription.rest} | Effort: ${prescription.effort}\n  Execution: ${prescription.execution}\n  Progression: ${prescription.progression}\n  Cues: ${e.cues.join('; ')}.\n  Avoid: ${e.avoid}\n  Why: ${e.why}\n  Easier: ${e.easier} | Harder: ${e.harder} | Home: ${e.home}\n  Photo: https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e.name+' proper form')}\n  Video: https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' proper form')}`;
+ return `• ${e.name} — ${e.muscles} [${prescription.role}]\n  ${prescription.sets} sets × ${prescription.reps} | Rest: ${prescription.rest} | Effort: ${prescription.effort}\n  Execution: ${prescription.execution}\n  Progression: ${prescription.progression}\n  ${e.substitutionFor?`Substitute for: ${e.substitutionFor} — selected to preserve the movement pattern with available equipment and current filters.`:''}\n  Cues: ${e.cues.join('; ')}.\n  Avoid: ${e.avoid}\n  Why: ${e.why}\n  Easier: ${e.easier} | Harder: ${e.harder} | Home: ${e.home}\n  Photo: https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e.name+' proper form')}\n  Video: https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' proper form')}`;
 };
 const warmup=(sport:string)=>sport==='motorsport'?'5 min easy cycle, shoulder and thoracic mobility, gentle neck isometrics, wrist and grip warm-up.':sport==='racket'?'3 min easy movement, ankle rocks, hip mobility, lateral shuffles, split-step practice, band external rotations.':sport==='striking'?'3 min easy skipping or march, hip 90/90, thoracic rotations, scapular activation, progressive shadowboxing.':sport==='grappling'?'Easy movement, hip escapes and technical stand-ups, shoulder activation, hip mobility and progressive grip warm-up.':sport==='endurance'?'5 min easy walk or cycle, ankle rocks, leg swings, glute activation and gradual pace build.':'5 min easy movement, joint mobility, glute and trunk activation, then 2 lighter practice sets.';
 const conditioning=(sport:string)=>sport==='other'?'Easy skill practice or low-impact conditioning 20-30 min; for hiking build walking duration gradually, for golf add controlled trunk rotation and mobility.':sport==='motorsport'?'Zone 2 cycling/walking 20-40 min at conversational effort; reaction drills 5-8 min.':sport==='striking'?'Shadowboxing or bag: 3 min controlled work / 1 min easy × 4-6 rounds; add easy cycle 15-20 min on a separate day.':sport==='grappling'?'Technical drilling or controlled rounds; start 3-4 × 3-5 min with full recovery. Add one easy aerobic session weekly.':sport==='racket'?'Footwork intervals: 15-20 sec controlled lateral movement / 40 sec easy × 6-8; keep landings quiet.':sport==='team'?'Short acceleration and change-of-direction drills only when fresh; add 15-25 min easy aerobic work.':sport==='endurance'?'Mostly conversational Zone 2. Add only one controlled interval session after an aerobic base is established.': '20-30 min brisk walk, easy cycling or swimming at a pace where you can speak in sentences.';
