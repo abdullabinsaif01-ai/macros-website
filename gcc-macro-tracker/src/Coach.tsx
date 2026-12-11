@@ -78,7 +78,7 @@ export default function Coach() {
         height: fitness.height_cm ? String(fitness.height_cm) : '',
         sex: fitness.sex_for_calculation==='male'?'Male':fitness.sex_for_calculation==='female'?'Female':'Prefer not to say'
       }));
-      if (plan?.payload?.plan) { setAnswer(plan.payload.plan); setSavedPlan(true); }
+      if (plan?.payload?.plan) { setAnswer(plan.payload.latestResponse || plan.payload.plan); setMessages(Array.isArray(plan.payload.messages)?plan.payload.messages:[]); setSavedPlan(true); }
     };
     void load().catch(()=>{if(active)setError('We could not load your coaching access. Refresh and try again.');});
     return ()=>{active=false;};
@@ -198,7 +198,7 @@ export default function Coach() {
     {(answer||messages.length>0)&&<section className="coach-result">
       <div className="coach-result-head"><div><span className="coach-kicker">YOUR COACHING NOTES</span><h3>{savedPlan?'Your current programme':'Coach response'}</h3></div><div className="coach-result-status">{saved?<><CheckCircle2 size={15}/> Saved to your account</>:savedPlan?'Saved programme':'Latest response'}</div></div>
       <div className="coach-answer">{linkify(answer)}</div>
-      <div className="coach-followup"><label>Continue with your coach</label><div className="coach-followup-row"><input className="coach-input" value={request} onChange={e=>update('extra',e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!busy){setRequest(profile.extra);void send();}}} placeholder="Ask for a change, more detail or a clarification…"/><button className="primary-btn" disabled={busy||!profile.extra.trim()} onClick={()=>{setRequest(profile.extra);void send();}}><ArrowRight size={17}/></button></div></div>
+      <div className="coach-followup"><label>Continue with your coach</label><div className="coach-followup-row"><input className="coach-input" value={request} onChange={e=>update('extra',e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!busy){void send(profile.extra);update('extra','');}}} placeholder="Ask for a change, more detail or a clarification…"/><button className="primary-btn" disabled={busy||!profile.extra.trim()} onClick={()=>{void send(profile.extra);update('extra','');}}><ArrowRight size={17}/></button></div></div>
     </section>}
     <div className="coach-meals-link"><div className="coach-meal-icon"><Activity size={21}/></div><div><b>Training and nutrition work together.</b><p>Align your training-day meals, protein and recovery with the MACROS menu.</p></div><a href="../menu.html">Explore MACROS meals <ArrowRight size={15}/></a></div>
     <p className="coach-disclaimer">This plan is general guidance, not medical advice. Stop if you feel sharp pain, dizziness, or chest discomfort, and consult a professional if unsure.</p>
