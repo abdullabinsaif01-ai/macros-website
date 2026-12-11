@@ -8,14 +8,14 @@ type Level = 'beginner' | 'intermediate' | 'advanced' | 'elite';
 type CoachProfile = {
   category: Category; focus: string; level: Level; days: number; minutes: number;
   equipment: string; injuries: string; age: string; weight: string; height: string;
-  sex: string; mealGoal: string; cardio: string; extra: string;
+  sex: string; mealGoal: string; cardio: string; womenContext: string; extra: string;
 };
 type Message = { role: 'user' | 'assistant'; content: string };
 
 const initialProfile: CoachProfile = {
   category: 'sport', focus: '', level: 'beginner', days: 3, minutes: 45,
   equipment: 'Full gym', injuries: '', age: '', weight: '', height: '',
-  sex: 'Prefer not to say', mealGoal: 'Maintain', cardio: 'Mixed', extra: ''
+  sex: 'Prefer not to say', mealGoal: 'Maintain', cardio: 'Mixed', womenContext: '', extra: ''
 };
 const categoryLabels: Record<Category,string> = {
   sport: 'Sport performance', physique: 'Physique & strength',
@@ -100,7 +100,7 @@ export default function Coach() {
       experience_level:profile.level==='elite'?'advanced':profile.level,
       equipment:profile.equipment.split(',').map(x=>x.trim()).filter(Boolean),
       limitations:profile.injuries || null, training_profile:profile.category==='women'?'ladies':'standard',
-      cardio_type:profile.cardio.toLowerCase().replaceAll(' ','_'), updated_at:new Date().toISOString()
+      cardio_type:({'Mixed':'mixed','Incline walk':'incline_walk','Steady cardio':'steady','Intervals':'intervals','Cycling':'cycling','Swimming':'swimming','Sport practice':'sport'} as Record<string,string>)[profile.cardio] || 'mixed', updated_at:new Date().toISOString()
     };
     const {error:e} = await supabase.from('customer_fitness_profiles').upsert(row,{onConflict:'customer_id'});
     if (e) throw e;
@@ -188,6 +188,7 @@ export default function Coach() {
           <div className="coach-field-group"><label>Sex (optional)</label><select className="coach-input" value={profile.sex} onChange={e=>update('sex',e.target.value)}><option>Prefer not to say</option><option>Male</option><option>Female</option></select></div>
           <div className="coach-field-group"><label>Meal goal</label><select className="coach-input" value={profile.mealGoal} onChange={e=>update('mealGoal',e.target.value)}><option>Maintain</option><option>Fat loss</option><option>Build muscle</option><option>Performance</option></select></div>
           <div className="coach-field-group"><label>Cardio preference</label><select className="coach-input" value={profile.cardio} onChange={e=>update('cardio',e.target.value)}><option>Mixed</option><option>Incline walk</option><option>Steady cardio</option><option>Intervals</option><option>Cycling</option><option>Swimming</option><option>Sport practice</option></select></div>
+          {profile.category==='women'&&<div className="coach-field-group" style={{gridColumn:'1 / -1'}}><label>Women's training context <small>Optional · share only if you want it considered</small></label><textarea className="coach-input coach-textarea" value={profile.womenContext} onChange={e=>update('womenContext',e.target.value)} placeholder="Cycle-related symptoms, pregnancy/postpartum status, menopause, or leave blank."/></div>}
         </div></details>
         <div className="coach-privacy"><ShieldCheck size={15}/> Health and body details are used only to tailor your coaching. Share only what you're comfortable sharing.</div>
       </section>
