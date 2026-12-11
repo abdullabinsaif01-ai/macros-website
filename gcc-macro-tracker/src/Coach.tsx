@@ -126,7 +126,7 @@ export default function Coach() {
             if (body?.error) msg = body.error;
             if (body?.message) msg = body.message;
           }
-        } catch {}
+        } catch { /* Keep the original error if no response body is available. */ }
         if (/OPENAI_API_KEY|not configured|configuration/i.test(msg)) throw new Error('The AI coach connection needs its API key. Add OPENAI_API_KEY in Supabase → Project Settings → Edge Functions → Secrets.');
         throw new Error(msg);
       }
