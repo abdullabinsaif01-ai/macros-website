@@ -45,7 +45,8 @@ export default function Coach() {
   const [access,setAccess] = useState<'checking'|'allowed'|'locked'>('checking');
   const [userId,setUserId] = useState('');
   const [saved,setSaved] = useState(false);
-  const [savedPlan,setSavedPlan] = useState(false);\n  const [planText,setPlanText] = useState('');
+  const [savedPlan,setSavedPlan] = useState(false);
+  const [planText,setPlanText] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -134,7 +135,8 @@ export default function Coach() {
       const userMessage = prompt || 'Build my personalized plan using the profile above.';
       const next = [...messages,{role:'user' as const,content:userMessage},{role:'assistant' as const,content:data.answer}];
       setMessages(next); setAnswer(data.answer); setRequest('');
-      const planToKeep = mode==='plan' ? data.answer : (planText || data.answer);\n      setPlanText(planToKeep);
+      const planToKeep = mode==='plan' ? data.answer : (planText || data.answer);
+      setPlanText(planToKeep);
       const {error:saveError} = await supabase.from('macro_training_plans').upsert({
         user_id:userId,payload:{profile,plan:planToKeep,latestResponse:data.answer,lastMode:mode,messages:next.slice(-12),updated_at:new Date().toISOString()}
       },{onConflict:'user_id'});
