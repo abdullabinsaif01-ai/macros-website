@@ -67,6 +67,30 @@
 @media(prefers-reduced-motion:reduce){.tool-card,.price,.btn{transition:none}}
 </style>
 
+<style id="macros-iphone-layout">
+@media(max-width:700px){
+  html,body{width:100%;overflow-x:hidden}
+  .wrap{width:calc(100% - 32px)}
+  header.macros-nav{height:auto;min-height:64px;flex-wrap:wrap;gap:8px;padding:10px 0}
+  .macros-nav .logo{font-size:21px}
+  .macros-nav nav{display:flex;order:3;flex:1 0 100%;justify-content:space-between;gap:14px;overflow-x:auto;padding:5px 0 2px;white-space:nowrap}
+  .macros-nav nav a{font-size:11px;flex:0 0 auto}
+  .nav-account{margin-left:auto;padding:10px 12px;font-size:11px}
+  .hero{padding:42px 18px 34px}
+  .hero h1{font-size:clamp(42px,12vw,56px);letter-spacing:-2px}
+  .hero .intro{font-size:14px;line-height:1.65}
+  .tool-cards{grid-template-columns:1fr}
+  .tool-card{min-height:0;padding:20px}
+  .pricing{padding-top:24px}
+  .plan{padding:15px}
+  .price-row{grid-template-columns:1fr 1fr;gap:8px}
+  .price{padding:11px}
+  .amount{font-size:25px}
+  .price .btn{font-size:10px;padding:9px 5px}
+  .finder-controls{grid-template-columns:1fr}
+}
+@media(max-width:380px){.price-row{grid-template-columns:1fr}.plan-head{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
   <header class="wrap macros-nav">
