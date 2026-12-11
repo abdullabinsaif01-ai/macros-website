@@ -31,22 +31,6 @@ const focusOptions: Record<Category,string[]> = {
   women: ['General fitness','Strength','Muscle gain','Fat loss','Glutes & lower body','Mobility','Post-pregnancy return'],
   general: ['General fitness','Mobility','Posture','Core strength','Healthy ageing','Low-impact fitness']
 };
-const quickRequests: Record<Mode,string[]> = {
-  plan: ['Balanced programme','Build strength','Build muscle','Improve conditioning','Improve sport performance','Fat loss'],
-  checkin: ['Completed all sessions','Missed some sessions','Low energy this week','Muscles stayed sore','Ready to progress'],
-  swap: ['No equipment available','Exercise feels uncomfortable','Exercise is too difficult','Need an easier alternative'],
-  explain: ['How do I build muscle?','How do I improve recovery?','How much cardio should I do?','How do I improve strength?']
-};
-const categoryLabels: Record<Category,string> = {
-  sport: 'Sport performance', physique: 'Physique & strength',
-  women: "Women's fitness", general: 'General health & mobility'
-};
-const modes: {id:Mode;label:string;icon:any;hint:string}[] = [
-  {id:'plan',label:'Build a plan',icon:ClipboardList,hint:'A complete plan built around your sport, goal and schedule.'},
-  {id:'checkin',label:'Weekly check-in',icon:Activity,hint:'Adjust training based on your last week, recovery and performance.'},
-  {id:'swap',label:'Swap an exercise',icon:RefreshCw,hint:'Replace a movement while keeping the same training purpose.'},
-  {id:'explain',label:'Ask the coach',icon:MessageCircle,hint:'Get a clear explanation about training, recovery or nutrition.'}
-];
 
 function linkify(text: string) {
   return text.split(/(https?:\/\/[^\s)]+)/g).map((part, i) =>
