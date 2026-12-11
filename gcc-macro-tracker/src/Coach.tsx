@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Activity, ArrowRight, CheckCircle2, ClipboardList, Dumbbell, HeartPulse, MessageCircle, RefreshCw, ShieldCheck, Sparkles, Target, WandSparkles } from 'lucide-react';
+import { Activity, ArrowRight, BookOpen, CheckCircle2, ClipboardList, Dumbbell, HeartPulse, MessageCircle, RefreshCw, Search, ShieldCheck, Sparkles, Target, WandSparkles } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import { generateCoachResponse } from './lib/coach-engine';
+import { searchMuscleAnatomy, searchTrainingTerms } from './lib/coach-anatomy';
 
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
@@ -48,6 +49,8 @@ export default function Coach() {
   const [saved,setSaved] = useState(false);
   const [savedPlan,setSavedPlan] = useState(false);
   const [planText,setPlanText] = useState('');
+  const [anatomyTab,setAnatomyTab] = useState<'muscles'|'terms'>('muscles');
+  const [anatomyQuery,setAnatomyQuery] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -87,6 +90,9 @@ export default function Coach() {
   },[]);
 
   const update = (key:keyof CoachProfile,value:string|number) => setProfile(p=>({...p,[key]:value}));
+
+  const muscleResults = searchMuscleAnatomy(anatomyQuery);
+  const termResults = searchTrainingTerms(anatomyQuery);
 
   const persistProfile = async () => {
     if (!userId) return;
@@ -152,6 +158,29 @@ export default function Coach() {
 
     <div className="coach-mode-row">{modes.map(m=>{const Icon=m.icon;return <button key={m.id} className={mode===m.id?'coach-mode active':'coach-mode'} onClick={()=>{setMode(m.id);setError('');}}><Icon size={17}/><span>{m.label}</span></button>;})}</div>
     <p className="coach-mode-hint">{modes.find(m=>m.id===mode)?.hint}</p>
+    <section className="coach-anatomy">
+      <div className="coach-anatomy-head">
+        <div><span className="coach-kicker">MACROS KNOWLEDGE BASE</span><h3><BookOpen size={19}/> Muscle anatomy & training terms <span lang="ar">| تشريح العضلات</span></h3>
+          <p>Explore the muscles used in training, their functions and the language coaches use.</p></div>
+        <span className="coach-anatomy-count">25+ muscle groups · 30+ terms</span>
+      </div>
+      <div className="coach-anatomy-tools">
+        <div className="coach-anatomy-tabs">
+          <button type="button" className={anatomyTab==='muscles'?'active':''} onClick={()=>{setAnatomyTab('muscles');setAnatomyQuery('');}}>Muscle groups</button>
+          <button type="button" className={anatomyTab==='terms'?'active':''} onClick={()=>{setAnatomyTab('terms');setAnatomyQuery('');}}>Training terminology</button>
+        </div>
+        <label className="coach-anatomy-search"><Search size={16}/><input value={anatomyQuery} onChange={e=>setAnatomyQuery(e.target.value)} placeholder={anatomyTab==='muscles'?'Search muscle, body region or Arabic name…':'Search term, definition or Arabic translation…'}/></label>
+      </div>
+      {anatomyTab==='muscles' ? <div className="coach-anatomy-grid">
+        {muscleResults.map(m=><article className="coach-anatomy-card" key={m.id}>
+          <div><b>{m.name}</b><span>{m.arabic}</span></div><small>{m.region}</small><p>{m.function}</p><p className="coach-anatomy-ar" dir="rtl">{m.arabicFunction}</p><footer>Exercises: {m.commonExercises.join(' · ')}</footer>
+        </article>)}
+        {!muscleResults.length&&<p className="coach-anatomy-empty">No match. Try a muscle name such as quadriceps, lats, deltoids or glutes.</p>}
+      </div> : <div className="coach-terms-list">
+        {termResults.map((term,i)=><article className="coach-term-row" key={term.term}><div><b>{term.term}</b><span>{term.arabic}</span></div><p>{term.meaning}</p><small>Example: {term.example}</small></article>)}
+        {!termResults.length&&<p className="coach-anatomy-empty">No match. Try ROM, RIR, RPE, hypertrophy, eccentric or isometric.</p>}
+      </div>}
+    </section>
 
     <div className="coach-workspace">
       <section className="coach-panel coach-intake">
