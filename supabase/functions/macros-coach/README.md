@@ -1,16 +1,7 @@
-# MACROS Coach Edge Function
+# MACROS Coach
 
-This function is deployed to Supabase project `bzgrctwyhionpxahckie`.
+The current MACROS Coach does **not** call this Edge Function and does **not** require an OpenAI API key.
 
-## Required secret
+Coaching runs in the website from the MACROS-owned rule sets, exercise records, customer profile and MACROS menu data. Plans and coaching history are saved through the existing Supabase tables for signed-in entitled users.
 
-In Supabase Dashboard → Project Settings → Edge Functions → Secrets, add:
-
-- `OPENAI_API_KEY`: an OpenAI API key for server-side Responses API calls.
-
-Optional:
-- `OPENAI_MODEL`: defaults to `gpt-6.2-astra`.
-
-Never put the OpenAI key in the website, GitHub Pages, or a browser environment variable. The function verifies the signed-in Supabase user and checks for an active, payment-approved subscription or an admin/manager role before calling the model. Responses API requests use `store: false`.
-
-The deployed function has gateway JWT verification disabled because the website uses a Supabase publishable key; the function validates the user's actual access token with Supabase Auth itself.
+This folder is retained as a legacy endpoint reference only. Do not configure an OpenAI secret for the current Coach.
