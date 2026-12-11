@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Activity, Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Dumbbell, Globe2, Home, Plus, Search, Settings, Target, TrendingUp, Utensils, Weight, X } from 'lucide-react';
+import { Activity, Apple, ArrowLeft, ArrowRight, BarChart3, CalendarDays, Check, Droplets, Dumbbell, Globe2, Home, Plus, Search, Settings, Target, TrendingUp, Utensils, Weight, X, Monitor, Smartphone } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { macrosMenu } from './data/macros-menu';
 import { foods as foodLibrary } from './data/foods';
@@ -25,6 +25,8 @@ function App(){
  const [coachAllowed,setCoachAllowed]=useState(false);
  const {date,day,targets,weights,ready,refresh,setDate,addEntry,removeEntry,setWater,addExercise,removeExercise,setTargets}=useTracker();
  const [screen,setScreen]=useState('diary');const [query,setQuery]=useState('');const [showSearch,setShowSearch]=useState(false);
+ const [viewMode,setViewMode]=useState<'web'|'mobile'>(()=>localStorage.getItem('macros-view-mode')==='mobile'?'mobile':'web');
+ const changeViewMode=(mode:'web'|'mobile')=>{setViewMode(mode);localStorage.setItem('macros-view-mode',mode);};
  const [range,setRange]=useState(7);const [profile,setProfile]=useState<Profile>({age:30,sex:'male',weightKg:80,heightCm:175,activity:'moderate',goal:'maintain'});
  const [showProfile,setShowProfile]=useState(false);const [notice,setNotice]=useState('');
  const [countExercise,setCountExercise]=useState(()=>localStorage.getItem('gcc-count-exercise')!=='false');
@@ -53,7 +55,7 @@ function App(){
  if(authStatus==='checking')return <div className="loading"><div className="brand-mark">M</div><span>Checking your MACROS account…</span></div>;
  if(authStatus==='signed-out')return <div className="loading"><div className="brand-mark">M</div><h2>Sign in to MACROS</h2><span>Your nutrition diary is private and linked to your MACROS account.</span><a className="primary-btn" href="../login.html">Sign in / Create account</a></div>;
  if(!ready)return <div className="loading"><div className="brand-mark">M</div><span>Syncing your personal nutrition data…</span></div>;
- return <div className="app-shell">
+ return <div className={`app-shell view-${viewMode}`}>
   <aside className="sidebar">
    <div className="brand"><div className="brand-mark">M</div><div><b>MACROS</b><small>NUTRITION TRACKER</small></div></div>
    <div className="side-label">YOUR TOOLS</div>
@@ -61,7 +63,7 @@ function App(){
    <div className="side-bottom"><button className="side-link" onClick={()=>showScreen('settings')}><Settings size={18}/><span>{t('settings')}</span></button><div className="offline-note"><span className="online-dot"/> Synced to your MACROS account</div></div>
   </aside>
   <main className="main-area">
-   <header className="topbar"><div><div className="eyebrow">MACROS · {screen==='coach'?'MACROS COACH':'FOOD TRACKER'}</div><h1>{screen==='diary'?'Food Tracker':screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):screen==='coach'?'MACROS Coach':t('settings')}</h1></div><div className="top-actions"><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
+   <header className="topbar"><div><div className="eyebrow">MACROS · {screen==='coach'?'MACROS COACH':'FOOD TRACKER'}</div><h1>{screen==='diary'?'Food Tracker':screen==='nutrition'?t('nutrition'):screen==='progress'?t('progress'):screen==='coach'?'MACROS Coach':t('settings')}</h1></div><div className="top-actions"><div className="view-switch" role="group" aria-label="Choose layout"><button type="button" className={viewMode==='web'?'selected':''} onClick={()=>changeViewMode('web')} aria-pressed={viewMode==='web'}><Monitor size={15}/><span>Web</span></button><button type="button" className={viewMode==='mobile'?'selected':''} onClick={()=>changeViewMode('mobile')} aria-pressed={viewMode==='mobile'}><Smartphone size={15}/><span>Mobile</span></button></div><button className="icon-btn" title="Language" onClick={()=>i18n.changeLanguage(i18n.language==='en'?'ar':'en')}><Globe2 size={18}/><span>{i18n.language.toUpperCase()}</span></button><button className="avatar" onClick={()=>setShowProfile(true)}>A</button></div></header>
    {notice&&<div className="toast"><Check size={16}/>{notice}</div>}
    <Routes>
     <Route path="/coach" element={<Coach/>}/>
