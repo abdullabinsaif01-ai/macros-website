@@ -70,3 +70,36 @@ export function prescribeExercise(name: string, level: ProgrammingLevel): Exerci
     progression: 'Add reps first; increase resistance only when the full range stays controlled.'
   };
 }
+
+export type MovementPattern = 'squat' | 'hinge' | 'single_leg' | 'push' | 'pull' | 'rotation' | 'grip_carry' | 'trunk' | 'power' | 'conditioning' | 'mobility' | 'prehab' | 'other';
+
+export function movementPattern(name: string): MovementPattern {
+  const n = name.toLowerCase();
+  if (/rotational throw|skater jump|lateral bound|jump rope|kettlebell swing/.test(n)) return 'power';
+  if (/zone 2|interval|swimming technique/.test(n)) return 'conditioning';
+  if (/split squat|lunge|step-up|single-leg/.test(n)) return 'single_leg';
+  if (/squat|leg press|sit-to-stand/.test(n)) return 'squat';
+  if (/deadlift|hip thrust|glute bridge|hip hinge|kickback/.test(n)) return 'hinge';
+  if (/pull-up|pulldown|row|face pull/.test(n)) return 'pull';
+  if (/push-up|bench press|chest press/.test(n)) return 'push';
+  if (/pallof|thoracic rotation|rotation/.test(n)) return 'rotation';
+  if (/farmer carry|carry|hang|wrist curl/.test(n)) return 'grip_carry';
+  if (/plank|dead bug|bird dog/.test(n)) return 'trunk';
+  if (/mobility|cat-cow|ankle rocks|chin tuck|wall angel|90\/90/.test(n)) return 'mobility';
+  if (/neck|copenhagen|nordic|calf raise|external rotation/.test(n)) return 'prehab';
+  return 'other';
+}
+
+export function selectDiverseExercises<T>(items: T[], getName: (item: T) => string, count: number): T[] {
+  const limit = Math.max(0, Math.min(items.length, Math.floor(count)));
+  if (!limit) return [];
+  const unique: T[] = [];
+  const repeated: T[] = [];
+  const seen = new Set<MovementPattern>();
+  for (const item of items) {
+    const pattern = movementPattern(getName(item));
+    if (seen.has(pattern)) repeated.push(item);
+    else { seen.add(pattern); unique.push(item); }
+  }
+  return [...unique, ...repeated].slice(0, limit);
+}
