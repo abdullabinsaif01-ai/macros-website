@@ -132,7 +132,7 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
  const noGear=/bodyweight|no equipment|none|outdoors/.test(equip);
  const homeBasics=/home basics|basic home|bands and dumbbells/.test(equip);
  const fullGym=/full gym|gym/.test(equip);
- const normalise=(value:string)=>value.toLowerCase().replace(/s\\b/g,'').replace(/_/g,' ');
+ const normalise=(value:string)=>{const text=value.toLowerCase().replace(/_/g,' ');return text.endsWith('s')?text.slice(0,-1):text;};
  const available=(e:Exercise)=>{
    const tags=e.equipment.map(normalise);
    const hasEquipment=fullGym || tags.includes('none') ||
@@ -240,11 +240,11 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
    const termMatches=searchTrainingTerms(request);
    if(/muscle|anatom|تشريح|عضلة|عضلات|pector|quadricep|hamstring|glute|latissimus|deltoid|bicep|tricep|calf|oblique/i.test(t)){
      const matches=(muscleMatches.length?muscleMatches:MUSCLE_ANATOMY).slice(0,8);
-     return `MACROS MUSCLE ANATOMY | تشريح العضلات\\n\\n${matches.length?matches.map(m=>`${m.name} — ${m.arabic} [${m.region}]\\nFunction: ${m.function}\\nالوظيفة: ${m.arabicFunction}\\nExercises: ${m.commonExercises.join(', ')}`).join('\\n\\n'):'No exact muscle match. Try a muscle name or region such as chest, back, shoulders, arms, core, glutes or legs.'}\\n\\nReference entries: ${MUSCLE_ANATOMY.length} muscles and muscle groups.`;
+     return `MACROS MUSCLE ANATOMY | تشريح العضلات\n\n${matches.length?matches.map(m=>`${m.name} — ${m.arabic} [${m.region}]\nFunction: ${m.function}\nالوظيفة: ${m.arabicFunction}\nExercises: ${m.commonExercises.join(', ')}`).join('\n\n'):'No exact muscle match. Try a muscle name or region such as chest, back, shoulders, arms, core, glutes or legs.'}\n\nReference entries: ${MUSCLE_ANATOMY.length} muscles and muscle groups.`;
    }
    if(/term|glossary|مصطلح|مصطلحات|concentric|eccentric|isometric|rom|rir|rpe|hypertrophy|planes|plane of motion/i.test(t)){
      const matches=(termMatches.length?termMatches:TRAINING_TERMS).slice(0,12);
-     return `MACROS TRAINING TERMINOLOGY | مصطلحات التدريب\\n\\n${matches.length?matches.map(term=>`${term.term} — ${term.arabic}\\n${term.meaning}\\nExample: ${term.example}`).join('\\n\\n'):'No exact term match. Try ROM, RIR, RPE, hypertrophy, progressive overload, concentric, eccentric or isometric.'}\\n\\nReference entries: ${TRAINING_TERMS.length} terms.`;
+     return `MACROS TRAINING TERMINOLOGY | مصطلحات التدريب\n\n${matches.length?matches.map(term=>`${term.term} — ${term.arabic}\n${term.meaning}\nExample: ${term.example}`).join('\n\n'):'No exact term match. Try ROM, RIR, RPE, hypertrophy, progressive overload, concentric, eccentric or isometric.'}\n\nReference entries: ${TRAINING_TERMS.length} terms.`;
    }
    const answers:[RegExp,string][]=[
     [/\brir\b|reps in reserve/,'RIR means reps in reserve: how many good-quality reps you could still do at the end of a set. 2 RIR means you stop when about two clean reps remain.'],
@@ -276,9 +276,9 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  const why=p.category==='sport'? `Your ${focus} plan prioritises the physical qualities listed in the MACROS ${sport==='general'?'general fitness':SPORT_GROUPS.find(g=>g.id===sport)?.label||'sport'} programme. Strength supports sport practice; it does not replace technical sessions. Sessions are limited by your ${level} level and ${days}-day schedule.`:`Your programme is built around ${focus}, your ${level} experience, ${days} available days and the equipment you selected. It combines progressive resistance work with recovery and cardio rather than relying on one training style.`;
  let out=`YOUR MACROS PROGRAMME\n\n1. WHY THIS PLAN FITS\n${why}\n\n2. WEEKLY OVERVIEW\n${schedule.map(s=>`Day ${s.day}: ${s.focus} — ${s.durationMinutes} min`).join('\n')}\n\n3. TRAINING SESSIONS\n`;
  if(available.length<requestedExerciseCount){
-   out+=`\\nEXERCISE SAFETY / SUBSTITUTIONS\\nMACROS selected ${available.length} suitable exercises from ${requestedExerciseCount} requested. ${available.length===0?'No exercise in the selected programme passed the current equipment and limitation filters. Do not force a substitute; seek a qualified coach or clinician to review the limitation and select an appropriate option.':'Some movements were omitted because no suitable same-pattern alternative was available for the equipment and limitations entered.'}\\n`;
+   out+=`\nEXERCISE SAFETY / SUBSTITUTIONS\nMACROS selected ${available.length} suitable exercises from ${requestedExerciseCount} requested. ${available.length===0?'No exercise in the selected programme passed the current equipment and limitation filters. Do not force a substitute; seek a qualified coach or clinician to review the limitation and select an appropriate option.':'Some movements were omitted because no suitable same-pattern alternative was available for the equipment and limitations entered.'}\n`;
  }
- if(limitationRegions.length) out+=`\\nLIMITATION FILTER\\nThe following areas were detected in your notes: ${limitationRegions.join(', ')}. Matching movement patterns are conservatively withheld. This keyword filter is not a diagnosis or medical clearance; only use pain-free movements cleared by an appropriate professional.\\n`;
+ if(limitationRegions.length) out+=`\nLIMITATION FILTER\nThe following areas were detected in your notes: ${limitationRegions.join(', ')}. Matching movement patterns are conservatively withheld. This keyword filter is not a diagnosis or medical clearance; only use pain-free movements cleared by an appropriate professional.\n`;
  for(const s of schedule){
    if(s.type==='recovery'){out+=`\nDAY ${s.day} — RECOVERY / SPORT PRACTICE\n${s.rationale}\nDo your normal technical sport session if scheduled. Otherwise choose ${conditioning(sport)}\nFinish with 5 min easy movement and mobility.\n`;continue;}
    if(s.type==='conditioning'){out+=`\nDAY ${s.day} — ${s.focus.toUpperCase()}\n${s.rationale}\nWarm-up: 5-8 min easy movement.\nConditioning: ${pregnancyMode?'Comfortable talk-test walk or cycling, only if symptom-free.':conditioning(sport)}\nKeep the effort controlled; this session is not another heavy strength day.\nCool-down: 5 min easy movement.\n`;continue;}
