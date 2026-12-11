@@ -607,6 +607,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
     <button type="button" class="account-tab" data-account-tab="tracker">Nutrition tracker</button>
+    <button type="button" class="account-tab" data-account-tab="coach">MACROS Coach</button>
   </nav>
 
   <div id="pageMessage"></div>
@@ -841,12 +842,12 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
   </div>
   </div>
 
-  <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS nutrition tracker">
+  <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS tools">
     <iframe
       id="accountTrackerFrame"
       class="account-tracker-frame"
       title="MACROS Nutrition Tracker"
-      src="./gcc-macro-tracker/?embedded=1"
+      src="./gcc-macro-tracker/?embedded=1#/diary"
       loading="lazy"
       referrerpolicy="same-origin"
     ></iframe>
@@ -901,16 +902,23 @@ let savedCustomizationChoiceKeys = new Set();
 
 const $ = id => document.getElementById(id);
 function switchAccountTab(tab){
-  const tracker=tab==='tracker';
-  document.getElementById('accountDashboardPanel').hidden=tracker;
-  document.getElementById('accountTrackerPanel').classList.toggle('active',tracker);
+  const embeddedTool=tab==='tracker'||tab==='coach';
+  document.getElementById('accountDashboardPanel').hidden=embeddedTool;
+  document.getElementById('accountTrackerPanel').classList.toggle('active',embeddedTool);
   document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===tab));
+  const frame=document.getElementById('accountTrackerFrame');
+  if(frame&&embeddedTool){
+    const nextSrc=tab==='coach'?'./gcc-macro-tracker/?embedded=1#/coach':'./gcc-macro-tracker/?embedded=1#/diary';
+    if(frame.getAttribute('src')!==nextSrc)frame.setAttribute('src',nextSrc);
+    frame.title=tab==='coach'?'MACROS Coach':'MACROS Nutrition Tracker';
+  }
   const url=new URL(location.href);
-  if(tracker)url.searchParams.set('tab','tracker');else url.searchParams.delete('tab');
+  if(embeddedTool)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
   history.replaceState({},'',url);
 }
 document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>switchAccountTab(button.dataset.accountTab)));
-if(new URLSearchParams(location.search).get('tab')==='tracker')switchAccountTab('tracker');
+const requestedTab=new URLSearchParams(location.search).get('tab');
+if(requestedTab==='tracker'||requestedTab==='coach')switchAccountTab(requestedTab);
 const accountToolMode=null; // Legacy Coach and Tracker views are retired; the new GCC Macro Tracker is standalone.
 
 function escapeHTML(value) {
