@@ -747,7 +747,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
           <div class="fitness-field"><label for="fitnessCardioSessions">Cardio sessions per week</label><input id="fitnessCardioSessions" type="number" min="0" max="7" value="2"></div>
           <div class="fitness-field"><label for="fitnessCardioMinutes">Cardio minutes per session</label><input id="fitnessCardioMinutes" type="number" min="5" max="90" value="20"></div>
           <div class="fitness-field"><label for="fitnessIntensity">Training intensity</label><select id="fitnessIntensity"><option value="light">Light</option><option value="moderate" selected>Moderate</option><option value="hard">Hard</option></select></div>
-          <div class="fitness-field"><label for="fitnessExperience">Experience level</label><select id="fitnessExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
+          <div class="fitness-field"><label for="fitnessExperience">Experience level</label><select id="fitnessExperience"><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select></div>
         </div>
         <div class="fitness-field" style="margin-top:15px">
           <label>Sports and activities you do</label>
@@ -2356,7 +2356,7 @@ function recommendCardio(p){
  const sports=normalizeFitnessSports(p.sports||[]);
  const cardioSports=sports.filter(x=>["running","cycling","swimming","football","basketball","racket_sports","striking","mma","triathlon","walking","crossfit"].includes(x));
  const beginner=level==="beginner",lowActivity=activity==="mostly_sitting"||activity==="sitting"||steps<5000;
- let minutes=beginner?100:level==="intermediate"?150:180;
+ let minutes=beginner?100:180;
  if(lowActivity)minutes=beginner?90:120;
  if(goal==="lose_fat")minutes=Math.max(minutes,beginner?120:150);
  if(goal==="build_muscle")minutes=Math.min(minutes,150);
