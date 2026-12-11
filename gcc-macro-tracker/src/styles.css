@@ -211,3 +211,39 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .coach-anatomy-empty{grid-column:1/-1;padding:16px;color:var(--muted,#8790a5);font-size:13px}
 @media(max-width:900px){.coach-anatomy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.coach-anatomy{padding:15px}.coach-anatomy-head,.coach-anatomy-tools{align-items:stretch;flex-direction:column}.coach-anatomy-count{align-self:flex-start}.coach-anatomy-search{min-width:0}.coach-anatomy-grid,.coach-terms-list{grid-template-columns:1fr}.coach-anatomy-tabs button{flex:1}}
+
+
+/* Interactive bilingual muscle map */
+.muscle-map{display:grid;gap:16px}
+.muscle-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.muscle-map-toolbar b{font-size:14px}
+.muscle-map-toolbar p{margin:4px 0 0;color:var(--muted,#8790a5);font-size:11px}
+.muscle-view-switch{display:flex;gap:4px;padding:4px;border-radius:11px;background:rgba(120,130,150,.1)}
+.muscle-view-switch button{border:0;border-radius:8px;padding:8px 13px;background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.muscle-view-switch button.active{background:#6b7fff;color:#fff}
+.muscle-map-layout{display:grid;grid-template-columns:minmax(230px,.95fr) minmax(220px,1.05fr);gap:14px;align-items:stretch}
+.muscle-figures{display:flex;justify-content:center;align-items:center;min-height:420px;border:1px solid var(--border,rgba(130,140,160,.17));border-radius:15px;background:radial-gradient(ellipse at 50% 42%,rgba(107,127,255,.09),transparent 68%),var(--surface,rgba(255,255,255,.025))}
+.muscle-figure-wrap{position:relative;width:min(100%,300px);height:420px;color:var(--muted,#8790a5)}
+.muscle-figure{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.muscle-hotspot{position:absolute;z-index:2;width:15px;height:15px;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:2px solid #fff;border-radius:50%;background:#6b7fff;box-shadow:0 0 0 3px rgba(107,127,255,.24);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.muscle-hotspot span{width:4px;height:4px;border-radius:50%;background:#fff}
+.muscle-hotspot:hover,.muscle-hotspot.selected{transform:translate(-50%,-50%) scale(1.35);background:#3e55df;box-shadow:0 0 0 5px rgba(107,127,255,.22)}
+.muscle-view-label{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);white-space:nowrap;color:var(--muted,#8790a5);font-size:9px;font-weight:800;letter-spacing:.13em}
+.muscle-detail{padding:19px;border:1px solid rgba(107,127,255,.24);border-radius:15px;background:rgba(107,127,255,.055)}
+.muscle-detail h4{margin:8px 0 4px;font-size:19px}
+.muscle-detail>p{font-size:12px;line-height:1.65;color:var(--muted,#8790a5)}
+.muscle-detail .muscle-detail-ar{color:var(--text,#c8cbd5);font-size:13px}
+.muscle-exercise-links{margin-top:18px;padding-top:14px;border-top:1px solid var(--border,rgba(130,140,160,.17))}
+.muscle-exercise-links>b{font-size:11px}
+.muscle-exercise-links>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.muscle-exercise-links span{padding:6px 8px;border-radius:8px;background:rgba(107,127,255,.11);color:var(--text,#c8cbd5);font-size:10px}
+.muscle-index{padding:14px;border:1px solid var(--border,rgba(130,140,160,.17));border-radius:14px;background:var(--surface,rgba(255,255,255,.025))}
+.muscle-index>label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:800}
+.muscle-index>label input{width:min(62%,300px);padding:9px 10px;border:1px solid var(--border,rgba(130,140,160,.2));border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:11px}
+.muscle-index-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;max-height:190px;overflow:auto}
+.muscle-index-list button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 9px;border:1px solid transparent;border-radius:9px;background:rgba(120,130,150,.06);color:inherit;text-align:left;cursor:pointer}
+.muscle-index-list button.active{border-color:rgba(107,127,255,.45);background:rgba(107,127,255,.12)}
+.muscle-index-list button span{font-size:10px;font-weight:700}
+.muscle-index-list button small{color:var(--muted,#8790a5);font-size:10px}
+.muscle-index-list>p{grid-column:1/-1;color:var(--muted,#8790a5);font-size:11px}
+@media(max-width:720px){.muscle-map-layout{grid-template-columns:1fr}.muscle-figures{min-height:400px}.muscle-figure-wrap{height:390px}.muscle-detail{padding:15px}.muscle-index>label{align-items:flex-start;flex-direction:column}.muscle-index>label input{width:100%}}
