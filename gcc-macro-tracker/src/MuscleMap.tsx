@@ -7,7 +7,7 @@ type Point = { id: string; x: number; y: number; label: string };
 const POINTS: Record<View, Point[]> = {
   front: [
     {id:'deltoids',x:29,y:23,label:'Deltoids'}, {id:'deltoids',x:71,y:23,label:'Deltoids'},
-    {id:'pectoralis-major',x:39,y:29,label:'Chest'}, {id:'pectoralis-major',x:61,y:29,label:'Chest'},
+    {id:'pectoralis-major',x:39,y:29,label:'Chest'}, {id:'pectoralis-major',x:61,y:29,label:'Chest'}, {id:'pectoralis-minor',x:50,y:32,label:'Pectoralis minor'},
     {id:'biceps-brachii',x:24,y:35,label:'Biceps'}, {id:'biceps-brachii',x:76,y:35,label:'Biceps'},
     {id:'forearm-flexors-extensors',x:19,y:45,label:'Forearms'}, {id:'forearm-flexors-extensors',x:81,y:45,label:'Forearms'},
     {id:'rectus-abdominis',x:50,y:43,label:'Abs'}, {id:'obliques',x:37,y:44,label:'Obliques'}, {id:'obliques',x:63,y:44,label:'Obliques'},
