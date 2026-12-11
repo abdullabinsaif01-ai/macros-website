@@ -121,6 +121,7 @@ const physiqueNames=(focus:string,category:string)=>{
 const safety=(p:CoachInput)=>{
  const flags:string[]=[];
  if(Number(p.age)>0 && Number(p.age)<16) flags.push('Under 16: do not use a loaded independent programme. Involve a parent and qualified youth coach; keep activity light and skill-focused.');
+ if(Number(p.age)>=16 && Number(p.age)<18) flags.push('Age 16-17: use technique-first training, moderate loads, no maximum lifts or restrictive dieting, and involve an adult or qualified coach.');
  if(/chest pain|faint|passed out|severe breath|heart condition|recent surgery/i.test(p.injuries)) flags.push('Screening flag: get medical clearance before training. Do not generate a hard training plan until cleared.');
  if(/pregnan|postpartum|after birth|c-section/i.test(p.womenContext+' '+p.injuries)) flags.push('Pregnancy/postpartum: proceed only with clinician clearance. Use symptom-aware, low-risk activity and stop for warning signs.');
  if(/missed period|stress fracture|constant fatigue|frequent illness|very low food/i.test(p.womenContext+' '+p.extra)) flags.push('Possible low energy availability / RED-S warning signs: stop pushing training load and seek a doctor or sports dietitian.');
@@ -143,7 +144,7 @@ const protein=(p:CoachInput)=>{
 export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string):string {
  const focus=p.focus.trim()||'general fitness';
  const pregnancyMode=/pregnan|postpartum|after birth|c-section/i.test(p.womenContext+' '+p.injuries);
- const cleared=/cleared|clearance|approved by (my )?(doctor|midwife|clinician)/i.test(p.extra);
+ const cleared=/cleared|clearance|approved by (my )?(doctor|midwife|clinician)/i.test(p.extra+' '+request);
  const teenMode=Number(p.age)>=16&&Number(p.age)<18;
  const level=pregnancyMode||teenMode?'beginner':p.level;
  const days=Math.max(1,Math.min(teenMode?3:7,Number(p.days)||3));
@@ -151,7 +152,7 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  const sport=resolveSport(focus), flags=safety(p);
  if(flags.some(f=>f.startsWith('Screening flag')) || (Number(p.age)>0&&Number(p.age)<16)) return `SAFETY FIRST\n\n${flags.join('\n\n')}\n\nFor now, choose gentle everyday movement only after appropriate clearance. This plan is general guidance, not medical advice. Stop if you feel sharp pain, dizziness, or chest discomfort, and consult a professional if unsure.`;
  if(pregnancyMode&&!cleared) return `PREGNANCY / POSTPARTUM SAFETY\n\nYour MACROS programme requires clearance from your doctor or midwife before generating a training plan. Please do not use a standard strength or sport programme for this situation. Once your clinician has cleared activity, enter that confirmation in the optional details so the coach can use the conservative return-to-training guidance.\n\nThis is general information, not medical advice.`;
- if(/missed period|stress fracture|constant fatigue|frequent illness|food guilt|compensatory exercise|extreme restriction|purge|underweight/i.test(p.womenContext+' '+p.extra)) return `RECOVERY AND HEALTH FIRST\n\nThe details entered may indicate low energy availability or an unhealthy relationship with food or exercise. MACROS Coach will not increase training load or provide aggressive body-composition targets from this information. Pause hard training and speak with a doctor or sports dietitian. A gentle, comfortable movement routine may be appropriate after professional guidance.`;
+ if(/missed period|stress fracture|constant fatigue|frequent illness|food guilt|compensatory exercise|extreme restriction|purge|underweight/i.test(p.womenContext+' '+p.extra+' '+request)) return `RECOVERY AND HEALTH FIRST\n\nThe details entered may indicate low energy availability or an unhealthy relationship with food or exercise. MACROS Coach will not increase training load or provide aggressive body-composition targets from this information. Pause hard training and speak with a doctor or sports dietitian. A gentle, comfortable movement routine may be appropriate after professional guidance.`;
  if(mode==='checkin'){
    const t=request.toLowerCase(); let assessment='',adjustment='',next='';
    if(/pain|sharp|injur/.test(t)){assessment='Pain reported: do not load the painful movement.';adjustment='Stop that exercise and use a pain-free alternative only if comfortable. Seek professional assessment if pain persists.';next='Hold the rest of the plan; do not progress until symptoms settle and you are cleared.';}
