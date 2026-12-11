@@ -11,6 +11,7 @@ import CoachPerformance from './CoachPerformance';
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
 type Level = 'beginner' | 'advanced';
+type CoachSection = 'dashboard'|'focus'|'builder'|'anatomy'|'methods'|'tests'|'progress'|'recovery'|'nutrition';
 const normalizeLevel = (value: unknown): Level => value === 'advanced' || value === 'elite' ? 'advanced' : 'beginner';
 type CoachProfile = {
   category: Category; focus: string; level: Level; days: number; minutes: number;
@@ -42,6 +43,7 @@ function linkify(text: string) {
 }
 
 export default function Coach() {
+  const [section,setSection] = useState<CoachSection>('dashboard');
   const [profile,setProfile] = useState<CoachProfile>(initialProfile);
   const [mode,setMode] = useState<Mode>('plan');
   const [messages,setMessages] = useState<Message[]>([]);
@@ -155,11 +157,20 @@ export default function Coach() {
       <div className="coach-hero-art"><div className="coach-orbit orbit-one"/><div className="coach-orbit orbit-two"/><div className="coach-athlete-icon"><Dumbbell size={48}/></div><span className="orbit-chip chip-top">YOUR GOAL</span><span className="orbit-chip chip-bottom">YOUR PACE</span></div>
     </section>
 
-    <TrainingVisuals onSelect={({category,focus})=>{update('category',category);update('focus',focus);setMode('plan');setError('');}} />
+    <nav className="coach-section-nav" aria-label="MACROS Coach sections">
+      {([
+        ['dashboard','Dashboard'],['focus','Training focus'],['builder','Programme builder'],
+        ['anatomy','Anatomy & exercises'],['methods','Training methods'],
+        ['tests','Fitness tests'],['progress','Progress'],['recovery','Recovery'],['nutrition','Nutrition']
+      ] as [CoachSection,string][]).map(([id,label])=><button type="button" key={id} className={section===id?'active':''} onClick={()=>setSection(id)}>{label}</button>)}
+    </nav>
+    {section==='dashboard'&&<CoachPerformance userId={userId} initialTab="overview" hideTabs />}
+    {section==='focus'&&<TrainingVisuals onSelect={({category,focus})=>{update('category',category);update('focus',focus);setMode('plan');setError('');setSection('builder');}} />
 
+    {section==='builder'&&<>
     <div className="coach-mode-row">{modes.map(m=>{const Icon=m.icon;return <button key={m.id} className={mode===m.id?'coach-mode active':'coach-mode'} onClick={()=>{setMode(m.id);setError('');}}><Icon size={17}/><span>{m.label}</span></button>;})}</div>
     <p className="coach-mode-hint">{modes.find(m=>m.id===mode)?.hint}</p>
-    <section className="coach-anatomy">
+    {section==='anatomy'&&<section className="coach-anatomy">
       <div className="coach-anatomy-head">
         <div><span className="coach-kicker">MACROS KNOWLEDGE BASE</span><h3><BookOpen size={19}/> Muscle anatomy & training terms <span lang="ar">| تشريح العضلات</span></h3>
           <p>Explore the muscles used in training, their functions and the language coaches use.</p></div>
@@ -176,11 +187,13 @@ export default function Coach() {
         {termResults.map(term=><article className="coach-term-row" key={term.term}><div><b>{term.term}</b><span>{term.arabic}</span></div><p>{term.meaning}</p><small>Example: {term.example}</small></article>)}
         {!termResults.length&&<p className="coach-anatomy-empty">No match. Try ROM, RIR, RPE, hypertrophy, eccentric or isometric.</p>}
       </div>}
-    </section>
+    </section>}
 
-    <TrainingMethods />
-
-    <CoachPerformance userId={userId} />
+    {section==='methods'&&<TrainingMethods />}
+    {section==='tests'&&<CoachPerformance userId={userId} initialTab="assessment" hideTabs />}
+    {section==='progress'&&<CoachPerformance userId={userId} initialTab="progress" hideTabs />}
+    {section==='recovery'&&<CoachPerformance userId={userId} initialTab="recovery" hideTabs />}
+    {section==='nutrition'&&<CoachPerformance userId={userId} initialTab="nutrition" hideTabs />}
 
     <div className="coach-workspace">
       <section className="coach-panel coach-intake">
@@ -223,6 +236,7 @@ export default function Coach() {
       <div className="coach-answer">{linkify(answer)}</div>
       <div className="coach-followup"><label>Continue with your coach</label><div className="coach-followup-row"><input className="coach-input" value={profile.extra} onChange={e=>update('extra',e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!busy){void send(profile.extra);update('extra','');}}} placeholder="Ask for a change, more detail or a clarification…"/><button className="primary-btn" disabled={busy||!profile.extra.trim()} onClick={()=>{void send(profile.extra);update('extra','');}}><ArrowRight size={17}/></button></div></div>
     </section>}
+    </>}
     <div className="coach-meals-link"><div className="coach-meal-icon"><Activity size={21}/></div><div><b>Training and nutrition work together.</b><p>Align your training-day meals, protein and recovery with the MACROS menu.</p></div><a href="../menu.html">Explore MACROS meals <ArrowRight size={15}/></a></div>
     <p className="coach-disclaimer">This plan is general guidance, not medical advice. Stop if you feel sharp pain, dizziness, or chest discomfort, and consult a professional if unsure.</p>
   </div>;
