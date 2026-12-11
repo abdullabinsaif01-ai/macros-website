@@ -1,4 +1,5 @@
 import { macrosMenu } from '../data/macros-menu';
+import { buildFourWeekProgression, buildWeeklyBlueprint, selectExerciseRotation, type CoachSport } from './coach-programming';
 export type CoachMode = 'plan' | 'checkin' | 'swap' | 'explain';
 export type CoachInput = {
   category: 'sport' | 'physique' | 'women' | 'general';
@@ -205,7 +206,7 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  let out=`YOUR MACROS PROGRAMME\n\n1. WHY THIS PLAN FITS\n${why}\n\n2. WEEKLY OVERVIEW\n${schedule.map(s=>`Day ${s.day}: ${s.focus} — ${s.type==='recovery'?Math.min(30,minutes):minutes} min`).join('\n')}\n\n3. TRAINING SESSIONS\n`;
  for(const s of schedule){
    if(s.type==='recovery'){out+=`\nDAY ${s.day} — RECOVERY / SPORT PRACTICE\nDo your normal technical sport session if scheduled. Otherwise choose ${conditioning(sport)}\nFinish with 5 min easy movement and mobility.\n`;continue;}
-   const rotated=[...available.slice((s.day-1)%available.length),...available.slice(0,(s.day-1)%available.length)].slice(0,Math.min(5,available.length));
+   const rotated=selectExerciseRotation(available,s.day-1,Math.min(5,available.length));
    out+=`\nDAY ${s.day} — ${s.focus.toUpperCase()}\nWarm-up (8-10 min): ${pregnancyMode?'Easy walk, comfortable joint mobility and relaxed breathing.':warmup(sport)}\nMain work:\n${rotated.map(e=>fmt(e,level)).join('\n\n')}\nConditioning: ${pregnancyMode?'Easy walk or stationary cycling at a comfortable talk-test pace, only if symptom-free.':conditioning(sport)}\nCool-down (5 min): easy walk and gentle hip, calf, chest or thoracic mobility; no forced stretching.\n`;
  }
  const womenNote=p.category==='women' || p.sex==='Female'?'\nWOMEN’S MODIFIERS\nUse the same progressive strength principles. Add landing, single-leg, hamstring and hip-control work for relevant court/field sports. Cycle-related changes are optional and symptom-led, never rigid phase rules. Pregnancy/postpartum requires clinician clearance.':'';
