@@ -5,7 +5,7 @@ import { MUSCLE_ANATOMY, TRAINING_TERMS, searchMuscleAnatomy, searchTrainingTerm
 export type CoachMode = 'plan' | 'checkin' | 'swap' | 'explain';
 export type CoachInput = {
   category: 'sport' | 'physique' | 'women' | 'general';
-  focus: string; level: 'beginner' | 'intermediate' | 'advanced' | 'elite';
+  focus: string; level: 'beginner' | 'advanced';
   days: number; minutes: number; equipment: string; injuries: string;
   age: string; weight: string; height: string; sex: string;
   mealGoal: string; cardio: string; womenContext: string; extra: string;
@@ -16,7 +16,7 @@ type Exercise = {
   why: string; cues: string[]; avoid: string; easier: string; harder: string; home: string;
 };
 const ex = (name:string,muscles:string,equipment:string[],groups:string,why:string,cues:string[],avoid:string,easier:string,harder:string,home:string):Exercise =>
-  ({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),name,muscles,equipment,groups:groups.split(' '),pattern:movementPattern(name),role:classifyExercise(name),level:/nordic|trap-bar|weighted|advanced|rotational throw|skater jump/i.test(name)?'advanced':/single-leg|bulgarian|turkish get-up|kettlebell swing/i.test(name)?'intermediate':'beginner',why,cues,avoid,easier,harder,home});
+  ({id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),name,muscles,equipment,groups:groups.split(' '),pattern:movementPattern(name),role:classifyExercise(name),level:/nordic|trap-bar|weighted|advanced|rotational throw|skater jump|single-leg|bulgarian|turkish get-up|kettlebell swing/i.test(name)?'advanced':'beginner',why,cues,avoid,easier,harder,home});
 const LIBRARY: Exercise[] = [
  ex('Goblet squat','Quads, glutes, core',['dumbbell','kettlebell'],'striking grappling racket team physique women general','Builds leg drive, stance strength and controlled lower-body force.',['Keep the whole foot grounded','Brace before descending','Track knees over toes','Use a depth you can control'],'Knees collapsing inward or heels lifting.','Box squat','Front squat','Bodyweight squat'),
  ex('Romanian deadlift','Hamstrings, glutes, back',['dumbbell','barbell'],'striking grappling motorsport racket team endurance physique women','Develops the posterior chain for sprinting, hip extension and robust movement.',['Soften knees','Push hips back','Keep weights close','Finish tall without leaning back'],'Rounding the back or turning it into a squat.','Dowel hip hinge','Barbell RDL','Backpack hip hinge'),
@@ -108,7 +108,7 @@ export function getCoachExerciseCatalog(): ReadonlyArray<Exercise> {
 
 export type MuscleExerciseGoal = 'all' | 'strength' | 'hypertrophy' | 'power' | 'conditioning' | 'mobility' | 'stability';
 export type MuscleExerciseEquipment = 'all' | 'bodyweight' | 'dumbbell' | 'band' | 'kettlebell' | 'barbell' | 'cable' | 'machine';
-export type MuscleExerciseDifficulty = 'all' | 'beginner' | 'intermediate' | 'advanced';
+export type MuscleExerciseDifficulty = 'all' | 'beginner' | 'advanced';
 export type MuscleExerciseSport = 'all' | 'striking' | 'grappling' | 'motorsport' | 'racket' | 'team' | 'endurance' | 'climbing' | 'physique' | 'women' | 'general';
 
 export interface MuscleExerciseFilters {
@@ -167,7 +167,7 @@ const GOAL_ROLES: Record<Exclude<MuscleExerciseGoal, 'all'>, ExerciseRole[]> = {
 };
 
 const DIFFICULTY_RANK: Record<Exclude<MuscleExerciseDifficulty, 'all'>, number> = {
-  beginner: 0, intermediate: 1, advanced: 2
+  beginner: 0, advanced: 1
 };
 
 export function getMuscleExerciseRecommendations(
@@ -180,7 +180,7 @@ export function getMuscleExerciseRecommendations(
   const commonNames = muscle.commonExercises.map(name => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
   const query = (filters.search || '').trim().toLowerCase();
   const equipmentRule = filters.equipment && filters.equipment !== 'all' ? EQUIPMENT_FILTER_TERMS[filters.equipment] : null;
-  const maxDifficulty = filters.difficulty && filters.difficulty !== 'all' ? DIFFICULTY_RANK[filters.difficulty] : 2;
+  const maxDifficulty = filters.difficulty && filters.difficulty !== 'all' ? DIFFICULTY_RANK[filters.difficulty] : 1;
   const goalRoles = filters.goal && filters.goal !== 'all' ? GOAL_ROLES[filters.goal] : null;
   return LIBRARY.filter(exercise => {
     const exerciseName = exercise.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -252,7 +252,7 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
  return selectDiverseExercises(chosen,e=>e.name,limit);
 };
 const fmt=(e:Exercise,level:string)=>{
- const prescription=prescribeExercise(e.name,(level==='elite'?'elite':level==='advanced'?'advanced':level==='intermediate'?'intermediate':'beginner') as ProgrammingLevel);
+ const prescription=prescribeExercise(e.name,(level==='advanced'?'advanced':'beginner') as ProgrammingLevel);
  return `• ${e.name} — ${e.muscles} [${prescription.role}]\n  ${prescription.sets} sets × ${prescription.reps} | Rest: ${prescription.rest} | Effort: ${prescription.effort}\n  Execution: ${prescription.execution}\n  Progression: ${prescription.progression}\n  ${e.substitutionFor?`Substitute for: ${e.substitutionFor} — selected to preserve the movement pattern with available equipment and current filters.`:''}\n  Cues: ${e.cues.join('; ')}.\n  Avoid: ${e.avoid}\n  Why: ${e.why}\n  Easier: ${e.easier} | Harder: ${e.harder} | Home: ${e.home}\n  Photo: https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e.name+' proper form')}\n  Video: https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' proper form')}`;
 };
 const warmup=(sport:string)=>sport==='motorsport'?'5 min easy cycle, shoulder and thoracic mobility, gentle neck isometrics, wrist and grip warm-up.':sport==='racket'?'3 min easy movement, ankle rocks, hip mobility, lateral shuffles, split-step practice, band external rotations.':sport==='striking'?'3 min easy skipping or march, hip 90/90, thoracic rotations, scapular activation, progressive shadowboxing.':sport==='grappling'?'Easy movement, hip escapes and technical stand-ups, shoulder activation, hip mobility and progressive grip warm-up.':sport==='endurance'?'5 min easy walk or cycle, ankle rocks, leg swings, glute activation and gradual pace build.':'5 min easy movement, joint mobility, glute and trunk activation, then 2 lighter practice sets.';
@@ -358,7 +358,7 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  const available=selectExercises(names,pregnancyMode?'Bodyweight only':p.equipment,p.injuries,requestedExerciseCount);
  const limitationRegions=detectLimitationRegions(p.injuries);
  const trainingDays=Math.min(days,7);
- const sessionCount=pregnancyMode?Math.min(trainingDays,3):p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:level==='intermediate'?3:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
+ const sessionCount=pregnancyMode?Math.min(trainingDays,3):p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
  const programmingSport:CoachSport = p.category!=='sport' ? 'general' : (['striking','grappling','motorsport','racket','team','endurance','climbing','other'].includes(sport)?sport as CoachSport:'general');
  const blueprint=buildWeeklyBlueprint(programmingSport,trainingDays,minutes,level,sessionCount);
  const schedule=blueprint.map(s=>({
@@ -370,6 +370,9 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  }));
  const why=p.category==='sport'? `Your ${focus} plan prioritises the physical qualities listed in the MACROS ${sport==='general'?'general fitness':SPORT_GROUPS.find(g=>g.id===sport)?.label||'sport'} programme. Strength supports sport practice; it does not replace technical sessions. Sessions are limited by your ${level} level and ${days}-day schedule.`:`Your programme is built around ${focus}, your ${level} experience, ${days} available days and the equipment you selected. It combines progressive resistance work with recovery and cardio rather than relying on one training style.`;
  let out=`YOUR MACROS PROGRAMME\n\n1. WHY THIS PLAN FITS\n${why}\n\n2. WEEKLY OVERVIEW\n${schedule.map(s=>`Day ${s.day}: ${s.focus} — ${s.durationMinutes} min`).join('\n')}\n\n3. TRAINING SESSIONS\n`;
+ if (/triathlon|ironman|70\.3|half ironman|triathlete/i.test(focus.toLowerCase())) {
+   out += `\nTRIATHLON-SPECIFIC PROGRAMMING\n\nSWIM: Combine technique, relaxed aerobic lengths and controlled CSS-based intervals. Practise open-water sighting and calm starts when safe and supervised.\nBIKE: Build the aerobic base with conversational Zone 2 rides. Add threshold or VO₂-focused intervals only when recovery and training history support them. Track power/FTP if available, otherwise use perceived effort.\nRUN: Keep most running easy. Add threshold or faster intervals selectively, with long-run duration increased gradually.\nBRICK SESSIONS: Pair a bike with a short, controlled transition run. Begin with 10-15 minutes off the bike and extend only when recovery is good. Practise T1/T2 routines.\n\nBEGINNER EMPHASIS: Start with one or two sessions per discipline according to the available days, prioritise swim technique and consistent easy aerobic work, and introduce short bricks gradually. Keep hard sessions limited and avoid increasing swim, bike and run volume simultaneously.\nADVANCED EMPHASIS: Coordinate multiple swim, bike and run sessions across the week, with a planned long ride, long run, one or two quality sessions and a race-specific brick as appropriate. Separate demanding run sessions from the longest bike/run days and retain strength work only where it does not compromise key endurance sessions.\n\nSEASON STRUCTURE: Foundation → base → build → race-specific preparation → taper → recovery. Use a shorter taper for shorter events and a longer, individualized taper for longer-distance races. Race-day pacing, hydration and carbohydrate practice should be rehearsed during training. In Bahrain heat, build heat exposure cautiously and plan fluids/electrolytes based on sweat loss and conditions.\n\nRace distance options: Super Sprint (400 m / 10 km / 2.5 km), Sprint (750 m / 20 km / 5 km), Olympic (1.5 km / 40 km / 10 km), 70.3 (1.9 km / 90 km / 21.1 km), and full distance (3.8 km / 180 km / 42.2 km).\n`;
+ }
  if(available.length<requestedExerciseCount){
    out+=`\nEXERCISE SAFETY / SUBSTITUTIONS\nMACROS selected ${available.length} suitable exercises from ${requestedExerciseCount} requested. ${available.length===0?'No exercise in the selected programme passed the current equipment and limitation filters. Do not force a substitute; seek a qualified coach or clinician to review the limitation and select an appropriate option.':'Some movements were omitted because no suitable same-pattern alternative was available for the equipment and limitations entered.'}\n`;
  }
