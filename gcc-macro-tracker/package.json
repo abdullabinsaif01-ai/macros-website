@@ -17,8 +17,7 @@
     "data:csv": "tsx scripts/import-csv.ts",
     "data:dedupe": "tsx scripts/dedupe.ts",
     "data:build": "tsx scripts/build-index.ts",
-    "data:import": "npm run data:off && npm run data:dedupe && npm run data:build",
-    "validate:planner": "tsx scripts/validate-planner.ts"
+    "data:import": "npm run data:off && npm run data:dedupe && npm run data:build"
   },
   "dependencies": {
     "@vitejs/plugin-react": "4.3.4",
