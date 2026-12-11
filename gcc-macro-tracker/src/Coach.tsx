@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Activity, ArrowRight, CheckCircle2, ClipboardList, Dumbbell, HeartPulse, MessageCircle, RefreshCw, ShieldCheck, Sparkles, Target, WandSparkles } from 'lucide-react';
 import { supabase } from './lib/supabase';
+import { generateCoachResponse } from './lib/coach-engine';
 
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
@@ -114,24 +115,7 @@ export default function Coach() {
     setBusy(true); setError(''); setSaved(false);
     try {
       await persistProfile();
-      const {data,error:invokeError} = await supabase.functions.invoke('macros-coach',{
-        body:{mode,profile,request:prompt,history:messages.slice(-8)}
-      });
-      if (invokeError) {
-        let msg = invokeError.message || 'The coach could not respond.';
-        try {
-          const context = (invokeError as any).context;
-          if (context && typeof context.clone === 'function') {
-            const body = await context.clone().json();
-            if (body?.error) msg = body.error;
-            if (body?.message) msg = body.message;
-          }
-        } catch { /* Keep the original error if no response body is available. */ }
-        if (/OPENAI_API_KEY|not configured|configuration/i.test(msg)) throw new Error('The AI coach connection needs its API key. Add OPENAI_API_KEY in Supabase → Project Settings → Edge Functions → Secrets.');
-        throw new Error(msg);
-      }
-      if (data?.locked) { setAccess('locked'); throw new Error(data.message || 'Coach access requires an active subscription.'); }
-      if (!data?.answer) throw new Error(data?.error || 'No coaching response was returned. Please try again.');
+      const data = { answer: generateCoachResponse(profile, mode, prompt) };
       const userMessage = prompt || 'Build my personalized plan using the profile above.';
       const next = [...messages,{role:'user' as const,content:userMessage},{role:'assistant' as const,content:data.answer}];
       setMessages(next); setAnswer(data.answer); setRequest('');
@@ -161,7 +145,7 @@ export default function Coach() {
         <span className="coach-kicker"><span className="coach-live-dot"/> PERSONAL COACHING</span>
         <h2>Train with a plan.<br/><em>Progress with purpose.</em></h2>
         <p>A coaching team that adapts to your sport, physique goal, experience, schedule and recovery—not a one-size-fits-all routine.</p>
-        <div className="coach-hero-tags"><span><Target size={14}/> Individual plan</span><span><HeartPulse size={14}/> Recovery-aware</span><span><WandSparkles size={14}/> AI coached</span></div>
+        <div className="coach-hero-tags"><span><Target size={14}/> Individual plan</span><span><HeartPulse size={14}/> Recovery-aware</span><span><WandSparkles size={14}/> MACROS coaching system</span></div>
       </div>
       <div className="coach-hero-art"><div className="coach-orbit orbit-one"/><div className="coach-orbit orbit-two"/><div className="coach-athlete-icon"><Dumbbell size={48}/></div><span className="orbit-chip chip-top">YOUR GOAL</span><span className="orbit-chip chip-bottom">YOUR PACE</span></div>
     </section>
@@ -199,7 +183,7 @@ export default function Coach() {
         <div className="coach-panel-heading"><div><span className="coach-kicker">YOUR REQUEST</span><h3>{mode==='plan'?'Build your programme':mode==='checkin'?'How was last week?':mode==='swap'?'What needs changing?':'Ask anything'}</h3></div><span className="coach-step">02 / 02</span></div>
         <p className="coach-request-intro">{mode==='plan'?'Add any details that will help the coach make this plan genuinely yours.':mode==='checkin'?'Include sessions completed, soreness, energy, sleep, performance and weight trend if relevant.':mode==='swap'?'Name the exercise and explain whether it is painful, unavailable, disliked or too difficult.':'Ask about training, technique, recovery, cardio or nutrition.'}</p>
         <textarea className="coach-input coach-request-input" value={request} onChange={e=>setRequest(e.target.value)} placeholder={mode==='plan'?'What matters most? Upcoming competition, weak points, preferred training style, days you practise your sport…':mode==='checkin'?'I completed 3 of 4 sessions. Energy was good, but my legs stayed sore…':mode==='swap'?'Replace barbell back squats: I only have dumbbells and the movement bothers my knee…':'How should I balance cardio with strength training?'} />
-        <div className="coach-action-row"><button className="primary-btn coach-submit" disabled={busy} onClick={()=>void send()}>{busy?<><span className="coach-spinner"/> Building your response…</>:<><Sparkles size={16}/>{mode==='plan'?'Build my plan':mode==='checkin'?'Review my week':mode==='swap'?'Find my replacement':'Ask MACROS Coach'}</>}</button><span className="coach-powered">Personalised to your inputs</span></div>
+        <div className="coach-action-row"><button className="primary-btn coach-submit" disabled={busy} onClick={()=>void send()}>{busy?<><span className="coach-spinner"/> Building your programme…</>:<><Sparkles size={16}/>{mode==='plan'?'Build my plan':mode==='checkin'?'Review my week':mode==='swap'?'Find my replacement':'Ask MACROS Coach'}</>}</button><span className="coach-powered">Generated from MACROS coaching data</span></div>
         {error&&<div className="coach-error">{error}</div>}
         <div className="coach-safety-mini"><ShieldCheck size={16}/><span>Coaching adapts around injuries, medical conditions and recovery. It does not diagnose or replace a qualified professional.</span></div>
       </section>
