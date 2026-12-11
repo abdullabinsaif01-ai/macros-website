@@ -13,7 +13,7 @@ describe('MACROS local programming engine', () => {
     expect(plan.filter(x => x.kind === 'strength').length).toBeLessThanOrEqual(3);
   });
   it('creates a four-week learn, build, intensify and deload cycle', () => {
-    const weeks = buildFourWeekProgression('intermediate');
+    const weeks = buildFourWeekProgression('advanced');
     expect(weeks.map(x => x.phase)).toEqual(['learn', 'build', 'intensify', 'deload']);
     expect(weeks[3].volumeMultiplier).toBeLessThan(weeks[2].volumeMultiplier);
   });
