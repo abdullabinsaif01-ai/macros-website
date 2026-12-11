@@ -103,3 +103,73 @@ export function selectDiverseExercises<T>(items: T[], getName: (item: T) => stri
   }
   return [...unique, ...repeated].slice(0, limit);
 }
+
+export type LimitationRegion = 'knee' | 'shoulder' | 'wrist' | 'neck' | 'back' | 'hip' | 'ankle' | 'elbow';
+
+export function detectLimitationRegions(limitations: string): LimitationRegion[] {
+  const text = limitations.toLowerCase();
+  const regions: LimitationRegion[] = [];
+  if (/knee|patella|meniscus/.test(text)) regions.push('knee');
+  if (/shoulder|rotator cuff|collarbone/.test(text)) regions.push('shoulder');
+  if (/wrist|hand|finger|thumb|grip/.test(text)) regions.push('wrist');
+  if (/neck|cervical/.test(text)) regions.push('neck');
+  if (/back|spine|disc|sciatica|lumbar/.test(text)) regions.push('back');
+  if (/hip|groin|adductor/.test(text)) regions.push('hip');
+  if (/ankle|achilles|foot|heel/.test(text)) regions.push('ankle');
+  if (/elbow|tennis elbow|golfer.?s elbow/.test(text)) regions.push('elbow');
+  return regions;
+}
+
+/**
+ * Conservative keyword/pattern screen only. It is not a diagnosis or medical clearance.
+ * If a limitation is reported, matching loaded patterns are withheld pending an appropriate alternative.
+ */
+export function isExerciseSuitableForLimitations(
+  name: string,
+  muscles: string,
+  pattern: MovementPattern,
+  limitations: string
+): boolean {
+  const regions = detectLimitationRegions(limitations);
+  const n = name.toLowerCase();
+  const m = muscles.toLowerCase();
+  if (regions.includes('knee') && (
+    pattern === 'squat' || pattern === 'single_leg' ||
+    /jump|hop|run|step-up|lunge|leg press|knee extension|pogo/.test(n) ||
+    /quadriceps|patellar/.test(m)
+  )) return false;
+  if (regions.includes('shoulder') && (
+    pattern === 'push' || pattern === 'pull' ||
+    /press|throw|push-up|pull-up|pulldown|hang|face pull|lateral raise|wall slide|y-t-w/.test(n) ||
+    /shoulder|deltoid|rotator cuff|chest|lat|upper back/.test(m)
+  )) return false;
+  if (regions.includes('wrist') && (
+    pattern === 'grip_carry' || pattern === 'push' ||
+    /hang|wrist|push-up|plank|carry|throw|row|press/.test(n) ||
+    /forearm|grip/.test(m)
+  )) return false;
+  if (regions.includes('neck') && (
+    /neck|shrug|heavy carry/.test(n) || /neck|cervical/.test(m)
+  )) return false;
+  if (regions.includes('back') && (
+    pattern === 'hinge' || pattern === 'rotation' ||
+    /deadlift|swing|wood chop|back extension|loaded trunk flexion/.test(n) ||
+    /erector spinae|lower back|spine/.test(m)
+  )) return false;
+  if (regions.includes('hip') && (
+    pattern === 'hinge' || pattern === 'single_leg' ||
+    /lunge|squat|step-up|hip thrust|kickback|lateral walk/.test(n) ||
+    /glute|hamstring|adductor|hip flexor/.test(m)
+  )) return false;
+  if (regions.includes('ankle') && (
+    pattern === 'power' || pattern === 'single_leg' ||
+    /jump|hop|run|calf raise|pogo|step-up/.test(n) ||
+    /calf|achilles|tibialis/.test(m)
+  )) return false;
+  if (regions.includes('elbow') && (
+    pattern === 'pull' || pattern === 'grip_carry' ||
+    /curl|pull-up|pulldown|row|hang|wrist/.test(n) ||
+    /biceps|triceps|forearm/.test(m)
+  )) return false;
+  return true;
+}
