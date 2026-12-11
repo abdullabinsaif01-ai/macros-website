@@ -28,7 +28,6 @@ export function classifyExercise(name: string): ExerciseRole {
 export function prescribeExercise(name: string, level: ProgrammingLevel): ExercisePrescription {
   const role = classifyExercise(name);
   const beginner = level === 'beginner';
-  const advanced = level === 'advanced';
 
   if (role === 'power') return {
     role, sets: beginner ? 2 : 3, reps: '3-5 quality reps',
