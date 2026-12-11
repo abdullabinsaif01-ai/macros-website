@@ -43,8 +43,9 @@ export function buildWeeklyBlueprint(sport: CoachSport, daysInput: number, minut
   const minutes = Math.max(20, Math.min(120, Math.floor(minutesInput || 45)));
   const profile = SPORT_BLUEPRINTS[sport] || SPORT_BLUEPRINTS.general;
   const template = WEEKLY_TEMPLATES[days] || WEEKLY_TEMPLATES[3];
-  const maxStrength = level === 'beginner' ? Math.min(3, days) : level === 'intermediate' ? Math.min(4, days) : Math.min(5, days);
-  const sportDays = sport === 'general' ? 0 : Math.max(0, Math.min(days - 1, Math.floor(sportSessions)));
+  const levelCap = level === 'beginner' ? 3 : level === 'intermediate' ? 4 : 5;
+  const maxStrength = sport === 'general' ? Math.min(levelCap, days) : Math.min(days, levelCap, Math.max(1, Math.floor(sportSessions)));
+  const sportDays = sport === 'general' ? 0 : maxStrength;
   return Array.from({ length: days }, (_, index) => {
     const day = index + 1;
     if (sportDays > 0 && index >= maxStrength) {
