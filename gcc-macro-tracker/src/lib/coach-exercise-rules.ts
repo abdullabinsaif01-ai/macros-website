@@ -21,7 +21,7 @@ export function classifyExercise(name: string): ExerciseRole {
   if (/rotational throw|skater jump|lateral bound|kettlebell swing|box jump|pogo hop|chest pass/.test(n)) return 'power';
   if (/mobility|rotation|cat-cow|ankle rocks|chin tuck|wall angel|wall slide|articular rotation/.test(n)) return 'mobility';
   if (/plank|hang|carry|isometric|balance|hold progression|hold$/.test(n)) return 'isometric';
-  if (/squat|deadlift|lunge|step-up|press|pull-up|pulldown|row|hip thrust|push-up|walking lunge/.test(n)) return 'compound';
+  if (/squat|sit-to-stand|deadlift|lunge|step-up|press|pull-up|pulldown|row|hip thrust|push-up|walking lunge/.test(n)) return 'compound';
   return 'accessory';
 }
 
