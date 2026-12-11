@@ -5,6 +5,7 @@ import { generateCoachResponse } from './lib/coach-engine';
 import { searchTrainingTerms } from './lib/coach-anatomy';
 import MuscleMap from './MuscleMap';
 import TrainingMethods from './TrainingMethods';
+import TrainingVisuals from './TrainingVisuals';
 
 type Category = 'sport' | 'physique' | 'women' | 'general';
 type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
@@ -152,6 +153,8 @@ export default function Coach() {
       </div>
       <div className="coach-hero-art"><div className="coach-orbit orbit-one"/><div className="coach-orbit orbit-two"/><div className="coach-athlete-icon"><Dumbbell size={48}/></div><span className="orbit-chip chip-top">YOUR GOAL</span><span className="orbit-chip chip-bottom">YOUR PACE</span></div>
     </section>
+
+    <TrainingVisuals onSelect={({category,focus})=>{update('category',category);update('focus',focus);setMode('plan');setError('');}} />
 
     <div className="coach-mode-row">{modes.map(m=>{const Icon=m.icon;return <button key={m.id} className={mode===m.id?'coach-mode active':'coach-mode'} onClick={()=>{setMode(m.id);setError('');}}><Icon size={17}/><span>{m.label}</span></button>;})}</div>
     <p className="coach-mode-hint">{modes.find(m=>m.id===mode)?.hint}</p>
