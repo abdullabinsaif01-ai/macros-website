@@ -1,6 +1,7 @@
 import { macrosMenu } from '../data/macros-menu';
 import { buildFourWeekProgression, buildWeeklyBlueprint, selectExerciseRotation, type CoachSport } from './coach-programming';
-import { classifyExercise, movementPattern, prescribeExercise, selectDiverseExercises, type ExerciseRole, type MovementPattern, type ProgrammingLevel } from './coach-exercise-rules';
+import { classifyExercise, detectLimitationRegions, isExerciseSuitableForLimitations, movementPattern, prescribeExercise, selectDiverseExercises, type ExerciseRole, type MovementPattern, type ProgrammingLevel } from './coach-exercise-rules';
+import { MUSCLE_ANATOMY, TRAINING_TERMS, searchMuscleAnatomy, searchTrainingTerms } from './coach-anatomy';
 export type CoachMode = 'plan' | 'checkin' | 'swap' | 'explain';
 export type CoachInput = {
   category: 'sport' | 'physique' | 'women' | 'general';
@@ -127,23 +128,33 @@ const SPORT_GROUPS = [
 ];
 const findExercise=(name:string)=>LIBRARY.find(e=>e.name===name);
 const selectExercises=(names:string[],equipment:string,injuries:string,limit:number)=>{
- const equip=equipment.toLowerCase(), issue=injuries.toLowerCase();
- const available=(e:Exercise)=> {
-   const noGear=/bodyweight|none|outdoors/.test(equip);
-   const homeBasics=/home basics/.test(equip);
-   const fullGym=/full gym/.test(equip);
-   const hasEquipment=fullGym || e.equipment.includes('none') || e.equipment.some(x=>equip.includes(x) || (homeBasics && ['floor','wall','chair','hands','dumbbell','dumbbells','bench','resistance band','band'].includes(x)) || (noGear && ['floor','wall','chair','hands'].includes(x)));
-   const knee=/knee/.test(issue) && /squat|lunge|jump|step-up|running/i.test(e.name);
-   const shoulder=/shoulder/.test(issue) && /press|throw|pull-up|hang|push-up|external rotation/i.test(e.name);
-   const wrist=/wrist|hand/.test(issue) && /push-up|hang|wrist|throw/i.test(e.name);
-   const neck=/neck/.test(issue) && /neck/i.test(e.name);
-   const back=/back|spine/.test(issue) && /deadlift|swing|back extension/i.test(e.name);
-   return hasEquipment && !(knee||shoulder||wrist||neck||back);
+ const equip=equipment.toLowerCase();
+ const noGear=/bodyweight|no equipment|none|outdoors/.test(equip);
+ const homeBasics=/home basics|basic home|bands and dumbbells/.test(equip);
+ const fullGym=/full gym|gym/.test(equip);
+ const normalise=(value:string)=>value.toLowerCase().replace(/s\\b/g,'').replace(/_/g,' ');
+ const available=(e:Exercise)=>{
+   const tags=e.equipment.map(normalise);
+   const hasEquipment=fullGym || tags.includes('none') ||
+     tags.some(tag=>equip.includes(tag) || (homeBasics && ['floor','wall','chair','hand','dumbbell','bench','resistance band','band','step'].includes(tag)) ||
+       (noGear && ['floor','wall','chair','hand','outdoor'].includes(tag)));
+   return hasEquipment && isExerciseSuitableForLimitations(e.name,e.muscles,e.pattern,injuries);
  };
- const picks=names.map(findExercise).filter((e):e is Exercise=>!!e);
- const filtered=picks.filter(available);
- const safePool=filtered.length?filtered:LIBRARY.filter(available);
- return selectDiverseExercises(safePool,e=>e.name,limit);
+ const planned=names.map(findExercise).filter((e):e is Exercise=>!!e);
+ const chosen:Exercise[]=[];
+ for(const exercise of planned){
+   if(chosen.some(item=>item.id===exercise.id)) continue;
+   if(available(exercise)){ chosen.push(exercise); continue; }
+   const related=LIBRARY.filter(candidate=>
+     candidate.id!==exercise.id &&
+     candidate.pattern===exercise.pattern &&
+     candidate.groups.some(group=>exercise.groups.includes(group) || group==='general') &&
+     !chosen.some(item=>item.id===candidate.id) &&
+     available(candidate)
+   ).sort((a,b)=>Number(b.role===exercise.role)-Number(a.role===exercise.role));
+   if(related[0]) chosen.push(related[0]);
+ }
+ return selectDiverseExercises(chosen,e=>e.name,limit);
 };
 const fmt=(e:Exercise,level:string)=>{
  const prescription=prescribeExercise(e.name,(level==='elite'?'elite':level==='advanced'?'advanced':level==='intermediate'?'intermediate':'beginner') as ProgrammingLevel);
@@ -225,6 +236,16 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  }
  if(mode==='explain'){
    const t=request.toLowerCase();
+   const muscleMatches=searchMuscleAnatomy(request);
+   const termMatches=searchTrainingTerms(request);
+   if(/muscle|anatom|تشريح|عضلة|عضلات|pector|quadricep|hamstring|glute|latissimus|deltoid|bicep|tricep|calf|oblique/i.test(t)){
+     const matches=muscleMatches.slice(0,8);
+     return `MACROS MUSCLE ANATOMY | تشريح العضلات\\n\\n${matches.length?matches.map(m=>`${m.name} — ${m.arabic} [${m.region}]\\nFunction: ${m.function}\\nالوظيفة: ${m.arabicFunction}\\nExercises: ${m.commonExercises.join(', ')}`).join('\\n\\n'):'No exact muscle match. Try a muscle name or region such as chest, back, shoulders, arms, core, glutes or legs.'}\\n\\nReference entries: ${MUSCLE_ANATOMY.length} muscles and muscle groups.`;
+   }
+   if(/term|glossary|مصطلح|مصطلحات|concentric|eccentric|isometric|rom|rir|rpe|hypertrophy|planes|plane of motion/i.test(t)){
+     const matches=termMatches.slice(0,12);
+     return `MACROS TRAINING TERMINOLOGY | مصطلحات التدريب\\n\\n${matches.length?matches.map(term=>`${term.term} — ${term.arabic}\\n${term.meaning}\\nExample: ${term.example}`).join('\\n\\n'):'No exact term match. Try ROM, RIR, RPE, hypertrophy, progressive overload, concentric, eccentric or isometric.'}\\n\\nReference entries: ${TRAINING_TERMS.length} terms.`;
+   }
    const answers:[RegExp,string][]=[
     [/\brir\b|reps in reserve/,'RIR means reps in reserve: how many good-quality reps you could still do at the end of a set. 2 RIR means you stop when about two clean reps remain.'],
     [/\brpe\b|effort/,'RPE is effort on a 1-10 scale. RPE 7 feels like you could do about three more reps; RPE 9 leaves about one.'],
@@ -238,7 +259,9 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
    return `MACROS COACH\n\n${hit?hit[1]:'Based on the MACROS coaching framework: prioritise progressive training, appropriate recovery, gradual load changes and food that supports the goal. Tell me the exact exercise, sport or issue and I can apply the relevant programme rules.'}\n\n${protein(p)}`;
  }
  const names=pregnancyMode?['Sit-to-stand','Glute bridge','Bird dog and glute bridge circuit','Thoracic rotations','Hip 90/90 mobility','Supported single-leg balance']:p.category==='general'?['Cat-cow and ankle rocks','Thoracic rotations','Hip 90/90 mobility','Bird dog and glute bridge circuit','Sit-to-stand','Supported single-leg balance','Neck and shoulder mobility']:sport==='general'?physiqueNames(focus,p.category):SPORT_GROUPS.find(g=>g.id===sport)!.priority;
- const available=selectExercises(names,pregnancyMode?'Bodyweight only':p.equipment,p.injuries,Math.min(6,Math.max(3,Math.floor((minutes-15)/8))));
+ const requestedExerciseCount=Math.min(6,Math.max(3,Math.floor((minutes-15)/8)));
+ const available=selectExercises(names,pregnancyMode?'Bodyweight only':p.equipment,p.injuries,requestedExerciseCount);
+ const limitationRegions=detectLimitationRegions(p.injuries);
  const trainingDays=Math.min(days,7);
  const sessionCount=pregnancyMode?Math.min(trainingDays,3):p.category==='sport'?Math.min(trainingDays,level==='beginner'?2:level==='intermediate'?3:4):Math.min(trainingDays,trainingDays<=3?trainingDays:Math.min(5,trainingDays));
  const programmingSport:CoachSport = p.category!=='sport' ? 'general' : (['striking','grappling','motorsport','racket','team','endurance','climbing','other'].includes(sport)?sport as CoachSport:'general');
@@ -252,6 +275,10 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
  }));
  const why=p.category==='sport'? `Your ${focus} plan prioritises the physical qualities listed in the MACROS ${sport==='general'?'general fitness':SPORT_GROUPS.find(g=>g.id===sport)?.label||'sport'} programme. Strength supports sport practice; it does not replace technical sessions. Sessions are limited by your ${level} level and ${days}-day schedule.`:`Your programme is built around ${focus}, your ${level} experience, ${days} available days and the equipment you selected. It combines progressive resistance work with recovery and cardio rather than relying on one training style.`;
  let out=`YOUR MACROS PROGRAMME\n\n1. WHY THIS PLAN FITS\n${why}\n\n2. WEEKLY OVERVIEW\n${schedule.map(s=>`Day ${s.day}: ${s.focus} — ${s.durationMinutes} min`).join('\n')}\n\n3. TRAINING SESSIONS\n`;
+ if(available.length<requestedExerciseCount){
+   out+=`\\nEXERCISE SAFETY / SUBSTITUTIONS\\nMACROS selected ${available.length} suitable exercises from ${requestedExerciseCount} requested. ${available.length===0?'No exercise in the selected programme passed the current equipment and limitation filters. Do not force a substitute; seek a qualified coach or clinician to review the limitation and select an appropriate option.':'Some movements were omitted because no suitable same-pattern alternative was available for the equipment and limitations entered.'}\\n`;
+ }
+ if(limitationRegions.length) out+=`\\nLIMITATION FILTER\\nThe following areas were detected in your notes: ${limitationRegions.join(', ')}. Matching movement patterns are conservatively withheld. This keyword filter is not a diagnosis or medical clearance; only use pain-free movements cleared by an appropriate professional.\\n`;
  for(const s of schedule){
    if(s.type==='recovery'){out+=`\nDAY ${s.day} — RECOVERY / SPORT PRACTICE\n${s.rationale}\nDo your normal technical sport session if scheduled. Otherwise choose ${conditioning(sport)}\nFinish with 5 min easy movement and mobility.\n`;continue;}
    if(s.type==='conditioning'){out+=`\nDAY ${s.day} — ${s.focus.toUpperCase()}\n${s.rationale}\nWarm-up: 5-8 min easy movement.\nConditioning: ${pregnancyMode?'Comfortable talk-test walk or cycling, only if symptom-free.':conditioning(sport)}\nKeep the effort controlled; this session is not another heavy strength day.\nCool-down: 5 min easy movement.\n`;continue;}
