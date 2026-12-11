@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyExercise, prescribeExercise } from '../src/lib/coach-exercise-rules';
+import { classifyExercise, movementPattern, prescribeExercise, selectDiverseExercises } from '../src/lib/coach-exercise-rules';
 
 describe('MACROS exercise intelligence', () => {
   it('classifies explosive movements as power work', () => {
