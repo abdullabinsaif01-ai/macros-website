@@ -99,6 +99,22 @@ const LIBRARY: Exercise[] = [
  ex('Wall slide','Serratus, upper back, shoulders',['wall'],'motorsport racket striking climbing general','Practises upward scapular movement and comfortable overhead control.',['Keep ribs stacked','Slide only through comfortable range','Reach gently at top','Move slowly down'],'Arching lower back or forcing shoulder range.','Short-range wall slide','Band-resisted wall slide','Seated shoulder flexion slide'),
  ex('Easy rowing machine','Aerobic system, legs, back',['rowing machine'],'grappling endurance team general','Provides controlled aerobic work with coordinated full-body movement.',['Use light leg drive first','Keep sequence legs-body-arms','Recover arms-body-legs','Keep effort conversational'],'Rounding under fatigue or sprinting every interval.','Easy walk or cycle','Longer steady row','Brisk walk')
 ];
+
+export function getCoachExerciseCatalog(): ReadonlyArray<Exercise> {
+  return LIBRARY;
+}
+
+export function getCoachExerciseCatalogSummary() {
+  const movementPatterns = LIBRARY.reduce<Record<string, number>>((counts, exercise) => {
+    counts[exercise.pattern] = (counts[exercise.pattern] || 0) + 1;
+    return counts;
+  }, {});
+  const sportGroups = LIBRARY.reduce<Record<string, number>>((counts, exercise) => {
+    exercise.groups.forEach(group => { counts[group] = (counts[group] || 0) + 1; });
+    return counts;
+  }, {});
+  return { total: LIBRARY.length, movementPatterns, sportGroups };
+}
 const SPORT_GROUPS = [
  {id:'striking',terms:['boxing','muay','kickboxing','karate','taekwondo','striking'],label:'Striking',priority:['Medicine-ball rotational throw','Goblet squat','Romanian deadlift','Bulgarian split squat','Pull-up / lat pulldown','Push-up','Pallof press','Face pull / band pull-apart','Neck isometric holds','Wrist curl and reverse curl','Jump rope','Hip 90/90 mobility']},
  {id:'grappling',terms:['bjj','jiu','wrestling','judo','mma','sambo','grappling'],label:'Grappling',priority:['Pull-up / lat pulldown','Single-arm dumbbell row','Romanian deadlift','Kettlebell swing','Goblet squat','Walking lunge','Hip thrust / glute bridge','Turkish get-up','Farmer carry','Dead hang / towel hang','Copenhagen plank','Neck isometric holds']},
