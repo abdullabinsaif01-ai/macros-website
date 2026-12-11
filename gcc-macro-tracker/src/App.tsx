@@ -31,7 +31,7 @@ function App(){
 
  useEffect(()=>{if(authStatus!=='signed-in')return;let alive=true;void syncFromCloud().then(async()=>{if(!alive)return;await refresh();const savedProfile=await getProfile();if(!alive)return;setProfile(savedProfile);}).catch(error=>{console.error('MACROS tracker account sync:',error);if(alive)setNotice('Your tracker could not sync. Please refresh and try again.');});return()=>{alive=false;};},[authStatus,refresh]);
  useEffect(()=>{setScreen(location.pathname.replace(/^\//,'')||'diary');},[location.pathname]);
- useEffect(()=>{document.title=APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language]);
+ useEffect(()=>{document.title=screen==='coach'?'MACROS Coach | MACROS':APP_NAME;document.documentElement.lang=i18n.language;document.documentElement.dir=i18n.language==='ar'?'rtl':'ltr';document.documentElement.dataset.theme=localStorage.getItem('gcc-theme')||'light';},[i18n.language,screen]);
  const totals=useMemo(()=>day.entries.reduce((a,e)=>({calories:a.calories+e.nutrients.calories,protein:a.protein+e.nutrients.protein,carbs:a.carbs+e.nutrients.carbs,fat:a.fat+e.nutrients.fat,fiber:a.fiber+e.nutrients.fiber,sugar:a.sugar+e.nutrients.sugar,sodium:a.sodium+e.nutrients.sodium}),{calories:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodium:0}),[day.entries]);
  const exerciseCalories=day.exercises.reduce((sum,e)=>sum+e.calories,0);
  const budgetExercise=countExercise?exerciseCalories:0;
@@ -53,7 +53,7 @@ function App(){
   <aside className="sidebar">
    <div className="brand"><div className="brand-mark">M</div><div><b>MACROS</b><small>NUTRITION TRACKER</small></div></div>
    <div className="side-label">YOUR TOOLS</div>
-   <nav>{[['diary',Utensils,'Food Tracker'],['coach',Dumbbell,'Coach'],['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
+   <nav>{[['diary',Utensils,'Food Tracker'],['coach',Dumbbell,'MACROS Coach'],['nutrition',Apple,t('nutrition')],['progress',TrendingUp,t('progress')]].map(([id,Icon,label]:any)=><button key={id} className={screen===id?'side-link active':'side-link'} onClick={()=>showScreen(id)}><Icon size={18}/><span>{label}</span></button>)}</nav>
    <div className="side-bottom"><button className="side-link" onClick={()=>showScreen('settings')}><Settings size={18}/><span>{t('settings')}</span></button><div className="offline-note"><span className="online-dot"/> Synced to your MACROS account</div></div>
   </aside>
   <main className="main-area">
@@ -70,7 +70,7 @@ function App(){
    </Routes>
    <footer className="app-footer">Meal nutrition is estimated from standard recipes. Your diary is private to your MACROS account.</footer>
   </main>
-  <nav className="mobile-nav">{[['diary',Home],['coach',Dumbbell],['nutrition',Apple],['progress',BarChart3],['settings',Settings]].map(([id,Icon]:any)=><button key={id} className={screen===id?'mobile-active':''} onClick={()=>showScreen(String(id))}><Icon size={19}/><small>{id==='coach'?'Coach':id==='diary'?'Food Tracker':t(String(id))}</small></button>)}</nav>
+  <nav className="mobile-nav">{[['diary',Home],['coach',Dumbbell],['nutrition',Apple],['progress',BarChart3],['settings',Settings]].map(([id,Icon]:any)=><button key={id} className={screen===id?'mobile-active':''} onClick={()=>showScreen(String(id))}><Icon size={19}/><small>{id==='coach'?'MACROS Coach':id==='diary'?'Food Tracker':t(String(id))}</small></button>)}</nav>
 
   {showProfile&&<ProfileModal onClose={()=>setShowProfile(false)} profile={profile} setProfile={setProfile} suggested={suggested} onApply={()=>{void saveProfile(profile).then(()=>setTargets({...targets,calories:suggested,protein:Math.round(profile.weightKg*1.8),fat:Math.round(suggested*.25/9),carbs:Math.max(0,Math.round((suggested-Math.round(profile.weightKg*1.8)*4-Math.round(suggested*.25/9)*9)/4))}));setShowProfile(false);}}/>}
  </div>;
