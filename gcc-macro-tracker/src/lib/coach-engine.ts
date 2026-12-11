@@ -239,11 +239,11 @@ export function generateCoachResponse(p:CoachInput,mode:CoachMode,request:string
    const muscleMatches=searchMuscleAnatomy(request);
    const termMatches=searchTrainingTerms(request);
    if(/muscle|anatom|تشريح|عضلة|عضلات|pector|quadricep|hamstring|glute|latissimus|deltoid|bicep|tricep|calf|oblique/i.test(t)){
-     const matches=muscleMatches.slice(0,8);
+     const matches=(muscleMatches.length?muscleMatches:MUSCLE_ANATOMY).slice(0,8);
      return `MACROS MUSCLE ANATOMY | تشريح العضلات\\n\\n${matches.length?matches.map(m=>`${m.name} — ${m.arabic} [${m.region}]\\nFunction: ${m.function}\\nالوظيفة: ${m.arabicFunction}\\nExercises: ${m.commonExercises.join(', ')}`).join('\\n\\n'):'No exact muscle match. Try a muscle name or region such as chest, back, shoulders, arms, core, glutes or legs.'}\\n\\nReference entries: ${MUSCLE_ANATOMY.length} muscles and muscle groups.`;
    }
    if(/term|glossary|مصطلح|مصطلحات|concentric|eccentric|isometric|rom|rir|rpe|hypertrophy|planes|plane of motion/i.test(t)){
-     const matches=termMatches.slice(0,12);
+     const matches=(termMatches.length?termMatches:TRAINING_TERMS).slice(0,12);
      return `MACROS TRAINING TERMINOLOGY | مصطلحات التدريب\\n\\n${matches.length?matches.map(term=>`${term.term} — ${term.arabic}\\n${term.meaning}\\nExample: ${term.example}`).join('\\n\\n'):'No exact term match. Try ROM, RIR, RPE, hypertrophy, progressive overload, concentric, eccentric or isometric.'}\\n\\nReference entries: ${TRAINING_TERMS.length} terms.`;
    }
    const answers:[RegExp,string][]=[
