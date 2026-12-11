@@ -1,5 +1,5 @@
 import { macrosMenu } from '../data/macros-menu';
-import { buildFourWeekProgression, buildWeeklyBlueprint, selectExerciseRotation, type CoachSport } from './coach-programming';
+import { selectExerciseRotation } from './coach-programming';
 export type CoachMode = 'plan' | 'checkin' | 'swap' | 'explain';
 export type CoachInput = {
   category: 'sport' | 'physique' | 'women' | 'general';
