@@ -49,6 +49,7 @@ export interface GeneratedProgram {
   equipmentGuidance: string;
   goalGuidance: string;
   progression: string[];
+  researchLinks: { label: string; description: string; url: string }[];
   generatedAt: string;
   status: 'active';
 }
@@ -203,8 +204,7 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
     'fat-loss':'Combine consistent circuits with sustainable cardio; avoid extreme volume or crash training.',
     mobility:'Use comfortable ranges, slower repetitions and gentle mobility. Do not force end-range positions.'
   };
-  return {
-    version: 1,
+  const researchTopic = `${input.sport} ${input.goal.replace(/-/g, ' ')} strength and conditioning training programme`;\n  const researchLinks = [\n    { label: 'Sports science research', description: 'Peer-reviewed studies and evidence reviews.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} site:pubmed.ncbi.nlm.nih.gov OR site:journals.lww.com`)}` },\n    { label: 'Strength & conditioning guidance', description: 'Professional coaching resources and position stands.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} site:nsca.com OR site:uksca.org.uk`)}` },\n    { label: 'Sport-specific programme examples', description: 'Compare training structures, drills and weekly layouts.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} weekly plan drills periodisation`)}` },\n    { label: 'Injury prevention & workload', description: 'Research on load management, recovery and injury risk.', url: `https://www.google.com/search?q=${encodeURIComponent(`${input.sport} training load recovery injury prevention consensus statement`)}` }\n  ];\n  return {\n    version: 1,
     input: { ...input, athleteStyle, days, minutes },
     title,
     summary: `${days} circuit day(s) per week · ${minutes} minutes per session · ${input.level} level · ${circuitRounds} rounds`,
