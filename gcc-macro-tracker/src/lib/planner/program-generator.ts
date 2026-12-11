@@ -204,7 +204,15 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
     'fat-loss':'Combine consistent circuits with sustainable cardio; avoid extreme volume or crash training.',
     mobility:'Use comfortable ranges, slower repetitions and gentle mobility. Do not force end-range positions.'
   };
-  const researchTopic = `${input.sport} ${input.goal.replace(/-/g, ' ')} strength and conditioning training programme`;\n  const researchLinks = [\n    { label: 'Sports science research', description: 'Peer-reviewed studies and evidence reviews.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} site:pubmed.ncbi.nlm.nih.gov OR site:journals.lww.com`)}` },\n    { label: 'Strength & conditioning guidance', description: 'Professional coaching resources and position stands.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} site:nsca.com OR site:uksca.org.uk`)}` },\n    { label: 'Sport-specific programme examples', description: 'Compare training structures, drills and weekly layouts.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} weekly plan drills periodisation`)}` },\n    { label: 'Injury prevention & workload', description: 'Research on load management, recovery and injury risk.', url: `https://www.google.com/search?q=${encodeURIComponent(`${input.sport} training load recovery injury prevention consensus statement`)}` }\n  ];\n  return {\n    version: 1,
+  const researchTopic = `${input.sport} ${input.goal.replace(/-/g, ' ')} strength and conditioning training programme`;
+  const researchLinks = [
+    { label: 'Sports science research', description: 'Peer-reviewed studies and evidence reviews.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} site:pubmed.ncbi.nlm.nih.gov OR site:journals.lww.com`)}` },
+    { label: 'Strength & conditioning guidance', description: 'Professional coaching resources and position stands.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} site:nsca.com OR site:uksca.org.uk`)}` },
+    { label: 'Sport-specific programme examples', description: 'Compare training structures, drills and weekly layouts.', url: `https://www.google.com/search?q=${encodeURIComponent(`${researchTopic} weekly plan drills periodisation`)}` },
+    { label: 'Injury prevention & workload', description: 'Research on load management, recovery and injury risk.', url: `https://www.google.com/search?q=${encodeURIComponent(`${input.sport} training load recovery injury prevention consensus statement`)}` }
+  ];
+  return {
+    version: 1,
     input: { ...input, athleteStyle, days, minutes },
     title,
     summary: `${days} circuit day(s) per week · ${minutes} minutes per session · ${input.level} level · ${circuitRounds} rounds`,
@@ -215,6 +223,7 @@ export function generateTrainingProgram(input: ProgramInput): GeneratedProgram {
     recoveryDays: 'Use remaining days for rest, gentle walking or relaxed mobility. Do not schedule hard circuits on consecutive days. Reduce volume during a demanding competition week.',
     equipmentGuidance: input.equipment === 'bodyweight' ? 'No gym required. A clear floor area, stable chair or wall, and exercise mat are enough.' : input.equipment === 'basic' ? 'Optional light dumbbells or resistance bands can add load to familiar movements. Keep the same circuit if equipment is unavailable.' : 'A gym is available, but these circuits start with controlled foundational movements. Choose loads that leave 2–3 good reps in reserve.',
     goalGuidance: goalGuidance[input.goal],
+    researchLinks,
     progression: [
       'Week 1 — Learn the circuit: complete the prescribed rounds at an easy-to-moderate effort. Rest longer whenever needed.',
       'Week 2 — Improve quality: keep the same rounds and add 1–2 reps per station only if every repetition stays controlled.',
