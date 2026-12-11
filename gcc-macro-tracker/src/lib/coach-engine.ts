@@ -147,7 +147,7 @@ const selectExercises=(names:string[],equipment:string,injuries:string,limit:num
    if(available(exercise)){ chosen.push(exercise); continue; }
    const related=LIBRARY.filter(candidate=>
      candidate.id!==exercise.id &&
-     candidate.pattern===exercise.pattern &&
+     candidate.pattern===exercise.pattern && candidate.role===exercise.role &&
      candidate.groups.some(group=>exercise.groups.includes(group) || group==='general') &&
      !chosen.some(item=>item.id===candidate.id) &&
      available(candidate)
