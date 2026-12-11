@@ -17,10 +17,10 @@ export interface ExercisePrescription {
 
 export function classifyExercise(name: string): ExerciseRole {
   const n = name.toLowerCase();
-  if (/zone 2|interval|swimming technique|jump rope/.test(n)) return 'conditioning';
-  if (/rotational throw|skater jump|lateral bound|kettlebell swing/.test(n)) return 'power';
-  if (/mobility|rotation|cat-cow|ankle rocks|chin tuck|wall angel/.test(n)) return 'mobility';
-  if (/plank|hang|carry|isometric|balance/.test(n)) return 'isometric';
+  if (/zone 2|interval|swimming technique|jump rope|rowing machine/.test(n)) return 'conditioning';
+  if (/rotational throw|skater jump|lateral bound|kettlebell swing|box jump|pogo hop|chest pass/.test(n)) return 'power';
+  if (/mobility|rotation|cat-cow|ankle rocks|chin tuck|wall angel|wall slide|articular rotation/.test(n)) return 'mobility';
+  if (/plank|hang|carry|isometric|balance|hold progression|hold$/.test(n)) return 'isometric';
   if (/squat|deadlift|lunge|step-up|press|pull-up|pulldown|row|hip thrust|push-up|walking lunge/.test(n)) return 'compound';
   return 'accessory';
 }
