@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateCoachResponse } from '../src/lib/coach-engine';
+import { generateCoachResponse, getCoachExerciseCatalog, getCoachExerciseCatalogSummary } from '../src/lib/coach-engine';
 
 const baseProfile = {
   category: 'sport' as const,
@@ -18,6 +18,17 @@ const baseProfile = {
   womenContext: '',
   extra: ''
 };
+
+describe('MACROS Coach exercise database', () => {
+  it('contains a substantial structured library with unique IDs and programming metadata', () => {
+    const catalog = getCoachExerciseCatalog();
+    const summary = getCoachExerciseCatalogSummary();
+    expect(summary.total).toBeGreaterThanOrEqual(70);
+    expect(new Set(catalog.map(exercise => exercise.id)).size).toBe(catalog.length);
+    expect(catalog.every(exercise => exercise.pattern && exercise.role && exercise.level && exercise.groups.length)).toBe(true);
+    expect(Object.keys(summary.movementPatterns).length).toBeGreaterThanOrEqual(8);
+  });
+});
 
 describe('MACROS Coach engine integration', () => {
   it('uses the local sport blueprint to reserve recovery and sport-practice days', () => {
