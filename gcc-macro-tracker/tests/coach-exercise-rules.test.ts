@@ -18,13 +18,13 @@ describe('MACROS exercise intelligence', () => {
   });
 
   it('does not prescribe failure for power work', () => {
-    const result = prescribeExercise('Medicine-ball rotational throw', 'elite');
+    const result = prescribeExercise('Medicine-ball rotational throw', 'advanced');
     expect(result.rest).toBe('120-180 sec');
     expect(result.effort).toMatch(/stop before speed/i);
   });
 
   it('prescribes mobility and isometrics differently from strength', () => {
-    expect(prescribeExercise('Hip 90/90 mobility', 'intermediate').role).toBe('mobility');
+    expect(prescribeExercise('Hip 90/90 mobility', 'advanced').role).toBe('mobility');
     expect(prescribeExercise('Plank / side plank', 'intermediate').role).toBe('isometric');
     expect(prescribeExercise('Romanian deadlift', 'intermediate').role).toBe('compound');
   });
