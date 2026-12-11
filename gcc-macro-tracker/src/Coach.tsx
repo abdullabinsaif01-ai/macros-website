@@ -45,7 +45,7 @@ export default function Coach() {
   const [access,setAccess] = useState<'checking'|'allowed'|'locked'>('checking');
   const [userId,setUserId] = useState('');
   const [saved,setSaved] = useState(false);
-  const [savedPlan,setSavedPlan] = useState(false);
+  const [savedPlan,setSavedPlan] = useState(false);\n  const [planText,setPlanText] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -78,7 +78,7 @@ export default function Coach() {
         height: fitness.height_cm ? String(fitness.height_cm) : '',
         sex: fitness.sex_for_calculation==='male'?'Male':fitness.sex_for_calculation==='female'?'Female':'Prefer not to say'
       }));
-      if (plan?.payload?.plan) { setAnswer(plan.payload.latestResponse || plan.payload.plan); setMessages(Array.isArray(plan.payload.messages)?plan.payload.messages:[]); setSavedPlan(true); }
+      if (plan?.payload?.plan) { setPlanText(plan.payload.plan); setProfile(p=>({...p,...(plan.payload.profile||{})})); setAnswer(plan.payload.latestResponse || plan.payload.plan); setMessages(Array.isArray(plan.payload.messages)?plan.payload.messages:[]); setSavedPlan(true); }
     };
     void load().catch(()=>{if(active)setError('We could not load your coaching access. Refresh and try again.');});
     return ()=>{active=false;};
@@ -134,7 +134,7 @@ export default function Coach() {
       const userMessage = prompt || 'Build my personalized plan using the profile above.';
       const next = [...messages,{role:'user' as const,content:userMessage},{role:'assistant' as const,content:data.answer}];
       setMessages(next); setAnswer(data.answer); setRequest('');
-      const planToKeep = mode==='plan' ? data.answer : (answer || data.answer);
+      const planToKeep = mode==='plan' ? data.answer : (planText || data.answer);\n      setPlanText(planToKeep);
       const {error:saveError} = await supabase.from('macro_training_plans').upsert({
         user_id:userId,payload:{profile,plan:planToKeep,latestResponse:data.answer,lastMode:mode,messages:next.slice(-12),updated_at:new Date().toISOString()}
       },{onConflict:'user_id'});
