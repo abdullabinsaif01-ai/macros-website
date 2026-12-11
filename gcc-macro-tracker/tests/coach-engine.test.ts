@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateCoachResponse, getCoachExerciseCatalog, getCoachExerciseCatalogSummary } from '../src/lib/coach-engine';
+import { generateCoachResponse, getCoachExerciseCatalog, getCoachExerciseCatalogSummary, getMuscleExerciseRecommendations } from '../src/lib/coach-engine';
 import { MUSCLE_ANATOMY, TRAINING_TERMS, searchMuscleAnatomy, searchTrainingTerms } from '../src/lib/coach-anatomy';
 
 const baseProfile = {
@@ -28,6 +28,36 @@ describe('MACROS Coach exercise database', () => {
     expect(new Set(catalog.map(exercise => exercise.id)).size).toBe(catalog.length);
     expect(catalog.every(exercise => exercise.pattern && exercise.role && exercise.level && exercise.groups.length)).toBe(true);
     expect(Object.keys(summary.movementPatterns).length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('MACROS muscle-to-exercise matching', () => {
+  it('returns exercises from the real catalogue that target the selected muscle', () => {
+    const quadriceps = getMuscleExerciseRecommendations('quadriceps');
+    const names = quadriceps.map(exercise => exercise.name);
+    expect(names).toContain('Goblet squat');
+    expect(names).toContain('Leg press');
+    expect(names).not.toContain('Lat pulldown');
+  });
+
+  it('applies equipment, difficulty, sport and goal filters together', () => {
+    const results = getMuscleExerciseRecommendations('quadriceps', {
+      equipment: 'bodyweight',
+      difficulty: 'beginner',
+      sport: 'general',
+      goal: 'strength'
+    });
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every(exercise =>
+      exercise.equipment.some(tag => /floor|wall|chair|hand|bodyweight|none|outdoor/i.test(tag)) &&
+      exercise.level === 'beginner' &&
+      exercise.groups.includes('general') &&
+      exercise.role === 'compound'
+    )).toBe(true);
+  });
+
+  it('returns no fabricated results for an unknown muscle identifier', () => {
+    expect(getMuscleExerciseRecommendations('made-up-muscle')).toEqual([]);
   });
 });
 
