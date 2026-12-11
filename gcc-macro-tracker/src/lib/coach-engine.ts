@@ -105,6 +105,101 @@ export function getCoachExerciseCatalog(): ReadonlyArray<Exercise> {
   return LIBRARY;
 }
 
+
+export type MuscleExerciseGoal = 'all' | 'strength' | 'hypertrophy' | 'power' | 'conditioning' | 'mobility' | 'stability';
+export type MuscleExerciseEquipment = 'all' | 'bodyweight' | 'dumbbell' | 'band' | 'kettlebell' | 'barbell' | 'cable' | 'machine';
+export type MuscleExerciseDifficulty = 'all' | 'beginner' | 'intermediate' | 'advanced';
+export type MuscleExerciseSport = 'all' | 'striking' | 'grappling' | 'motorsport' | 'racket' | 'team' | 'endurance' | 'climbing' | 'physique' | 'women' | 'general';
+
+export interface MuscleExerciseFilters {
+  equipment?: MuscleExerciseEquipment;
+  difficulty?: MuscleExerciseDifficulty;
+  sport?: MuscleExerciseSport;
+  goal?: MuscleExerciseGoal;
+  search?: string;
+}
+
+const MUSCLE_TARGET_TERMS: Record<string, RegExp> = {
+  'pectoralis-major': /chest|pectoralis|pecs?/i,
+  'pectoralis-minor': /chest|pectoralis|shoulder|scapula/i,
+  'latissimus-dorsi': /lats?|latissimus|upper back/i,
+  trapezius: /traps?|trapezius|upper back|neck/i,
+  rhomboids: /rhomboid|upper back|mid back/i,
+  'erector-spinae': /erector|lower back|spinal|back/i,
+  deltoids: /shoulder|deltoid/i,
+  'rotator-cuff': /rotator cuff|shoulder|external rotator/i,
+  'biceps-brachii': /biceps|arms?/i,
+  'triceps-brachii': /triceps|arms?/i,
+  'forearm-flexors-extensors': /forearm|grip|wrist/i,
+  'rectus-abdominis': /abs?|abdominal|core/i,
+  obliques: /oblique|core/i,
+  'transverse-abdominis': /deep core|core|abdominal/i,
+  multifidus: /deep back|spinal|core|back/i,
+  diaphragm: /breathing|diaphragm/i,
+  'gluteus-maximus': /glutes?|gluteus/i,
+  'gluteus-medius-minimus': /glutes?|gluteus|hip abductors?/i,
+  'hip-flexors': /hip flexor|hips?/i,
+  adductors: /adductors?|inner thigh|groin/i,
+  quadriceps: /quads?|quadriceps|thighs?|legs?/i,
+  hamstrings: /hamstrings?|posterior chain/i,
+  'gastrocnemius-soleus': /calves|gastrocnemius|soleus/i,
+  'tibialis-anterior': /tibialis|shins?/i,
+  'neck-muscles': /neck|cervical/i
+};
+
+const EQUIPMENT_FILTER_TERMS: Record<Exclude<MuscleExerciseEquipment, 'all'>, RegExp> = {
+  bodyweight: /floor|wall|chair|hand|bodyweight|none|outdoor/i,
+  dumbbell: /dumbbell/i,
+  band: /band/i,
+  kettlebell: /kettlebell/i,
+  barbell: /barbell|trap.?bar/i,
+  cable: /cable/i,
+  machine: /machine|leg press|sled/i
+};
+
+const GOAL_ROLES: Record<Exclude<MuscleExerciseGoal, 'all'>, ExerciseRole[]> = {
+  strength: ['compound'],
+  hypertrophy: ['compound', 'accessory'],
+  power: ['power'],
+  conditioning: ['conditioning'],
+  mobility: ['mobility'],
+  stability: ['isometric', 'mobility']
+};
+
+const DIFFICULTY_RANK: Record<Exclude<MuscleExerciseDifficulty, 'all'>, number> = {
+  beginner: 0, intermediate: 1, advanced: 2
+};
+
+export function getMuscleExerciseRecommendations(
+  muscleId: string,
+  filters: MuscleExerciseFilters = {}
+): ReadonlyArray<Exercise> {
+  const muscle = MUSCLE_ANATOMY.find(item => item.id === muscleId);
+  if (!muscle) return [];
+  const targetTerms = MUSCLE_TARGET_TERMS[muscleId];
+  const commonNames = muscle.commonExercises.map(name => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
+  const query = (filters.search || '').trim().toLowerCase();
+  const equipmentRule = filters.equipment && filters.equipment !== 'all' ? EQUIPMENT_FILTER_TERMS[filters.equipment] : null;
+  const maxDifficulty = filters.difficulty && filters.difficulty !== 'all' ? DIFFICULTY_RANK[filters.difficulty] : 2;
+  const goalRoles = filters.goal && filters.goal !== 'all' ? GOAL_ROLES[filters.goal] : null;
+  return LIBRARY.filter(exercise => {
+    const exerciseName = exercise.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const exactCommonMatch = commonNames.some(name => name === exerciseName || name.includes(exerciseName) || exerciseName.includes(name));
+    const muscleMatch = Boolean(targetTerms?.test(exercise.muscles)) || exactCommonMatch;
+    if (!muscleMatch) return false;
+    if (equipmentRule && !exercise.equipment.some(tag => equipmentRule.test(tag))) return false;
+    if (filters.difficulty && filters.difficulty !== 'all' && DIFFICULTY_RANK[exercise.level] > maxDifficulty) return false;
+    if (filters.sport && filters.sport !== 'all' && !exercise.groups.includes(filters.sport)) return false;
+    if (goalRoles && !goalRoles.includes(exercise.role)) return false;
+    if (query && ![exercise.name, exercise.muscles, exercise.equipment.join(' '), exercise.groups.join(' '), exercise.why].join(' ').toLowerCase().includes(query)) return false;
+    return true;
+  }).sort((a, b) => {
+    const aExact = commonNames.includes(a.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()) ? 1 : 0;
+    const bExact = commonNames.includes(b.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()) ? 1 : 0;
+    return bExact - aExact || a.name.localeCompare(b.name);
+  });
+}
+
 export function getCoachExerciseCatalogSummary() {
   const movementPatterns = LIBRARY.reduce<Record<string, number>>((counts, exercise) => {
     counts[exercise.pattern] = (counts[exercise.pattern] || 0) + 1;
