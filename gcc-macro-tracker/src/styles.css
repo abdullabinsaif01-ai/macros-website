@@ -343,3 +343,13 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .coach-request-panel{min-height:0;gap:0}
 .coach-action-row{margin-top:12px}
 @media(max-width:520px){.coach-quick-choices{grid-template-columns:1fr 1fr;gap:7px}.coach-quick-choice{min-height:40px;padding:8px;font-size:10px}.coach-action-row{align-items:flex-start;flex-direction:column}.coach-submit{width:100%;justify-content:center}}
+
+/* Minimal MACROS Coach screen */
+.coach-simple-header{padding:4px 2px}
+.coach-simple-header h2{font-size:22px;letter-spacing:-.5px;margin:0;color:var(--text)}
+.coach-simple-builder{width:min(100%,620px);margin:0 auto;display:grid;gap:16px;padding:22px}
+.coach-simple-builder>h3{font-size:18px;margin:0 0 2px}
+.coach-simple-builder .coach-field-group{margin:0}
+.coach-simple-submit{width:100%;min-height:48px;justify-content:center;margin-top:2px}
+.coach-section-nav{margin-bottom:6px}
+@media(max-width:600px){.coach-simple-builder{padding:16px;gap:13px}.coach-simple-header h2{font-size:20px}}
