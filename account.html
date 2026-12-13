@@ -559,6 +559,49 @@ body[data-tool-page] .welcome h1{font-size:30px}
 .account-tracker-panel.active{display:block}
 .account-tracker-frame{display:block;width:100%;height:calc(100vh - 210px);min-height:820px;border:0;background:#f7f8fa}
 @media(max-width:760px){.account-tabs{width:100%}.account-tab{flex:1;padding:11px 9px}.account-tracker-frame{height:calc(100vh - 175px);min-height:790px}}
+
+/* SIMPLE NATIVE MACROS FOOD TRACKER */
+.account-tracker-panel{display:none;border:0;background:transparent;box-shadow:none;overflow:visible}
+.account-tracker-panel.active{display:block}
+.tracker-page-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:4px 0 18px;padding:4px 2px}
+.tracker-eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:var(--brand-accent-dark)}
+.tracker-page-intro h2{font-size:27px;letter-spacing:-.7px;margin:7px 0 4px}
+.tracker-page-intro p{margin:0;color:var(--muted);font-size:13px}
+.tracker-date{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 13px;white-space:nowrap}
+#caloriesHistoryCard{background:transparent;border:0;padding:0;box-shadow:none}
+#caloriesHistoryCard>.section-title{margin:0 0 5px}
+#caloriesHistoryCard>.section-title h2{font-size:18px}
+#caloriesHistoryCard>.section-title .status{display:none}
+#caloriesHistoryCard>.muted{margin:0 0 14px}
+#caloriesHistoryCard .tracker-log-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 14px}
+#foodDiaryContent .calorie-hero{background:#fff;color:var(--dark);border:1px solid var(--border);border-radius:14px;padding:17px;margin:0 0 12px;box-shadow:none}
+#foodDiaryContent .calorie-hero p{color:var(--muted)}
+#foodDiaryContent .calorie-stats{display:flex;gap:22px;margin-top:12px}
+#foodDiaryContent .calorie-stat{background:transparent;border:0;padding:0;min-width:70px}
+#foodDiaryContent .calorie-stat strong{font-size:22px;color:var(--dark)}
+#foodDiaryContent .calorie-stat span{color:var(--muted)}
+#foodDiaryContent .nutrition-progress-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:14px}
+#foodDiaryContent .calorie-day{background:#fff;border:1px solid var(--border);border-radius:13px;padding:14px;margin:10px 0}
+.food-add-details{border:1px solid var(--border);border-radius:12px;background:#fff;padding:0 14px;margin:12px 0}
+.food-add-details>summary{cursor:pointer;list-style:none;padding:14px 0;color:var(--brand-accent-dark);font-size:13px;font-weight:800}
+.food-add-details>summary::-webkit-details-marker{display:none}
+.food-add-details[open]>summary{border-bottom:1px solid var(--border)}
+.food-add-details .food-explorer{padding:12px 0 0;background:transparent;border:0}
+#foodDiaryForm{padding:14px 0 2px;background:transparent;border:0}
+#foodDiaryForm .fitness-field small{display:none}
+#foodDiaryForm .fitness-field:nth-child(5),#foodDiaryForm .fitness-field:nth-child(10),#foodDiaryForm .fitness-field:nth-child(11){display:none}
+#foodDiaryForm .fitness-grid{gap:10px}
+#foodDiaryForm button{min-height:44px}
+#foodDiaryContent .calorie-meal{padding:10px 0}
+#foodDiaryContent .calorie-meal button{min-height:36px}
+@media(max-width:650px){
+ .tracker-page-intro{align-items:flex-start;flex-direction:column;gap:8px}
+ .tracker-page-intro h2{font-size:24px}
+ #foodDiaryContent .calorie-stats{gap:13px;justify-content:space-between}
+ #foodDiaryContent .calorie-stat strong{font-size:19px}
+ #caloriesHistoryCard .tracker-log-card{padding:12px}
+}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -634,7 +677,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
   </div>
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
-    <button type="button" class="account-tab" data-account-tab="tracker">Nutrition tracker</button>
+    <button type="button" class="account-tab" data-account-tab="tracker">Food Tracker</button>
     <button type="button" class="account-tab" data-account-tab="coach">MACROS Coach</button>
   </nav>
 
@@ -711,15 +754,17 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
     <style>.account-dashboard-tools-placeholder{display:none}</style>
     <section class="card full" id="caloriesHistoryCard">
       <div class="section-title">
-        <h2>My nutrition</h2>
+        <h2>Today</h2>
         <span class="status">Your progress</span>
       </div>
-      <p class="muted">See the nutrition from your MACROS meals and keep track of what you have enjoyed. After eating, simply tap the button beside that meal.</p>
+      <p class="muted">Your meals and food in one simple daily log.</p>
       <div id="caloriesHistoryContent" class="loading" style="margin-top:14px">Loading your calories history...</div>
-      <div class="calorie-day" style="margin-top:16px">
-        <div class="calorie-day-head"><strong>Food diary · Log everything you eat</strong><span class="calorie-day-total">Food & drinks</span></div>
-        <p class="muted">Add meals, snacks, drinks and food from outside MACROS. Enter nutrition from the package label or your best estimate.</p>
-        <div class="fitness-day" style="margin-bottom:14px">
+      <div class="calorie-day tracker-log-card" style="margin-top:16px">
+        <div class="calorie-day-head"><strong>Food & drinks</strong><span class="calorie-day-total">Daily log</span></div>
+        <p class="muted">Add a MACROS meal or anything else you eat.</p>
+        <details class="food-add-details">
+          <summary>+ Add food or MACROS meal</summary>
+        <div class="fitness-day food-explorer" style="margin:12px 0 14px">
           <div class="food-explorer-heading"><div><strong>Explore the food database</strong><p>Browse MACROS foods instantly or search global packaged products by name, brand or barcode.</p></div><span class="food-count-pill">Food library</span></div>
           <div class="food-search-row"><div class="fitness-field"><label for="externalFoodSearch">Search food, brand or restaurant</label><input id="externalFoodSearch" maxlength="100" placeholder="Try chicken breast, Almarai, KDD, Oreo…"></div><button class="btn food-search-button" type="button" id="searchExternalFood">Search foods</button></div>
           <div class="food-quick-search"><span>Quick picks</span><button type="button" data-food-query="chicken">Chicken</button><button type="button" data-food-query="eggs">Eggs</button><button type="button" data-food-query="rice">Rice</button><button type="button" data-food-query="banana">Fruit</button><button type="button" data-food-query="yogurt">Yogurt</button><button type="button" data-food-query="Almarai">Almarai</button><button type="button" data-food-query="KDD">KDD</button></div>
@@ -743,6 +788,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
           <div class="fitness-field" style="grid-column:1/-1"><label for="diaryNotes">Notes · optional</label><input id="diaryNotes" maxlength="300" placeholder="Brand, recipe or anything useful"></div>
           <div style="grid-column:1/-1"><button class="btn" type="submit" id="saveDiaryEntry">Add to my food diary</button><span id="diaryMessage" class="muted" style="margin-left:10px"></span></div>
         </form>
+        </details>
       </div>
       <div id="foodDiaryContent" style="margin-top:14px">Loading your food diary...</div>
       <p class="nutrition-note">Your daily totals combine MACROS meals marked as eaten with the food and drinks you log here. Nutrition values entered manually are estimates and should be checked against labels where possible.</p>
@@ -870,15 +916,11 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
   </div>
   </div>
 
-  <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS tools">
-    <iframe
-      id="accountTrackerFrame"
-      class="account-tracker-frame"
-      title="MACROS Nutrition Tracker"
-      src="./gcc-macro-tracker/?embedded=1#/diary"
-      loading="lazy"
-      referrerpolicy="same-origin"
-    ></iframe>
+  <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS Food Tracker">
+    <div class="tracker-page-intro">
+      <div><span class="tracker-eyebrow">YOUR DAILY NUTRITION</span><h2>Food Tracker</h2><p>Log what you eat. Keep your day simple.</p></div>
+      <span class="tracker-date" id="trackerTodayLabel"></span>
+    </div>
   </section>
 </main>
 
@@ -929,27 +971,27 @@ let customizationOptions = [];
 let savedCustomizationChoiceKeys = new Set();
 
 const $ = id => document.getElementById(id);
+const nativeTrackerCard=document.getElementById('caloriesHistoryCard');
+const nativeTrackerPanel=document.getElementById('accountTrackerPanel');
+if(nativeTrackerCard&&nativeTrackerPanel)nativeTrackerPanel.appendChild(nativeTrackerCard);
 function switchAccountTab(tab){
   const dashboard=document.getElementById('accountDashboardPanel');
   const trackerPanel=document.getElementById('accountTrackerPanel');
-  const nativeCoach=tab==='coach';
-  const embeddedTracker=tab==='tracker';
-  document.body.dataset.toolPage=nativeCoach?'coach':embeddedTracker?'tracker':'';
-  dashboard.hidden=embeddedTracker;
-  trackerPanel.classList.toggle('active',embeddedTracker);
-  trackerPanel.hidden=!embeddedTracker;
+  const tracker=tab==='tracker';
+  const coach=tab==='coach';
+  document.body.dataset.toolPage=tracker?'tracker':coach?'coach':'';
+  dashboard.hidden=tracker;
+  trackerPanel.classList.toggle('active',tracker);
+  trackerPanel.hidden=!tracker;
   document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===tab));
-  const frame=document.getElementById('accountTrackerFrame');
-  if(frame&&embeddedTracker){
-    const nextSrc='./gcc-macro-tracker/?embedded=1#/diary';
-    if(frame.getAttribute('src')!==nextSrc)frame.setAttribute('src',nextSrc);
-    frame.title='MACROS Nutrition Tracker';
-  }
-  if(nativeCoach){
-    document.getElementById('fitnessCoachCard')?.scrollIntoView({behavior:'instant',block:'start'});
+  if(coach)document.getElementById('fitnessCoachCard')?.scrollIntoView({behavior:'instant',block:'start'});
+  if(tracker){
+    const label=document.getElementById('trackerTodayLabel');
+    if(label)label.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
+    trackerPanel.scrollIntoView({behavior:'instant',block:'start'});
   }
   const url=new URL(location.href);
-  if(nativeCoach||embeddedTracker)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
+  if(tracker||coach)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
   history.replaceState({},'',url);
 }
 document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>switchAccountTab(button.dataset.accountTab)));
