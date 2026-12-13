@@ -753,10 +753,10 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
     <section class="card full" id="fitnessCoachCard">
       <div class="section-title">
         <h2>MACROS COACH</h2>
-        <span class="status" id="fitnessAccessBadge">Free with your MACROS account</span>
+        <span class="status" id="fitnessAccessBadge">Approved MACROS subscription</span>
       </div>
       <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
-      <div id="fitnessLocked" class="fitness-day"><strong>Your training journey starts here</strong><p>Build a personal training programme, cardio schedule, progression and recovery plan. Free with every registered MACROS account.</p><a class="btn" href="login.html">Sign in / Create account</a></div>
+      <div id="fitnessLocked" class="fitness-day"><strong>Your training journey starts here</strong><p>Build a personal training programme, cardio schedule, progression and recovery plan. Available to every customer with an active subscription and approved payment.</p><a class="btn" href="login.html">Sign in / Create account</a></div>
       <form hidden id="fitnessProfileForm">
         <div class="fitness-grid">
           <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
@@ -930,18 +930,26 @@ let savedCustomizationChoiceKeys = new Set();
 
 const $ = id => document.getElementById(id);
 function switchAccountTab(tab){
-  const embeddedTool=tab==='tracker'||tab==='coach';
-  document.getElementById('accountDashboardPanel').hidden=embeddedTool;
-  document.getElementById('accountTrackerPanel').classList.toggle('active',embeddedTool);
+  const dashboard=document.getElementById('accountDashboardPanel');
+  const trackerPanel=document.getElementById('accountTrackerPanel');
+  const nativeCoach=tab==='coach';
+  const embeddedTracker=tab==='tracker';
+  document.body.dataset.toolPage=nativeCoach?'coach':embeddedTracker?'tracker':'';
+  dashboard.hidden=embeddedTracker;
+  trackerPanel.classList.toggle('active',embeddedTracker);
+  trackerPanel.hidden=!embeddedTracker;
   document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===tab));
   const frame=document.getElementById('accountTrackerFrame');
-  if(frame&&embeddedTool){
-    const nextSrc=tab==='coach'?'./gcc-macro-tracker/?embedded=1#/coach':'./gcc-macro-tracker/?embedded=1#/diary';
+  if(frame&&embeddedTracker){
+    const nextSrc='./gcc-macro-tracker/?embedded=1#/diary';
     if(frame.getAttribute('src')!==nextSrc)frame.setAttribute('src',nextSrc);
-    frame.title=tab==='coach'?'MACROS Coach':'MACROS Nutrition Tracker';
+    frame.title='MACROS Nutrition Tracker';
+  }
+  if(nativeCoach){
+    document.getElementById('fitnessCoachCard')?.scrollIntoView({behavior:'instant',block:'start'});
   }
   const url=new URL(location.href);
-  if(embeddedTool)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
+  if(nativeCoach||embeddedTracker)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
   history.replaceState({},'',url);
 }
 document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>switchAccountTab(button.dataset.accountTab)));
@@ -2035,11 +2043,19 @@ Object.assign(FITNESS_SPORTS,{
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
-  fitnessManagerAccess=!!currentUser&&(
-    currentUser.id==="08b32808-d9d1-4bb8-a03e-2da763a77707"||
-    String(currentUser.email||"").trim().toLowerCase()==="abdullabinsaif01@gmail.com"
-  );
-  return !!currentUser;
+  if(!currentUser){fitnessManagerAccess=false;return false;}
+  const [{data:roles,error:roleError},{data:paidPlans,error:planError}]=await Promise.all([
+    db.from("user_roles").select("role").eq("user_id",currentUser.id),
+    db.from("subscriptions").select("id,status,payment_status,start_date,end_date")
+      .eq("customer_id",currentUser.id).eq("status","active").eq("payment_status","approved")
+  ]);
+  if(roleError)console.warn("MACROS Coach role check:",roleError);
+  if(planError)console.warn("MACROS Coach payment check:",planError);
+  fitnessManagerAccess=!roleError&&(roles||[]).some(row=>["admin","manager","super_admin"].includes(row.role));
+  if(fitnessManagerAccess)return true;
+  if(planError)return false;
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
+  return (paidPlans||[]).some(plan=>(!plan.start_date||plan.start_date<=today)&&(!plan.end_date||plan.end_date>=today));
 }
 function setCoachAccessUI(allowed,manager=false){
  $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
