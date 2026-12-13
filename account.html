@@ -898,7 +898,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
         <h2>MACROS COACH</h2>
         <span class="status" id="fitnessAccessBadge">Approved MACROS subscription</span>
       </div>
-      <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
+      <p class="muted">Choose your sport, experience level and weekly availability. MACROS builds your training programme from its own exercise library and training rules.</p>
       <div id="fitnessLocked" class="fitness-day"><strong>MACROS Coach access</strong><p>Coach unlocks automatically when your subscription is active and its payment is approved. If you have just been approved, refresh this page. Managers retain access.</p><a class="btn" href="account.html">Refresh account</a></div>
       <form hidden id="fitnessProfileForm" class="coach-setup-form">
         <div class="coach-setup-grid">
@@ -2180,7 +2180,7 @@ function setCoachAccessUI(allowed,manager=false){
  $("fitnessProfileForm").hidden=!allowed;$("fitnessProfileForm").style.display=allowed?"":"none";
  $("fitnessResults").hidden=!allowed;$("fitnessResults").style.display=allowed?"":"none";
  const badge=$("fitnessAccessBadge");
- if(badge)badge.textContent=allowed?(manager?"Owner / Admin full access":"Free with your MACROS account"):"Sign in required";
+ if(badge)badge.textContent=allowed?(manager?"Owner / Admin full access":"Active MACROS subscription"):"Sign in required";
 }
 function normalizeFitnessSport(key){const map={tennis:"racket_sports",padel:"racket_sports",badminton:"racket_sports",squash:"racket_sports",table_tennis:"racket_sports",pickleball:"racket_sports",bjj:"grappling",wrestling:"grappling",judo:"grappling",boxing:"striking",muay_thai:"striking",kickboxing:"striking",karate:"striking",taekwondo:"striking",powerlifting:"strength_sports",weightlifting:"strength_sports",bodybuilding:"gym",general:"other",trail_running:"running",marathon:"running"};return map[key]||key;}
 function normalizeFitnessSports(values){return [...new Set((values||[]).map(normalizeFitnessSport).filter(key=>FITNESS_SPORTS[key]))];}
