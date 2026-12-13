@@ -2465,23 +2465,6 @@ function wireWorkoutInteractions(){
  const selectedProgramWeek=Math.max(1,Math.min(12,Number(fitnessProfile?.selected_week)||1));
  const storageKey="macros-workout-checks-"+userKey+"-"+weekStart+"-program-"+selectedProgramWeek;
  let completed={};try{completed=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){completed={};}
- const coaching=name=>{
-  const n=name.toLowerCase();
-  if(/jump|bound|hop|pogo|snap-down|acceleration|shuttle/.test(n))return "Power drill: perform only crisp, high-quality repetitions. Land softly, keep knees aligned with toes, hold the landing briefly and take full recovery. Stop as soon as speed or control drops.";
-  if(/throw|slam|chest pass/.test(n))return "Use a clear space and a safe, secure ball. Brace the trunk, rotate through hips and torso, release with control and reset fully. Do not chase fatigue.";
-  if(/nordic/.test(n))return "Secure the ankles, keep hips extended and lower only as far as you can control. Use hands to assist the return; begin with very low volume.";
-  if(/copenhagen/.test(n))return "Start with the knee supported on a stable bench. Keep shoulders and hips stacked and use a short lever. Stop if the groin pinches.";
-  if(/neck/.test(n))return "Keep the neck neutral and apply only light hand resistance. Do not use neck bridges, loaded end-range positions or forceful movement.";
-  if(/grip|towel/.test(n))return "Keep the wrist neutral, breathe normally and stop before cramping. Avoid maximal squeezing.";
-  if(/squat/.test(n))return "Keep the whole foot grounded, brace before descending and let knees track in line with toes. Use a pain-free depth.";
-  if(/deadlift|hinge|romanian|good morning/.test(n))return "Push hips back, keep the load close and spine neutral. Stop the descent before the back rounds.";
-  if(/lunge|step-up/.test(n))return "Use a stable stance, control the lowering phase and keep the working knee aligned with the foot.";
-  if(/push-up|press|chest/.test(n))return "Keep wrists stacked, ribs controlled and body stable. Lower smoothly without bouncing.";
-  if(/row|pulldown|pull-up/.test(n))return "Keep shoulders controlled, pull elbows toward your sides and avoid swinging or shrugging.";
-  if(/plank|dead bug|pallof|bird dog/.test(n))return "Keep ribs stacked over hips, breathe steadily and stop when you can no longer maintain trunk position.";
-  if(/calf|tibialis/.test(n))return "Move through a comfortable ankle range, pause briefly and lower under control.";
-  return "Use a comfortable range, controlled movement and the prescribed effort. Stop if you feel pain or lose technique.";
- };
  const cards=[...document.querySelectorAll(".fitness-exercise")];
  cards.forEach((card,index)=>{
   const key=card.dataset.exerciseKey||("exercise-"+index);
