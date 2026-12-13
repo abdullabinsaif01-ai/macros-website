@@ -920,9 +920,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
           <div class="fitness-field coach-wide"><label>Which days work for you?</label><div class="fitness-options" id="fitnessDays">
             <label class="fitness-chip"><input type="checkbox" value="Monday" checked> Mon</label><label class="fitness-chip"><input type="checkbox" value="Tuesday"> Tue</label><label class="fitness-chip"><input type="checkbox" value="Wednesday" checked> Wed</label><label class="fitness-chip"><input type="checkbox" value="Thursday"> Thu</label><label class="fitness-chip"><input type="checkbox" value="Friday" checked> Fri</label><label class="fitness-chip"><input type="checkbox" value="Saturday"> Sat</label><label class="fitness-chip"><input type="checkbox" value="Sunday"> Sun</label>
           </div></div>
-          <div class="fitness-field coach-wide"><label>Available equipment</label><div class="fitness-options" id="fitnessEquipment">
-            <label class="fitness-chip"><input type="checkbox" value="bodyweight" checked> Bodyweight</label><label class="fitness-chip"><input type="checkbox" value="dumbbells"> Dumbbells</label><label class="fitness-chip"><input type="checkbox" value="gym"> Full gym</label><label class="fitness-chip"><input type="checkbox" value="resistance_bands"> Resistance bands</label><label class="fitness-chip"><input type="checkbox" value="pool"> Pool</label><label class="fitness-chip"><input type="checkbox" value="bike"> Bike</label><label class="fitness-chip"><input type="checkbox" value="track"> Track / outdoor</label><label class="fitness-chip"><input type="checkbox" value="medicine_ball"> Medicine ball</label><label class="fitness-chip"><input type="checkbox" value="plyo_box"> Plyometric box</label>
-          </div></div>
+          <div class="fitness-field coach-wide"><label>Training style</label><div class="fitness-options"><span class="fitness-chip is-selected">Bodyweight only · No equipment needed</span></div></div>
           <div class="fitness-field coach-wide"><label for="fitnessLimitations">Anything to avoid? <span class="muted">(optional)</span></label><textarea id="fitnessLimitations" rows="2" maxlength="500" placeholder="Optional movement limitations"></textarea></div>
         </div>
         <p class="fitness-note">MACROS Coach creates a structured training plan using MACROS' exercise library and training rules. No AI API.</p>
@@ -2191,10 +2189,10 @@ async function loadFitnessProfile(){
  const {data,error}=await db.from("macro_training_plans").select("payload").eq("user_id",currentUser.id).maybeSingle();
  if(error){console.warn("MACROS Coach plan:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Your programme could not be loaded. Please refresh and try again.</div>';return;}
  const saved=data?.payload?.profile||{};
- const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:Number(saved.sessions_per_week)||3,session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:Array.isArray(saved.equipment)?saved.equipment:["bodyweight"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||""};
+ const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:Number(saved.sessions_per_week)||3,session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:["bodyweight"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||""};
  fitnessProfile=p;
  $("fitnessGoal").value=p.fitness_goal;$("fitnessExperience").value=p.experience_level;$("fitnessSessions").value=String(p.sessions_per_week);$("fitnessMinutes").value=String(p.session_minutes);$("fitnessLimitations").value=p.limitations;
- [["fitnessSports",p.sports],["fitnessDays",p.available_days],["fitnessEquipment",p.equipment]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
+ [["fitnessSports",p.sports],["fitnessDays",p.available_days]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
  refreshPrimarySportOptions(p.primary_sport);
  if(data?.payload?.plan)renderFitnessPlan();
 }
@@ -2227,14 +2225,14 @@ function buildWorkoutSchedule(p){
  const primary=normalize(p.primary_sport||sports[0]||"other");
  const goal=p.fitness_goal||"maintain",level=p.experience_level||"beginner";
  const beginner=level==="beginner",advanced=level==="advanced";
- const gear=p.equipment||[];
- const fullGym=gear.includes("gym"),dumbbells=!fullGym&&gear.includes("dumbbells"),bands=!fullGym&&!dumbbells&&gear.includes("resistance_bands");
+ const gear=["bodyweight"];
+ const fullGym=false,dumbbells=false,bands=false;
  const duration=Math.max(20,Math.min(180,Number(p.session_minutes)||45));
  const mainSets=beginner?2:advanced?4:3,accessorySets=beginner?1:2;
  const rir=beginner?"3–4":advanced?"1–2":"2–3";
  const reps=goal==="build_muscle"?"8–12":goal==="improve_performance"?"4–6":"8–10";
  const restMain=goal==="improve_performance"?"2–3 min":"90–150 sec";
- const equipmentLabel=fullGym?"Full gym":dumbbells?"Dumbbells":bands?"Resistance bands":"Bodyweight / household load";
+ const equipmentLabel="Bodyweight only · no equipment";
  const E=(name,sets,repsText,tempo,restText,cue,kind)=>({name,sets,reps:repsText,tempo,rest:restText,cue,kind});
  const strength=(name,cue)=>E(name,mainSets,reps,"2 sec down · controlled up",restMain,cue,"strength");
  const accessory=(name,cue)=>E(name,accessorySets,"10–15 reps or 20–40 sec","controlled","60–90 sec",cue,"accessory");
@@ -2345,11 +2343,11 @@ function buildWorkoutSchedule(p){
  ];
  const planKey=primary==="racket_sports"?"racket_sports":primary==="grappling"?"grappling":primary==="striking"?"striking":primary==="mma"?"mixed":["football","basketball"].includes(primary)?"field":primary==="running"?"running":["cycling","swimming","triathlon"].includes(primary)?"endurance":primary==="karting"?"karting":primary==="crossfit"?"crossfit":primary==="strength_sports"?"strength_sports":"general";
  const templates=sportPlans[planKey]||sportPlans.general;
- const powerAllowed=gear.includes("medicine_ball")||gear.includes("plyo_box")||gear.includes("track");
+ const powerAllowed=false;
  const adaptPower=name=>{
-  if(/medicine.ball/i.test(name)&&!gear.includes("medicine_ball"))return "Fast incline push-up";
-  if(/box jump/i.test(name)&&!gear.includes("plyo_box"))return "Squat jump to stick";
-  if(/acceleration|shuttle|footwork/i.test(name)&&!gear.includes("track"))return "Fast marching / low-impact step drill";
+  if(/medicine.ball|throw|slam|chest pass/i.test(name))return "Fast incline push-up";
+  if(/box jump|plyo box/i.test(name))return "Squat jump to stick";
+  if(/acceleration|shuttle|footwork/i.test(name))return "Fast marching / low-impact step drill";
   if(/pogo|hop|jump|bound/i.test(name)&&beginner)return "Snap-down to athletic stance";
   return name;
  };
@@ -2592,11 +2590,11 @@ $("fitnessProfileForm").addEventListener("submit",async event=>{
  const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
  const selectedSports=normalizeFitnessSports(fitnessChecked("fitnessSports"));
  const primarySport=normalizeFitnessSport($("fitnessPrimarySport").value);
- const days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
+ const days=fitnessChecked("fitnessDays"),equipment=["bodyweight"];
  if(!selectedSports.length||!primarySport){message.textContent="Choose your sport or activity and main focus.";message.className="error-text";return;}
  const sessions=Number($("fitnessSessions").value);
  if(days.length<sessions){message.textContent="Select at least as many available days as weekly sessions.";message.className="error-text";return;}
- if(!equipment.length){message.textContent="Choose the equipment you have available.";message.className="error-text";return;}
+
  const p={sports:selectedSports,primary_sport:primarySport,fitness_goal:$("fitnessGoal").value,experience_level:$("fitnessExperience").value,sessions_per_week:sessions,session_minutes:Number($("fitnessMinutes").value),available_days:days,equipment,cardio_sessions_per_week:Math.min(2,Math.max(0,7-days.length)),cardio_minutes:20,cardio_type:"mixed",limitations:$("fitnessLimitations").value.trim()};
  button.disabled=true;button.textContent="Building your programme…";message.textContent="";
  try{
