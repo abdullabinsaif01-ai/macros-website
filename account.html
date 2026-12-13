@@ -2343,7 +2343,7 @@ function buildWorkoutSchedule(p){
  ];
  const planKey=primary==="racket_sports"?"racket_sports":primary==="grappling"?"grappling":primary==="striking"?"striking":primary==="mma"?"mixed":["football","basketball"].includes(primary)?"field":primary==="running"?"running":["cycling","swimming","triathlon"].includes(primary)?"endurance":primary==="karting"?"karting":primary==="crossfit"?"crossfit":primary==="strength_sports"?"strength_sports":"general";
  const templates=sportPlans[planKey]||sportPlans.general;
- const powerAllowed=false;
+ const powerAllowed=true;
  const adaptPower=name=>{
   if(/medicine.ball|throw|slam|chest pass/i.test(name))return "Fast incline push-up";
   if(/box jump|plyo box/i.test(name))return "Squat jump to stick";
@@ -2489,7 +2489,7 @@ function buildWorkoutSchedule(p){
  const cardioCount=Math.min(freeDays,Math.max(0,Number(p.cardio_sessions_per_week)||0),beginner?2:3);
  const cardioMinutes=Math.max(5,Math.min(45,Number(p.cardio_minutes)||20));
  const cardioType=p.cardio_type||"mixed";
- const cardioLabel={mixed:"Brisk walking, cycling or low-impact steady cardio",incline_walk:"Incline treadmill or brisk outdoor walk",steady:"Steady-state cardio",intervals:"Controlled intervals only if already conditioned",cycling:"Cycling",swimming:"Easy continuous swimming",sport:"Sport-specific practice"}[cardioType]||"Easy aerobic conditioning";
+ const cardioLabel={mixed:"Brisk walking or easy jogging",incline_walk:"Brisk outdoor walking",steady:"Steady walking or jogging",intervals:"Bodyweight walk-jog intervals only if already conditioned",cycling:"Brisk walking or jogging",swimming:"Brisk walking or easy jogging",sport:"Bodyweight sport-specific movement practice"}[cardioType]||"Easy aerobic conditioning";
  const cardioHtml='<div class="fitness-day"><strong>Separate cardio guidance</strong><p>'+(cardioCount?cardioCount+' sessions × '+cardioMinutes+' min · '+escapeHTML(cardioLabel)+'. Keep most sessions easy (RPE 3–4).':"No additional cardio sessions selected.")+'</p><p>Count sport practices and the conditioning above toward total weekly activity. Reduce optional cardio if sleep, soreness or performance worsens.</p></div>';
  const progression=beginner?"Weeks 1–2: practise technique and stay comfortably below fatigue. Weeks 3–4: add 1 rep per set before increasing load.":"When every set reaches the top of its rep range with clean technique, add the smallest practical load increase. Every 4–6 weeks, reduce sets by about one-third if fatigue is accumulating.";
  const safety=beginner?"Beginners start with low-impact power drills; progress to jumps only after quiet, balanced landings are consistent.":advanced?"Advanced training still prioritises quality; stop explosive work when speed or landing mechanics decline.":"Build jump contacts gradually and never perform plyometrics to exhaustion.";
