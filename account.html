@@ -2463,15 +2463,16 @@ function buildWorkoutSchedule(p){
  const sessionsHtml=[];
  for(let n=0;n<sessions;n++){
   const template=templates[n%templates.length];
-  // Keep every session balanced: one lower-body pattern, one upper-body
-  // pattern, then a third movement that alternates by session.
-  // Sport templates still determine the session's power, accessory and conditioning focus.
-  const lowerPool=exerciseLibrary.lower;
-  const upperPool=exerciseLibrary.upper;
-  const lowerMove=lowerPool[n%lowerPool.length];
-  const upperMove=upperPool[(n+Math.floor(n/3))%upperPool.length];
-  const thirdMove=(n%2===0?upperPool[(n+2)%upperPool.length]:lowerPool[(n+2)%lowerPool.length]);
-  const main=[lowerMove,upperMove,thirdMove].filter(Boolean);
+  // Use the movement priorities authored for this sport template.
+  // The combined index keeps lower-body movements at 0–3 and upper-body
+  // movements at 4–7, so each sport gets the intended strength emphasis.
+  const movementLibrary=[...exerciseLibrary.lower,...exerciseLibrary.upper];
+  const main=(template.m||[0,4,1]).map(index=>movementLibrary[index]).filter(Boolean);
+  // If a template is incomplete, fill it with a balanced lower/upper pattern.
+  if(main.length<3){
+   const fallback=[exerciseLibrary.lower[n%exerciseLibrary.lower.length],exerciseLibrary.upper[n%exerciseLibrary.upper.length]];
+   fallback.forEach(item=>{if(item&&!main.includes(item)&&main.length<3)main.push(item);});
+  }
   const powerNames=equipmentSafePower(template.p);
   const powerItems=powerAllowed?makePower(powerNames):[power("Snap-down to athletic stance","Practise a small hip hinge and quiet, balanced landing; skip jumps if unsure.")];
   const accessories=makeAccess(template.a.slice(0,duration>=60?3:2));
