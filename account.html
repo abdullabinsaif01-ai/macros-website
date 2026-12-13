@@ -2419,26 +2419,6 @@ function buildWorkoutSchedule(p){
  return '<section class="fitness-day coach-week-summary"><div class="fitness-session-kicker">MACROS COACH · YOUR PERSONAL TRAINING PLAN</div><h3>Week '+week+' of 12 · '+escapeHTML(wave.phase)+'</h3><p>'+escapeHTML(phaseDescription)+'</p><p><b>Discipline:</b> '+escapeHTML(primaryLabel)+' · <b>Level:</b> '+escapeHTML(level)+' · <b>Training frequency:</b> '+sessionsPerWeek+' days.</p>'+y3tNote+'<div class="coach-week-track" aria-label="12-week programme progress">'+track+'</div>'+(previousNote?'<p class="coach-adjustment-note">'+escapeHTML(previousNote)+'</p>':'')+'<p><b>Training style:</b> bodyweight only. No external equipment.</p></section>'+sessionHtml.join("")+'<section class="fitness-day coach-progression-card"><strong>How your programme progresses</strong><ul>'+progress+'</ul><p>Mark each exercise complete and give your session feedback. Progress only when technique and recovery are consistent. Stop any movement that causes pain, dizziness, chest discomfort or unusual shortness of breath.</p></section>';
 }
 
-function recommendCardio(p){
- const goal=p.fitness_goal||"maintain",level=p.experience_level||"beginner";
- const activity=p.daily_activity||"sitting",steps=Number(p.daily_steps)||0;
- const sports=normalizeFitnessSports(p.sports||[]);
- const cardioSports=sports.filter(x=>["running","cycling","swimming","football","basketball","racket_sports","striking","mma","triathlon","walking","crossfit"].includes(x));
- const beginner=level==="beginner",lowActivity=activity==="mostly_sitting"||activity==="sitting"||steps<5000;
- let minutes=beginner?100:180;
- if(lowActivity)minutes=beginner?90:120;
- if(goal==="lose_fat")minutes=Math.max(minutes,beginner?120:150);
- if(goal==="build_muscle")minutes=Math.min(minutes,150);
- if(goal==="improve_performance")minutes=cardioSports.length?120:150;
- const sessions=beginner?3:4,duration=Math.round(minutes/sessions/5)*5;
- let mode="Brisk walking or incline treadmill";
- if(sports.includes("cycling"))mode="Easy-to-moderate cycling";
- else if(sports.includes("swimming"))mode="Steady swimming";
- else if(sports.includes("walking"))mode="Brisk walking";
- else if(cardioSports.length)mode="Easy aerobic work on non-sport days";
- const caution=cardioSports.length?"Your selected sport already contributes to weekly activity. Count those sessions rather than stacking extra hard cardio; use easy cardio only if recovery allows.":"Keep most cardio conversational; build duration gradually.";
- return {minutes,sessions,duration,mode,caution,lowActivity};
-}
 
 function renderFitnessPlan(){
  if(!fitnessProfile)return;
