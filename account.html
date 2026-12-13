@@ -602,6 +602,81 @@ body[data-tool-page] .welcome h1{font-size:30px}
  #caloriesHistoryCard .tracker-log-card{padding:12px}
 }
 
+
+/* FOOD TRACKER — FULL NATIVE REDESIGN */
+#caloriesHistoryCard{display:block!important;grid-column:1/-1;width:100%;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#accountTrackerPanel{display:none;border:0;background:transparent;box-shadow:none;padding:0}
+#accountTrackerPanel.active{display:block}
+.tracker-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 22px}
+.tracker-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:var(--brand-accent-dark)}
+.tracker-heading h2{font-size:30px;letter-spacing:-1px;margin:8px 0 4px}
+.tracker-heading p{font-size:13px;color:var(--muted);margin:0}
+.tracker-date{font-size:12px;font-weight:700;color:#68708a;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 13px}
+.tracker-summary{display:grid;grid-template-columns:minmax(190px,.85fr) minmax(0,1.15fr);gap:24px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:17px;padding:22px;margin-bottom:18px}
+.tracker-calories{display:flex;flex-direction:column;gap:5px}
+.tracker-calories>span{font-size:12px;color:var(--muted);font-weight:700}
+.tracker-calories strong{font-size:42px;letter-spacing:-1.5px;color:#222438;line-height:1.1}
+.tracker-calories small{font-size:11px;color:var(--muted)}
+.tracker-macros{display:grid;gap:13px}
+.tracker-macro>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.tracker-macro>div:first-child span{color:#60677b;font-weight:700}
+.tracker-macro b{font-size:12px}.tracker-macro b small{font-weight:500;color:var(--muted)}
+.tracker-bar{height:7px;border-radius:10px;background:#f0f1f6;overflow:hidden;margin-top:7px}
+.tracker-bar i{display:block;height:100%;border-radius:10px;background:var(--brand-accent)}
+.tracker-meal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tracker-meal{background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;min-width:0}
+.tracker-meal-title{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #f0f1f5}
+.tracker-meal-title h4{font-size:14px;margin:0}.tracker-meal-title span{font-size:11px;color:var(--muted);font-weight:700}
+.tracker-empty-meal{font-size:12px;color:#a0a3b0;margin:12px 0}
+.tracker-food-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f3f4f7}
+.tracker-food-row b{font-size:12px;display:block}.tracker-food-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.5}
+.tracker-food-row button{border:0;background:#f5f6fa;color:#7c8192;border-radius:8px;width:28px;height:28px;font-size:18px}
+.tracker-add-meal{margin-top:10px;border:0;background:transparent;color:var(--brand-accent-dark);font-weight:800;font-size:11px;padding:5px 0}
+.tracker-add,.tracker-history{margin-top:22px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px}
+.tracker-add-head h3,.tracker-history-heading h3{font-size:15px;margin:0 0 4px}
+.tracker-add-head p,.tracker-history-heading p{font-size:11px;color:var(--muted);margin:0}
+.food-add-details{margin-top:14px;border:1px solid #e7e9f1;border-radius:11px;padding:0 13px}
+.food-add-details>summary{list-style:none;cursor:pointer;padding:13px 0;font-size:12px;font-weight:800;color:var(--brand-accent-dark)}
+.food-add-details>summary::-webkit-details-marker{display:none}
+.tracker-plus{font-size:17px;margin-right:7px}
+.tracker-add-body{border-top:1px solid #eff0f4;padding:14px 0}
+.food-search-row{display:flex;gap:9px;align-items:flex-end}
+.food-search-row .fitness-field{flex:1;min-width:0}
+.food-search-row input,.tracker-entry-form input,.tracker-entry-form select{width:100%;min-height:43px;border:1px solid var(--border);border-radius:9px;padding:10px 12px;background:#fff;font-size:13px}
+.food-search-row label,.tracker-entry-form label{display:block;font-size:11px;font-weight:700;margin-bottom:6px}
+.food-quick-search{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.food-quick-search button{border:1px solid var(--border);background:#fafbfe;border-radius:20px;padding:7px 11px;font-size:10px;color:#5e6476}
+.food-barcode-tools{margin:10px 0;font-size:11px;color:var(--brand-accent-dark)}
+.food-barcode-tools summary{cursor:pointer}
+.food-results-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 8px}
+.food-results-heading b{font-size:12px}.food-results-heading small{font-size:10px;color:var(--muted)}
+.food-brand-filter{margin-left:auto}
+.food-brand-filter label{display:none}
+.food-brand-filter select{border:1px solid var(--border);border-radius:8px;padding:7px;font-size:11px}
+.tracker-food-results{display:grid;gap:7px;max-height:280px;overflow:auto}
+.tracker-food-results button{border:1px solid var(--border);border-radius:10px;background:#fff;color:#303449}
+.tracker-entry-form{border-top:1px solid #eff0f4;margin-top:14px;padding-top:14px;display:grid;gap:11px}
+.tracker-form-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.tracker-form-row:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tracker-form-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tracker-history-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tracker-history-heading select{border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px;background:#fff}
+.tracker-history #caloriesHistoryContent{margin-top:12px}
+.tracker-history .calorie-hero{background:#f8f9ff;border:1px solid #edf0ff;border-radius:12px;padding:14px;color:#25283a}
+.tracker-history .calorie-hero h3{font-size:14px;margin:0 0 5px}
+.tracker-history .calorie-hero p{font-size:11px;color:var(--muted)}
+.tracker-history .calorie-stats{display:flex;gap:24px;flex-wrap:wrap}
+.tracker-history .calorie-stat strong{font-size:20px}.tracker-history .calorie-stat span{font-size:10px;color:var(--muted)}
+.tracker-history .calorie-day{border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:10px}
+@media(max-width:700px){
+ .tracker-heading{align-items:flex-start}.tracker-heading h2{font-size:25px}
+ .tracker-summary{grid-template-columns:1fr;gap:17px;padding:17px}
+ .tracker-calories strong{font-size:36px}
+ .tracker-meal-list{grid-template-columns:1fr}
+ .tracker-form-row,.tracker-form-row:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tracker-add,.tracker-history{padding:14px}
+}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -753,47 +828,48 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
     <!-- CALORIES HISTORY -->
     <style>.account-dashboard-tools-placeholder{display:none}</style>
     <section class="card full" id="caloriesHistoryCard">
-      <div class="section-title">
-        <h2>Today</h2>
-        <span class="status">Your progress</span>
+      <div class="tracker-heading">
+        <div><span class="tracker-kicker">MACROS · DAILY NUTRITION</span><h2>Food Tracker</h2><p>Simple tracking. Better habits.</p></div>
+        <div class="tracker-date" id="trackerTodayLabel"></div>
       </div>
-      <p class="muted">Your meals and food in one simple daily log.</p>
-      <div id="caloriesHistoryContent" class="loading" style="margin-top:14px">Loading your calories history...</div>
-      <div class="calorie-day tracker-log-card" style="margin-top:16px">
-        <div class="calorie-day-head"><strong>Food & drinks</strong><span class="calorie-day-total">Daily log</span></div>
-        <p class="muted">Add a MACROS meal or anything else you eat.</p>
+      <div id="foodDiaryContent" class="tracker-today"><div class="loading">Loading today's food…</div></div>
+      <section class="tracker-add">
+        <div class="tracker-add-head"><div><h3>Add food</h3><p>Search MACROS meals, everyday foods or packaged products.</p></div></div>
         <details class="food-add-details">
-          <summary>+ Add food or MACROS meal</summary>
-        <div class="fitness-day food-explorer" style="margin:12px 0 14px">
-          <div class="food-explorer-heading"><div><strong>Explore the food database</strong><p>Browse MACROS foods instantly or search global packaged products by name, brand or barcode.</p></div><span class="food-count-pill">Food library</span></div>
-          <div class="food-search-row"><div class="fitness-field"><label for="externalFoodSearch">Search food, brand or restaurant</label><input id="externalFoodSearch" maxlength="100" placeholder="Try chicken breast, Almarai, KDD, Oreo…"></div><button class="btn food-search-button" type="button" id="searchExternalFood">Search foods</button></div>
-          <div class="food-quick-search"><span>Quick picks</span><button type="button" data-food-query="chicken">Chicken</button><button type="button" data-food-query="eggs">Eggs</button><button type="button" data-food-query="rice">Rice</button><button type="button" data-food-query="banana">Fruit</button><button type="button" data-food-query="yogurt">Yogurt</button><button type="button" data-food-query="Almarai">Almarai</button><button type="button" data-food-query="KDD">KDD</button></div>
-          <details class="food-barcode-tools"><summary>Search using a barcode</summary><div class="food-search-row"><div class="fitness-field"><label for="externalFoodBarcode">Barcode / EAN</label><input id="externalFoodBarcode" inputmode="numeric" maxlength="14" placeholder="Enter product barcode"></div><button class="secondary-btn" type="button" id="lookupExternalBarcode">Find product</button></div></details>
-          <div class="food-results-heading"><div><b>Food database</b><small id="foodResultCount">Loading MACROS foods…</small></div><div class="fitness-field food-brand-filter"><label for="externalFoodBrandFilter">Filter by brand</label><select id="externalFoodBrandFilter"><option value="">All brands</option></select></div></div>
-          <div id="externalFoodMessage" class="muted" role="status" style="margin-top:8px"></div>
-          <div id="externalFoodResults" style="display:grid;gap:8px;margin-top:10px"></div>
-          <small class="food-data-note">Nutrition values are per serving or per 100 g as labelled. Always verify packaged-food details against the product label.</small>
-        </div>
-        <form id="foodDiaryForm" class="fitness-grid">
-          <div class="fitness-field"><label for="diaryMenuMeal">Choose a MACROS meal · optional</label><select id="diaryMenuMeal"><option value="">Outside food / enter manually</option></select><small>Choose a published MACROS meal to load its nutrition, then enter how many grams you actually ate.</small></div>
-          <div class="fitness-field"><label for="diaryFoodName">Food or drink</label><input id="diaryFoodName" maxlength="120" required placeholder="e.g. Chicken sandwich"></div>
-          <div class="fitness-field"><label for="diaryMealType">Meal type</label><select id="diaryMealType"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack" selected>Snack</option><option value="drink">Drink</option></select></div>
-          <div class="fitness-field"><label for="diaryServing">Amount eaten (grams)</label><input id="diaryServing" type="number" min="1" max="5000" step="1" placeholder="e.g. 180"></div>
-          <div class="fitness-field"><label for="diaryBaseGrams">Reference portion (grams)</label><input id="diaryBaseGrams" type="number" min="1" max="5000" step="1" placeholder="Set if not shown"><small>Used to scale MACROS meal or external product nutrition to your portion.</small></div>
-          <div class="fitness-field"><label for="diaryCalories">Calories (kcal)</label><input id="diaryCalories" type="number" min="0" max="10000" step="1" required placeholder="e.g. 420"></div>
-          <div class="fitness-field"><label for="diaryProtein">Protein (g)</label><input id="diaryProtein" type="number" min="0" max="1000" step="0.1" value="0"></div>
-          <div class="fitness-field"><label for="diaryCarbs">Carbs (g)</label><input id="diaryCarbs" type="number" min="0" max="1000" step="0.1" value="0"></div>
-          <div class="fitness-field"><label for="diaryFat">Fat (g)</label><input id="diaryFat" type="number" min="0" max="1000" step="0.1" value="0"></div>
-          <div class="fitness-field"><label for="diaryEatenAt">When did you have it?</label><input id="diaryEatenAt" type="datetime-local" required></div>
-          <div class="fitness-field" style="grid-column:1/-1"><label for="diaryNotes">Notes · optional</label><input id="diaryNotes" maxlength="300" placeholder="Brand, recipe or anything useful"></div>
-          <div style="grid-column:1/-1"><button class="btn" type="submit" id="saveDiaryEntry">Add to my food diary</button><span id="diaryMessage" class="muted" style="margin-left:10px"></span></div>
-        </form>
+          <summary><span class="tracker-plus">＋</span> Add food or meal</summary>
+          <div class="tracker-add-body">
+            <div class="food-search-row"><div class="fitness-field"><label for="externalFoodSearch">Search foods or brands</label><input id="externalFoodSearch" maxlength="100" placeholder="Chicken, rice, Almarai…"></div><button class="btn food-search-button" type="button" id="searchExternalFood">Search</button></div>
+            <div class="food-quick-search"><button type="button" data-food-query="chicken">Chicken</button><button type="button" data-food-query="eggs">Eggs</button><button type="button" data-food-query="rice">Rice</button><button type="button" data-food-query="banana">Fruit</button><button type="button" data-food-query="yogurt">Yogurt</button></div>
+            <details class="food-barcode-tools"><summary>Use barcode instead</summary><div class="food-search-row"><div class="fitness-field"><label for="externalFoodBarcode">Barcode</label><input id="externalFoodBarcode" inputmode="numeric" maxlength="14" placeholder="Enter barcode"></div><button class="secondary-btn" type="button" id="lookupExternalBarcode">Find</button></div></details>
+            <div class="food-results-heading"><b>Food results</b><small id="foodResultCount">Loading foods…</small><div class="fitness-field food-brand-filter"><label for="externalFoodBrandFilter">Brand</label><select id="externalFoodBrandFilter"><option value="">All brands</option></select></div></div>
+            <div id="externalFoodMessage" class="muted" role="status"></div>
+            <div id="externalFoodResults" class="tracker-food-results"></div>
+            <form id="foodDiaryForm" class="tracker-entry-form">
+              <div class="fitness-field"><label for="diaryMenuMeal">MACROS meal</label><select id="diaryMenuMeal"><option value="">Outside food / enter manually</option></select></div>
+              <div class="fitness-field"><label for="diaryFoodName">Food name</label><input id="diaryFoodName" maxlength="120" required placeholder="e.g. Chicken and rice"></div>
+              <div class="tracker-form-row">
+                <div class="fitness-field"><label for="diaryMealType">Meal</label><select id="diaryMealType"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack" selected>Snack</option><option value="drink">Drink</option></select></div>
+                <div class="fitness-field"><label for="diaryServing">Amount (g)</label><input id="diaryServing" type="number" min="1" max="5000" step="1" placeholder="150"></div>
+              </div>
+              <input id="diaryBaseGrams" type="hidden">
+              <div class="tracker-form-row">
+                <div class="fitness-field"><label for="diaryCalories">Calories (kcal)</label><input id="diaryCalories" type="number" min="0" max="10000" step="1" required placeholder="Calories"></div>
+                <div class="fitness-field"><label for="diaryProtein">Protein (g)</label><input id="diaryProtein" type="number" min="0" max="1000" step="0.1" value="0"></div>
+                <div class="fitness-field"><label for="diaryCarbs">Carbs (g)</label><input id="diaryCarbs" type="number" min="0" max="1000" step="0.1" value="0"></div>
+                <div class="fitness-field"><label for="diaryFat">Fat (g)</label><input id="diaryFat" type="number" min="0" max="1000" step="0.1" value="0"></div>
+              </div>
+              <input id="diaryEatenAt" type="hidden">
+              <input id="diaryNotes" type="hidden">
+              <div class="tracker-form-actions"><button class="btn" type="submit" id="saveDiaryEntry">Add to today</button><span id="diaryMessage" class="muted" role="status"></span></div>
+            </form>
+          </div>
         </details>
-      </div>
-      <div id="foodDiaryContent" style="margin-top:14px">Loading your food diary...</div>
-      <p class="nutrition-note">Your daily totals combine MACROS meals marked as eaten with the food and drinks you log here. Nutrition values entered manually are estimates and should be checked against labels where possible.</p>
+      </section>
+      <section class="tracker-history">
+        <div class="tracker-history-heading"><div><h3>MACROS meals</h3><p>Mark your subscription meals when you eat them.</p></div><select id="calorieHistoryPeriod" aria-label="History period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All time</option></select></div>
+        <div id="caloriesHistoryContent"><div class="loading">Loading your meal history…</div></div>
+      </section>
     </section>
-
 
     <!-- PERSONAL NUTRITION & SPORTS COACH -->
     <section class="card full" id="fitnessCoachCard">
@@ -1790,31 +1866,31 @@ async function loadFoodDiary(){
 }
 function renderFoodDiary(){
  const target=$("foodDiaryContent");if(!target)return;
- const today=bahrainToday(),todays=foodDiaryRows.filter(row=>diaryDate(row)===today);
+ const today=bahrainToday();
+ const todays=foodDiaryRows.filter(row=>diaryDate(row)===today);
  const macrosToday=typeof calorieHistoryRows!=="undefined"?calorieHistoryRows.filter(row=>row.date===today&&row.consumed):[];
- const totals=todays.reduce((a,row)=>({calories:a.calories+Number(row.calories),protein:a.protein+Number(row.protein_g),carbs:a.carbs+Number(row.carbohydrates_g),fat:a.fat+Number(row.fat_g)}),macrosToday.reduce((a,row)=>({calories:a.calories+Number(row.calories||0),protein:a.protein+Number(row.protein||0),carbs:a.carbs+Number(row.carbohydrates||0),fat:a.fat+Number(row.fat||0)}),{calories:0,protein:0,carbs:0,fat:0}));
- const mealTypes=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snacks"],["drink","Drinks"]];
- const targetRows=[["Calories",totals.calories,nutritionCalorieTarget,"kcal"],["Protein",totals.protein,nutritionMacroTargets?.protein,"g"],["Carbs",totals.carbs,nutritionMacroTargets?.carbs,"g"],["Fat",totals.fat,nutritionMacroTargets?.fat,"g"]];
- const targetBars=targetRows.filter(x=>Number(x[2])>0).map(([label,value,target,unit])=>{const pct=Math.min(100,Math.round(value/target*100));return '<div class="nutrition-progress-row"><div class="nutrition-progress-label"><strong>'+label+'</strong><span>'+Math.round(value)+' / '+Math.round(target)+' '+unit+'</span></div><div class="nutrition-progress-track"><span style="width:'+pct+'%"></span></div></div>';}).join("");
- const nutritionProgress=targetBars?'<div class="nutrition-progress-card"><div class="nutrition-progress-title"><strong>Daily targets</strong><span>Live progress</span></div>'+targetBars+'</div>':'<div class="nutrition-progress-card nutrition-progress-empty">Set your body and nutrition targets in MACROS Coach to unlock your daily progress bars.</div>';
- const groups=mealTypes.map(([key,label])=>{
+ const totals=todays.reduce((a,row)=>({calories:a.calories+Number(row.calories||0),protein:a.protein+Number(row.protein_g||0),carbs:a.carbs+Number(row.carbohydrates_g||0),fat:a.fat+Number(row.fat_g||0)}),macrosToday.reduce((a,row)=>({calories:a.calories+Number(row.calories||0),protein:a.protein+Number(row.protein||0),carbs:a.carbs+Number(row.carbohydrates||0),fat:a.fat+Number(row.fat||0)}),{calories:0,protein:0,carbs:0,fat:0}));
+ const goal=Number(nutritionCalorieTarget)||0,remaining=goal?Math.max(0,goal-totals.calories):null;
+ const macroRows=[["Protein",totals.protein,nutritionMacroTargets?.protein],["Carbs",totals.carbs,nutritionMacroTargets?.carbs],["Fat",totals.fat,nutritionMacroTargets?.fat]];
+ const bars=macroRows.map(([name,value,target])=>'<div class="tracker-macro"><div><span>'+name+'</span><b>'+Math.round(value)+'<small> / '+(Number(target)>0?Math.round(target):"—")+' g</small></b></div><div class="tracker-bar"><i style="width:'+(Number(target)>0?Math.min(100,value/target*100):0)+'%"></i></div></div>').join("");
+ const groups=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snacks"],["drink","Drinks"]];
+ const mealCards=groups.map(([key,label])=>{
   const rows=todays.filter(row=>row.meal_type===key);
-  const total=rows.reduce((sum,row)=>sum+Number(row.calories),0);
-  return '<section class="calorie-day"><div class="calorie-day-head"><strong>'+label+'</strong><span class="calorie-day-total">'+Math.round(total)+' kcal</span></div>'+
-   (rows.length?rows.map(row=>'<div class="calorie-meal"><div class="calorie-meal-copy"><strong>'+escapeHTML(row.food_name)+'</strong><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g'+(row.serving_description?" · "+escapeHTML(row.serving_description):"")+' · '+new Date(row.eaten_at).toLocaleTimeString("en-GB",{timeZone:"Asia/Bahrain",hour:"2-digit",minute:"2-digit"})+'</small></div><button type="button" data-delete-diary="'+row.id+'" class="secondary-btn">Delete</button></div>').join(""):'<p class="muted" style="margin:4px 0 10px">Nothing logged yet.</p>')+
-   '<button type="button" class="secondary-btn" data-add-meal="'+key+'">+ Add '+label.toLowerCase()+'</button></section>';
+  const kcal=rows.reduce((sum,row)=>sum+Number(row.calories||0),0);
+  return '<section class="tracker-meal"><div class="tracker-meal-title"><h4>'+label+'</h4><span>'+Math.round(kcal)+' kcal</span></div>'+
+   (rows.length?rows.map(row=>'<div class="tracker-food-row"><div><b>'+escapeHTML(row.food_name)+'</b><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g'+(row.serving_description?' · '+escapeHTML(row.serving_description):'')+'</small></div><button type="button" data-delete-diary="'+row.id+'" aria-label="Delete '+escapeHTML(row.food_name)+'">×</button></div>').join(""):'<p class="tracker-empty-meal">Nothing added yet</p>')+
+   '<button type="button" class="tracker-add-meal" data-add-meal="'+key+'">＋ Add '+label.toLowerCase()+'</button></section>';
  }).join("");
- target.innerHTML='<div class="calorie-hero"><h3>Today’s food diary</h3><p>'+(nutritionCalorieTarget?("Goal "+Math.round(nutritionCalorieTarget)+" kcal · "+Math.round(nutritionCalorieTarget-totals.calories)+" kcal remaining"):"Set your daily target in MACROS COACH to see calories remaining.")+'</p><div class="calorie-stats"><div class="calorie-stat"><strong>'+Math.round(totals.calories)+'</strong><span>Calories eaten</span></div><div class="calorie-stat"><strong>'+Math.round(totals.protein)+'g</strong><span>Protein</span></div><div class="calorie-stat"><strong>'+Math.round(totals.carbs)+'g</strong><span>Carbohydrates</span></div></div></div>'+
- nutritionProgress+'<div class="calorie-day"><div class="calorie-day-head"><strong>Daily nutrition summary</strong><span class="calorie-day-total">'+(todays.length+macrosToday.length)+' items logged · including MACROS meals</span></div><div class="calorie-day-macros"><div><strong>'+Math.round(totals.calories)+'</strong><span>kcal</span></div><div><strong>'+Math.round(totals.protein)+'g</strong><span>Protein</span></div><div><strong>'+Math.round(totals.carbs)+'g</strong><span>Carbs</span></div><div><strong>'+Math.round(totals.fat)+'g</strong><span>Fat</span></div></div></div>'+groups+
- '<div class="calorie-day"><div class="calorie-day-head"><strong>Recent diary history</strong><span class="calorie-day-total">Last 300 entries</span></div>'+
- foodDiaryRows.filter(row=>diaryDate(row)!==today).slice(0,12).map(row=>'<div class="calorie-meal"><div class="calorie-meal-copy"><strong>'+escapeHTML(row.food_name)+' · '+escapeHTML(row.meal_type)+' · '+formatDate(diaryDate(row))+'</strong><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g</small></div><button type="button" data-delete-diary="'+row.id+'" class="secondary-btn">Delete</button></div>').join("")+
- '</div>';
+ target.innerHTML='<div class="tracker-summary"><div class="tracker-calories"><span>Calories eaten</span><strong>'+Math.round(totals.calories).toLocaleString("en-US")+'</strong><small>'+(goal?Math.round(remaining).toLocaleString("en-US")+' kcal remaining of '+Math.round(goal).toLocaleString("en-US"):'Set a calorie target in MACROS Coach')+'</small></div><div class="tracker-macros">'+bars+'</div></div><div class="tracker-meal-list">'+mealCards+'</div>';
  target.querySelectorAll("[data-delete-diary]").forEach(button=>button.addEventListener("click",()=>deleteFoodDiaryEntry(button)));
  target.querySelectorAll("[data-add-meal]").forEach(button=>button.addEventListener("click",()=>{
   $("diaryMealType").value=button.dataset.addMeal;
+  document.querySelector(".food-add-details")?.setAttribute("open","");
   $("foodDiaryForm").scrollIntoView({behavior:"smooth",block:"center"});
   $("diaryFoodName").focus();
  }));
+ const label=$("trackerTodayLabel");
+ if(label)label.textContent=new Date(today+"T12:00:00").toLocaleDateString("en-BH",{weekday:"short",day:"numeric",month:"short"});
 }
 $("foodDiaryForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=$("saveDiaryEntry"),message=$("diaryMessage");
