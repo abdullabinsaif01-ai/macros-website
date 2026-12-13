@@ -904,22 +904,12 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
         <div class="coach-setup-grid">
           <div class="fitness-field coach-wide"><label>What do you train?</label>
             <div class="fitness-options" id="fitnessSports">
-              <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength</label>
-              <label class="fitness-chip"><input type="checkbox" value="striking"> Boxing / Muay Thai</label>
-              <label class="fitness-chip"><input type="checkbox" value="grappling"> Grappling / BJJ / wrestling</label>
-              <label class="fitness-chip"><input type="checkbox" value="mma"> MMA</label>
-              <label class="fitness-chip"><input type="checkbox" value="racket_sports"> Padel / tennis / racket sports</label>
-              <label class="fitness-chip"><input type="checkbox" value="triathlon"> Triathlon</label>
-              <label class="fitness-chip"><input type="checkbox" value="running"> Running</label>
-              <label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label>
-              <label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label>
-              <label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label>
-              <label class="fitness-chip"><input type="checkbox" value="football"> Football</label>
-              <label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label>
-              <label class="fitness-chip"><input type="checkbox" value="crossfit"> CrossFit</label>
-              <label class="fitness-chip"><input type="checkbox" value="strength_sports"> Powerlifting / weightlifting</label>
-              <label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label>
-              <label class="fitness-chip"><input type="checkbox" value="other"> General fitness</label>
+              <label class="fitness-chip"><input type="checkbox" value="group_gym"> Gym & strength</label>
+              <label class="fitness-chip"><input type="checkbox" value="group_combat"> Combat sports</label>
+              <label class="fitness-chip"><input type="checkbox" value="group_racket"> Racket sports</label>
+              <label class="fitness-chip"><input type="checkbox" value="group_endurance"> Endurance sports</label>
+              <label class="fitness-chip"><input type="checkbox" value="group_team"> Team sports</label>
+              <label class="fitness-chip"><input type="checkbox" value="group_other"> Other</label>
             </div>
           </div>
           <div class="fitness-field"><label for="fitnessPrimarySport">Main focus</label><select id="fitnessPrimarySport" disabled><option value="">Choose an activity first</option></select></div>
@@ -2182,8 +2172,9 @@ function setCoachAccessUI(allowed,manager=false){
  const badge=$("fitnessAccessBadge");
  if(badge)badge.textContent=allowed?(manager?"Owner / Admin full access":"Active MACROS subscription"):"Sign in required";
 }
+const FITNESS_SPORT_GROUPS={group_gym:["gym","strength_sports","crossfit"],group_combat:["striking","grappling","mma"],group_racket:["racket_sports"],group_endurance:["triathlon","running","cycling","swimming"],group_team:["football","basketball"],group_other:["karting","walking","other"]};
 function normalizeFitnessSport(key){const map={tennis:"racket_sports",padel:"racket_sports",badminton:"racket_sports",squash:"racket_sports",table_tennis:"racket_sports",pickleball:"racket_sports",bjj:"grappling",wrestling:"grappling",judo:"grappling",boxing:"striking",muay_thai:"striking",kickboxing:"striking",karate:"striking",taekwondo:"striking",powerlifting:"strength_sports",weightlifting:"strength_sports",bodybuilding:"gym",general:"other",trail_running:"running",marathon:"running"};return map[key]||key;}
-function normalizeFitnessSports(values){return [...new Set((values||[]).map(normalizeFitnessSport).filter(key=>FITNESS_SPORTS[key]))];}
+function normalizeFitnessSports(values){return [...new Set((values||[]).flatMap(key=>FITNESS_SPORT_GROUPS[key]||[normalizeFitnessSport(key)]).filter(key=>FITNESS_SPORTS[key]))];}
 function refreshPrimarySportOptions(selected){
  const select=$("fitnessPrimarySport");if(!select)return;
  const sports=normalizeFitnessSports(fitnessChecked("fitnessSports"));
