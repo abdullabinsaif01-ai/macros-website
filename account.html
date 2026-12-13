@@ -677,6 +677,27 @@ body[data-tool-page] .welcome h1{font-size:30px}
  .tracker-add,.tracker-history{padding:14px}
 }
 
+
+/* MACROS COACH — SIMPLE TRAINING-ONLY EXPERIENCE */
+#fitnessCoachCard{background:#fff;border:1px solid var(--border);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:none}
+#fitnessCoachCard>.section-title h2{font-size:22px;letter-spacing:-.4px}
+#fitnessCoachCard>.muted{max-width:650px;font-size:13px;line-height:1.6}
+.coach-setup-form{margin-top:18px}
+.coach-setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.coach-setup-grid .coach-wide{grid-column:1/-1}
+.coach-setup-grid .fitness-field>label{font-size:12px;font-weight:800;margin-bottom:8px}
+.coach-setup-grid select,.coach-setup-grid textarea{width:100%;min-height:44px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#fff;font-size:13px}
+.coach-setup-grid .fitness-options{display:flex;gap:8px;flex-wrap:wrap}
+.coach-setup-grid .fitness-chip{border:1px solid var(--border);background:#fafbff;border-radius:999px;padding:8px 11px;font-size:11px;cursor:pointer}
+.coach-setup-grid .fitness-chip:has(input:checked){border-color:var(--brand-accent);background:var(--brand-accent-soft);color:var(--brand-accent-dark)}
+.coach-plan-overview{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px;background:#f7f8ff;border:1px solid #edf0ff;border-radius:14px;margin:18px 0 12px}
+.coach-plan-overview h3{font-size:19px;margin:6px 0 4px}.coach-plan-overview p{font-size:11px;color:var(--muted);margin:0}
+.coach-plan-status{background:#e8f5ec;color:#247347;border-radius:20px;padding:7px 10px;font-size:10px;font-weight:900}
+.coach-plan-days{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;padding:0 2px 14px;font-size:11px}
+.coach-plan-days b{color:var(--muted)}.coach-plan-days span{font-weight:700}
+#fitnessResults .fitness-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:15px}
+@media(max-width:650px){.coach-setup-grid{grid-template-columns:1fr}.coach-setup-grid .coach-wide{grid-column:auto}.coach-plan-overview{align-items:flex-start;flex-direction:column}}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -879,66 +900,45 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
       </div>
       <p class="muted">Tell MACROS COACH about your body, goal, sports, experience, equipment and available days. It will build a weekly workout routine with a session plan for each training day, plus recovery and progression guidance.</p>
       <div id="fitnessLocked" class="fitness-day"><strong>MACROS Coach access</strong><p>Coach unlocks automatically when your subscription is active and its payment is approved. If you have just been approved, refresh this page. Managers retain access.</p><a class="btn" href="account.html">Refresh account</a></div>
-      <form hidden id="fitnessProfileForm">
-        <div class="fitness-grid">
-          <div class="fitness-field"><label for="fitnessDob">Date of birth</label><input id="fitnessDob" type="date" required></div>
-          <div class="fitness-field"><label for="fitnessGender">Gender / app colour theme</label><select id="fitnessGender" disabled aria-describedby="genderLockedNote"><option value="male">Male · Blue theme</option><option value="female">Female · Pink theme</option><option value="prefer_not_to_say">Prefer not to say · Blue theme</option></select><p class="small" id="genderLockedNote">Gender is fixed when your account is created. Other personal and fitness details can still be updated.</p></div>
-          <div class="fitness-field"><label for="fitnessSex">Sex used for calorie equation</label><select id="fitnessSex" required><option value="male">Male</option><option value="female">Female</option><option value="prefer_not_to_say">Prefer not to say (midpoint estimate)</option></select></div>
-          <div class="fitness-field"><label for="fitnessHeight">Height (cm)</label><input id="fitnessHeight" type="number" min="100" max="250" step="0.1" required placeholder="e.g. 175"></div>
-          <div class="fitness-field"><label for="fitnessWeight">Current weight (kg)</label><input id="fitnessWeight" type="number" min="25" max="350" step="0.1" required placeholder="e.g. 80"></div>
-          <div class="fitness-field"><label for="fitnessGoalWeight">Goal weight (kg) · optional</label><input id="fitnessGoalWeight" type="number" min="25" max="350" step="0.1" placeholder="e.g. 75"></div>
-          <div class="fitness-field"><label for="fitnessGoal">Your goal</label><select id="fitnessGoal"><option value="lose_fat">Lose body fat</option><option value="maintain">Maintain weight</option><option value="build_muscle">Build muscle</option><option value="improve_performance">Improve sports performance</option></select></div>
-          <div class="fitness-field"><label for="fitnessActivity">Activity outside training</label><select id="fitnessActivity"><option value="mostly_sitting">Mostly sitting / desk job</option><option value="some_walking">Some walking during the day</option><option value="on_feet">On my feet most of the day</option><option value="physical_work">Physical / manual work</option></select></div>
-          <div class="fitness-field"><label for="fitnessSteps">Average daily steps · optional</label><input id="fitnessSteps" type="number" min="0" max="100000" placeholder="e.g. 7000"></div>
-          <div class="fitness-field"><label for="fitnessSessions">Training sessions per week</label><input id="fitnessSessions" type="number" min="0" max="14" value="3" required></div>
-          <div class="fitness-field"><label for="fitnessMinutes">Average session duration (minutes)</label><input id="fitnessMinutes" type="number" min="10" max="240" value="45" required></div>
-          <div class="fitness-field"><label for="fitnessMethod">Training programme</label><select id="fitnessMethod"><option value="auto">MACROS integrated athletic development</option></select><small>One coordinated plan combining strength, power, plyometrics, conditioning, mobility and recovery around your sport and goal.</small></div>
-          <div class="fitness-field"><label for="fitnessCardioType">Cardio preference</label><select id="fitnessCardioType"><option value="mixed">MACROS chooses a suitable mix</option><option value="incline_walk">Incline / brisk walking</option><option value="steady">Steady-state cardio</option><option value="intervals">Intervals (when appropriate)</option><option value="cycling">Cycling</option><option value="swimming">Swimming</option><option value="sport">Sport-specific cardio only</option></select></div>
-          <div class="fitness-field"><label for="fitnessCardioSessions">Cardio sessions per week</label><input id="fitnessCardioSessions" type="number" min="0" max="7" value="2"></div>
-          <div class="fitness-field"><label for="fitnessCardioMinutes">Cardio minutes per session</label><input id="fitnessCardioMinutes" type="number" min="5" max="90" value="20"></div>
-          <div class="fitness-field"><label for="fitnessIntensity">Training intensity</label><select id="fitnessIntensity"><option value="light">Light</option><option value="moderate" selected>Moderate</option><option value="hard">Hard</option></select></div>
-          <div class="fitness-field"><label for="fitnessExperience">Experience level</label><select id="fitnessExperience"><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select></div>
-        </div>
-        <div class="fitness-field" style="margin-top:15px">
-          <label>Sports and activities you do</label>
-          <div class="fitness-options" id="fitnessSports">
-            <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength training</label>
-            <label class="fitness-chip"><input type="checkbox" value="racket_sports"> Racket sports</label>
-            <label class="fitness-chip"><input type="checkbox" value="grappling"> Grappling</label>
-            <label class="fitness-chip"><input type="checkbox" value="striking"> Striking sports · boxing / Muay Thai / kickboxing</label>
-            <label class="fitness-chip"><input type="checkbox" value="mma"> Mixed martial arts</label>
-            <label class="fitness-chip"><input type="checkbox" value="football"> Football</label>
-            <label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label>
-            <label class="fitness-chip"><input type="checkbox" value="running"> Running</label>
-            <label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label>
-            <label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label>
-            <label class="fitness-chip"><input type="checkbox" value="triathlon"> Triathlon</label>
-            <label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label>
-            <label class="fitness-chip"><input type="checkbox" value="crossfit"> CrossFit</label>
-            <label class="fitness-chip"><input type="checkbox" value="strength_sports"> Powerlifting / Olympic lifting</label>
-            <label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label>
-            <label class="fitness-chip"><input type="checkbox" value="other"> Other / general fitness</label>
+      <form hidden id="fitnessProfileForm" class="coach-setup-form">
+        <div class="coach-setup-grid">
+          <div class="fitness-field coach-wide"><label>What do you train?</label>
+            <div class="fitness-options" id="fitnessSports">
+              <label class="fitness-chip"><input type="checkbox" value="gym"> Gym / strength</label>
+              <label class="fitness-chip"><input type="checkbox" value="striking"> Boxing / Muay Thai</label>
+              <label class="fitness-chip"><input type="checkbox" value="grappling"> Grappling / BJJ / wrestling</label>
+              <label class="fitness-chip"><input type="checkbox" value="mma"> MMA</label>
+              <label class="fitness-chip"><input type="checkbox" value="racket_sports"> Padel / tennis / racket sports</label>
+              <label class="fitness-chip"><input type="checkbox" value="triathlon"> Triathlon</label>
+              <label class="fitness-chip"><input type="checkbox" value="running"> Running</label>
+              <label class="fitness-chip"><input type="checkbox" value="cycling"> Cycling</label>
+              <label class="fitness-chip"><input type="checkbox" value="swimming"> Swimming</label>
+              <label class="fitness-chip"><input type="checkbox" value="karting"> Karting</label>
+              <label class="fitness-chip"><input type="checkbox" value="football"> Football</label>
+              <label class="fitness-chip"><input type="checkbox" value="basketball"> Basketball</label>
+              <label class="fitness-chip"><input type="checkbox" value="crossfit"> CrossFit</label>
+              <label class="fitness-chip"><input type="checkbox" value="strength_sports"> Powerlifting / weightlifting</label>
+              <label class="fitness-chip"><input type="checkbox" value="walking"> Walking / hiking</label>
+              <label class="fitness-chip"><input type="checkbox" value="other"> General fitness</label>
+            </div>
           </div>
-          <div class="fitness-field" style="margin-top:12px"><label for="fitnessPrimarySport">Primary sport · your main programme</label><select id="fitnessPrimarySport" disabled><option value="">Select sports first</option></select><small>Choose one main focus. Other activities are considered when balancing weekly training load.</small></div>
+          <div class="fitness-field"><label for="fitnessPrimarySport">Main focus</label><select id="fitnessPrimarySport" disabled><option value="">Choose an activity first</option></select></div>
+          <div class="fitness-field"><label for="fitnessExperience">Experience</label><select id="fitnessExperience"><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select></div>
+          <div class="fitness-field"><label for="fitnessGoal">Main goal</label><select id="fitnessGoal"><option value="improve_performance">Sports performance</option><option value="build_muscle">Build muscle</option><option value="lose_fat">Lose body fat</option><option value="maintain">General fitness</option></select></div>
+          <div class="fitness-field"><label for="fitnessSessions">Training days per week</label><select id="fitnessSessions"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+          <div class="fitness-field"><label for="fitnessMinutes">Session length</label><select id="fitnessMinutes"><option value="30">30 minutes</option><option value="45" selected>45 minutes</option><option value="60">60 minutes</option><option value="75">75 minutes</option><option value="90">90 minutes</option></select></div>
+          <div class="fitness-field coach-wide"><label>Which days work for you?</label><div class="fitness-options" id="fitnessDays">
+            <label class="fitness-chip"><input type="checkbox" value="Monday" checked> Mon</label><label class="fitness-chip"><input type="checkbox" value="Tuesday"> Tue</label><label class="fitness-chip"><input type="checkbox" value="Wednesday" checked> Wed</label><label class="fitness-chip"><input type="checkbox" value="Thursday"> Thu</label><label class="fitness-chip"><input type="checkbox" value="Friday" checked> Fri</label><label class="fitness-chip"><input type="checkbox" value="Saturday"> Sat</label><label class="fitness-chip"><input type="checkbox" value="Sunday"> Sun</label>
+          </div></div>
+          <div class="fitness-field coach-wide"><label>Available equipment</label><div class="fitness-options" id="fitnessEquipment">
+            <label class="fitness-chip"><input type="checkbox" value="bodyweight" checked> Bodyweight</label><label class="fitness-chip"><input type="checkbox" value="dumbbells"> Dumbbells</label><label class="fitness-chip"><input type="checkbox" value="gym"> Full gym</label><label class="fitness-chip"><input type="checkbox" value="resistance_bands"> Resistance bands</label><label class="fitness-chip"><input type="checkbox" value="pool"> Pool</label><label class="fitness-chip"><input type="checkbox" value="bike"> Bike</label><label class="fitness-chip"><input type="checkbox" value="track"> Track / outdoor</label><label class="fitness-chip"><input type="checkbox" value="medicine_ball"> Medicine ball</label><label class="fitness-chip"><input type="checkbox" value="plyo_box"> Plyometric box</label>
+          </div></div>
+          <div class="fitness-field coach-wide"><label for="fitnessLimitations">Anything to avoid? <span class="muted">(optional)</span></label><textarea id="fitnessLimitations" rows="2" maxlength="500" placeholder="Optional movement limitations"></textarea></div>
         </div>
-        <div class="fitness-field" style="margin-top:15px">
-          <label>Days you can train</label>
-          <div class="fitness-options" id="fitnessDays">
-            <label class="fitness-chip"><input type="checkbox" value="Monday" checked> Monday</label><label class="fitness-chip"><input type="checkbox" value="Tuesday" > Tuesday</label><label class="fitness-chip"><input type="checkbox" value="Wednesday" checked> Wednesday</label><label class="fitness-chip"><input type="checkbox" value="Thursday" > Thursday</label><label class="fitness-chip"><input type="checkbox" value="Friday" checked> Friday</label><label class="fitness-chip"><input type="checkbox" value="Saturday" > Saturday</label><label class="fitness-chip"><input type="checkbox" value="Sunday" > Sunday</label>
-          </div>
-        </div>
-        <div class="fitness-field" style="margin-top:15px">
-          <label>Available equipment</label>
-          <div class="fitness-options" id="fitnessEquipment">
-            <label class="fitness-chip"><input type="checkbox" value="bodyweight" checked> Bodyweight only</label><label class="fitness-chip"><input type="checkbox" value="dumbbells" > Dumbbells</label><label class="fitness-chip"><input type="checkbox" value="gym" > Full gym</label><label class="fitness-chip"><input type="checkbox" value="resistance_bands" > Resistance bands</label><label class="fitness-chip"><input type="checkbox" value="pool" > Swimming pool</label><label class="fitness-chip"><input type="checkbox" value="bike" > Bicycle / stationary bike</label><label class="fitness-chip"><input type="checkbox" value="track" > Track / outdoor space</label><label class="fitness-chip"><input type="checkbox" value="medicine_ball" > Medicine ball</label><label class="fitness-chip"><input type="checkbox" value="plyo_box" > Plyometric box / step</label>
-          </div>
-        </div>
-        <div class="fitness-field" style="margin-top:15px"><label for="fitnessLimitations">Exercise limitations or movements to avoid · optional</label><textarea id="fitnessLimitations" rows="2" maxlength="500" placeholder="Tell us about any movements you need to avoid. Do not enter emergency or highly sensitive medical information."></textarea></div>
-        <p class="fitness-note">Your fitness details are saved privately to your account. By saving, you agree that MACROS may use them to calculate nutrition estimates and suggest exercise routines. These are general wellness estimates, not medical advice.</p>
-        <button class="btn" type="submit" id="saveFitnessButton">Calculate my targets & build my schedule</button>
-        <span id="fitnessSaveMessage" class="muted"></span>
-      </form>
-      <div id="fitnessResults" class="fitness-results" hidden><div class="calorie-empty">Your workout schedule will appear here after you complete and save your fitness profile above. Scroll down after saving to see your weekly plan.</div></div>
+        <p class="fitness-note">MACROS Coach creates a structured training plan using MACROS' exercise library and training rules. No AI API.</p>
+        <button class="btn" type="submit" id="saveFitnessButton">Build my programme</button>
+        <span id="fitnessSaveMessage" class="muted" role="status"></span>
+      </form>      <div id="fitnessResults" class="fitness-results" hidden><div class="calorie-empty">Your workout schedule will appear here after you complete and save your fitness profile above. Scroll down after saving to see your weekly plan.</div></div>
     </section>
 
     <section class="card full" id="customerGrowthCard">
@@ -2197,25 +2197,15 @@ document.querySelectorAll('#fitnessSports input[type="checkbox"]').forEach(input
 async function loadFitnessProfile(){
  if(!(await hasCoachAccess())){fitnessProfile=null;setCoachAccessUI(false);return;}
  setCoachAccessUI(true,fitnessManagerAccess);
- const {data,error}=await db.from("customer_fitness_profiles").select("*").eq("customer_id",currentUser.id).maybeSingle();
- if(error){console.warn("Fitness profile:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Fitness calculator temporarily unavailable. Please refresh later.</div>';return;}
- fitnessProfile=data||null;const p=data||{};
- const savedGender=currentUser.user_metadata?.macros_gender||p.sex_for_calculation||"male";
- $("fitnessGender").value=savedGender;
- $("fitnessGender").disabled=true;
- $("fitnessSex").value=savedGender;
- $("fitnessSex").disabled=true;
- if(!currentUser.user_metadata?.macros_gender){const {data:updatedUser,error:genderSaveError}=await db.auth.updateUser({data:{macros_gender:savedGender}});if(!genderSaveError&&updatedUser?.user)currentUser=updatedUser.user;}
- $("fitnessDob").value=p.date_of_birth||profile?.date_of_birth||"";
- ["sex_for_calculation","height_cm","weight_kg","goal_weight_kg","fitness_goal","daily_activity","daily_steps","sessions_per_week","session_minutes","training_method","cardio_type","cardio_sessions_per_week","cardio_minutes","training_intensity","experience_level","limitations"].forEach((key)=>{
-  const id={sex_for_calculation:"fitnessSex",height_cm:"fitnessHeight",weight_kg:"fitnessWeight",goal_weight_kg:"fitnessGoalWeight",fitness_goal:"fitnessGoal",daily_activity:"fitnessActivity",daily_steps:"fitnessSteps",sessions_per_week:"fitnessSessions",session_minutes:"fitnessMinutes",training_intensity:"fitnessIntensity",experience_level:"fitnessExperience",limitations:"fitnessLimitations",training_method:"fitnessMethod",cardio_type:"fitnessCardioType",cardio_sessions_per_week:"fitnessCardioSessions",cardio_minutes:"fitnessCardioMinutes"}[key];
-  if(p[key]!==null&&p[key]!==undefined&&$(id))$(id).value=p[key];
- });
- const normalizedSports=normalizeFitnessSports(p.sports||[]);
- [["fitnessSports",normalizedSports],["fitnessDays",p.available_days||[]],["fitnessEquipment",p.equipment||[]]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
- refreshPrimarySportOptions(normalizeFitnessSport(p.primary_sport||(p.sports||[])[0]));
- if($("fitnessMethod")&&!$("fitnessMethod").value)$("fitnessMethod").value="auto";
- if(fitnessProfile)renderFitnessPlan();
+ const {data,error}=await db.from("macro_training_plans").select("payload").eq("user_id",currentUser.id).maybeSingle();
+ if(error){console.warn("MACROS Coach plan:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Your programme could not be loaded. Please refresh and try again.</div>';return;}
+ const saved=data?.payload?.profile||{};
+ const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:Number(saved.sessions_per_week)||3,session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:Array.isArray(saved.equipment)?saved.equipment:["bodyweight"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||""};
+ fitnessProfile=p;
+ $("fitnessGoal").value=p.fitness_goal;$("fitnessExperience").value=p.experience_level;$("fitnessSessions").value=String(p.sessions_per_week);$("fitnessMinutes").value=String(p.session_minutes);$("fitnessLimitations").value=p.limitations;
+ [["fitnessSports",p.sports],["fitnessDays",p.available_days],["fitnessEquipment",p.equipment]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
+ refreshPrimarySportOptions(p.primary_sport);
+ if(data?.payload?.plan)renderFitnessPlan();
 }
 function calculateFitnessTargets(p){
  const age=ageFromDate(p.date_of_birth);if(age===null)return {error:"Please enter your date of birth."};
@@ -2533,13 +2523,12 @@ function recommendCardio(p){
  return {minutes,sessions,duration,mode,caution,lowActivity};
 }
 function renderFitnessPlan(){
- if(!fitnessProfile)return;const p=fitnessProfile,r=calculateFitnessTargets(p);
- if(r.error){$("fitnessResults").innerHTML='<div class="calorie-empty">'+escapeHTML(r.error)+'</div>';return;}
- const cardioAdvice=recommendCardio(p);
- const cardioRecommendation='<div class="fitness-day"><strong>MACROS COACH · Recommended cardio for your profile</strong><p><b>Suggested starting target:</b> '+cardioAdvice.sessions+' sessions per week · '+cardioAdvice.duration+' minutes each (about '+cardioAdvice.minutes+' minutes weekly).</p><p><b>Recommended mode:</b> '+escapeHTML(cardioAdvice.mode)+'. '+escapeHTML(cardioAdvice.caution)+'</p><p>Build up gradually toward the general adult guideline of at least 150 minutes of moderate activity per week, as tolerated. This is a starting recommendation, not a compulsory target.</p></div>';
- const goal={lose_fat:"Fat-loss estimate",maintain:"Maintenance estimate",build_muscle:"Muscle-building estimate",improve_performance:"Sports-performance estimate"}[p.fitness_goal];
- nutritionCalorieTarget=r.target;nutritionMacroTargets={protein:r.protein,carbs:r.carbs,fat:r.fat};if(typeof foodDiaryRows!=="undefined")renderFoodDiary();
- $("fitnessResults").innerHTML=cardioRecommendation+'<div class="fitness-hero"><small>ESTIMATED DAILY CALORIE TARGET · '+escapeHTML(goal)+'</small><div class="fitness-calories">'+r.target.toLocaleString("en-US")+' kcal</div><small>BMR '+r.bmr.toLocaleString("en-US")+' kcal · Estimated maintenance '+r.tdee.toLocaleString("en-US")+' kcal</small><div class="fitness-metrics"><div class="fitness-metric"><strong>'+r.protein+' g</strong><span>Protein</span></div><div class="fitness-metric"><strong>'+r.carbs+' g</strong><span>Carbs</span></div><div class="fitness-metric"><strong>'+r.fat+' g</strong><span>Fat</span></div><div class="fitness-metric"><strong>'+r.burn+'</strong><span>Sport kcal/session estimate</span></div></div></div><h3 style="font-size:14px;margin:18px 0 8px">Your MACROS COACH workout routine</h3>'+buildWorkoutSchedule(p)+'<p class="fitness-note">This is a transparent formula-based estimate, not a live generative-AI diagnosis. Exercise calories are averaged across the week and should not be added again manually. Estimates vary with body composition, training load and health. Review trends over 2–4 weeks with a qualified professional before making large changes. Stop for chest pain, faintness or unusual shortness of breath. '+(p.limitations?'Your stated limitations: '+escapeHTML(p.limitations):"")+'</p>';
+ if(!fitnessProfile)return;
+ const p=fitnessProfile;
+ const sportLabel=(FITNESS_SPORTS[p.primary_sport]?.label||p.primary_sport||"General fitness");
+ const levelLabel=p.experience_level==="advanced"?"Advanced":"Beginner";
+ const dayLabels=(p.available_days||[]).join(" · ");
+ $("fitnessResults").innerHTML='<div class="coach-plan-overview"><div><span class="tracker-kicker">YOUR MACROS PROGRAMME</span><h3>'+escapeHTML(sportLabel)+'</h3><p>'+levelLabel+' · '+p.sessions_per_week+' sessions / week · '+p.session_minutes+' min</p></div><span class="coach-plan-status">Ready</span></div><div class="coach-plan-days"><b>Training days</b><span>'+escapeHTML(dayLabels)+'</span></div>'+buildWorkoutSchedule(p)+'<p class="fitness-note">Follow the plan at a controlled effort. Progress gradually, keep recovery days easy and stop any movement that causes pain.</p>';
  wireWorkoutInteractions();
 }
 function wireWorkoutInteractions(){
@@ -2598,20 +2587,23 @@ function wireWorkoutInteractions(){
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
  event.preventDefault();
- if(!(await hasCoachAccess())){showMessage("Please sign in to use MACROS COACH.");location.href="login.html";return;}const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
- const selectedSports=normalizeFitnessSports(fitnessChecked("fitnessSports")),primarySport=normalizeFitnessSport($("fitnessPrimarySport").value),days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
- const sports=primarySport?[primarySport,...selectedSports.filter(x=>x!==primarySport)]:selectedSports;
- if(!sports.length){showMessage("Choose at least one sport or activity.");return;} if(!primarySport){showMessage("Choose your primary sport.");return;}
- if(!days.length&&Number($("fitnessSessions").value)>0){showMessage("Choose the days you are available to train.");return;}
- const lockedGender=currentUser.user_metadata?.macros_gender||$("fitnessGender").value;
- const payload={customer_id:currentUser.id,date_of_birth:$("fitnessDob").value,sex_for_calculation:lockedGender,height_cm:Number($("fitnessHeight").value),weight_kg:Number($("fitnessWeight").value),goal_weight_kg:$("fitnessGoalWeight").value?Number($("fitnessGoalWeight").value):null,fitness_goal:$("fitnessGoal").value,daily_activity:$("fitnessActivity").value,daily_steps:$("fitnessSteps").value?Number($("fitnessSteps").value):null,sessions_per_week:Number($("fitnessSessions").value),session_minutes:Number($("fitnessMinutes").value),training_method:$("fitnessMethod").value,cardio_type:$("fitnessCardioType").value,cardio_sessions_per_week:Number($("fitnessCardioSessions").value),cardio_minutes:Number($("fitnessCardioMinutes").value),training_intensity:$("fitnessIntensity").value,experience_level:$("fitnessExperience").value,sports,available_days:days,equipment,limitations:$("fitnessLimitations").value.trim()||null,updated_at:new Date().toISOString()};
- const age=ageFromDate(payload.date_of_birth);if(age===null||age<0){showMessage("Please enter a valid date of birth.");return;}
- if(payload.weight_kg<25||payload.height_cm<100){showMessage("Please check your height and weight.");return;}
- button.disabled=true;button.textContent="Calculating…";message.textContent="";
- const {data,error}=await db.from("customer_fitness_profiles").upsert(payload,{onConflict:"customer_id"}).select().single();
- button.disabled=false;button.textContent="Calculate my targets & build my schedule";
- if(error){showMessage("Could not save your fitness profile: "+error.message);return;}
- fitnessProfile=data;renderFitnessPlan();message.textContent="MACROS COACH has built your personal workout routine.";message.className="success-text";$("fitnessResults").scrollIntoView({behavior:"smooth",block:"start"});
+ if(!(await hasCoachAccess())){showMessage("An active, payment-approved MACROS subscription is required.");return;}
+ const button=$("saveFitnessButton"),message=$("fitnessSaveMessage");
+ const selectedSports=normalizeFitnessSports(fitnessChecked("fitnessSports"));
+ const primarySport=normalizeFitnessSport($("fitnessPrimarySport").value);
+ const days=fitnessChecked("fitnessDays"),equipment=fitnessChecked("fitnessEquipment");
+ if(!selectedSports.length||!primarySport){message.textContent="Choose your sport or activity and main focus.";message.className="error-text";return;}
+ const sessions=Number($("fitnessSessions").value);
+ if(days.length<sessions){message.textContent="Select at least as many available days as weekly sessions.";message.className="error-text";return;}
+ if(!equipment.length){message.textContent="Choose the equipment you have available.";message.className="error-text";return;}
+ const p={sports:selectedSports,primary_sport:primarySport,fitness_goal:$("fitnessGoal").value,experience_level:$("fitnessExperience").value,sessions_per_week:sessions,session_minutes:Number($("fitnessMinutes").value),available_days:days,equipment,cardio_sessions_per_week:2,cardio_minutes:20,cardio_type:"mixed",limitations:$("fitnessLimitations").value.trim()};
+ button.disabled=true;button.textContent="Building your programme…";message.textContent="";
+ try{
+  const {error}=await db.from("macro_training_plans").upsert({user_id:currentUser.id,payload:{profile:p,plan:"generated",updated_at:new Date().toISOString()}},{onConflict:"user_id"});
+  if(error)throw error;
+  fitnessProfile=p;renderFitnessPlan();message.textContent="Your MACROS programme is ready.";message.className="success-text";$("fitnessResults").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){message.textContent="Could not save your programme: "+(error?.message||"Please try again.");message.className="error-text";}
+ finally{button.disabled=false;button.textContent="Build my programme";}
 });
 
 /* =====================================
