@@ -60,8 +60,15 @@ export default function Coach() {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if(active) setAccess('locked'); return; }
-      const {data: roles} = await supabase.from('user_roles').select('role').eq('user_id',user.id);
-      const entitled = (roles||[]).some((r:any)=>['admin','manager','super_admin'].includes(r.role));
+      const [{data: roles,error:roleError},{data:plans,error:planError}] = await Promise.all([
+        supabase.from('user_roles').select('role').eq('user_id',user.id),
+        supabase.from('subscriptions').select('id,status,payment_status,start_date,end_date')
+          .eq('customer_id',user.id).eq('status','active').eq('payment_status','approved')
+      ]);
+      const manager = !roleError && (roles||[]).some((r:any)=>['admin','manager','super_admin'].includes(r.role));
+      const today = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bahrain'});
+      const paid = !planError && (plans||[]).some((p:any)=>(!p.start_date||p.start_date<=today)&&(!p.end_date||p.end_date>=today));
+      const entitled = manager || paid;
       if (!active) return;
       setUserId(user.id);
       setAccess(entitled?'allowed':'locked');
@@ -138,7 +145,7 @@ export default function Coach() {
   if (access==='locked') return <section className="coach-gate">
     <div className="coach-orb"><ShieldCheck size={27}/></div>
     <span className="coach-kicker">MACROS COACH</span><h2>Your coaching space</h2>
-    <p>MACROS Coach is restricted to authorized MACROS admin and manager accounts. Sign in with an approved account to continue.</p>
+    <p>MACROS Coach is included with an active MACROS subscription once payment has been approved. Managers also retain access.</p>
     <a className="primary-btn" href="../account.html">View your MACROS account <ArrowRight size={16}/></a>
   </section>;
 
