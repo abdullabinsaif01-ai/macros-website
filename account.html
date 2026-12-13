@@ -502,6 +502,38 @@ footer{padding:28px}
 .fitness-training-block{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff}.fitness-training-block h4{margin:0 0 8px;font-size:13px;color:var(--dark)}.fitness-training-block p{font-size:12px;line-height:1.55;margin:6px 0}.fitness-warmup{border-left:4px solid var(--brand-accent);background:var(--brand-accent-soft)}.fitness-warmup ol{margin:8px 0 10px;padding-left:22px;display:grid;gap:8px}.fitness-warmup li{padding-left:3px;font-size:12px;line-height:1.45}.fitness-warmup li small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:2px}.fitness-warmup li b{color:var(--dark)}.fitness-exercise-copy>small:not(.fitness-exercise-cue){display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:4px}.fitness-exercise-copy>span{display:block;font-size:12px;line-height:1.45;margin-top:3px}.fitness-day .fitness-exercise-list{margin-top:8px}
 
 /* MACROS COACH — FRIENDLY TRAINING EXPERIENCE */
+/* MACROS COACH — BLUE DIGITAL PERSONAL TRAINER */
+#fitnessCoachCard{--coach-blue:#6b7fff;--coach-blue-dark:#4658d6}
+#fitnessCoachCard .fitness-program-bar{background:linear-gradient(120deg,#202a63 0%,#4658d6 54%,#6b7fff 100%);box-shadow:0 12px 28px rgba(70,88,214,.22)}
+#fitnessCoachCard .fitness-session-kicker,#fitnessCoachCard .fitness-week-stat strong{color:#4658d6}
+#fitnessCoachCard .fitness-session-emoji,#fitnessCoachCard .fitness-exercise-symbol{background:#edf0ff;color:#4658d6}
+#fitnessCoachCard .fitness-exercise-symbol{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900}
+#fitnessCoachCard .fitness-training-block{border-color:#e3e7ff;background:#fbfcff}
+#fitnessCoachCard .fitness-training-block h4:before{background:#6b7fff}
+#fitnessCoachCard .fitness-exercise-help{background:#eef0ff;color:#4658d6;border-color:#dfe3ff}
+.coach-week-select-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin:12px 0;border:1px solid #dfe4ff;border-radius:14px;background:#f7f8ff}
+.coach-week-select-wrap label{font-size:12px;font-weight:800;color:#29356f}
+.coach-week-select-wrap select{max-width:190px;border-color:#cfd6ff;background:#fff;color:#27336d;font-weight:800}
+.coach-week-track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:10px 0}
+.coach-week-track span{height:5px;border-radius:99px;background:#e5e8f5}
+.coach-week-track span.is-passed{background:#6b7fff}
+.coach-wave-note{padding:12px 14px;border-radius:12px;background:#eef0ff;color:#3949a8;font-size:12px;line-height:1.6;margin:12px 0}
+.coach-wave-note p{margin:5px 0 0}
+.coach-block-note{font-size:11px;line-height:1.55;color:var(--muted);margin:5px 0 8px}
+.coach-fst7-block{border:1px solid #cfd6ff!important;background:#f6f7ff!important}
+.coach-exercise-detail{padding:10px;margin:9px 0;border-radius:10px;background:#f6f7ff;border:1px solid #e1e5ff}
+.coach-exercise-detail p{font-size:11px;line-height:1.55;margin:5px 0}
+.coach-exercise-effort{display:block;margin-top:8px;font-size:10px;line-height:1.5;color:#4e5fc3}
+.coach-session-checkin{padding:12px;border:1px solid #dfe4ff;border-radius:12px;background:#f7f8ff;margin-top:12px}
+.coach-session-checkin>div{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.coach-feedback-button{padding:7px 10px;border-radius:999px;background:#fff;color:#3d4caa;border:1px solid #d7ddff;font-size:10px;font-weight:800}
+.coach-feedback-button.is-selected{background:#6b7fff;color:#fff;border-color:#6b7fff}
+.coach-feedback-status{font-size:10px;color:#68708a;line-height:1.5}
+.coach-week-summary{border-color:#dfe4ff;background:linear-gradient(135deg,#fff 0%,#f5f6ff 100%)}
+.coach-progression-card{border:1px solid #dfe4ff}
+.coach-adjustment-note{padding:10px 12px;background:#fff7e7;border:1px solid #f0d7a7;border-radius:10px;color:#805c17}
+@media(max-width:520px){.coach-week-select-wrap{align-items:flex-start;flex-direction:column}.coach-week-select-wrap select{max-width:none;width:100%}.coach-week-track{gap:3px}.coach-feedback-button{font-size:9px;padding:7px 8px}}
+
 .fitness-program-bar{background:linear-gradient(115deg,#202747 0%,#394c91 58%,#6b7fff 100%);border:0;border-radius:18px;padding:19px 20px;box-shadow:0 12px 28px rgba(63,79,160,.18);margin:18px 0}
 .fitness-program-bar span{color:#dce2ff;letter-spacing:.14em}.fitness-program-bar strong{font-size:16px}
 .fitness-program-intro{padding:18px;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#f0f3ff 100%);border:1px solid #e0e5ff;margin:12px 0 16px}
@@ -915,7 +947,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
           <div class="fitness-field"><label for="fitnessPrimarySport">Main focus</label><select id="fitnessPrimarySport" disabled><option value="">Choose an activity first</option></select></div>
           <div class="fitness-field"><label for="fitnessExperience">Experience</label><select id="fitnessExperience"><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select></div>
           <div class="fitness-field"><label for="fitnessGoal">Main goal</label><select id="fitnessGoal"><option value="improve_performance">Sports performance</option><option value="build_muscle">Build muscle</option><option value="lose_fat">Lose body fat</option><option value="maintain">General fitness</option></select></div>
-          <div class="fitness-field"><label for="fitnessSessions">Training days per week</label><select id="fitnessSessions"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+          <div class="fitness-field"><label for="fitnessSessions">Training days per week</label><select id="fitnessSessions"><option value="3" selected>3 days</option><option value="4">4 days</option><option value="6">6 days</option></select></div>
           <div class="fitness-field"><label for="fitnessMinutes">Session length</label><select id="fitnessMinutes"><option value="30">30 minutes</option><option value="45" selected>45 minutes</option><option value="60">60 minutes</option><option value="75">75 minutes</option><option value="90">90 minutes</option></select></div>
           <div class="fitness-field coach-wide"><label>Which days work for you?</label><div class="fitness-options" id="fitnessDays">
             <label class="fitness-chip"><input type="checkbox" value="Monday" checked> Mon</label><label class="fitness-chip"><input type="checkbox" value="Tuesday"> Tue</label><label class="fitness-chip"><input type="checkbox" value="Wednesday" checked> Wed</label><label class="fitness-chip"><input type="checkbox" value="Thursday"> Thu</label><label class="fitness-chip"><input type="checkbox" value="Friday" checked> Fri</label><label class="fitness-chip"><input type="checkbox" value="Saturday"> Sat</label><label class="fitness-chip"><input type="checkbox" value="Sunday"> Sun</label>
@@ -2189,12 +2221,13 @@ async function loadFitnessProfile(){
  const {data,error}=await db.from("macro_training_plans").select("payload").eq("user_id",currentUser.id).maybeSingle();
  if(error){console.warn("MACROS Coach plan:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Your programme could not be loaded. Please refresh and try again.</div>';return;}
  const saved=data?.payload?.profile||{};
- const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:Number(saved.sessions_per_week)||3,session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:["bodyweight"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||""};
+ let selectedCoachWeek=1;try{selectedCoachWeek=Number(localStorage.getItem("macros-coach-week-"+(currentUser?.id||"guest")))||1;}catch(e){}
+ const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:normalizeCoachSessions(saved.sessions_per_week),session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:["bodyweight"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||"",selected_week:Math.max(1,Math.min(12,selectedCoachWeek))};
  fitnessProfile=p;
  $("fitnessGoal").value=p.fitness_goal;$("fitnessExperience").value=p.experience_level;$("fitnessSessions").value=String(p.sessions_per_week);$("fitnessMinutes").value=String(p.session_minutes);$("fitnessLimitations").value=p.limitations;
  [["fitnessSports",p.sports],["fitnessDays",p.available_days]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
  refreshPrimarySportOptions(p.primary_sport);
- if(data?.payload?.plan)renderFitnessPlan();
+ if(data?.payload?.plan){try{await ensureMacrosCoachDatabase();renderFitnessPlan();}catch(loadError){console.error("MACROS Coach library:",loadError);$("fitnessResults").hidden=false;$("fitnessResults").innerHTML='<div class="calorie-empty">Your training library could not load. Refresh and try again.</div>';}}
 }
 function calculateFitnessTargets(p){
  const age=ageFromDate(p.date_of_birth);if(age===null)return {error:"Please enter your date of birth."};
@@ -2213,294 +2246,179 @@ function calculateFitnessTargets(p){
  const target=Math.round((tdee+adjustment)/50)*50,protein=Math.round(w*(p.fitness_goal==="build_muscle"?1.8:1.6)),fat=Math.round(w*.8),carbs=Math.max(0,Math.round((target-protein*4-fat*9)/4));
  return {age,bmr:Math.round(bmr),tdee:Math.round(tdee),target,protein,fat,carbs,burn:Math.round(burn)};
 }
-function buildWorkoutSchedule(p){
- const allDays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
- const selected=(p.available_days||[]).filter(d=>allDays.includes(d));
- const days=allDays.filter(d=>selected.includes(d));
- const requested=Math.max(0,Math.floor(Number(p.sessions_per_week)||0));
- const sessions=Math.min(requested,days.length,7);
- if(!sessions)return '<div class="calorie-empty">Choose at least one available training day and set at least one weekly session.</div>';
- const normalize=key=>normalizeFitnessSport(key||"other");
- const sports=normalizeFitnessSports(p.sports||["other"]);
- const primary=normalize(p.primary_sport||sports[0]||"other");
- const goal=p.fitness_goal||"maintain",level=p.experience_level||"beginner";
- const beginner=level==="beginner",advanced=level==="advanced";
- const gear=["bodyweight"];
- const fullGym=false,dumbbells=false,bands=false;
- const duration=Math.max(20,Math.min(180,Number(p.session_minutes)||45));
- const mainSets=beginner?2:advanced?4:3,accessorySets=beginner?1:2;
- const rir=beginner?"3–4":advanced?"1–2":"2–3";
- const reps=goal==="build_muscle"?"8–12":goal==="improve_performance"?"4–6":"8–10";
- const restMain=goal==="improve_performance"?"2–3 min":"90–150 sec";
- const equipmentLabel="Bodyweight only · no equipment";
- const E=(name,sets,repsText,tempo,restText,cue,kind)=>({name,sets,reps:repsText,tempo,rest:restText,cue,kind});
- const strength=(name,cue)=>E(name,mainSets,reps,"2 sec down · controlled up",restMain,cue,"strength");
- const accessory=(name,cue)=>E(name,accessorySets,"10–15 reps or 20–40 sec","controlled","60–90 sec",cue,"accessory");
- const power=(name,cue)=>E(name,beginner?2:3,"3–5 quality reps","fast intent · full reset","90–150 sec",cue,"power");
- const lowPower=beginner;
- const exerciseLibrary={
-  lower:fullGym?[
-   strength("Goblet squat or leg press","Brace before each rep; keep the whole foot grounded and knees tracking over toes."),
-   strength("Romanian deadlift","Hinge at the hips, keep the load close and stop before the back rounds."),
-   strength("Rear-foot elevated split squat","Use a stable stance and controlled depth; hold a support if balance limits the set."),
-   strength("Hip thrust","Keep ribs down and finish with the hips, not by arching the lower back.")
-  ]:dumbbells?[
-   strength("Dumbbell goblet squat","Keep the weight close to the chest and maintain a stable foot tripod."),
-   strength("Dumbbell Romanian deadlift","Push hips back; keep dumbbells close to legs and spine neutral."),
-   strength("Dumbbell reverse lunge","Step back under control; keep front knee aligned with the foot."),
-   strength("Dumbbell glute bridge","Keep ribs down and pause briefly at the top.")
-  ]:bands?[
-   strength("Band-resisted squat","Stand on the band securely; keep knees tracking over toes."),
-   strength("Banded good morning","Hinge from hips with a neutral spine and light, controllable tension."),
-   strength("Supported split squat","Hold a stable support and lower within a comfortable range."),
-   strength("Banded glute bridge","Keep ribs down and pause at the top.")
-  ]:[
-   strength("Tempo bodyweight squat","Use a 3-second lowering phase and a pain-free range."),
-   strength("Bodyweight hip hinge","Push hips back with a neutral spine; pause when hamstrings feel tension."),
-   strength("Reverse lunge","Use a stable stance and hold a support if needed."),
-   strength("Single-leg glute bridge","Keep pelvis level; use both legs if the single-leg version is too difficult.")
-  ],
-  upper:fullGym?[
-   strength("Chest press or bench press","Keep wrists stacked and shoulder blades controlled; do not bounce."),
-   strength("Chest-supported row","Pull elbows toward hips without shrugging or swinging."),
-   strength("Lat pulldown","Pull toward upper chest while keeping ribs stacked."),
-   strength("Cable face pull","Pull toward eye level with elbows high and controlled.")
-  ]:dumbbells?[
-   strength("Dumbbell floor press","Keep wrists over elbows and lower until upper arms gently meet the floor."),
-   strength("One-arm dumbbell row","Support the free hand; pull elbow toward hip without rotating."),
-   strength("Dumbbell shoulder press","Brace trunk and press in a comfortable shoulder range."),
-   strength("Dumbbell rear-delt fly","Use light weights and move without momentum.")
-  ]:bands?[
-   strength("Band chest press","Anchor the band safely behind you; keep ribs down."),
-   strength("Seated band row","Pull elbows back without leaning or shrugging."),
-   strength("Band lat pulldown","Anchor overhead securely; pull elbows toward sides."),
-   strength("Band pull-apart","Keep shoulders down and stop before the shoulders roll forward.")
-  ]:[
-   strength("Push-up variation","Use a wall, bench or floor height that allows a straight body line."),
-   strength("Prone reverse snow angel","Lie face down and sweep arms slowly from hips toward overhead without shrugging."),
-   strength("Pike push-up or incline push-up","Choose a shoulder-friendly angle and keep head movement controlled."),
-   strength("Prone Y-T raise","Use small ranges and light effort; avoid shrugging.")
-  ]
- };
- const jumpCue="Land quietly with hips back and knees tracking over toes; hold each landing. Stop when landing quality or speed drops.";
- const throwCue="Use a controlled, clear space; generate speed through the hips and trunk, then reset fully between reps.";
- const sportPlans={
-  racket_sports:[
-   {title:"Lateral movement + lower-body strength",p:["Lateral bound and stick","Snap-down to athletic stance"],m:[0,1,2],a:["Single-leg calf raise","Copenhagen plank","Pallof press"],c:"6 × 8–10 sec court-footwork bursts; walk 50 sec between efforts."},
-   {title:"Shoulder durability + rotational power",p:["Rotational medicine-ball throw","Medicine-ball chest pass"],m:[0,4,5],a:["Band external rotation","Face pull or band pull-apart","Dead bug"],c:"6 × 12 sec split-step and lateral shuffle; 45 sec easy recovery."},
-   {title:"Deceleration + full-body strength",p:["Lateral bound and stick","5 m acceleration"],m:[1,2,4],a:["Calf raise","Side plank","Pallof press"],c:"4–6 × 15 sec crisp footwork, 60 sec recovery."}
-  ],
-  grappling:[
-   {title:"Posterior chain + grip",p:["Medicine-ball slam","Broad jump and stick"],m:[1,4,2],a:["Farmer carry","Towel grip hold","Dead bug"],c:"4 × 60 sec technical movement at moderate pace; 60–90 sec recovery."},
-   {title:"Pulling strength + trunk control",p:["Rotational medicine-ball throw","Low pogo hops"],m:[4,0,5],a:["Suitcase carry","Side plank","Neutral-neck isometric"],c:"5 × 45 sec controlled technical movement; 75 sec recovery."},
-   {title:"Leg drive + total-body strength",p:["Squat jump to stick","Lateral bound and stick"],m:[0,1,4],a:["Copenhagen plank","Wrist flexor/extensor isometrics","Pallof press"],c:"4 × 90 sec moderate technical rounds; 60 sec easy recovery."}
-  ],
-  striking:[
-   {title:"Lower-body drive + hip power",p:["Rotational medicine-ball throw","Squat jump to stick"],m:[0,1,2],a:["Calf raise","Pallof press","Side plank"],c:"4–5 × 2 min technical shadowboxing or bag work at controlled pace; 1 min rest."},
-   {title:"Upper-body durability",p:["Medicine-ball chest pass","Rotational medicine-ball throw"],m:[4,5,3],a:["Band external rotation","Farmer carry","Dead bug"],c:"6 × 20 sec crisp combinations; 40 sec easy movement."},
-   {title:"Agility + total-body strength",p:["Lateral bound and stick","5 m acceleration"],m:[2,0,4],a:["Calf raise","Pallof press","Bird dog"],c:"4 × 2 min technical rounds. Hard sparring is not extra conditioning."}
-  ],
-  field:[
-   {title:"Acceleration + lower-body strength",p:["10 m acceleration","Broad jump and stick"],m:[0,1,2],a:["Nordic curl (assisted)","Copenhagen plank","Calf raise"],c:"4–6 × 10–15 m accelerations with 60–90 sec full recovery."},
-   {title:"Upper body + trunk resilience",p:["Medicine-ball chest pass","Rotational medicine-ball throw"],m:[4,5,3],a:["Single-leg hip hinge","Copenhagen plank","Pallof press"],c:"6 × 20 sec ball movement or controlled shuttle; 60 sec recovery."},
-   {title:"Change of direction + full body",p:["5–10–5 controlled shuttle","Lateral bound and stick"],m:[0,2,4],a:["Push-up","Row","Single-leg calf raise"],c:"4 × 60–90 sec controlled change-of-direction practice."}
-  ],
-  running:[
-   {title:"Runner strength + ankle capacity",p:["Low pogo hops","Skipping or ankle hops"],m:[2,1,0],a:["Bent-knee calf raise","Tibialis raise","Side plank"],c:"No extra run required. Keep the next run easy if legs feel heavy."},
-   {title:"Single-leg strength + trunk",p:["Low box jump or squat jump to stick"],m:[0,2,1],a:["Straight-knee calf raise","Dead bug","Single-leg balance"],c:"Optional 4–6 × 15 sec relaxed strides only if already accustomed to strides."},
-   {title:"Posterior chain + movement quality",p:["Low pogo hops"],m:[1,3,4],a:["Calf raise","Bird dog","Pallof press"],c:"15–20 min easy walk; do not stack hard run days."}
-  ],
-  endurance:[
-   {title:"Strength support + trunk",p:["Low pogo hops"],m:[0,1,4],a:["Push-up","Calf raise","Pallof press"],c:"10–15 min easy technique-focused aerobic work only if recovery allows."},
-   {title:"Single-leg strength + shoulder durability",p:["Medicine-ball chest pass"],m:[2,3,5],a:["Face pull or band pull-apart","Side plank","Dead bug"],c:"6 × 1 min moderate / 1 min easy; skip if sport training load is high."},
-   {title:"Movement quality + mobility",p:["Low pogo hops"],m:[2,1,4],a:["Bird dog","Calf/soleus raise","Band row"],c:"15–20 min easy recovery aerobic work."}
-  ],
-  karting:[
-   {title:"Trunk endurance + grip",p:["Medicine-ball chest pass"],m:[4,0,1],a:["Farmer carry","Side plank","Dead bug"],c:"10–15 min easy aerobic base; avoid exhausting grip work before driving."},
-   {title:"Upper back + anti-rotation",p:["Rotational medicine-ball throw"],m:[4,5,2],a:["Pallof press","Suitcase carry","Band pull-apart"],c:"6 × 20 sec moderate effort / 40 sec easy."},
-   {title:"Lower-body support + mobility",p:["Low pogo hops"],m:[0,1,2],a:["Bird dog","Gentle neutral-neck isometric","Calf raise"],c:"15–20 min easy walk. No neck bridges or loaded neck flexion."}
-  ],
-  crossfit:[
-   {title:"Squat pattern + controlled power",p:["Medicine-ball slam","Squat jump to stick"],m:[0,1,4],a:["Farmer carry","Dead bug","Calf raise"],c:"8 min alternating 30 sec moderate work / 30 sec easy; never race poor form."},
-   {title:"Upper-body strength + trunk",p:["Medicine-ball chest pass"],m:[4,5,3],a:["Band external rotation","Side plank","Pallof press"],c:"8–10 min easy cyclical conditioning, conversational pace."},
-   {title:"Unilateral strength + movement quality",p:["Low box jump or step-up drive"],m:[2,1,0],a:["Copenhagen plank","Bird dog","Calf raise"],c:"Short technique circuit; stop well before failure."}
-  ],
-  strength_sports:[
-   {title:"Primary lower-body strength",p:["Low box jump or squat jump to stick"],m:[0,1,2],a:["Hamstring curl or bridge","Pallof press","Calf raise"],c:"No extra conditioning required; prioritise recovery and lifting technique."},
-   {title:"Upper-body strength",p:["Medicine-ball chest pass"],m:[4,5,3],a:["Face pull or band pull-apart","Triceps extension","Dead bug"],c:"10–15 min easy walk if desired."},
-   {title:"Technique + assistance",p:["Low pogo hops"],m:[0,2,4],a:["Row","Side plank","Hip mobility"],c:"Keep all assistance work submaximal; no extra max attempts."}
-  ],
-  general:[
-   {title:"Full-body strength A",p:["Squat jump to stick","Medicine-ball chest pass"],m:[0,1,4],a:["Calf raise","Pallof press","Dead bug"],c:"8–12 min easy-moderate intervals, 1 min work / 1 min easy."},
-   {title:"Full-body strength B",p:["Broad jump and stick","Rotational medicine-ball throw"],m:[2,3,5],a:["Face pull or band pull-apart","Single-leg balance","Side plank"],c:"10–15 min conversational cardio."},
-   {title:"Athletic capacity + unilateral strength",p:["Lateral bound and stick","5–10 m acceleration"],m:[0,2,4],a:["Calf raise","Farmer carry","Bird dog"],c:"6 × 20 sec controlled work / 40 sec recovery."}
-  ]
- };
- sportPlans.mixed=[
-  {title:"MMA strength + grappling base",p:["Broad jump and stick","Medicine-ball slam"],m:[0,1,4],a:["Farmer carry","Towel grip hold","Pallof press"],c:"4 × 90 sec controlled grappling movement; 60–90 sec recovery."},
-  {title:"Striking power + shoulder durability",p:["Rotational medicine-ball throw","Medicine-ball chest pass"],m:[4,5,3],a:["Band external rotation","Calf raise","Dead bug"],c:"4 × 2 min technical striking rounds at controlled pace; 1 min rest."},
-  {title:"Integrated MMA athletic conditioning",p:["Lateral bound and stick","5 m acceleration"],m:[0,2,4],a:["Copenhagen plank","Suitcase carry","Side plank"],c:"3 × 3 min controlled mixed technical rounds; 90 sec recovery. Hard sparring is separate."}
- ];
- const planKey=primary==="racket_sports"?"racket_sports":primary==="grappling"?"grappling":primary==="striking"?"striking":primary==="mma"?"mixed":["football","basketball"].includes(primary)?"field":primary==="running"?"running":["cycling","swimming","triathlon"].includes(primary)?"endurance":primary==="karting"?"karting":primary==="crossfit"?"crossfit":primary==="strength_sports"?"strength_sports":"general";
- const templates=sportPlans[planKey]||sportPlans.general;
- const powerAllowed=true;
- const adaptPower=name=>{
-  if(/medicine.ball|throw|slam|chest pass/i.test(name))return "Fast incline push-up";
-  if(/box jump|plyo box/i.test(name))return "Squat jump to stick";
-  if(/acceleration|shuttle|footwork/i.test(name))return "Fast marching / low-impact step drill";
-  if(/pogo|hop|jump|bound/i.test(name)&&beginner)return "Snap-down to athletic stance";
-  return name;
- };
- const equipmentSafePower=(names)=>names.slice(0,beginner?1:2).map(adaptPower);
- const cueFor=name=>{
-  const n=name.toLowerCase();
-  if(/jump|bound|hop|pogo|snap-down|acceleration|shuttle/.test(n))return jumpCue;
-  if(/throw|slam|chest pass/.test(n))return throwCue;
-  if(/nordic/.test(n))return "Anchor feet securely, keep hips extended, lower only as far as controllable and use hands to assist the return. Start with very low volume.";
-  if(/copenhagen/.test(n))return "Start with the knee supported on a stable bench, keep shoulders and hips stacked and use a short lever. Stop if the groin pinches.";
-  if(/neck/.test(n))return "Keep neck neutral and apply only light hand resistance. No neck bridges, loaded end-range or forceful movement.";
-  if(/grip|towel/.test(n))return "Keep wrist neutral, squeeze firmly but not maximally, breathe normally and stop before cramping.";
-  if(/plank|dead bug|pallof|bird dog/.test(n))return "Keep ribs stacked over hips, breathe steadily and stop when posture can no longer be maintained.";
-  return "Use a controlled, pain-free range. Brace before the movement, avoid momentum and finish each set with the prescribed reps still in reserve.";
- };
- const exerciseHtml=(item,sessionIndex,exerciseIndex)=>{
-  const id="s"+sessionIndex+"e"+exerciseIndex;
-  const imageName=item.name.toLowerCase();
-  const imageFolder=/squat/.test(imageName)?"Barbell_Squat":/deadlift|hinge/.test(imageName)?"Romanian_Deadlift":/lunge/.test(imageName)?"Dumbbell_Lunges":/row/.test(imageName)?"Bent_Over_Barbell_Row":/push|press/.test(imageName)?"Pushups":/jump|bound|hop/.test(imageName)?"Box_Jump":/plank|pallof|dead bug/.test(imageName)?"Plank":/carry/.test(imageName)?"Farmer_Walk":"Pushups";
-  const imageUrl="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"+imageFolder+"/0.jpg";
-  return '<li class="fitness-exercise" data-exercise="'+escapeHTML(item.name)+'" data-exercise-key="'+id+'"><img loading="lazy" src="'+imageUrl+'" alt="'+escapeHTML(item.name)+' exercise demonstration" onerror="this.onerror=null;this.src=\'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/0.jpg\'"><div class="fitness-exercise-copy"><b>'+escapeHTML(item.name)+'</b><span>'+item.sets+' sets × '+escapeHTML(item.reps)+' · '+escapeHTML(item.tempo)+' · Rest '+escapeHTML(item.rest)+'</span><small>'+escapeHTML(item.cue)+'</small><div class="fitness-exercise-actions"><button type="button" class="fitness-exercise-help">More coaching</button><button type="button" class="fitness-exercise-done">Mark done</button></div><small class="fitness-exercise-cue" hidden></small></div></li>';
- };
- const group=(title,items,sessionIndex,startIndex)=>'<section class="fitness-training-block"><h4>'+title+'</h4><ul class="fitness-exercise-list">'+items.map((item,i)=>exerciseHtml(item,sessionIndex,startIndex+i)).join("")+'</ul></section>';
- const makePower=(names)=>names.map(name=>power(name,cueFor(name)));
- const makeAccess=(names)=>names.map(name=>accessory(name,cueFor(name)));
- const warmupLibrary={
-  racket_sports:[
-   ["Easy court movement","2 min","Walk, jog or cycle lightly until warm."],
-   ["Ankle rocks + calf pulses","60 sec","Drive knee gently over toes; keep heel down."],
-   ["Lateral shuffle + crossover step","2 × 10 m","Stay low, push the floor away and decelerate under control."],
-   ["Split-step reaction","2 × 5 reps","Small relaxed hop, land balanced and move in either direction."],
-   ["Thoracic rotation + arm circles","60 sec","Rotate through upper back; keep shoulder movement comfortable."],
-   ["Progressive shadow swings","2 × 5 each side","Start at half speed, then build to sport speed."]
-  ],
-  grappling:[
-   ["Easy movement / brisk walk","2 min","Raise body temperature without tiring yourself."],
-   ["Cat-camel + thoracic rotation","5 each","Move smoothly through a comfortable range."],
-   ["Hip escapes / technical stand-ups","2 × 5 each side","Use deliberate technique, not speed."],
-   ["Glute bridge + scapular push-up","10 each","Wake up hips and shoulder blades."],
-   ["Wrist circles + forearm pulses","45 sec","Prepare wrists gradually; no forced stretching."],
-   ["Progressive stance / level changes","2 × 20 sec","Build from easy to moderate technical movement."]
-  ],
-  striking:[
-   ["Easy skipping or brisk walk","2 min","Light rhythm; keep breathing relaxed."],
-   ["Ankle rocks + hip openers","5 each side","Prepare stance, pivots and kicks."],
-   ["Scapular push-up + arm circles","8 each","Keep shoulders controlled."],
-   ["Stance switches + pivots","2 × 20 sec","Stay balanced and avoid twisting the planted knee."],
-   ["Shadowboxing progression","3 × 20 sec","Easy technique, moderate rhythm, then brief sharp combinations."]
-  ],
-  mixed:[
-   ["Easy cardio","2 min","Choose a low-impact option and build gradually."],
-   ["Hip mobility flow","4 each side","Controlled hip switches and comfortable rotations."],
-   ["Scapular push-up + band pull-apart","8 each","Activate upper back and shoulder control."],
-   ["Technical stand-up + stance switch","5 each side","Move deliberately with stable foot placement."],
-   ["Shadow movement / level changes","2 × 20 sec","Progress from smooth movement to moderate pace."]
-  ],
-  field:[
-   ["Easy jog or brisk walk","2–3 min","Build temperature gradually."],
-   ["Ankle rocks + leg swings","8 each side","Use controlled forward/back and lateral swings."],
-   ["Marching A-skip or fast march","2 × 10 m","Tall posture, active arms and light contacts."],
-   ["Lateral shuffle + deceleration","2 × 10 m","Lower hips gradually and stop under control."],
-   ["Build-up runs","2 × 10–15 m","Start at 60%, then 75%; no all-out sprinting in warm-up."]
-  ],
-  running:[
-   ["Brisk walk to easy jog","3 min","Start very easy; breathing should remain comfortable."],
-   ["Ankle rocks + calf raises","10 each","Prepare ankles and calves."],
-   ["Leg swings + walking lunges","8 each side","Use comfortable ranges and steady balance."],
-   ["Marching drill","2 × 15 m","Tall posture, coordinated arms and relaxed feet."],
-   ["Optional relaxed strides","2 × 10 sec","Only if accustomed to strides; gradually accelerate, never sprint."]
-  ],
-  endurance:[
-   ["Easy discipline-specific movement","3 min","Easy spin, relaxed swim or brisk walk."],
-   ["Shoulder circles + thoracic rotations","8 each","Especially useful before swimming."],
-   ["Ankle rocks + hip openers","8 each","Prepare hips and ankles for repetitive movement."],
-   ["Technique rehearsal","2 min","Easy cadence, relaxed strokes or smooth running mechanics."],
-   ["Progressive build","2 × 20 sec","Increase effort slightly, then return to easy pace."]
-  ],
-  karting:[
-   ["Easy walk or march","3 min","Raise temperature without fatiguing grip."],
-   ["Thoracic rotations","6 each side","Rotate through upper back; keep hips stable."],
-   ["Scapular circles + band pull-apart","10 each","Prepare upper back and shoulder blades."],
-   ["Wrist open-close + forearm rotations","30 sec","Move wrists gently; do not squeeze maximally."],
-   ["Gentle neck isometrics","2 × 5 sec each direction","Very light hand resistance, neutral neck only; skip if uncomfortable."]
-  ],
-  crossfit:[
-   ["Brisk walk or march","3 min","Start gently and raise body temperature."],
-   ["Ankle, hip and thoracic mobility","5 each","Move dynamically, not into forced end ranges."],
-   ["Glute bridge + dead bug","8 each","Prime hips and trunk control."],
-   ["Scapular push-up + band row","8 each","Prepare shoulders and upper back."],
-   ["Movement rehearsal sets","2–3 gradual sets","Practise the first workout movement with very light effort."]
-  ],
-  strength_sports:[
-   ["Easy walk or march","3 min","Raise temperature without tiring the muscles."],
-   ["Ankle rocks + hip hinge drill","8 each","Rehearse squat and hinge patterns."],
-   ["Glute bridge + bird dog","8 each","Prime hips and trunk stability."],
-   ["Band pull-apart + scapular push-up","10 each","Prepare shoulder blades and upper back."],
-   ["Specific ramp-up sets","3–5 gradual sets","Start with an empty bar or very light load; increase gradually before work sets."]
-  ],
-  general:[
-   ["Easy walk, bike or march","2–3 min","Start gently and raise temperature."],
-   ["Ankle rocks + calf raises","10 each","Prepare lower legs."],
-   ["Hip openers + leg swings","8 each side","Use smooth, controlled movement."],
-   ["Thoracic rotations + arm circles","8 each","Prepare upper back and shoulders."],
-   ["Squat-to-stand + incline push-up","6 each","Rehearse the main movement patterns."],
-   ["First exercise ramp-up","2 easy sets","Build load gradually; do not count these as work sets."]
-  ]
- };
- const warmupSequence=warmupLibrary[planKey]||warmupLibrary.general;
- const warmupTime=duration<=30?"6–7":duration<=45?"8–9":"10–12";
- const warmup=()=>'<section class="fitness-training-block fitness-warmup"><h4>🌤️ Warm-up · '+warmupTime+' minutes · do this before every session</h4><p>Follow the sequence in order. Keep the first minutes easy, then gradually increase movement speed. You should feel warmer and more mobile, not tired.</p><ol>'+warmupSequence.map((step,i)=>'<li><b>'+escapeHTML(step[0])+'</b> · '+escapeHTML(step[1])+'<br><small>'+escapeHTML(step[2])+'</small></li>').join("")+'</ol><p><b>Readiness check:</b> you should be able to move smoothly and pain-free. If stiff, repeat the easiest mobility drill; if a movement hurts, skip it and choose a comfortable alternative.</p></section>';
- const sessionsHtml=[];
- for(let n=0;n<sessions;n++){
-  const template=templates[n%templates.length];
-  // Use the movement priorities authored for this sport template.
-  // The combined index keeps lower-body movements at 0–3 and upper-body
-  // movements at 4–7, so each sport gets the intended strength emphasis.
-  const movementLibrary=[...exerciseLibrary.lower,...exerciseLibrary.upper];
-  const main=(template.m||[0,4,1]).map(index=>movementLibrary[index]).filter(Boolean);
-  // If a template is incomplete, fill it with a balanced lower/upper pattern.
-  if(main.length<3){
-   const fallback=[exerciseLibrary.lower[n%exerciseLibrary.lower.length],exerciseLibrary.upper[n%exerciseLibrary.upper.length]];
-   fallback.forEach(item=>{if(item&&!main.includes(item)&&main.length<3)main.push(item);});
-  }
-  const powerNames=equipmentSafePower(template.p);
-  const powerItems=powerAllowed?makePower(powerNames):[power("Snap-down to athletic stance","Practise a small hip hinge and quiet, balanced landing; skip jumps if unsure.")];
-  const accessories=makeAccess(template.a.slice(0,duration>=60?3:2));
-  const mainItems=main.slice(0,duration>=60?4:3);
-  const warmupBlock=warmup();
-  const powerBlock=group("A · Speed, power & plyometrics · low volume",powerItems,n,0);
-  const mainBlock=group("B · Main strength",mainItems,n,10);
-  const accessoryBlock=group("C · Accessories, prehab & core",accessories,n,20);
-  const conditioning='<section class="fitness-training-block fitness-conditioning"><h4>🔥 D · Sport-specific conditioning</h4><p>'+escapeHTML(template.c)+'</p><p><b>Intensity:</b> RPE 6–8 for planned efforts; keep easy aerobic work conversational. Do not turn every session into a test.</p></section>';
-  const cooldown='<section class="fitness-training-block fitness-cooldown"><h4>🌿 Cool-down · 4–6 minutes</h4><p>Walk easily and use comfortable calf, hip, chest and upper-back mobility with relaxed breathing. Stretching should not be painful.</p></section>';
-  const title=days[n]+" · Session "+(n+1)+" — "+template.title;
-  const sessionEmoji=planKey==="racket_sports"?"🎾":planKey==="grappling"?"🥋":planKey==="striking"||planKey==="mixed"?"🥊":planKey==="field"?"⚽":planKey==="running"?"🏃":planKey==="endurance"?"🚴":planKey==="karting"?"🏎️":planKey==="crossfit"?"🏋️":planKey==="strength_sports"?"💪":"⚡";
-  sessionsHtml.push('<article class="fitness-day"><div class="fitness-session-heading"><span class="fitness-session-emoji">'+sessionEmoji+'</span><div><div class="fitness-session-kicker">Workout combo '+(n+1)+' · '+duration+' min</div><strong>'+escapeHTML(title)+'</strong></div></div><p><b>Today\'s mission:</b> '+escapeHTML(template.title)+'. Train with quality, not just exhaustion.</p><div class="fitness-combo-banner"><span>🧩</span> Combo flow: warm up → move fast → build strength → protect joints → sport conditioning</div>'+warmupBlock+powerBlock+mainBlock+accessoryBlock+conditioning+'<p><b>Quick coach tip:</b> if time is tight, keep the warm-up and first 2–3 main lifts. Remove accessories first. Equipment: '+escapeHTML(equipmentLabel)+'.</p>'+cooldown+'</article>');
- }
- const freeDays=Math.max(0,7-days.length);
- const cardioCount=Math.min(freeDays,Math.max(0,Number(p.cardio_sessions_per_week)||0),beginner?2:3);
- const cardioMinutes=Math.max(5,Math.min(45,Number(p.cardio_minutes)||20));
- const cardioType=p.cardio_type||"mixed";
- const cardioLabel={mixed:"Brisk walking or easy jogging",incline_walk:"Brisk outdoor walking",steady:"Steady walking or jogging",intervals:"Bodyweight walk-jog intervals only if already conditioned",cycling:"Brisk walking or jogging",swimming:"Brisk walking or easy jogging",sport:"Bodyweight sport-specific movement practice"}[cardioType]||"Easy aerobic conditioning";
- const cardioHtml='<div class="fitness-day"><strong>Separate cardio guidance</strong><p>'+(cardioCount?cardioCount+' sessions × '+cardioMinutes+' min · '+escapeHTML(cardioLabel)+'. Keep most sessions easy (RPE 3–4).':"No additional cardio sessions selected.")+'</p><p>Count sport practices and the conditioning above toward total weekly activity. Reduce optional cardio if sleep, soreness or performance worsens.</p></div>';
- const progression=beginner?"Weeks 1–2: practise technique and stay comfortably below fatigue. Weeks 3–4: add 1 rep per set before increasing load.":"When every set reaches the top of its rep range with clean technique, add the smallest practical load increase. Every 4–6 weeks, reduce sets by about one-third if fatigue is accumulating.";
- const safety=beginner?"Beginners start with low-impact power drills; progress to jumps only after quiet, balanced landings are consistent.":advanced?"Advanced training still prioritises quality; stop explosive work when speed or landing mechanics decline.":"Build jump contacts gradually and never perform plyometrics to exhaustion.";
- const primaryLabel=(FITNESS_SPORTS[p.primary_sport||primary]||FITNESS_SPORTS[primary]||FITNESS_SPORTS.other||{label:"General fitness"}).label;
- const primarySportProfile=FITNESS_SPORTS[p.primary_sport||primary]||FITNESS_SPORTS[primary]||FITNESS_SPORTS.other;
- const sportFocus=primarySportProfile.focus||"Balanced strength, movement quality and aerobic fitness.";
- const sportWarmup=primarySportProfile.warm||"Easy cardio followed by dynamic full-body mobility.";
- const weeklyNote=requested>days.length?'<p><b>Schedule adjusted:</b> you selected '+requested+' sessions but only '+days.length+' available days. The plan uses one session per selected day.</p>':"";
- const selectedSportLabels=sports.map(key=>(FITNESS_SPORTS[key]||{label:key}).label);
- return '<div class="fitness-program-bar"><span>MACROS COACH · '+escapeHTML(goal.replaceAll("_"," "))+'</span><strong>Your sport. Your training mix.</strong></div><section class="fitness-program-intro"><h3>Let\'s build your athletic week ✨</h3><p>A simple plan with a purpose behind every session. Each workout combines movement skill, sport-relevant strength, joint care and conditioning—scaled to your experience and equipment.</p><p><b>Your main sport:</b> '+escapeHTML(primaryLabel)+' · <b>Training focus:</b> '+escapeHTML(sportFocus)+'</p><p><b>Your sport warm-up emphasis:</b> '+escapeHTML(sportWarmup)+'</p><div class="fitness-sport-tags">'+selectedSportLabels.map(label=>'<span class="fitness-sport-tag">'+escapeHTML(label)+'</span>').join("")+'</div></section><div class="fitness-week-stats"><div class="fitness-week-stat"><strong>'+sessions+'</strong><span>Workouts this week</span></div><div class="fitness-week-stat"><strong>'+duration+' min</strong><span>Per workout</span></div><div class="fitness-week-stat"><strong>'+escapeHTML(level.charAt(0).toUpperCase()+level.slice(1))+'</strong><span>Your level</span></div></div><div class="fitness-day"><strong>🗓️ Your weekly game plan</strong><p><b>Main sport:</b> '+escapeHTML(primaryLabel)+' · <b>Equipment:</b> '+escapeHTML(equipmentLabel)+'</p><p>We\'ve placed your '+sessions+' sessions on '+days.slice(0,sessions).join(", ")+'. Each day has a different combo so you build performance without repeating the same workout.</p>'+weeklyNote+'<p><b>Your training recipe:</b> warm-up → speed / power → strength → accessories & injury-risk reduction → sport conditioning → cool-down.</p><p><b>Training effort:</b> leave '+rir+' good reps in reserve on strength sets. Take full recovery between explosive efforts. Good reps beat tired reps.</p></div>'+sessionsHtml.join("")+cardioHtml+'<div class="fitness-day"><strong>📈 How you get stronger</strong><p>'+progression+' Leave roughly 48 hours between demanding sessions for the same muscle groups where possible. Avoid hard lower-body plyometrics immediately before matches, races or intense practices. '+safety+' '+(p.limitations?'Respect the movement limitations entered in your profile: '+escapeHTML(p.limitations)+'. ':'')+'Stop if an exercise causes pain, dizziness, chest discomfort or unusual shortness of breath. This is a general-wellness template, not a medical or rehabilitation programme.</p></div>';
+
+let macrosCoachDatabase=null;
+let macrosCoachDatabasePromise=null;
+async function ensureMacrosCoachDatabase(){
+ if(macrosCoachDatabase)return macrosCoachDatabase;
+ if(!macrosCoachDatabasePromise)macrosCoachDatabasePromise=(async()=>{
+  const response=await fetch("/data/macros-coach-training-db.b64",{cache:"force-cache"});
+  if(!response.ok)throw new Error("The MACROS training library could not be downloaded.");
+  const encoded=(await response.text()).trim();
+  const binary=atob(encoded);
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  if(typeof DecompressionStream==="undefined")throw new Error("Please update your browser to load the MACROS training library.");
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  macrosCoachDatabase=JSON.parse(await new Response(stream).text());
+  return macrosCoachDatabase;
+ })();
+ return macrosCoachDatabasePromise;
 }
+function normalizeCoachSessions(value){
+ const n=Number(value)||3;
+ return [3,4,6].reduce((best,current)=>Math.abs(current-n)<Math.abs(best-n)?current:best,3);
+}
+function macrosCoachDiscipline(key){
+ const k=normalizeFitnessSport(key||"other");
+ if(["gym","strength_sports","bodybuilding"].includes(k))return "gym";
+ if(["grappling","striking","boxing","muay_thai","kickboxing","bjj","wrestling","judo","karate","taekwondo","mma"].includes(k))return "combat";
+ if(["racket_sports","tennis","padel","badminton","squash","table_tennis","pickleball"].includes(k))return "racket";
+ if(["running","trail_running","marathon","cycling","swimming","triathlon","walking","hiking","endurance"].includes(k))return "endurance";
+ if(["football","basketball","volleyball","handball","rugby","hockey","cricket","field"].includes(k))return "team";
+ return "general";
+}
+function coachWeekInfo(week){
+ const w=Math.max(1,Math.min(12,Number(week)||1));
+ if(w===12)return {phase:"Performance & progression",wave:"Y3T peak / clean-rep assessment",sets:3,reps:"Maximum clean reps",tempo:"3-0-1-0",rest:"90 sec",rir:"Stop when form changes"};
+ const cycle=(w-1)%4;
+ const phase=w<=4?"Foundation":w<=8?"Development":"Performance & progression";
+ if(cycle===0)return {phase,wave:"Y3T · Tension wave",sets:3,reps:"8–10 reps",tempo:"4-1-1-0",rest:"75 sec",rir:w<=4?"3 reps in reserve":w<=8?"2 reps in reserve":"1 rep in reserve"};
+ if(cycle===1)return {phase,wave:"Y3T · Volume wave",sets:4,reps:"12–15 reps",tempo:"2-0-1-0",rest:"60 sec",rir:w<=4?"3 reps in reserve":w<=8?"2 reps in reserve":"1 rep in reserve"};
+ if(cycle===2)return {phase,wave:"Y3T · Blood & Guts wave",sets:3,reps:"6–8 reps",tempo:"3-0-1-0",rest:"90 sec",rir:w<=4?"Final set RIR 1":w<=8?"Final set RIR 0 only if form stays strict":"Final set RIR 0 only if form stays strict"};
+ return {phase,wave:"Y3T · Recovery / deload",sets:2,reps:"8–10 reps",tempo:"3-1-1-0",rest:"60 sec",rir:"4 reps in reserve"};
+}
+function buildWorkoutSchedule(p){
+ const db=macrosCoachDatabase;
+ if(!db)return '<div class="calorie-empty">Loading your MACROS exercise library…</div>';
+ const disciplineKey=macrosCoachDiscipline(p.primary_sport||((p.sports||[])[0])||"other");
+ const discipline=db.disciplines[disciplineKey]||db.disciplines.general;
+ const sessionsPerWeek=normalizeCoachSessions(p.sessions_per_week);
+ const weeklyKeys=discipline.weekly_splits[String(sessionsPerWeek)]||discipline.weekly_splits["3"];
+ const dayNames=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+ const available=(p.available_days||[]).filter(x=>dayNames.includes(x));
+ const days=dayNames.filter(x=>available.includes(x)).slice(0,sessionsPerWeek);
+ if(days.length!==sessionsPerWeek)return '<div class="calorie-empty">Select '+sessionsPerWeek+' or more available training days to build this schedule.</div>';
+ const week=Math.max(1,Math.min(12,Number(p.selected_week)||1));
+ const beginner=p.experience_level!=="advanced";
+ const level=beginner?"beginner":"advanced";
+ const wave=coachWeekInfo(week);
+ const primaryKey=normalizeFitnessSport(p.primary_sport||"other");
+ const primaryLabel=(FITNESS_SPORTS[p.primary_sport]||FITNESS_SPORTS[primaryKey]||{label:disciplineKey}).label;
+ const exerciseMap=Object.fromEntries(db.exercise_library.map(ex=>[ex.id,ex]));
+ const userKey=(typeof currentUser!=="undefined"&&currentUser?.id)?currentUser.id:"guest";
+ let previousFeedback="";
+ if(week>1){try{previousFeedback=localStorage.getItem("macros-coach-feedback-"+userKey+"-"+disciplineKey+"-week"+(week-1))||"";}catch(e){}}
+ const adjustment=previousFeedback==="too_hard"?-1:previousFeedback==="too_easy"?1:0;
+ const phaseDescription=week<=4?"Build movement quality and a repeatable foundation.":week<=8?"Progress the programme through harder variations, volume or training density.":"Develop performance and record controlled benchmarks.";
+ const isGym=disciplineKey==="gym";
+ const formatBlockPrescription=(type)=>{
+  let sets=beginner?2:3,reps="8–12 reps",tempo="Controlled",rest="60–90 sec",effort="Finish with 2–4 good repetitions in reserve.";
+  if(isGym){
+   if(type==="hyp"||type==="drop"){
+    sets=wave.sets;reps=wave.reps;tempo=wave.tempo;rest=wave.rest;effort=wave.rir;
+    if(type==="drop"){
+     if(beginner||week<5){sets=1;reps="6–8 controlled reps";tempo="Controlled";rest="10 sec between easier variations";effort="Learn the movement; do not force a drop set.";}
+     else {sets=2;reps="6–8 reps per variation";tempo="Controlled";rest="10 sec transition";effort="Mechanical drop set: move from the harder bodyweight variation to the easier variation without adding equipment.";}
+    }
+   }else if(type==="fst7"){
+    if(beginner&&week<=4){sets=1;reps="10–12 controlled reps";tempo="2-1-2-0";rest="60 sec";effort="Foundation phase: skip the full FST-7 finisher. Perform one easy technique set only.";}
+    else {sets=week<=4?5:week<=8?(beginner?5:7):7;reps="10–15 reps";tempo="2-1-2-0 with a controlled peak contraction";rest="30 sec";effort="FST-7: complete the prescribed sets with clean form. Do not bounce or train through pain.";}
+   }
+  }else if(disciplineKey==="combat"){
+   if(type==="power"){sets=beginner?2:3;reps="3–5 explosive quality reps";tempo="Fast intent · full reset";rest="90–150 sec";effort="Stop when speed or landing quality decreases.";}
+   else if(type==="rounds"){sets=week<=4?(beginner?3:4):week<=8?4:5;reps=week<=4?"2 min work / 60–90 sec rest":week<=8?"2.5 min work / 60 sec rest":"3 min work / 45–60 sec rest";tempo="Technical round pace";rest="Between rounds";effort="Keep technique controlled throughout each round. This is conditioning, not sparring.";}
+   else if(type==="iso"){sets=beginner?2:3;reps="20–30 sec hold";rest="45–60 sec";effort="Use light-to-moderate effort and breathe normally, especially for neck isometrics.";}
+   else if(type==="foot"){sets=week<=4?4:week<=8?5:6;reps="5–10 sec movement bursts";rest="30–60 sec";effort="Stay balanced and reset fully between bursts.";}
+   else {sets=beginner?2:3;reps="8–12 reps";rest="60–90 sec";}
+  }else if(disciplineKey==="racket"){
+   if(type==="burst"||type==="drill"){sets=week<=4?4:week<=8?5:6;reps=week<=4?"5–8 sec per burst":week<=8?"8–10 sec per burst":"10–12 sec per burst";rest="30–60 sec";tempo="Fast, controlled movement";effort="Accelerate and decelerate under control. Reset before the next effort.";}
+   else if(type==="uni"){sets=beginner?2:3;reps="8–12 each side";tempo="3 sec lowering · controlled rise";rest="60–90 sec";effort="Keep pelvis level and knee aligned with the foot.";}
+   else if(type==="mob"){sets=2;reps="6–8 controlled reps each side";rest="As needed";effort="Use pain-free, comfortable ranges.";}
+   else if(type==="iso"){sets=beginner?2:3;reps="20–40 sec hold";rest="45–60 sec";effort="Maintain alignment and steady breathing.";}
+   else {sets=beginner?2:3;reps="8–12 reps";rest="60–90 sec";}
+  }else if(disciplineKey==="endurance"){
+   if(type==="steady"){sets=1;reps=beginner?"20–30 min easy":"30–45 min easy";rest="Continuous";tempo="Conversational pace";effort="Keep this genuinely easy. For triathlon selections, this library provides dry-land conditioning only.";}
+   else if(type==="interval"){sets=week<=4?5:week<=8?6:7;reps=week<=4?"1 min brisk / 1 min easy":week<=8?"2 min brisk / 1 min easy":"3 min brisk / 1 min easy";rest="Easy interval";tempo="Controlled aerobic effort";effort="Do not sprint. Keep recovery easy and reduce volume in deload weeks.";}
+   else if(type==="circ"){sets=week<=4?2:week<=8?3:4;reps="30–40 sec work / 20–30 sec rest";rest="60–90 sec between rounds";tempo="Smooth repeatable pace";effort="Build muscular endurance without compromising running or sport recovery.";}
+   else if(type==="core"){sets=beginner?2:3;reps="8–12 reps or 20–40 sec";rest="45–60 sec";effort="Maintain trunk position and breathe continuously.";}
+   else if(type==="breath"){sets=2;reps="5 slow breaths";rest="As needed";effort="Relax shoulders and breathe smoothly. Stop if light-headed.";}
+   else {sets=2;reps="6–10 controlled reps";rest="45–60 sec";}
+  }else if(disciplineKey==="team"){
+   if(type==="sprint"){sets=week<=4?4:week<=8?5:6;reps="5–10 m or 5–8 sec";rest="90–150 sec";tempo="Fast intent · full reset";effort="Sprint only while acceleration remains crisp. No all-out volume for beginners.";}
+   else if(type==="plyo"){sets=beginner?2:3;reps=week<=4?"3 controlled landing reps":week<=8?"4–5 quality reps":"5 quality reps";rest="90–120 sec";effort="Landing quality comes before jump height. Beginners use snap-down and low-impact progressions.";}
+   else if(type==="cod"){sets=week<=4?3:week<=8?4:5;reps="2–3 changes of direction";rest="60–90 sec";effort="Decelerate under control; increase speed only after consistent mechanics.";}
+   else if(type==="repeat"){sets=week<=4?4:week<=8?5:6;reps="10–15 sec effort";rest="30 sec recovery";effort="Repeat efforts should remain consistent, not become maximal sprints to exhaustion.";}
+   else if(type==="uni"){sets=beginner?2:3;reps="8–12 each side";rest="60–90 sec";effort="Use stable, pain-free single-leg range.";}
+   else if(type==="core"){sets=beginner?2:3;reps="8–12 reps or 20–40 sec";rest="45–60 sec";effort="Keep trunk control and breathe continuously.";}
+   else {sets=beginner?2:3;reps="8–12 reps";rest="60–90 sec";}
+  }else{
+   if(type==="cond"||type==="circ"){sets=week<=4?2:week<=8?3:4;reps="30–40 sec work / 20–30 sec rest";rest="60–90 sec between rounds";tempo="Steady repeatable pace";effort="Complete clean reps; stop before technique breaks.";}
+   else if(type==="mob"){sets=2;reps="6–8 controlled reps or 20–30 sec";rest="As needed";effort="Move gently without forcing end range.";}
+   else if(type==="bal"){sets=2;reps="20–40 sec each side";rest="30 sec";effort="Maintain steady posture; use an easier stance if balance is lost.";}
+   else {sets=beginner?2:3;reps="8–12 reps";rest="60–90 sec";effort="Control each repetition and keep 2–4 good reps in reserve.";}
+  }
+  if(adjustment!==0 && ["hyp","str","uni","core","circ","cond"].includes(type)){
+   sets=Math.max(1,sets+adjustment);
+   effort+=(adjustment<0?" Last week's check-in was too hard, so one set has been removed.":" Last week's check-in was too easy, so one set has been added where appropriate.");
+  }
+  if(previousFeedback==="pain")effort+=" Pain was reported last week: skip any painful movement and use a pain-free regression; seek qualified advice if pain persists.";
+  return {sets,reps,tempo,rest,effort};
+ };
+ const blockTitles={hyp:"Strength & hypertrophy",fst7:"FST-7 finisher",drop:"Mechanical drop set",power:"Explosive power",rounds:"Combat rounds",foot:"Footwork & movement",str:"Strength",iso:"Isometric stability",burst:"Speed bursts",uni:"Unilateral strength",mob:"Mobility",drill:"Movement skill",steady:"Aerobic base",interval:"Conditioning intervals",circ:"Muscular-endurance circuit",core:"Core stability",breath:"Breathing control",sprint:"Acceleration",plyo:"Plyometric skill",cod:"Change of direction",repeat:"Repeat-effort conditioning",cond:"Conditioning circuit",bal:"Balance & coordination"};
+ const exerciseHtml=(ex,id,rx)=>{
+  const details='<div class="coach-exercise-detail"><p><b>Primary muscles:</b> '+escapeHTML(ex.primary)+'.</p><p><b>Supporting muscles:</b> '+escapeHTML(ex.secondary)+'.</p><p><b>Anatomy:</b> '+escapeHTML(ex.anatomical)+'.</p><p><b>Starting position:</b> '+escapeHTML(ex.start)+'.</p><p><b>Execution:</b> '+escapeHTML(ex.execution)+'.</p><p><b>Breathing:</b> '+escapeHTML(ex.breathing)+'.</p><p><b>Common mistakes:</b> '+escapeHTML(ex.mistakes)+'.</p><p><b>Make it easier:</b> '+escapeHTML(ex.regression)+'.</p><p><b>Progression:</b> '+escapeHTML(ex.progression)+'.</p></div>';
+  return '<li class="fitness-exercise" data-exercise="'+escapeHTML(ex.name)+'" data-exercise-key="'+id+'"><div class="fitness-exercise-symbol" aria-hidden="true">✦</div><div class="fitness-exercise-copy"><b>'+escapeHTML(ex.name)+'</b><span>'+rx.sets+' sets × '+escapeHTML(rx.reps)+' · '+escapeHTML(rx.tempo)+' · Rest '+escapeHTML(rx.rest)+'</span><small><b>Primary:</b> '+escapeHTML(ex.primary)+' · <b>Secondary:</b> '+escapeHTML(ex.secondary)+'</small><div class="fitness-exercise-actions"><button type="button" class="fitness-exercise-help">Exercise coaching</button><button type="button" class="fitness-exercise-done">Mark done</button></div><div class="fitness-exercise-cue" hidden>'+details+'</div><small class="coach-exercise-effort">'+escapeHTML(rx.effort)+'</small></div></li>';
+ };
+ const blockHtml=(block,sessionIndex,blockIndex)=>{
+  const type=block.type||"str";
+  const rx=formatBlockPrescription(type);
+  let entries="";
+  (block.slots||[]).forEach((slot,slotIndex)=>{
+   if(!Array.isArray(slot)||!slot.length)return;
+   const selectedId=beginner?slot[0]:slot[slot.length-1];
+   const ex=exerciseMap[selectedId]||exerciseMap[slot[0]];
+   if(!ex)return;
+   if(type==="drop"&&!beginner&&week>=5&&slot.length>1){
+    slot.forEach((exerciseId,dropIndex)=>{
+     const dropEx=exerciseMap[exerciseId];
+     if(dropEx)entries+=exerciseHtml(dropEx,"w"+week+"s"+sessionIndex+"b"+blockIndex+"e"+slotIndex+"d"+dropIndex,{...rx,reps:"6–8 reps at this variation",rest:"10 sec transition",effort:rx.effort});
+    });
+   }else{
+    let itemRx={...rx};
+    if(type==="fst7"&&beginner&&week<=4){itemRx.sets=1;itemRx.reps="8–10 easy reps";}
+    entries+=exerciseHtml(ex,"w"+week+"s"+sessionIndex+"b"+blockIndex+"e"+slotIndex,itemRx);
+   }
+  });
+  if(!entries)return "";
+  const label=blockTitles[type]||"Training";
+  const isFst=type==="fst7";
+  return '<section class="fitness-training-block '+(isFst?'coach-fst7-block':'')+'"><h4>'+escapeHTML(block.name||label)+(isFst?' · FST-7':'')+'</h4><p class="coach-block-note">'+escapeHTML(rx.effort)+(isFst?' Full method: seven sets, 10–15 reps and 30 seconds rest when the athlete is ready.':'')+'</p><ul class="fitness-exercise-list">'+entries+'</ul></section>';
+ };
+ const warmupByDiscipline={
+  gym:[["Brisk walk or march","2–3 min","Raise body temperature at an easy pace."],["Ankle rocks and hip circles","8 each","Move smoothly through a comfortable range."],["Scapular push-up and arm circles","8 each","Prepare shoulder-blade control."],["Bodyweight squat and easy push-up rehearsal","6 each","Practise the main movement patterns."],["Easy ramp-up repetitions","1–2 sets","Rehearse the first exercise before working sets."]],
+  combat:[["Easy march or light jog","2 min","Build temperature gradually."],["Shoulder circles and thoracic rotations","8 each","Prepare the upper back and shoulders."],["Hip switches and ankle rocks","8 each","Prepare the hips and stance."],["Easy shadow movement","2 × 30 sec","Rehearse stance, guard, footwork or level changes."],["Progressive shadowboxing / grappling movement","2 × 20 sec","Increase pace only when coordination is steady."]],
+  racket:[["Easy walk or jog","2 min","Build temperature gradually."],["Ankle rocks and hip openers","8 each","Prepare for lunges and court movement."],["Lateral shuffle","2 × 10 sec","Stay balanced and stop under control."],["Split-step rehearsal","2 × 5","Use a small quiet hop and balanced landing."],["Thoracic rotations and arm circles","8 each","Prepare trunk rotation and shoulder movement."]],
+  endurance:[["Brisk walk to easy jog or march","3 min","Start gently; keep breathing comfortable."],["Ankle rocks and calf raises","10 each","Prepare ankles and calves."],["Leg swings and marching drill","8 each","Use controlled ranges and tall posture."],["Easy cadence rehearsal","2 min","Practise smooth, relaxed movement."]],
+  team:[["Easy jog or march","2–3 min","Raise temperature without fatigue."],["Ankle rocks and dynamic hip mobility","8 each","Prepare the lower body."],["Marching A-skip or fast march","2 × 10 m","Practise coordinated arm and leg action."],["Deceleration rehearsal","3 reps","Shorten steps and lower smoothly to stop."],["Quiet landing practice","3 reps","Land softly and keep knees aligned."]],
+  general:[["Easy walk or march","3 min","Raise temperature gradually."],["Ankle, hip and thoracic mobility","8 each","Prepare comfortable ranges of motion."],["Bodyweight squat and kneeling push-up rehearsal","6 each","Use an easy variation and controlled technique."],["Bird dog and dead bug","6 each side","Prime trunk control without fatigue."]]
+ };
+ const warmup=warmupByDiscipline[disciplineKey]||warmupByDiscipline.general;
+ const warmupHtml='<section class="fitness-training-block fitness-warmup"><h4>Warm-up · 6–10 minutes</h4><p>Complete in order. Increase movement speed gradually. You should feel warmer and more mobile, not tired.</p><ol>'+warmup.map(x=>'<li><b>'+escapeHTML(x[0])+'</b> · '+escapeHTML(x[1])+'<br><small>'+escapeHTML(x[2])+'</small></li>').join("")+'</ol></section>';
+ const sessionHtml=[];
+ weeklyKeys.forEach((sessionKey,index)=>{
+  const template=discipline.session_templates[sessionKey];
+  if(!template)return;
+  const blocks=(template.blocks||[]).map((block,blockIndex)=>blockHtml(block,index,blockIndex)).join("");
+  const emoji={gym:"💪",combat:"🥊",racket:"🎾",endurance:"🏃",team:"⚡",general:"🧭"}[disciplineKey]||"🏃";
+  sessionHtml.push('<article class="fitness-day"><div class="fitness-session-heading"><span class="fitness-session-emoji">'+emoji+'</span><div><div class="fitness-session-kicker">WEEK '+week+' · SESSION '+(index+1)+' · '+escapeHTML(wave.phase)+'</div><strong>'+escapeHTML(days[index]+' · '+template.name)+'</strong></div></div><p><b>Session focus:</b> '+escapeHTML(discipline.rules.philosophy)+'</p>'+warmupHtml+blocks+'<section class="fitness-training-block fitness-cooldown"><h4>Cool-down · 4–6 minutes</h4><p>Walk or march easily, breathe slowly, and use gentle calf, hip, chest and upper-back mobility. Do not force a stretch.</p></section><section class="coach-session-checkin"><b>How did this session feel?</b><div><button type="button" class="coach-feedback-button" data-coach-feedback="too_easy">Too easy</button><button type="button" class="coach-feedback-button" data-coach-feedback="right">Just right</button><button type="button" class="coach-feedback-button" data-coach-feedback="too_hard">Too hard</button><button type="button" class="coach-feedback-button" data-coach-feedback="pain">Pain / discomfort</button></div><small class="coach-feedback-status" aria-live="polite">Your feedback helps adjust next week's workload.</small></section></article>');
+ });
+ const progress=(discipline.rules.progression||[]).map(rule=>'<li>'+escapeHTML(rule)+'</li>').join("");
+ const y3tNote=isGym?'<div class="coach-wave-note"><b>'+escapeHTML(wave.wave)+'</b> · '+escapeHTML(wave.sets)+' working sets · '+escapeHTML(wave.reps)+' · Tempo '+escapeHTML(wave.tempo)+' · Rest '+escapeHTML(wave.rest)+' · '+escapeHTML(wave.rir)+'.<p>Y3T rotates tension, volume and high-intensity work with a deload in week 4 and week 8. Week 12 is a clean-rep peak assessment.</p></div>':'<div class="coach-wave-note"><b>'+escapeHTML(discipline.rules.philosophy)+'</b><p>This discipline uses its own performance-specific session structure and progression rules. Y3T and FST-7 remain specific to bodybuilding work where they fit the goal.</p></div>';
+ const previousNote=previousFeedback==="too_hard"?"Your previous check-in was “too hard”. Suitable strength and circuit blocks have one set removed this week.":previousFeedback==="too_easy"?"Your previous check-in was “too easy”. Suitable strength and circuit blocks have one set added this week.":previousFeedback==="pain"?"You reported pain last week. Do not repeat painful movements; choose a pain-free regression and seek qualified advice if pain persists.":"";
+ const track=Array.from({length:12},(_,i)=>'<span class="'+(i+1<=week?'is-passed':'')+'"></span>').join("");
+ return '<section class="fitness-day coach-week-summary"><div class="fitness-session-kicker">MACROS COACH · YOUR PERSONAL TRAINING PLAN</div><h3>Week '+week+' of 12 · '+escapeHTML(wave.phase)+'</h3><p>'+escapeHTML(phaseDescription)+'</p><p><b>Discipline:</b> '+escapeHTML(primaryLabel)+' · <b>Level:</b> '+escapeHTML(level)+' · <b>Training frequency:</b> '+sessionsPerWeek+' days.</p>'+y3tNote+'<div class="coach-week-track" aria-label="12-week programme progress">'+track+'</div>'+(previousNote?'<p class="coach-adjustment-note">'+escapeHTML(previousNote)+'</p>':'')+'<p><b>Training style:</b> bodyweight only. No external equipment.</p></section>'+sessionHtml.join("")+'<section class="fitness-day coach-progression-card"><strong>How your programme progresses</strong><ul>'+progress+'</ul><p>Mark each exercise complete and give your session feedback. Progress only when technique and recovery are consistent. Stop any movement that causes pain, dizziness, chest discomfort or unusual shortness of breath.</p></section>';
+}
+
 function recommendCardio(p){
  const goal=p.fitness_goal||"maintain",level=p.experience_level||"beginner";
  const activity=p.daily_activity||"sitting",steps=Number(p.daily_steps)||0;
@@ -2521,15 +2439,22 @@ function recommendCardio(p){
  const caution=cardioSports.length?"Your selected sport already contributes to weekly activity. Count those sessions rather than stacking extra hard cardio; use easy cardio only if recovery allows.":"Keep most cardio conversational; build duration gradually.";
  return {minutes,sessions,duration,mode,caution,lowActivity};
 }
+
 function renderFitnessPlan(){
  if(!fitnessProfile)return;
  const p=fitnessProfile;
+ const week=Math.max(1,Math.min(12,Number(p.selected_week)||1));
  const sportLabel=(FITNESS_SPORTS[p.primary_sport]?.label||p.primary_sport||"General fitness");
  const levelLabel=p.experience_level==="advanced"?"Advanced":"Beginner";
- const dayLabels=(p.available_days||[]).join(" · ");
- $("fitnessResults").innerHTML='<div class="coach-plan-overview"><div><span class="tracker-kicker">YOUR MACROS PROGRAMME</span><h3>'+escapeHTML(sportLabel)+'</h3><p>'+levelLabel+' · '+p.sessions_per_week+' sessions / week · '+p.session_minutes+' min</p></div><span class="coach-plan-status">Ready</span></div><div class="coach-plan-days"><b>Training days</b><span>'+escapeHTML(dayLabels)+'</span></div>'+buildWorkoutSchedule(p)+'<p class="fitness-note">Follow the plan at a controlled effort. Progress gradually, keep recovery days easy and stop any movement that causes pain.</p>';
+ const dayLabels=(p.available_days||[]).slice(0,normalizeCoachSessions(p.sessions_per_week)).join(" · ");
+ const weekOptions=Array.from({length:12},(_,i)=>{const n=i+1;const phase=n<=4?"Foundation":n<=8?"Development":"Performance";return '<option value="'+n+'" '+(n===week?'selected':'')+'>Week '+n+' · '+phase+'</option>';}).join("");
+ $("fitnessResults").hidden=false;
+ $("fitnessResults").innerHTML='<div class="coach-plan-overview"><div><span class="tracker-kicker">MACROS COACH · PERSONAL TRAINER</span><h3>'+escapeHTML(sportLabel)+'</h3><p>'+levelLabel+' · '+normalizeCoachSessions(p.sessions_per_week)+' sessions / week · '+p.session_minutes+' min</p></div><span class="coach-plan-status">12-week plan</span></div><div class="coach-week-select-wrap"><label for="coachProgramWeek">Select training week</label><select id="coachProgramWeek">'+weekOptions+'</select></div><div class="coach-plan-days"><b>Training days</b><span>'+escapeHTML(dayLabels)+'</span></div>'+buildWorkoutSchedule(p);
+ const select=$("coachProgramWeek");
+ if(select)select.addEventListener("change",()=>{p.selected_week=Number(select.value)||1;try{localStorage.setItem("macros-coach-week-"+(currentUser?.id||"guest"),String(p.selected_week));}catch(e){}renderFitnessPlan();});
  wireWorkoutInteractions();
 }
+
 function wireWorkoutInteractions(){
  const today=bahrainToday();
  const dateParts=today.split("-").map(Number);
@@ -2537,7 +2462,8 @@ function wireWorkoutInteractions(){
  const day=date.getUTCDay()||7;date.setUTCDate(date.getUTCDate()-day+1);
  const weekStart=date.toISOString().slice(0,10);
  const userKey=(typeof currentUser!=="undefined"&&currentUser?.id?currentUser.id:"guest");
- const storageKey="macros-workout-checks-"+userKey+"-"+weekStart;
+ const selectedProgramWeek=Math.max(1,Math.min(12,Number(fitnessProfile?.selected_week)||1));
+ const storageKey="macros-workout-checks-"+userKey+"-"+weekStart+"-program-"+selectedProgramWeek;
  let completed={};try{completed=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){completed={};}
  const coaching=name=>{
   const n=name.toLowerCase();
@@ -2566,7 +2492,7 @@ function wireWorkoutInteractions(){
   const help=card.querySelector(".fitness-exercise-help");
   if(!btn||!cue||!help)return;
   card.classList.toggle("is-complete",done);btn.textContent=done?"Completed ✓":"Mark done";
-  help.addEventListener("click",()=>{cue.textContent=coaching(name);cue.hidden=!cue.hidden;});
+  help.addEventListener("click",()=>{cue.hidden=!cue.hidden;help.textContent=cue.hidden?"Exercise coaching":"Hide coaching";});
   btn.addEventListener("click",()=>{
    if(completed[key])delete completed[key];else completed[key]=true;
    try{localStorage.setItem(storageKey,JSON.stringify(completed));}catch(e){}
@@ -2583,6 +2509,19 @@ function wireWorkoutInteractions(){
   });
  }
  updateCounts();
+
+ document.querySelectorAll(".coach-feedback-button").forEach(button=>{
+  const feedbackKey="macros-coach-feedback-"+userKey+"-"+macrosCoachDiscipline(fitnessProfile?.primary_sport||"other")+"-week"+selectedProgramWeek;
+  let savedFeedback="";try{savedFeedback=localStorage.getItem(feedbackKey)||"";}catch(e){}
+  button.classList.toggle("is-selected",button.dataset.coachFeedback===savedFeedback);
+  button.addEventListener("click",()=>{
+   const value=button.dataset.coachFeedback||"right";
+   try{localStorage.setItem(feedbackKey,value);}catch(e){}
+   button.parentElement.querySelectorAll(".coach-feedback-button").forEach(other=>other.classList.toggle("is-selected",other===button));
+   const status=button.closest(".coach-session-checkin")?.querySelector(".coach-feedback-status");
+   if(status)status.textContent=value==="pain"?"Stop painful movements. Do not train through pain; use a pain-free alternative and seek qualified advice if it persists.":"Feedback saved. MACROS Coach will use it to adjust next week's suitable training blocks.";
+  });
+ });
 }
 $("fitnessProfileForm").addEventListener("submit",async event=>{
  event.preventDefault();
@@ -2595,12 +2534,12 @@ $("fitnessProfileForm").addEventListener("submit",async event=>{
  const sessions=Number($("fitnessSessions").value);
  if(days.length<sessions){message.textContent="Select at least as many available days as weekly sessions.";message.className="error-text";return;}
 
- const p={sports:selectedSports,primary_sport:primarySport,fitness_goal:$("fitnessGoal").value,experience_level:$("fitnessExperience").value,sessions_per_week:sessions,session_minutes:Number($("fitnessMinutes").value),available_days:days,equipment,cardio_sessions_per_week:Math.min(2,Math.max(0,7-days.length)),cardio_minutes:20,cardio_type:"mixed",limitations:$("fitnessLimitations").value.trim()};
+ const p={sports:selectedSports,primary_sport:primarySport,fitness_goal:$("fitnessGoal").value,experience_level:$("fitnessExperience").value,sessions_per_week:sessions,session_minutes:Number($("fitnessMinutes").value),available_days:days,equipment,cardio_sessions_per_week:Math.min(2,Math.max(0,7-days.length)),cardio_minutes:20,cardio_type:"mixed",limitations:$("fitnessLimitations").value.trim(),selected_week:Math.max(1,Math.min(12,Number(fitnessProfile?.selected_week)||1))};
  button.disabled=true;button.textContent="Building your programme…";message.textContent="";
  try{
   const {error}=await db.from("macro_training_plans").upsert({user_id:currentUser.id,payload:{profile:p,plan:"generated",updated_at:new Date().toISOString()}},{onConflict:"user_id"});
   if(error)throw error;
-  fitnessProfile=p;renderFitnessPlan();message.textContent="Your MACROS programme is ready.";message.className="success-text";$("fitnessResults").scrollIntoView({behavior:"smooth",block:"start"});
+  fitnessProfile=p;try{await ensureMacrosCoachDatabase();}catch(loadError){throw loadError;}renderFitnessPlan();message.textContent="Your MACROS programme is ready.";message.className="success-text";$("fitnessResults").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(error){message.textContent="Could not save your programme: "+(error?.message||"Please try again.");message.className="error-text";}
  finally{button.disabled=false;button.textContent="Build my programme";}
 });
