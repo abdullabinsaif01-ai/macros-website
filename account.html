@@ -3019,7 +3019,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       ? '<img class="meal-photo" src="'+escapeHTML(imageUrl)+'" alt="'+escapeHTML(item.meal_name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="meal-photo-placeholder" style="display:none"><span>🍽️</span>Photo unavailable</div>'
       : '<div class="meal-photo-placeholder"><span>🍽️</span>Photo coming soon</div>';
     const ingredients=item.ingredients?'<small class="meal-ingredients"><b>Ingredients:</b> '+escapeHTML(item.ingredients)+'</small>':"";
-    const allergens=item.allergens?'<small class="error-text"><b>Allergens:</b> '+escapeHTML(item.allergens)+'</small>':"";
+    const allergens=item.allergens?'<small class="error-text"><b>Allergens:</b> '+escapeHTML(item.allergens)+'</small>':'<small class="error-text"><b>Allergens:</b> Not confirmed. Please contact MACROS before ordering if you have an allergy.</small>';
     const selection=mealSelections.find(x=>x.service_date===date&&x.menu_item_id===item.id);
     const extras=customizationOptions.filter(x=>x.menu_item_id===item.id);
     const extraHtml=extras.length?'<div class="meal-custom-options"><strong>MAKE IT YOUR WAY</strong>'+extras.map(opt=>{
