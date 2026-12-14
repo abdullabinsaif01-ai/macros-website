@@ -2271,10 +2271,69 @@ async function ensureMacrosCoachDatabase(){
   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   if(typeof DecompressionStream==="undefined")throw new Error("Please update your browser to load the MACROS training library.");
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  macrosCoachDatabase=JSON.parse(await new Response(stream).text());
+  macrosCoachDatabase=coachAddResistanceExercises(JSON.parse(await new Response(stream).text()));
   return macrosCoachDatabase;
  })();
  return macrosCoachDatabasePromise;
+}
+const MACROS_RESISTANCE_EXERCISES=[
+ ["db-bench-press","Dumbbell bench press","chest","Dumbbells","Triceps and anterior deltoids"],
+ ["barbell-bench-press","Barbell bench press","chest","Barbells","Triceps and anterior deltoids"],
+ ["machine-chest-press","Machine chest press","chest","Machines","Triceps and anterior deltoids"],
+ ["cable-chest-fly","Cable chest fly","chest","Cables","Pectoral stabilisers"],
+ ["band-chest-press","Resistance-band chest press","chest","Resistance bands","Triceps and anterior deltoids"],
+ ["barbell-row","Barbell bent-over row","back","Barbells","Biceps, rear deltoids and spinal erectors"],
+ ["db-row","Single-arm dumbbell row","back","Dumbbells","Biceps and rear deltoids"],
+ ["cable-row","Seated cable row","back","Cables","Biceps and rear deltoids"],
+ ["lat-pulldown","Lat pulldown","back","Machines","Biceps and lower trapezius"],
+ ["kb-row","Kettlebell row","back","Kettlebells","Biceps and rear deltoids"],
+ ["db-shoulder-press","Dumbbell shoulder press","shoulders","Dumbbells","Triceps and upper trapezius"],
+ ["machine-shoulder-press","Machine shoulder press","shoulders","Machines","Triceps and upper trapezius"],
+ ["cable-lateral-raise","Cable lateral raise","shoulders","Cables","Supraspinatus and upper trapezius"],
+ ["db-lateral-raise","Dumbbell lateral raise","shoulders","Dumbbells","Supraspinatus and upper trapezius"],
+ ["barbell-squat","Barbell back squat","quads","Barbells","Glutes, adductors and trunk"],
+ ["goblet-squat","Kettlebell goblet squat","quads","Kettlebells","Glutes, adductors and trunk"],
+ ["leg-press","Leg press","quads","Machines","Glutes and adductors"],
+ ["leg-extension","Leg extension","quads","Machines","Quadriceps group"],
+ ["barbell-rdl","Barbell Romanian deadlift","hamstrings","Barbells","Glutes and spinal erectors"],
+ ["db-rdl","Dumbbell Romanian deadlift","hamstrings","Dumbbells","Glutes and spinal erectors"],
+ ["leg-curl","Seated leg curl","hamstrings","Machines","Gastrocnemius"],
+ ["barbell-hip-thrust","Barbell hip thrust","glutes","Barbells","Hamstrings and trunk"],
+ ["db-curl","Dumbbell biceps curl","biceps","Dumbbells","Brachialis and brachioradialis"],
+ ["cable-curl","Cable biceps curl","biceps","Cables","Brachialis and brachioradialis"],
+ ["cable-triceps-pushdown","Cable triceps pushdown","triceps","Cables","Anconeus"],
+ ["db-overhead-triceps","Dumbbell overhead triceps extension","triceps","Dumbbells","Shoulder stabilisers"],
+ ["cable-crunch","Cable crunch","core","Cables","Obliques and deep trunk stabilisers"],
+ ["band-pallof-press","Resistance-band Pallof press","core","Resistance bands","Obliques and transverse abdominis"]
+].map(([id,name,primary,equipment,secondary])=>({
+ id,name,primary,secondary,equipment,
+ anatomical:primary+" prime movers with controlled joint stabilisation",
+ start:"Set the equipment securely, adopt a stable stance or supported position, brace gently and use a comfortable range.",
+ execution:"Move smoothly through the prescribed range. Keep the target muscles under control and stop before technique changes.",
+ breathing:"Breathe out through the effort and breathe in during the controlled return. Do not hold your breath.",
+ mistakes:"Avoid bouncing, swinging, excessive range, loss of joint alignment or using a load that changes technique.",
+ regression:"Reduce the load, shorten the range or use a stable supported position.",
+ progression:"When all prescribed repetitions are controlled with the target repetitions in reserve, increase resistance by the smallest practical increment."
+}));
+function coachAddResistanceExercises(db){
+ if(!db||!Array.isArray(db.exercise_library))return db;
+ const ids=new Set(db.exercise_library.map(ex=>ex.id));
+ MACROS_RESISTANCE_EXERCISES.forEach(ex=>{if(!ids.has(ex.id))db.exercise_library.push(ex);});
+ return db;
+}
+function coachMuscleGroup(value){
+ const t=String(value||"").toLowerCase();
+ if(/chest|pectoral/.test(t))return "chest";
+ if(/lat|back|rhomboid|trapez/.test(t))return "back";
+ if(/shoulder|deltoid/.test(t))return "shoulders";
+ if(/quad|vastus/.test(t))return "quads";
+ if(/hamstring/.test(t))return "hamstrings";
+ if(/glute/.test(t))return "glutes";
+ if(/bicep/.test(t))return "biceps";
+ if(/tricep/.test(t))return "triceps";
+ if(/abdom|core|oblique/.test(t))return "core";
+ if(/calf|gastrocnemius|soleus/.test(t))return "calves";
+ return "";
 }
 function normalizeCoachSessions(value){
  const n=Number(value)||3;
@@ -2338,12 +2397,14 @@ function coachChooseExercise(slot,exerciseMap,beginner,selectedEquipment,blockTy
  if(usable.length)return beginner?usable[0]:usable[usable.length-1];
  if(!strengthTypes.includes(blockType))return beginner?original[0]:original[original.length-1];
  const target=original[0];
+ const targetGroup=coachMuscleGroup(target.primary);
  const targetMuscles=String(target.primary||"").toLowerCase().split(/[,;/]+/).map(x=>x.trim()).filter(Boolean);
  const alternatives=(library||[]).filter(ex=>{
   if(!coachExerciseMatchesEquipment(ex,selected))return false;
   if(preferResistance&&coachExerciseEquipment(ex).includes("bodyweight"))return false;
+  const sameGroup=targetGroup&&coachMuscleGroup(ex.primary)===targetGroup;
   const muscles=String(ex.primary||"").toLowerCase();
-  return targetMuscles.some(m=>m&&muscles.includes(m));
+  return sameGroup||targetMuscles.some(m=>m&&muscles.includes(m));
  });
  if(alternatives.length)return beginner?alternatives[0]:alternatives[alternatives.length-1];
  return beginner?original[0]:original[original.length-1];
