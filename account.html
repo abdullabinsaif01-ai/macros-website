@@ -2312,7 +2312,7 @@ function coachNormalizeEquipment(value){
 }
 function coachExerciseEquipment(ex){
  const raw=[ex?.equipment,ex?.equipment_required,ex?.equipment_type,ex?.equipment_tags,ex?.equipment_needed,ex?.equipment_category];
- const values=raw.flatMap(v=>Array.isArray(v)?v:(v==null?[]:[v])).map(coachNormalizeEquipment).filter(Boolean);
+ const values=raw.flatMap(v=>Array.isArray(v)?v:(v==null?[]:String(v).split(/[,;+|/]+/))).map(coachNormalizeEquipment).filter(Boolean);
  return [...new Set(values.length?values:["bodyweight"])];
 }
 function coachExerciseMatchesEquipment(ex,selected){
@@ -2325,14 +2325,23 @@ function coachExerciseMatchesEquipment(ex,selected){
 function coachChooseExercise(slot,exerciseMap,beginner,selectedEquipment,blockType,library){
  const original=(slot||[]).map(id=>exerciseMap[id]).filter(Boolean);
  if(!original.length)return null;
- const usable=original.filter(ex=>coachExerciseMatchesEquipment(ex,selectedEquipment));
- if(usable.length)return beginner?usable[0]:usable[usable.length-1];
  const strengthTypes=["hyp","str","uni","core","circ","cond","fst7","drop"];
+ const selected=(selectedEquipment||["bodyweight"]).map(coachNormalizeEquipment);
+ const wantsResistance=selected.some(x=>["dumbbells","kettlebells","barbells","resistance_bands","cables","machines","all_equipment"].includes(x));
+ const preferResistance= strengthTypes.includes(blockType)&&wantsResistance;
+ const matches=(list)=>list.filter(ex=>coachExerciseMatchesEquipment(ex,selected));
+ let usable=matches(original);
+ if(preferResistance){
+  const weighted=usable.filter(ex=>!coachExerciseEquipment(ex).includes("bodyweight"));
+  if(weighted.length)usable=weighted;
+ }
+ if(usable.length)return beginner?usable[0]:usable[usable.length-1];
  if(!strengthTypes.includes(blockType))return beginner?original[0]:original[original.length-1];
  const target=original[0];
  const targetMuscles=String(target.primary||"").toLowerCase().split(/[,;/]+/).map(x=>x.trim()).filter(Boolean);
  const alternatives=(library||[]).filter(ex=>{
-  if(!coachExerciseMatchesEquipment(ex,selectedEquipment))return false;
+  if(!coachExerciseMatchesEquipment(ex,selected))return false;
+  if(preferResistance&&coachExerciseEquipment(ex).includes("bodyweight"))return false;
   const muscles=String(ex.primary||"").toLowerCase();
   return targetMuscles.some(m=>m&&muscles.includes(m));
  });
@@ -2419,7 +2428,7 @@ function buildWorkoutSchedule(p){
  const blockTitles={hyp:"Strength & hypertrophy",fst7:"FST-7 finisher",drop:"Mechanical drop set",power:"Explosive power",rounds:"Combat rounds",foot:"Footwork & movement",str:"Strength",iso:"Isometric stability",burst:"Speed bursts",uni:"Unilateral strength",mob:"Mobility",drill:"Movement skill",steady:"Aerobic base",interval:"Conditioning intervals",circ:"Muscular-endurance circuit",core:"Core stability",breath:"Breathing control",sprint:"Acceleration",plyo:"Plyometric skill",cod:"Change of direction",repeat:"Repeat-effort conditioning",cond:"Conditioning circuit",bal:"Balance & coordination"};
  const exerciseHtml=(ex,id,rx)=>{
   const details='<div class="coach-exercise-detail"><p><b>Primary muscles:</b> '+escapeHTML(ex.primary)+'.</p><p><b>Supporting muscles:</b> '+escapeHTML(ex.secondary)+'.</p><p><b>Anatomy:</b> '+escapeHTML(ex.anatomical)+'.</p><p><b>Starting position:</b> '+escapeHTML(ex.start)+'.</p><p><b>Execution:</b> '+escapeHTML(ex.execution)+'.</p><p><b>Breathing:</b> '+escapeHTML(ex.breathing)+'.</p><p><b>Common mistakes:</b> '+escapeHTML(ex.mistakes)+'.</p><p><b>Make it easier:</b> '+escapeHTML(ex.regression)+'.</p><p><b>Progression:</b> '+escapeHTML(ex.progression)+'.</p></div>';
-  return '<li class="fitness-exercise" data-exercise="'+escapeHTML(ex.name)+'" data-exercise-key="'+id+'"><div class="fitness-exercise-symbol" aria-hidden="true">✦</div><div class="fitness-exercise-copy"><b>'+escapeHTML(ex.name)+'</b><span>'+rx.sets+' sets × '+escapeHTML(rx.reps)+' · '+escapeHTML(rx.tempo)+' · Rest '+escapeHTML(rx.rest)+'</span><small><b>Primary:</b> '+escapeHTML(ex.primary)+' · <b>Secondary:</b> '+escapeHTML(ex.secondary)+'</small><div class="fitness-exercise-actions"><button type="button" class="fitness-exercise-help">Exercise coaching</button><button type="button" class="fitness-exercise-done">Mark done</button></div><div class="fitness-exercise-cue" hidden>'+details+'</div><small class="coach-exercise-effort">'+escapeHTML(rx.effort)+'</small></div></li>';
+  return '<li class="fitness-exercise" data-exercise="'+escapeHTML(ex.name)+'" data-exercise-key="'+id+'"><div class="fitness-exercise-symbol" aria-hidden="true">✦</div><div class="fitness-exercise-copy"><b>'+escapeHTML(ex.name)+'</b><span>'+rx.sets+' sets × '+escapeHTML(rx.reps)+' · '+escapeHTML(rx.tempo)+' · Rest '+escapeHTML(rx.rest)+'</span><small><b>Primary:</b> '+escapeHTML(ex.primary)+' · <b>Secondary:</b> '+escapeHTML(ex.secondary)+'</small><small><b>Equipment:</b> '+escapeHTML(coachExerciseEquipment(ex).join(", "))+'</small><div class="fitness-exercise-actions"><button type="button" class="fitness-exercise-help">Exercise coaching</button><button type="button" class="fitness-exercise-done">Mark done</button></div><div class="fitness-exercise-cue" hidden>'+details+'</div><small class="coach-exercise-effort">'+escapeHTML(rx.effort)+'</small></div></li>';
  };
  const blockHtml=(block,sessionIndex,blockIndex)=>{
   const type=block.type||"str";
