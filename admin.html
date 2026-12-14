@@ -171,6 +171,18 @@ tr:hover td{background:#fcfcff}
 }
 
 
+
+.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.photo-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;min-width:0}
+.photo-card>a{display:block;background:#f1f2f8;aspect-ratio:4/3}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.photo-card-body{padding:11px}
+.photo-card-title{font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;min-height:34px}
+.photo-card-meta{font-size:11px;color:var(--muted);margin:6px 0 10px}
+.photo-card .btn{width:100%}
+@media(max-width:600px){.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo-card-body{padding:9px}.photo-card-title{font-size:12px}}
+
 .menu-photo-thumb{width:76px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#f1f2f8}
 .photo-missing{display:inline-flex;width:76px;height:58px;border-radius:8px;background:#f1f2f8;color:#858ba0;align-items:center;justify-content:center;font-size:10px}
 
@@ -268,6 +280,7 @@ tr:hover td{background:#fcfcff}
   <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
   <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
   <a class="nav-btn" href="./menu-assets.html">▧ Menu photo uploader</a>
+  <button class="nav-btn" data-page="photos"><span>▧</span> Photo gallery</button>
   <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
   <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
   <button class="nav-btn" data-page="promos"><span>%</span> Promo codes</button>
@@ -426,6 +439,24 @@ tr:hover td{background:#fcfcff}
   <div class="panel">
     <div class="panel-head"><h2>Menu items</h2><div class="row"><select class="search" id="menuWeekFilter"><option value="">Select a menu week</option></select><button class="btn" id="addItemBtn">+ Add meal</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Photo</th><th>Category</th><th>Diet</th><th>Service date</th><th>Calories</th><th>Available</th><th>Actions</th></tr></thead><tbody id="itemsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-photos">
+  <h1>Menu photo gallery</h1>
+  <p class="sub">View every meal photo saved in MACROS, check which meals are missing photos, and update a photo without leaving Admin.</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">UNIQUE MEALS</div><div class="stat-value" id="photoMealCount">0</div></div>
+    <div class="stat"><div class="stat-label">MEALS WITH PHOTOS</div><div class="stat-value" id="photoUploadedCount">0</div></div>
+    <div class="stat"><div class="stat-label">MEALS MISSING PHOTOS</div><div class="stat-value" id="photoMissingCount">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>All menu photos</h2><div class="row">
+      <input class="search" id="photoSearch" placeholder="Search meal name">
+      <select class="search" id="photoFilter"><option value="all">All meals</option><option value="uploaded">With photos</option><option value="missing">Missing photos</option></select>
+      <button class="btn secondary" id="refreshPhotosBtn">Refresh gallery</button>
+    </div></div>
+    <div id="photoGallery" class="photo-gallery"><div class="empty">Loading photos…</div></div>
   </div>
 </section>
 
@@ -721,6 +752,9 @@ function openPage(name) {
   $("page-"+name).classList.add("active");
 }
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();if(b.dataset.page==="growth")renderGrowthTools();}));
+$("photoSearch").addEventListener("input",renderPhotoGallery);
+$("photoFilter").addEventListener("change",renderPhotoGallery);
+$("refreshPhotosBtn").addEventListener("click",loadAll);
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
 $("refreshBtn").addEventListener("click",loadAll);
 
@@ -792,6 +826,7 @@ function renderAll() {
   renderSubscriptions();
   renderWeeks();
   renderItems();
+  renderPhotoGallery();
   renderDeliveries();
   renderStations();
   renderRequests();
@@ -1196,6 +1231,32 @@ $("addItemBtn").addEventListener("click",async()=>{
   toast("Menu item added.");
   await loadAll();
 });
+function renderPhotoGallery() {
+  const grouped=new Map();
+  menuItems.forEach(item=>{
+    const key=String(item.meal_name||"Unnamed meal").trim().toLocaleLowerCase();
+    if(!grouped.has(key)) grouped.set(key,{name:item.meal_name||"Unnamed meal",url:item.image_url||"",records:0,available:0,ids:[]});
+    const group=grouped.get(key);
+    group.records++;
+    if(item.is_available) group.available++;
+    if(!group.url&&item.image_url) group.url=item.image_url;
+    group.ids.push(item.id);
+  });
+  const all=[...grouped.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const uploaded=all.filter(x=>!!x.url).length;
+  $("photoMealCount").textContent=all.length;
+  $("photoUploadedCount").textContent=uploaded;
+  $("photoMissingCount").textContent=all.length-uploaded;
+  const q=($("photoSearch").value||"").trim().toLocaleLowerCase();
+  const filter=$("photoFilter").value;
+  const list=all.filter(x=>(!q||x.name.toLocaleLowerCase().includes(q))&&(filter==="all"||(filter==="uploaded"?!!x.url:!x.url)));
+  $("photoGallery").innerHTML=list.length?list.map(x=>{
+    const firstId=x.ids[0];
+    const image=x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" title="Open full-size photo"><img loading="lazy" src="'+esc(x.url)+'" alt="'+esc(x.name)+'"></a>':'<div class="photo-placeholder">No photo uploaded</div>';
+    return '<article class="photo-card">'+image+'<div class="photo-card-body"><div class="photo-card-title">'+esc(x.name)+'</div><div class="photo-card-meta">'+(x.url?'Photo uploaded':'Photo missing')+' · '+x.records+' menu record'+(x.records===1?'':'s')+' · '+x.available+' available</div><button class="btn secondary" data-image-item="'+esc(firstId)+'">'+(x.url?'Change photo':'Add photo')+'</button></div></article>';
+  }).join(""):'<div class="empty">No meals match this search or filter.</div>';
+}
+
 function renderItems() {
   const id=$("menuWeekFilter").value;
   const list=menuItems.filter(i=>!id||i.menu_week_id===id);
