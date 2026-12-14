@@ -2391,8 +2391,7 @@ function coachChooseExercise(slot,exerciseMap,beginner,selectedEquipment,blockTy
  const matches=(list)=>list.filter(ex=>coachExerciseMatchesEquipment(ex,selected));
  let usable=matches(original);
  if(preferResistance){
-  const weighted=usable.filter(ex=>!coachExerciseEquipment(ex).includes("bodyweight"));
-  if(weighted.length)usable=weighted;
+  usable=usable.filter(ex=>!coachExerciseEquipment(ex).includes("bodyweight"));
  }
  if(usable.length)return beginner?usable[0]:usable[usable.length-1];
  if(!strengthTypes.includes(blockType))return beginner?original[0]:original[original.length-1];
