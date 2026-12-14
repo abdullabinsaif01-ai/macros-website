@@ -955,14 +955,14 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
           <div class="fitness-field coach-wide"><label>Available equipment</label>
             <p class="fitness-note">Choose everything you can use. MACROS will build the programme around your selection. Bodyweight is always available as an alternative.</p>
             <div class="fitness-options" id="fitnessEquipment">
-              <label class="fitness-chip"><input type="checkbox" value="bodyweight" checked> Bodyweight</label>
+              <label class="fitness-chip"><input type="checkbox" value="bodyweight"> Bodyweight</label>
               <label class="fitness-chip"><input type="checkbox" value="dumbbells"> Dumbbells</label>
               <label class="fitness-chip"><input type="checkbox" value="kettlebells"> Kettlebells</label>
               <label class="fitness-chip"><input type="checkbox" value="barbells"> Barbells & plates</label>
               <label class="fitness-chip"><input type="checkbox" value="resistance_bands"> Resistance bands</label>
               <label class="fitness-chip"><input type="checkbox" value="cables"> Cables & pulleys</label>
               <label class="fitness-chip"><input type="checkbox" value="machines"> Gym machines</label>
-              <label class="fitness-chip"><input type="checkbox" value="all_equipment"> Full gym · all equipment</label>
+              <label class="fitness-chip"><input type="checkbox" value="all_equipment" checked> Full gym · all equipment</label>
             </div>
           </div>
           <div class="fitness-field coach-wide"><label for="fitnessLimitations">Anything to avoid? <span class="muted">(optional)</span></label><textarea id="fitnessLimitations" rows="2" maxlength="500" placeholder="Optional movement limitations"></textarea></div>
@@ -2234,7 +2234,7 @@ async function loadFitnessProfile(){
  if(error){console.warn("MACROS Coach plan:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Your programme could not be loaded. Please refresh and try again.</div>';return;}
  const saved=data?.payload?.profile||{};
  let selectedCoachWeek=1;try{selectedCoachWeek=Number(localStorage.getItem("macros-coach-week-"+(currentUser?.id||"guest")))||1;}catch(e){}
- const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:normalizeCoachSessions(saved.sessions_per_week),session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:Array.isArray(saved.equipment)&&saved.equipment.length?saved.equipment:["bodyweight"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||"",selected_week:Math.max(1,Math.min(12,selectedCoachWeek))};
+ const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:normalizeCoachSessions(saved.sessions_per_week),session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:Array.isArray(saved.equipment)&&saved.equipment.length?(saved.equipment.length===1&&saved.equipment[0]==="bodyweight"?["all_equipment"]:saved.equipment):["all_equipment"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||"",selected_week:Math.max(1,Math.min(12,selectedCoachWeek))};
  fitnessProfile=p;
  $("fitnessGoal").value=p.fitness_goal;$("fitnessExperience").value=p.experience_level;$("fitnessSessions").value=String(p.sessions_per_week);$("fitnessMinutes").value=String(p.session_minutes);$("fitnessLimitations").value=p.limitations;
  [["fitnessSports",p.sports],["fitnessDays",p.available_days],["fitnessEquipment",p.equipment]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
