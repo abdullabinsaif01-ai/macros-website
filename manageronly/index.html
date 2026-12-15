@@ -1,0 +1,1647 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MACROS | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --blue:#6B7FFF;
+  --dark:#202230;
+  --muted:#85899a;
+  --bg:#f5f6fa;
+  --border:#e8e9ef;
+  --green:#198754;
+  --red:#d94848;
+}
+.growth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.growth-grid .field{min-width:0}.growth-grid input,.growth-grid select{width:100%}
+@media(max-width:700px){.growth-grid{grid-template-columns:1fr}.page .form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.page .form-grid{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--dark)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{height:68px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;letter-spacing:6px;color:var(--blue);font-size:22px}
+.header-right{display:flex;align-items:center;gap:15px;font-size:12px}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+.sidebar{width:225px;background:white;border-right:1px solid var(--border);padding:20px 12px;flex-shrink:0}
+.nav-label{font-size:10px;color:#a0a3af;font-weight:800;letter-spacing:1.5px;padding:12px}
+.nav-btn{width:100%;text-align:left;padding:12px;border:0;border-radius:8px;background:transparent;color:#626678;font-size:13px;font-weight:700;margin-bottom:4px}
+.nav-btn:hover,.nav-btn.active{background:#eef0ff;color:var(--blue)}
+a.nav-btn{display:block;text-decoration:none}
+main{padding:28px;width:100%;max-width:1500px;margin:auto;min-width:0}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:25px;margin:0 0 7px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 24px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:18px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:700}
+.stat-value{font-size:27px;font-weight:800;margin-top:12px}
+.panel{margin-bottom:20px;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.panel h2{font-size:16px;margin:0}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-size:12px;font-weight:700}
+.btn.secondary{background:#eef0ff;color:var(--blue)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.success{background:#e8f7ef;color:var(--green)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{text-align:left;font-size:11px;color:var(--muted);padding:12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{font-size:12px;padding:13px 10px;border-bottom:1px solid #f0f0f4;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#f0f1f5;color:#65697a;font-size:10px;font-weight:800}
+.badge.green{background:#e8f7ef;color:var(--green)}
+.badge.red{background:#fff0f0;color:var(--red)}
+.badge.blue{background:#eef0ff;color:var(--blue)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.search{padding:10px 12px;border:1px solid var(--border);border-radius:8px;max-width:260px;width:100%;font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;font-weight:700;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:white;font-size:13px}
+.field textarea{min-height:75px;resize:vertical}
+.notice{padding:12px;border-radius:8px;background:#eef0ff;color:#4c5bc4;font-size:12px;line-height:1.6;margin-bottom:15px}
+#toast{position:fixed;bottom:20px;right:20px;background:#202230;color:white;padding:13px 17px;border-radius:9px;font-size:12px;z-index:50;display:none;max-width:90vw}
+#loginScreen{max-width:420px;margin:10vh auto;background:white;padding:30px;border:1px solid var(--border);border-radius:15px}
+#loginScreen h1{text-align:center}
+#loginScreen .sub{text-align:center}
+#loginMessage{text-align:center;color:var(--red);font-size:12px;margin-top:12px}
+#receiptModal{position:fixed;inset:0;background:#0009;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
+.modal{background:white;border-radius:12px;padding:22px;max-width:550px;width:100%;max-height:85vh;overflow:auto}
+.modal h2{font-size:17px;margin:0 0 15px}
+.modal img{max-width:100%;max-height:65vh;display:block;margin:12px auto}
+.modal a{color:var(--blue);font-size:13px}
+@media(max-width:850px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar{width:65px;padding:12px 6px}
+ .nav-label{display:block}
+ .nav-btn{font-size:0;text-align:center;padding:13px 3px}
+ .nav-btn span{font-size:17px}
+ main{padding:18px 12px}
+}
+@media(max-width:500px){
+ header{padding:0 14px}
+ .logo{font-size:18px}
+ .header-right{gap:7px}
+ .stats{gap:8px}
+ .stat{padding:13px}
+ .stat-value{font-size:22px}
+ .form-grid{grid-template-columns:1fr}
+}
+
+/* MACROS CUSTOMER-FIRST DESIGN SYSTEM */
+:root{
+  --blue:#6578f5;--blue-dark:#4f63e8;--blue-light:#f0f2ff;
+  --dark:#202438;--muted:#73798d;--border:#e7e9f1;
+  --bg:#f6f7fb;--green:#218653;--red:#cf4b55;
+  --surface:#fff;--shadow:0 10px 30px rgba(32,36,56,.055);
+  --radius:16px;
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--dark);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{transition:color .18s ease,background .18s ease,border-color .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(101,120,245,.25);outline-offset:2px}
+input,select,textarea{min-height:46px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--dark);transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(101,120,245,.11);outline:0}
+button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:disabled{opacity:.55;cursor:not-allowed}
+.card,.panel,.stat,.plan-card,.step,.menu-preview,.modal{border-color:var(--border);box-shadow:var(--shadow)}
+.btn,.primary,.search-row button{background:var(--blue);border-radius:10px;box-shadow:0 4px 10px rgba(101,120,245,.13)}
+.btn:hover,.primary:hover,.search-row button:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.small,.muted,.sub,.help{color:var(--muted)}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+body{background:#f5f6fb}
+header{height:70px;padding:0 28px;box-shadow:0 2px 12px rgba(32,36,56,.035)}
+.logo{letter-spacing:5px}
+.layout{min-height:calc(100vh - 70px)}
+.sidebar{width:238px;background:#fff;padding:22px 14px;border-right:1px solid var(--border)}
+.nav-label{padding:12px 13px;color:#969bad}
+.nav-btn{border-radius:10px;padding:12px 13px;min-height:44px;margin-bottom:5px;color:#626980}
+.nav-btn span{display:inline-block;width:24px;color:var(--blue);font-size:15px}
+.nav-btn:hover,.nav-btn.active{background:#f0f2ff;color:var(--blue-dark)}
+main{padding:30px 28px;max-width:1600px}
+h1{letter-spacing:-.6px}
+.stats{gap:16px}
+.stat,.panel{border-radius:15px;padding:20px}
+.stat-value{color:var(--dark);letter-spacing:-.5px}
+.panel{margin-bottom:18px}
+.panel-head{margin-bottom:18px}
+.btn{min-height:39px;border-radius:9px}
+.btn.secondary{background:#f0f2ff;color:var(--blue-dark)}
+.table-wrap{border:1px solid #eef0f5;border-radius:11px}
+table{min-width:680px}
+th{background:#fafbfe;padding:14px 12px}
+td{padding:14px 12px;line-height:1.5}
+tr:hover td{background:#fcfcff}
+.badge{padding:6px 9px}
+.search{min-height:42px;border-radius:10px;padding:10px 13px}
+.field input,.field select,.field textarea{min-height:44px;padding:11px 12px;border-radius:9px}
+.notice{border:1px solid #e4e8ff;background:#f3f5ff;border-radius:10px}
+#loginScreen{box-shadow:0 18px 50px rgba(32,36,56,.08);border-radius:18px;padding:32px}
+.modal{border-radius:16px}
+#toast{border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.18)}
+@media(max-width:850px){
+ .layout{display:block}
+ .sidebar{width:100%;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--border);position:sticky;top:70px;z-index:8}
+ .nav-label{display:block}
+ .nav-btn{width:auto;white-space:nowrap;flex:0 0 auto;margin:0;padding:10px 12px;font-size:12px}
+ .nav-btn span{width:auto;margin-right:5px}
+ main{padding:22px 14px}
+}
+@media(max-width:500px){
+ header{padding:0 14px}
+ .header-right{font-size:11px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:13px}
+ .stat-value{font-size:22px}
+ .form-grid{grid-template-columns:1fr}
+ .sidebar{top:70px}
+}
+
+
+
+.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.photo-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;min-width:0}
+.photo-card>a{display:block;background:#f1f2f8;aspect-ratio:4/3}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.photo-card-body{padding:11px}
+.photo-card-title{font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;min-height:34px}
+.photo-card-meta{font-size:11px;color:var(--muted);margin:6px 0 10px}
+.photo-card .btn{width:100%}
+@media(max-width:600px){.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo-card-body{padding:9px}.photo-card-title{font-size:12px}}
+
+.menu-photo-thumb{width:76px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#f1f2f8}
+.photo-missing{display:inline-flex;width:76px;height:58px;border-radius:8px;background:#f1f2f8;color:#858ba0;align-items:center;justify-content:center;font-size:10px}
+
+
+.prep-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:16px 0}
+.prep-toolbar .field{margin:0;min-width:210px}
+.prep-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.prep-summary .stat{padding:16px}
+.prep-summary .stat-value{font-size:24px;margin-top:7px}
+.prep-qty{width:105px;min-height:38px;padding:7px 9px;border:1px solid var(--border);border-radius:8px}
+.prep-save{display:flex;justify-content:flex-end;margin-top:14px}
+.popularity-bar{height:8px;background:#eef0ff;border-radius:99px;overflow:hidden;min-width:90px}
+.popularity-bar span{display:block;height:100%;background:var(--blue);border-radius:99px}
+.analytics-stats{margin-top:-8px}
+.revenue-trend{display:grid;gap:11px}
+.revenue-month{display:grid;grid-template-columns:78px minmax(0,1fr) 100px;gap:12px;align-items:center}
+.revenue-month-label{font-size:11px;font-weight:700;color:#596078}.revenue-track{height:12px;background:#f0f1f6;border-radius:30px;overflow:hidden}
+.revenue-fill{height:100%;background:linear-gradient(90deg,#6578f5,#8b9aff);border-radius:30px}.revenue-amount{text-align:right;font-size:11px;font-weight:700;color:#596078;white-space:nowrap}
+.prep-summary{grid-template-columns:repeat(4,minmax(0,1fr))}.prep-progress-panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px 17px;margin:0 0 18px}
+.prep-progress-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:10px}.prep-progress-head span{color:var(--muted);font-weight:700}
+.prep-progress-track{height:10px;background:#eef0f6;border-radius:20px;overflow:hidden}.prep-progress-track span{display:block;height:100%;width:0;background:#36a477;border-radius:20px;transition:width .2s}
+@media(max-width:600px){.prep-summary{grid-template-columns:1fr 1fr}.prep-toolbar{align-items:stretch}.prep-toolbar .field{width:100%}.prep-qty{width:85px}.revenue-month{grid-template-columns:58px minmax(0,1fr) 82px;gap:7px}.revenue-amount{font-size:10px}}
+
+</style>
+<style id="macros-iphone-layout">
+@media(max-width:600px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ header{height:auto;min-height:62px;padding:9px 12px;gap:8px}
+ .logo{font-size:18px;letter-spacing:4px}
+ .header-right{gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:10px}
+ .layout{display:block;min-height:calc(100vh - 62px)}
+ .sidebar{position:sticky;top:62px;z-index:9;width:100%;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:8px 10px;border:0;border-bottom:1px solid var(--border)}
+ .nav-label{display:block}
+ .nav-btn{width:auto;flex:0 0 auto;font-size:11px;text-align:center;padding:9px 11px;margin:0;min-height:40px}
+ .nav-btn span{font-size:13px;width:auto;margin-right:4px}
+ main{width:100%;padding:16px 10px 30px}
+ .page h1{font-size:22px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat,.panel{padding:13px;border-radius:12px;min-width:0}
+ .stat-value{font-size:21px;overflow-wrap:anywhere}
+ .panel-head{align-items:flex-start;flex-wrap:wrap}
+ .form-grid,.page .form-grid,.growth-grid{grid-template-columns:1fr}
+ .row{align-items:stretch}
+ .row>*{max-width:100%}
+ .search{max-width:none;width:100%}
+ .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ table{min-width:650px}
+ .prep-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .prep-toolbar{align-items:stretch}
+ .prep-toolbar .field{width:100%;min-width:0}
+ .actions .btn{min-height:40px}
+ #loginScreen{width:calc(100% - 24px);margin:8vh auto;padding:22px 16px}
+ #receiptModal{padding:10px}
+ .modal{padding:16px}
+}
+</style>
+
+<link rel="stylesheet" href="../assets/macros-design-system.css">
+<script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
+</head>
+
+<body>
+
+<div id="loginScreen">
+  <div class="logo" style="text-align:center;margin-bottom:25px">MACROS</div>
+  <h1>Admin Login</h1>
+  <p class="sub">Sign in using your authorized administrator account.</p>
+  <form id="loginForm">
+    <div class="field">
+      <label>Email address</label>
+      <input id="email" type="email" required autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+    </div>
+    <button class="btn" style="width:100%;padding:14px">Secure login</button>
+  </form>
+  <div id="loginMessage"></div>
+</div>
+
+<div id="adminApp" class="hidden">
+<header>
+  <div class="logo">MACROS</div>
+  <div class="header-right">
+    <span id="adminEmail">Administrator</span>
+    <button class="btn secondary" id="refreshBtn">Refresh</button>
+    <button class="btn danger" id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-btn active" data-page="overview"><span>▦</span> Overview</button>
+  <button class="nav-btn" data-page="payments"><span>◈</span> Payments</button>
+  <button class="nav-btn" data-page="customers"><span>♙</span> Customers</button>
+  <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
+  <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
+  <a class="nav-btn" href="../menu-assets.html">▧ Menu photo uploader</a>
+  <button class="nav-btn" data-page="photos"><span>▧</span> Photo gallery</button>
+  <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
+  <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
+  <button class="nav-btn" data-page="promos"><span>%</span> Promo codes</button>
+  <button class="nav-btn" data-page="deliveries"><span>➜</span> Deliveries</button>
+  <button class="nav-btn" data-page="requests"><span>↻</span> Requests</button>
+  <button class="nav-btn" data-page="notifications"><span>♧</span> Notifications</button>
+  <button class="nav-btn" data-page="growth"><span>↗</span> Finance & growth</button>
+</aside>
+
+<main>
+
+<section class="page active" id="page-overview">
+  <h1>Dashboard overview</h1>
+  <p class="sub">Your MACROS business at a glance.</p>
+  <div id="dataStatus" class="notice" role="status">Waiting for database connection…</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">REGISTERED CUSTOMERS</div><div class="stat-value" id="statCustomers">—</div></div>
+    <div class="stat"><div class="stat-label">ACTIVE SUBSCRIPTIONS</div><div class="stat-value" id="statActive">—</div></div>
+    <div class="stat"><div class="stat-label">PENDING PAYMENTS</div><div class="stat-value" id="statPending">—</div></div>
+    <div class="stat"><div class="stat-label">APPROVED PAYMENT TOTAL</div><div class="stat-value" id="statRevenue">—</div></div>
+  </div>
+  <div class="stats analytics-stats">
+    <div class="stat"><div class="stat-label">REVENUE THIS MONTH</div><div class="stat-value" id="statMonthRevenue">BHD 0.000</div></div>
+    <div class="stat"><div class="stat-label">REPEAT CUSTOMERS</div><div class="stat-value" id="statRepeatCustomers">0</div></div>
+    <div class="stat"><div class="stat-label">MEAL SELECTIONS THIS MONTH</div><div class="stat-value" id="statMonthSelections">0</div></div>
+    <div class="stat"><div class="stat-label">NEW SUBSCRIPTIONS THIS MONTH</div><div class="stat-value" id="statMonthStarts">0</div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Revenue trend</h2><span class="small">Approved payments · last 6 months</span></div><div id="revenueTrendChart" class="revenue-trend"><div class="empty">Revenue trend will appear when payment data is available.</div></div></div>
+  <div class="panel">
+    <div class="panel-head"><h2>Latest payments awaiting review</h2><button class="btn secondary" data-goto="payments">View all</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead><tbody id="overviewPayments"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Upcoming delivery records</h2><button class="btn secondary" data-goto="deliveries">View all</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service date</th><th>Type</th><th>Window</th><th>Status</th></tr></thead><tbody id="overviewDeliveries"></tbody></table></div>
+  </div>
+</section>
+
+
+<section class="page" id="page-preparation">
+  <h1>Kitchen preparation</h1>
+  <p class="sub">Daily production quantities are calculated from saved customer meal selections.</p>
+  <div class="prep-toolbar">
+    <div class="field"><label for="prepDate">SERVICE DATE</label><input type="date" id="prepDate"></div>
+    <button class="btn secondary" id="refreshPrepBtn">Refresh quantities</button>
+  </div>
+  <div class="prep-summary">
+    <div class="stat"><div class="stat-label">MEALS & SNACKS REQUIRED</div><div class="stat-value" id="prepRequiredTotal">0</div></div>
+    <div class="stat"><div class="stat-label">DIFFERENT MENU ITEMS</div><div class="stat-value" id="prepItemTotal">0</div></div>
+    <div class="stat"><div class="stat-label">UNITS PREPARED</div><div class="stat-value" id="prepDoneTotal">0</div></div>
+    <div class="stat"><div class="stat-label">UNITS STILL TO PREPARE</div><div class="stat-value" id="prepRemainingTotal">0</div></div>
+  </div>
+  <div class="prep-progress-panel"><div class="prep-progress-head"><strong>Kitchen completion</strong><span id="prepCompletionLabel">0% complete</span></div><div class="prep-progress-track"><span id="prepCompletionBar"></span></div></div>
+  <div class="panel">
+    <div class="panel-head"><h2>Daily kitchen production list</h2><span class="small" id="prepDateLabel"></span></div>
+    <div class="notice">Required quantities count every saved customer selection for the selected service date. Enter the number actually prepared, then save the report to keep a preparation history.</div>
+    <div class="table-wrap"><table><thead><tr><th>Meal / snack</th><th>Category</th><th>Required</th><th>Prepared</th></tr></thead><tbody id="prepTable"></tbody></table></div>
+    <div class="prep-save"><button class="btn" id="savePrepBtn">Save preparation report</button></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Preparation history</h2><span class="small">Previously saved kitchen reports</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Service date</th><th>Meal / snack</th><th>Required</th><th>Prepared</th><th>Recorded</th></tr></thead><tbody id="prepHistoryTable"></tbody></table></div>
+  </div>
+</section>
+<section class="page" id="page-reports">
+  <h1>Meal popularity</h1>
+  <p class="sub">See which menu items customers choose most often. Rankings are based on saved meal selections.</p>
+  <div class="prep-summary">
+    <div class="stat"><div class="stat-label">TOTAL SELECTIONS</div><div class="stat-value" id="popTotalSelections">0</div></div>
+    <div class="stat"><div class="stat-label">DIFFERENT ITEMS CHOSEN</div><div class="stat-value" id="popDistinctItems">0</div></div>
+    <div class="stat"><div class="stat-label">TOP ITEM SELECTIONS</div><div class="stat-value" id="popTopCount">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Most selected menu items</h2><span class="small">All recorded customer selections</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Menu item</th><th>Category</th><th>Selections</th><th>Share</th><th>Popularity</th></tr></thead><tbody id="popularityTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-promos">
+  <h1>Promo codes</h1>
+  <p class="sub">Create and manage discounts. New codes are inactive until you activate them.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Create a promo code</h2></div>
+    <form id="promoForm">
+      <div class="form-grid">
+        <div class="field"><label for="promoCode">PROMO CODE</label><input id="promoCode" maxlength="40" placeholder="e.g. WELCOME10" required></div>
+        <div class="field"><label for="promoType">DISCOUNT TYPE</label><select id="promoType"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed amount (BHD)</option></select></div>
+        <div class="field"><label for="promoValue">DISCOUNT VALUE</label><input id="promoValue" type="number" min="0.001" step="0.001" required></div>
+        <div class="field"><label for="promoMinimum">MINIMUM SUBSCRIPTION (BHD)</label><input id="promoMinimum" type="number" min="0" step="0.001" value="0"></div>
+        <div class="field"><label for="promoLimit">MAXIMUM USES (blank = unlimited)</label><input id="promoLimit" type="number" min="1" step="1" placeholder="Unlimited"></div>
+        <div class="field"><label for="promoStart">START DATE (OPTIONAL)</label><input id="promoStart" type="date"></div>
+        <div class="field"><label for="promoExpiry">EXPIRY DATE (OPTIONAL)</label><input id="promoExpiry" type="date"></div>
+      </div>
+      <div class="row" style="margin:5px 0 15px">
+        <label><input type="checkbox" id="promoWeekly" checked> Weekly</label>
+        <label><input type="checkbox" id="promoMonthly" checked> Monthly</label>
+        <label><input type="checkbox" id="promoFirst"> First-time customers only</label>
+        <label><input type="checkbox" id="promoActive"> Activate immediately</label>
+      </div>
+      <button class="btn" type="submit">Create promo code</button>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Existing promo codes</h2><button class="btn secondary" id="refreshPromos">Refresh</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Discount</th><th>Eligibility</th><th>Usage</th><th>Starts</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="promoTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Promo redemptions</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Customer</th><th>Discount</th><th>Subscription</th><th>Redeemed</th></tr></thead><tbody id="promoRedemptions"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-payments">
+  <h1>Payments</h1>
+  <p class="sub">Review payment receipts and approve or reject customer payments.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Payment records</h2><input class="search" id="paymentSearch" placeholder="Search customer or status"></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Method</th><th>Reference</th><th>Receipt</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-customers">
+  <h1>Customers</h1>
+  <p class="sub">Search, edit, deactivate, reactivate or permanently delete customer accounts.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer directory</h2><div class="row"><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"><button class="btn secondary" id="refreshCustomersBtn" type="button">Refresh customers</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th><th>Account</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer meal selections</h2><select class="search" id="selectionWeekFilter"><option value="">All menu weeks</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer reference</th><th>Customer</th><th>Service date</th><th>Selection</th><th>Meal</th><th>Assignment</th></tr></thead><tbody id="customerSelectionsTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer taste profiles</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Favourite proteins</th><th>Cuisines</th><th>Flavours</th><th>Avoid</th><th>Spice</th></tr></thead><tbody id="tasteProfilesTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-subscriptions">
+  <h1>Subscriptions</h1>
+  <p class="sub">Review customer plans, periods and subscription statuses.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>All subscriptions</h2><input class="search" id="subscriptionSearch" placeholder="Search customer or plan"></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Package</th><th>Period</th><th>Fulfillment</th><th>Price</th><th>Payment</th><th>Status</th><th>Dates</th><th>Manage</th></tr></thead><tbody id="subscriptionsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-menus">
+  <h1>Menu management</h1>
+  <p class="sub">Create menu weeks, publish menus and manage meal options.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Menu weeks</h2><button class="btn" id="addWeekBtn">+ Create menu week</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Week starts</th><th>Week ends</th><th>Rotation</th><th>Status</th><th>Selection deadline</th><th>Actions</th></tr></thead><tbody id="weeksTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Menu items</h2><div class="row"><select class="search" id="menuWeekFilter"><option value="">Select a menu week</option></select><button class="btn" id="addItemBtn">+ Add meal</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Photo</th><th>Category</th><th>Diet</th><th>Service date</th><th>Calories</th><th>Available</th><th>Actions</th></tr></thead><tbody id="itemsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-photos">
+  <h1>Menu photo gallery</h1>
+  <p class="sub">View every meal photo saved in MACROS, check which meals are missing photos, and update a photo without leaving Admin.</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">UNIQUE MEALS</div><div class="stat-value" id="photoMealCount">0</div></div>
+    <div class="stat"><div class="stat-label">MEALS WITH PHOTOS</div><div class="stat-value" id="photoUploadedCount">0</div></div>
+    <div class="stat"><div class="stat-label">MEALS MISSING PHOTOS</div><div class="stat-value" id="photoMissingCount">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>All menu photos</h2><div class="row">
+      <input class="search" id="photoSearch" placeholder="Search meal name">
+      <select class="search" id="photoFilter"><option value="all">All meals</option><option value="uploaded">With photos</option><option value="missing">Missing photos</option></select>
+      <button class="btn secondary" id="refreshPhotosBtn">Refresh gallery</button>
+    </div></div>
+    <div id="photoGallery" class="photo-gallery"><div class="empty">Loading photos…</div></div>
+  </div>
+</section>
+
+<section class="page" id="page-deliveries">
+  <h1>Deliveries</h1>
+  <p class="sub">Monitor service dates, delivery windows and fulfillment progress.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Delivery schedule</h2><div class="row"><input class="search" id="deliverySearch" placeholder="Search customer or date"><button class="btn" id="exportDeliveryCsv">Export provider CSV</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service date</th><th>Dispatch date</th><th>Fulfillment</th><th>Window</th><th>Status</th><th>Provider</th><th>Reference</th><th>Actions</th></tr></thead><tbody id="deliveriesTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-requests">
+  <h1>Customer requests</h1>
+  <p class="sub">Review cancellation and renewal requests.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Cancellation requests</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Subscription</th><th>Reason</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody id="cancellationsTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Renewal requests</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Subscription</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody id="renewalsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-notifications">
+  <h1>Notifications</h1>
+  <p class="sub">Send a notification to an individual customer.</p>
+  <div class="panel">
+    <h2 style="margin-bottom:16px">Create notification</h2>
+    <form id="notificationForm">
+      <div class="field"><label>Customer</label><select id="notificationCustomer" required><option value="">Select customer</option></select></div>
+      <div class="field"><label>Title</label><input id="notificationTitle" required maxlength="120"></div>
+      <div class="field"><label>Message</label><textarea id="notificationMessage" required maxlength="1000"></textarea></div>
+      <div class="field"><label>Notification type</label><select id="notificationType"><option value="general">General</option><option value="payment">Payment</option><option value="subscription">Subscription</option><option value="menu">Menu</option><option value="delivery">Delivery</option></select></div>
+      <button class="btn">Send notification</button>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Recent notifications</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Title</th><th>Message</th><th>Type</th><th>Date</th></tr></thead><tbody id="notificationsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-growth">
+  <h1>Finance & growth</h1>
+  <p class="sub">Manage food costs, expenses, customer rewards, referrals, feedback and meal customisations.</p>
+  <div class="prep-summary">
+    <div class="stat"><div class="stat-label">BUSINESS EXPENSES</div><div class="stat-value" id="growthExpenses">BHD 0.000</div></div>
+    <div class="stat"><div class="stat-label">TOTAL ESTIMATED MEAL COST</div><div class="stat-value" id="growthRecipeCost">BHD 0.000</div></div>
+    <div class="stat"><div class="stat-label">CUSTOMER REVIEWS</div><div class="stat-value" id="growthReviewCount">0</div></div>
+    <div class="stat"><div class="stat-label">REFERRALS</div><div class="stat-value" id="growthReferralCount">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Ingredient catalogue</h2><span class="small">Enter your actual supplier cost per unit</span></div>
+    <form id="ingredientForm" class="form-grid">
+      <div class="field"><label for="ingredientName">INGREDIENT</label><input id="ingredientName" required maxlength="100" placeholder="Chicken breast"></div>
+      <div class="field"><label for="ingredientUnit">BASE UNIT</label><select id="ingredientUnit"><option value="g">Gram (g)</option><option value="kg">Kilogram (kg)</option><option value="ml">Millilitre (ml)</option><option value="L">Litre (L)</option><option value="piece">Piece</option></select></div>
+      <div class="field"><label for="ingredientCost">COST PER UNIT (BHD)</label><input id="ingredientCost" type="number" min="0" step="0.0001" required></div>
+      <div class="field"><label for="ingredientSupplier">SUPPLIER (OPTIONAL)</label><input id="ingredientSupplier" maxlength="120"></div>
+      <div><button class="btn">Add ingredient</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Ingredient</th><th>Unit</th><th>Cost / unit</th><th>Supplier</th><th>Status</th></tr></thead><tbody id="ingredientTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Recipe costing</h2><span class="small">Build the ingredient cost for each meal</span></div>
+    <form id="recipeForm" class="form-grid">
+      <div class="field"><label for="recipeMenuItem">MENU ITEM</label><select id="recipeMenuItem" required><option value="">Choose a meal</option></select></div>
+      <div class="field"><label for="recipeIngredient">INGREDIENT</label><select id="recipeIngredient" required><option value="">Choose ingredient</option></select></div>
+      <div class="field"><label for="recipeQuantity">QUANTITY USED</label><input id="recipeQuantity" type="number" min="0.001" step="0.001" required></div>
+      <div class="field"><label for="recipeUnit">RECIPE UNIT</label><select id="recipeUnit"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="piece">piece</option></select></div>
+      <div><button class="btn">Add / update ingredient</button></div>
+    </form>
+    <form id="mealCostForm" class="form-grid" style="margin-top:18px">
+      <div class="field"><label for="costMenuItem">MEAL</label><select id="costMenuItem" required><option value="">Choose a meal</option></select></div>
+      <div class="field"><label for="costSalePrice">SELLING PRICE (BHD)</label><input id="costSalePrice" type="number" min="0" step="0.001" value="0"></div>
+      <div class="field"><label for="costPackaging">PACKAGING COST (BHD)</label><input id="costPackaging" type="number" min="0" step="0.001" value="0"></div>
+      <div class="field"><label for="costLabour">LABOUR COST / PORTION (BHD)</label><input id="costLabour" type="number" min="0" step="0.001" value="0"></div>
+      <div class="field"><label for="costOther">OTHER COST / PORTION (BHD)</label><input id="costOther" type="number" min="0" step="0.001" value="0"></div>
+      <div><button class="btn">Save meal cost settings</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Ingredients</th><th>Recipe cost</th><th>Other costs</th><th>Total cost</th><th>Selling price</th><th>Estimated margin</th></tr></thead><tbody id="mealCostTable"></tbody></table></div>
+    <div class="panel-head" style="margin-top:18px"><h2>Item-by-item recipe breakdown</h2><span class="small">Every ingredient assigned to each menu item</span></div><div class="table-wrap"><table><thead><tr><th>Menu item</th><th>Ingredient</th><th>Quantity per portion</th><th>Ingredient unit cost</th><th>Cost in this meal</th><th></th></tr></thead><tbody id="recipeDetailTable"></tbody></table></div><p class="small">Enter supplier cost against the ingredient base unit. The calculator converts g to kg and kg to g, and ml to L and L to ml automatically. Pieces can only be costed against pieces. Use actual purchase prices and recipe quantities; no estimates are added.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Business expenses</h2><span class="small">Record rent, utilities, salaries, delivery and other costs</span></div>
+    <form id="expenseForm" class="form-grid">
+      <div class="field"><label for="expenseDate">DATE</label><input id="expenseDate" type="date" required></div>
+      <div class="field"><label for="expenseCategory">CATEGORY</label><select id="expenseCategory"><option>Rent</option><option>Salaries</option><option>Utilities</option><option>Delivery</option><option>Marketing</option><option>Equipment</option><option>Packaging</option><option>Other</option></select></div>
+      <div class="field"><label for="expenseDescription">DESCRIPTION</label><input id="expenseDescription" required maxlength="180"></div>
+      <div class="field"><label for="expenseAmount">AMOUNT (BHD)</label><input id="expenseAmount" type="number" min="0.001" step="0.001" required></div>
+      <div class="field"><label for="expenseVendor">VENDOR (OPTIONAL)</label><input id="expenseVendor" maxlength="120"></div>
+      <div><button class="btn">Record expense</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Vendor</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Loyalty programme settings</h2><span class="small">Points are disabled until you set an earning rate</span></div>
+    <form id="loyaltySettingsForm" class="form-grid">
+      <div class="field"><label for="pointsPerBhd">POINTS PER 1 BHD PAID</label><input id="pointsPerBhd" type="number" min="0" step="0.5" value="0"></div>
+      <div class="field"><label for="referralRewardPoints">REFERRAL REWARD POINTS (EACH PERSON)</label><input id="referralRewardPoints" type="number" min="0" step="1" value="0"></div>
+      <div><button class="btn">Save reward settings</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Points balance</th><th>Lifetime points</th></tr></thead><tbody id="loyaltyTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Referral programme</h2><span class="small">Approve qualified referrals to issue rewards</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New customer</th><th>Code</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead><tbody id="referralTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Customer meal reviews</h2><span class="small">Approve reviews to publish them</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Rating</th><th>Feedback</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="reviewTable"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Meal customisation options</h2><span class="small">Create no-extra-charge choices such as sauce on the side</span></div>
+    <form id="customOptionForm" class="form-grid">
+      <div class="field"><label for="customMenuItem">MEAL</label><select id="customMenuItem" required><option value="">Choose a meal</option></select></div>
+      <div class="field"><label for="customGroup">OPTION GROUP</label><input id="customGroup" required maxlength="60" placeholder="Sauce"></div>
+      <div class="field"><label for="customName">OPTION</label><input id="customName" required maxlength="80" placeholder="Sauce on the side"></div>
+      <div class="field"><label for="customCalories">CALORIES CHANGE</label><input id="customCalories" type="number" step="1" value="0"></div>
+      <div class="field"><label for="customProtein">PROTEIN CHANGE (G)</label><input id="customProtein" type="number" step="0.1" value="0"></div>
+      <div class="field"><label for="customCarbs">CARBS CHANGE (G)</label><input id="customCarbs" type="number" step="0.1" value="0"></div>
+      <div class="field"><label for="customFat">FAT CHANGE (G)</label><input id="customFat" type="number" step="0.1" value="0"></div>
+      <div><button class="btn">Add customisation</button></div>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Group</th><th>Option</th><th>Nutrition change</th><th>Status</th><th>Action</th></tr></thead><tbody id="customOptionTable"></tbody></table></div>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<div id="receiptModal">
+  <div class="modal">
+    <div class="panel-head"><h2>Payment receipt</h2><button class="btn danger" id="closeReceipt">Close</button></div>
+    <div id="receiptContent"></div>
+  </div>
+</div>
+
+<div id="customerEditModal" style="display:none;position:fixed;inset:0;background:#0009;z-index:45;align-items:center;justify-content:center;padding:16px">
+  <div class="modal" style="max-width:760px">
+    <div class="panel-head"><h2>Edit customer account</h2><button class="btn danger" type="button" id="closeCustomerEdit">Close</button></div>
+    <form id="customerEditForm">
+      <input type="hidden" id="editCustomerId">
+      <div class="form-grid">
+        <div class="field"><label for="editFullName">FULL NAME</label><input id="editFullName" required maxlength="150"></div>
+        <div class="field"><label for="editEmail">EMAIL</label><input id="editEmail" type="email" required maxlength="254"></div>
+        <div class="field"><label for="editPhone">PHONE</label><input id="editPhone" maxlength="40"></div>
+        <div class="field"><label for="editDob">DATE OF BIRTH</label><input id="editDob" type="date"></div>
+        <div class="field"><label for="editAllergies">FOOD ALLERGIES</label><input id="editAllergies" maxlength="500"></div>
+        <div class="field"><label for="editArea">AREA</label><input id="editArea" maxlength="120"></div>
+        <div class="field"><label for="editBlock">BLOCK</label><input id="editBlock" maxlength="40"></div>
+        <div class="field"><label for="editRoad">ROAD</label><input id="editRoad" maxlength="60"></div>
+        <div class="field"><label for="editBuilding">BUILDING</label><input id="editBuilding" maxlength="60"></div>
+        <div class="field"><label for="editApartment">APARTMENT / FLAT</label><input id="editApartment" maxlength="60"></div>
+        <div class="field"><label for="editLandmark">LANDMARK</label><input id="editLandmark" maxlength="180"></div>
+        <div class="field"><label for="editDeliveryNotes">DELIVERY NOTES</label><input id="editDeliveryNotes" maxlength="500"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end"><button class="btn secondary" type="button" id="cancelCustomerEdit">Cancel</button><button class="btn" id="saveCustomerEdit">Save customer details</button></div>
+    </form>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
+const SUPABASE_URL = "https://bzgrctwyhionpxahckie.supabase.co";
+const SUPABASE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let profiles = [];
+let payments = [];
+let subscriptions = [];
+let menuWeeks = [];
+let menuItems = [];
+let deliveries = [];
+let notifications = [];
+let mealSelections = [];
+let tasteProfiles = [];
+let prepLogs = [];
+let ingredients = [];
+let recipeRows = [];
+let mealCostSettings = [];
+let businessExpenses = [];
+let loyaltyAccounts = [];
+let loyaltyTransactions = [];
+let referralCodes = [];
+let referralRows = [];
+let customerReviews = [];
+let customOptions = [];
+let loyaltySettings = {points_per_bhd:0,referral_reward_points:0};
+
+const $ = id => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function money(value) {
+  return "BHD " + Number(value || 0).toFixed(3);
+}
+function date(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  return isNaN(d) ? esc(value) : d.toLocaleDateString("en-GB");
+}
+function badge(value) {
+  const v = String(value || "unknown").toLowerCase();
+  let cls = "badge";
+  if (["approved","active","published","delivered","completed","read"].includes(v)) cls += " green";
+  if (["rejected","cancelled","failed","expired"].includes(v)) cls += " red";
+  if (["pending","requested","draft"].includes(v)) cls += " blue";
+  return `<span class="${cls}">${esc(value || "—")}</span>`;
+}
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").style.display = "block";
+  setTimeout(()=>$("toast").style.display="none",3500);
+}
+function fail(error) {
+  console.error(error);
+  toast(error.message || "Something went wrong.");
+}
+function emptyRow(cols,text="No records found") {
+  return `<tr><td colspan="${cols}" class="empty">${esc(text)}</td></tr>`;
+}
+function customerName(id) {
+  const p = profiles.find(x=>x.id===id);
+  return p?.full_name || "Customer";
+}
+function customerEmail(id) {
+  const p = profiles.find(x=>x.id===id);
+  return p?.email || "—";
+}
+function customerAddress(p) {
+  if (!p) return "—";
+  return [p.delivery_area,p.block && "Block "+p.block,p.road && "Road "+p.road,p.building && "Building "+p.building,p.apartment && "Apt "+p.apartment,p.landmark].filter(Boolean).join(", ") || "—";
+}
+
+/* =========================================
+   AUTHENTICATION AND ADMIN SECURITY
+========================================= */
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginMessage").textContent = "Signing in...";
+  try {
+    const {data,error} = await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+    if(error) throw error;
+    await verifyAdmin(data.user);
+  } catch(error) {
+    $("loginMessage").textContent = error.message || "Login failed.";
+  }
+});
+
+async function verifyAdmin(user) {
+  if(!user) {
+    showLogin();
+    return;
+  }
+  const {data,error} = await db.rpc("is_admin");
+  if(error) throw error;
+  if(data !== true) {
+    await db.auth.signOut();
+    showLogin("This account does not have administrator access.");
+    return;
+  }
+  currentUser = user;
+  $("adminEmail").textContent = user.email || "Administrator";
+  $("loginScreen").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
+  await loadAll();
+}
+function showLogin(message="") {
+  $("adminApp").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginMessage").textContent = message;
+}
+async function checkSession() {
+  const {data,error} = await db.auth.getSession();
+  if(error) throw error;
+  if(data.session) await verifyAdmin(data.session.user);
+}
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser = null;
+  showLogin();
+});
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT") showLogin();
+});
+
+/* =========================================
+   NAVIGATION
+========================================= */
+function openPage(name) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  $("page-"+name).classList.add("active");
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();if(b.dataset.page==="growth")renderGrowthTools();}));
+$("photoSearch").addEventListener("input",renderPhotoGallery);
+$("photoFilter").addEventListener("change",renderPhotoGallery);
+$("refreshPhotosBtn").addEventListener("click",loadAll);
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
+$("refreshBtn").addEventListener("click",loadAll);
+
+/* =========================================
+   LOAD DATABASE DATA
+========================================= */
+let userRoles=[];
+async function loadAll() {
+  const status=$("dataStatus");
+  if(status) status.textContent="Connecting to Supabase and loading dashboard records…";
+  toast("Refreshing dashboard...");
+  const tables = [
+    ["profiles","profiles"],["user roles","user_roles"],["payments","payments"],["subscriptions","subscriptions"],
+    ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
+["notifications","notifications"],
+    ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
+    ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
+    ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
+    ["reviews","reviews"],["custom options","meal_customization_options"],["loyalty settings","loyalty_program_settings"]
+  ];
+  try {
+    const results = await Promise.all(tables.map(async ([name,table]) => {
+      try {
+        const {data,error} = await db.from(table).select("*");
+        return {name,data:data||[],error};
+      } catch(error) {
+        return {name,data:[],error};
+      }
+    }));
+    const errors=results.filter(r=>r.error);
+    const dataFor=name=>results.find(r=>r.name===name)?.data||[];
+    profiles=dataFor("profiles");
+    userRoles=dataFor("user roles");
+    payments=dataFor("payments");
+    subscriptions=dataFor("subscriptions");
+    menuWeeks=dataFor("menu weeks");
+    menuItems=dataFor("menu items");
+    deliveries=dataFor("deliveries");
+    notifications=dataFor("notifications");
+    mealSelections=dataFor("meal selections");
+    tasteProfiles=dataFor("taste profiles");
+    prepLogs=dataFor("preparation logs");
+    ingredients=dataFor("ingredients");recipeRows=dataFor("recipes");mealCostSettings=dataFor("meal costs");businessExpenses=dataFor("expenses");
+    loyaltyAccounts=dataFor("loyalty accounts");loyaltyTransactions=dataFor("loyalty transactions");referralCodes=dataFor("referral codes");referralRows=dataFor("referrals");
+    customerReviews=dataFor("reviews");customOptions=dataFor("custom options");loyaltySettings=dataFor("loyalty settings")[0]||loyaltySettings;
+    renderAll();
+    const counts=results.map(r=>r.name+": "+r.data.length).join(" | ");
+    if(errors.length) {
+      const details=errors.map(r=>r.name+": "+(r.error.message||r.error.code||"Unknown error")).join(" | ");
+      console.error("MACROS admin data errors:",errors);
+      if(status) status.textContent="DATABASE ERRORS — "+details+" | Loaded: "+counts;
+      toast("Database errors found. See the status panel on the dashboard.");
+    } else {
+      if(status) status.textContent="Database connected. "+counts;
+      toast("Dashboard data loaded successfully.");
+    }
+  } catch(error) {
+    console.error("MACROS admin load failed:",error);
+    if(status) status.textContent="DASHBOARD ERROR — "+(error.message||String(error));
+    fail(error);
+  }
+}
+
+function renderAll() {
+  renderOverview();
+  renderPayments();
+  renderCustomers();
+  renderCustomerSelections();
+  renderTasteProfiles();
+  renderSubscriptions();
+  renderWeeks();
+  renderItems();
+  renderPhotoGallery();
+  renderDeliveries();
+
+  renderRequests();
+  renderNotifications();
+  renderPreparation();
+  renderPopularity();
+  populateCustomerSelect();
+  renderGrowthTools();
+}
+
+
+// PROMO CODE MANAGEMENT
+let promoRows=[];
+async function loadPromos(){
+  const {data,error}=await db.from("promo_codes").select("*").order("created_at",{ascending:false});
+  if(error){toast("Unable to load promo codes: "+error.message);return;}
+  promoRows=data||[];
+  $("promoTable").innerHTML=promoRows.length?promoRows.map(p=>`<tr>
+    <td><b>${esc(p.code)}</b></td>
+    <td>${p.discount_type==="percentage"?Number(p.discount_value)+"%":money(p.discount_value)}</td>
+    <td>${esc((p.applicable_periods||[]).join(", "))}${p.first_time_only?" · First-time":""}<br><small>Minimum ${money(p.min_order_amount)}</small></td>
+    <td>${p.usage_count}${p.max_uses===null?" / ∞":" / "+p.max_uses}</td>
+    <td>${p.starts_at?date(p.starts_at):"Now"}</td>
+    <td>${p.expires_at?date(p.expires_at):"No expiry"}</td>
+    <td>${badge(p.is_active?"active":"inactive")}</td>
+    <td><div class="actions"><button class="btn secondary" onclick="togglePromo('${p.id}',${!p.is_active})">${p.is_active?"Deactivate":"Activate"}</button><button class="btn danger" onclick="deletePromo('${p.id}')">Delete</button></div></td>
+  </tr>`).join(""):emptyRow(8,"No promo codes created yet.");
+  const {data:redemptions,error:redError}=await db.from("promo_code_redemptions").select("*").order("redeemed_at",{ascending:false}).limit(100);
+  if(redError){$("promoRedemptions").innerHTML=emptyRow(5,"Redemption history unavailable.");return;}
+  $("promoRedemptions").innerHTML=(redemptions||[]).length?redemptions.map(r=>`<tr><td>${esc(promoRows.find(p=>p.id===r.promo_code_id)?.code||"—")}</td><td>${esc(customerName(r.customer_id))}</td><td>${money(r.discount_amount)}</td><td>${esc(r.subscription_id)}</td><td>${date(r.redeemed_at)}</td></tr>`).join(""):emptyRow(5,"No redemptions yet.");
+}
+async function togglePromo(id,active){
+ const {error}=await db.from("promo_codes").update({is_active:active,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){toast(error.message);return;}toast(active?"Promo code activated.":"Promo code deactivated.");loadPromos();
+}
+async function deletePromo(id){
+ if(!confirm("Delete this promo code? Existing redemption records will remain protected."))return;
+ const {error}=await db.from("promo_codes").delete().eq("id",id);
+ if(error){toast(error.message);return;}toast("Promo code deleted.");loadPromos();
+}
+$("promoForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const periods=[];if($("promoWeekly").checked)periods.push("weekly");if($("promoMonthly").checked)periods.push("monthly");
+ if(!periods.length){toast("Select at least one subscription period.");return;}
+ const value=Number($("promoValue").value);
+ if($("promoType").value==="percentage"&&value>100){toast("Percentage discount cannot exceed 100%.");return;}
+ const payload={code:$("promoCode").value.trim().toUpperCase(),discount_type:$("promoType").value,discount_value:value,min_order_amount:Number($("promoMinimum").value||0),applicable_periods:periods,first_time_only:$("promoFirst").checked,max_uses:$("promoLimit").value?Number($("promoLimit").value):null,starts_at:$("promoStart").value?new Date($("promoStart").value+"T00:00:00").toISOString():null,expires_at:$("promoExpiry").value?new Date($("promoExpiry").value+"T23:59:59").toISOString():null,is_active:$("promoActive").checked};
+ const {error}=await db.from("promo_codes").insert(payload);
+ if(error){toast("Could not create promo code: "+error.message);return;}
+ $("promoForm").reset();$("promoWeekly").checked=true;$("promoMonthly").checked=true;$("promoMinimum").value="0";toast("Promo code created.");loadPromos();
+});
+$("refreshPromos").addEventListener("click",loadPromos);
+
+/* =========================================
+   OVERVIEW
+========================================= */
+function renderOverview() {
+  $("statCustomers").textContent=profiles.length;
+  $("statActive").textContent=subscriptions.filter(s=>s.status==="active" && s.payment_status==="approved").length;
+  $("statPending").textContent=payments.filter(p=>p.status==="pending").length;
+  const approvedPayments=payments.filter(p=>p.status==="approved");
+  const revenue=approvedPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  $("statRevenue").textContent=money(revenue);
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
+  const monthKey=today.slice(0,7);
+  const monthRevenue=approvedPayments.filter(p=>String(p.approved_at||p.submitted_at||"").slice(0,7)===monthKey).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const monthlyStarts=subscriptions.filter(s=>String(s.created_at||"").slice(0,7)===monthKey).length;
+  const monthSelections=mealSelections.filter(s=>String(s.service_date||"").slice(0,7)===monthKey).length;
+  const approvedByCustomer=new Map();
+  subscriptions.filter(s=>s.payment_status==="approved").forEach(s=>approvedByCustomer.set(s.customer_id,(approvedByCustomer.get(s.customer_id)||0)+1));
+  $("statMonthRevenue").textContent=money(monthRevenue);
+  $("statRepeatCustomers").textContent=[...approvedByCustomer.values()].filter(count=>count>1).length;
+  $("statMonthSelections").textContent=monthSelections;
+  $("statMonthStarts").textContent=monthlyStarts;
+  const buckets=[];const now=new Date(today+"T12:00:00");
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1,12);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");buckets.push({key,label:d.toLocaleDateString("en-US",{month:"short",year:"2-digit"}),revenue:0});}
+  approvedPayments.forEach(p=>{const key=String(p.approved_at||p.submitted_at||"").slice(0,7);const b=buckets.find(m=>m.key===key);if(b)b.revenue+=Number(p.amount||0);});
+  const maxMonth=Math.max(1,...buckets.map(m=>m.revenue));
+  $("revenueTrendChart").innerHTML=buckets.map(m=>'<div class="revenue-month"><span class="revenue-month-label">'+m.label+'</span><div class="revenue-track"><div class="revenue-fill" style="width:'+(m.revenue?Math.max(2,m.revenue/maxMonth*100):0)+'%"></div></div><span class="revenue-amount">'+money(m.revenue)+'</span></div>').join("");
+
+  const pending=payments.filter(p=>p.status==="pending").slice(0,6);
+  $("overviewPayments").innerHTML=pending.length?pending.map(p=>`
+    <tr><td>${esc(customerName(p.customer_id))}</td><td>${money(p.amount)}</td>
+    <td>${esc(p.payment_method)}</td><td>${date(p.submitted_at)}</td><td>${badge(p.status)}</td></tr>
+  `).join(""):emptyRow(5,"No pending payments.");
+
+  const upcoming=deliveries.filter(d=>d.service_date>=new Date().toISOString().slice(0,10)).slice(0,6);
+  $("overviewDeliveries").innerHTML=upcoming.length?upcoming.map(d=>`
+    <tr><td>${esc(customerName(d.customer_id))}</td><td>${date(d.service_date)}</td>
+    <td>${esc(d.fulfillment_type)}</td><td>${esc(d.delivery_window||"—")}</td><td>${badge(d.status)}</td></tr>
+  `).join(""):emptyRow(5,"No upcoming delivery records.");
+}
+
+
+/* =========================================
+   KITCHEN PREPARATION AND POPULARITY
+========================================= */
+function localISODate(){
+  const d=new Date();
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+function getPrepRows(serviceDate){
+  const counts=new Map();
+  mealSelections.filter(s=>s.service_date===serviceDate).forEach(s=>{
+    const item=menuItems.find(i=>i.id===s.menu_item_id);
+    if(!item) return;
+    const current=counts.get(item.id)||{item:item,required:0};
+    current.required++;
+    counts.set(item.id,current);
+  });
+  return [...counts.values()].sort((a,b)=>
+    String(a.item.category).localeCompare(String(b.item.category))||a.item.meal_name.localeCompare(b.item.meal_name)
+  );
+}
+function renderPreparation(){
+  if(!$("prepDate")) return;
+  if(!$("prepDate").value) $("prepDate").value=localISODate();
+  const selectedDate=$("prepDate").value;
+  const rows=getPrepRows(selectedDate);
+  const saved=new Map(prepLogs.filter(x=>x.service_date===selectedDate).map(x=>[x.menu_item_id,x]));
+  const required=rows.reduce((sum,r)=>sum+r.required,0);
+  const done=rows.reduce((sum,r)=>sum+Number(saved.get(r.item.id)?.prepared_quantity||0),0);
+  const remaining=Math.max(0,required-done);
+  const completion=required?Math.min(100,Math.round(done/required*100)):0;
+  $("prepRequiredTotal").textContent=required;
+  $("prepItemTotal").textContent=rows.length;
+  $("prepDoneTotal").textContent=done;
+  $("prepRemainingTotal").textContent=remaining;
+  $("prepCompletionLabel").textContent=completion+"% complete";
+  $("prepCompletionBar").style.width=completion+"%";
+  $("prepDateLabel").textContent=date(selectedDate);
+  $("prepTable").innerHTML=rows.length?rows.map(r=>{
+    const log=saved.get(r.item.id);
+    return "<tr><td><b>"+esc(r.item.meal_name)+"</b></td><td>"+esc(r.item.category)+"</td><td><b>"+r.required+"</b></td><td><input class=\"prep-qty\" type=\"number\" min=\"0\" step=\"1\" value=\""+Number(log?.prepared_quantity||0)+"\" data-prepared-item=\""+r.item.id+"\" aria-label=\"Prepared quantity for "+esc(r.item.meal_name)+"\"></td></tr>";
+  }).join(""):emptyRow(4,"No customer meal selections are recorded for this service date.");
+  const history=[...prepLogs].sort((a,b)=>b.service_date.localeCompare(a.service_date)||String(b.updated_at||b.created_at).localeCompare(String(a.updated_at||a.created_at)));
+  $("prepHistoryTable").innerHTML=history.length?history.map(x=>"<tr><td>"+date(x.service_date)+"</td><td>"+esc(x.meal_name)+"</td><td>"+Number(x.required_quantity||0)+"</td><td>"+Number(x.prepared_quantity||0)+"</td><td>"+date(x.updated_at||x.created_at)+"</td></tr>").join(""):emptyRow(5,"No preparation reports have been saved yet.");
+}
+async function savePreparation(){
+  const serviceDate=$("prepDate").value;
+  if(!serviceDate) return toast("Choose a service date first.");
+  const rows=getPrepRows(serviceDate);
+  if(!rows.length) return toast("There are no customer selections to save for this date.");
+  try{
+    const records=rows.map(r=>{
+      const input=document.querySelector('[data-prepared-item="'+r.item.id+'"]');
+      const prepared=Number(input?.value);
+      if(!Number.isInteger(prepared)||prepared<0) throw new Error("Prepared quantities must be whole numbers of zero or more.");
+      return {service_date:serviceDate,menu_item_id:r.item.id,meal_name:r.item.meal_name,
+        required_quantity:r.required,prepared_quantity:prepared,recorded_by:currentUser?.id||null,updated_at:new Date().toISOString()};
+    });
+    const {error}=await db.from("meal_prep_logs").upsert(records,{onConflict:"service_date,menu_item_id"});
+    if(error) throw error;
+    const {data,error:readError}=await db.from("meal_prep_logs").select("*");
+    if(readError) throw readError;
+    prepLogs=data||[];
+    renderPreparation();
+    toast("Preparation report saved.");
+  }catch(error){fail(error);}
+}
+function renderPopularity(){
+  const counts=new Map();
+  mealSelections.forEach(s=>{
+    const item=menuItems.find(i=>i.id===s.menu_item_id);
+    if(!item) return;
+    const row=counts.get(item.id)||{item:item,count:0};
+    row.count++;
+    counts.set(item.id,row);
+  });
+  const ranked=[...counts.values()].sort((a,b)=>b.count-a.count||a.item.meal_name.localeCompare(b.item.meal_name));
+  const total=mealSelections.length;
+  $("popTotalSelections").textContent=total;
+  $("popDistinctItems").textContent=ranked.length;
+  $("popTopCount").textContent=ranked[0]?.count||0;
+  const max=ranked[0]?.count||1;
+  $("popularityTable").innerHTML=ranked.length?ranked.slice(0,20).map((r,i)=>{
+    const share=total?(r.count/total*100):0;
+    return "<tr><td><b>#"+(i+1)+"</b></td><td><b>"+esc(r.item.meal_name)+"</b></td><td>"+esc(r.item.category)+"</td><td>"+r.count+"</td><td>"+share.toFixed(1)+"%</td><td><div class=\"popularity-bar\"><span style=\"width:"+(r.count/max*100).toFixed(1)+"%\"></span></div></td></tr>";
+  }).join(""):emptyRow(6,"Popularity statistics will appear after customers select meals.");
+}
+$("prepDate").addEventListener("change",renderPreparation);
+$("refreshPrepBtn").addEventListener("click",renderPreparation);
+$("savePrepBtn").addEventListener("click",savePreparation);
+
+/* =========================================
+   PAYMENTS AND RECEIPTS
+========================================= */
+function renderPayments() {
+  const q=($("paymentSearch").value||"").toLowerCase();
+  const list=payments.filter(p=>
+    (customerName(p.customer_id)+" "+customerEmail(p.customer_id)+" "+p.status+" "+p.payment_method).toLowerCase().includes(q)
+  );
+  $("paymentsTable").innerHTML=list.length?list.map(p=>`
+    <tr>
+      <td>${esc(customerName(p.customer_id))}<br><span class="small">${esc(customerEmail(p.customer_id))}</span></td>
+      <td>${money(p.amount)}</td><td>${esc(p.payment_method||"—")}</td>
+      <td>${esc(p.transaction_reference||"—")}</td>
+      <td><button class="btn secondary" data-receipt="${p.id}">View receipt</button></td>
+      <td>${date(p.submitted_at)}</td><td>${badge(p.status)}</td>
+      <td><div class="actions">
+        ${p.status==="pending"?`
+        <button class="btn success" data-payment-action="approve" data-id="${p.id}">Approve</button>
+        <button class="btn danger" data-payment-action="reject" data-id="${p.id}">Reject</button>`:"—"}
+      </div></td>
+    </tr>
+  `).join(""):emptyRow(8);
+}
+$("paymentSearch").addEventListener("input",renderPayments);
+
+async function showReceipt(id) {
+  const p=payments.find(x=>x.id===id);
+  if(!p) return;
+  $("receiptContent").innerHTML="<p>Loading receipt...</p>";
+  $("receiptModal").style.display="flex";
+  try {
+    let path=p.receipt_url || "";
+    if(path.startsWith("http")) {
+      $("receiptContent").innerHTML=`<p><a href="${esc(path)}" target="_blank" rel="noopener">Open receipt link</a></p>`;
+      return;
+    }
+    if(!path && p.receipt_drive_file_id) {
+      $("receiptContent").innerHTML=`<p>Receipt filename: ${esc(p.receipt_file_name||"")}</p><p>This record uses a Google Drive file ID. Open it through your authorized Drive account.</p>`;
+      return;
+    }
+    path=path.replace(/^\/+/,"").replace(/^payment-receipts\//,"");
+    if(!path) throw new Error("No receipt file is attached to this payment.");
+    const {data,error}=await db.storage.from("payment-receipts").createSignedUrl(path,3600);
+    if(error) throw error;
+    const url=data.signedUrl;
+    const filename=(p.receipt_file_name||path).toLowerCase();
+    if(/\.(png|jpg|jpeg|webp|gif)$/i.test(filename)) {
+      $("receiptContent").innerHTML=`<img src="${esc(url)}" alt="Payment receipt"><p><a href="${esc(url)}" target="_blank" rel="noopener">Open full receipt</a></p>`;
+    } else {
+      $("receiptContent").innerHTML=`<p>${esc(p.receipt_file_name||"Payment receipt")}</p><p><a href="${esc(url)}" target="_blank" rel="noopener">Open or download receipt</a></p>`;
+    }
+  } catch(error) {
+    $("receiptContent").textContent=error.message;
+  }
+}
+$("closeReceipt").addEventListener("click",()=>$("receiptModal").style.display="none");
+
+async function paymentAction(id,action) {
+  const p=payments.find(x=>x.id===id);
+  if(!p || p.status!=="pending") return;
+  let rejection="";
+  if(action==="reject") {
+    rejection=prompt("Enter the reason for rejecting this payment:");
+    if(rejection===null) return;
+    if(!rejection.trim()) {
+      toast("Please enter a rejection reason.");
+      return;
+    }
+  } else if(!confirm("Approve this payment? The database trigger may activate its subscription.")) return;
+
+  const update={
+    status:action==="approve"?"approved":"rejected",
+    reviewed_by:currentUser.id,
+    reviewed_at:new Date().toISOString()
+  };
+  if(action==="approve") update.approved_at=new Date().toISOString();
+  else update.rejection_reason=rejection.trim();
+
+  const {error}=await db.from("payments").update(update).eq("id",id);
+  if(error) return fail(error);
+  toast("Payment "+(action==="approve"?"approved":"rejected")+".");
+  await loadAll();
+}
+
+/* =========================================
+   CUSTOMERS
+========================================= */
+function renderCustomers() {
+  const q=($("customerSearch").value||"").toLowerCase();
+  const list=profiles.filter(p=>
+    [p.customer_ref,p.full_name,p.email,p.phone,p.date_of_birth,p.allergies,p.delivery_area,p.block,p.road,p.building].join(" ").toLowerCase().includes(q)
+  );
+  $("customersTable").innerHTML=list.length?list.map(p=>`
+    <tr><td><b>${esc(p.customer_ref||"—")}</b></td><td><b>${esc(p.full_name)}</b></td><td>${esc(p.email||"—")}</td>
+    <td>${esc(p.phone||"—")}</td><td>${esc(p.date_of_birth||"—")}</td><td>${esc(p.allergies||"Not provided")}</td><td>${esc(p.delivery_area||"—")}</td>
+    <td>${esc(customerAddress(p))}</td><td>${date(p.created_at)}</td>
+    <td>${badge(p.account_status||"active")}</td>
+    <td><div class="actions">
+      <button class="btn secondary" data-customer-action="edit" data-id="${p.id}">Edit</button>
+      ${(p.account_status||"active")==="active"
+        ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Hold account</button>'
+        : '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Restore account</button>'}
+      <button class="btn danger" data-customer-action="delete" data-admin-target="${userRoles.some(r=>r.user_id===p.id&&r.role==="admin")?"true":"false"}" data-id="${p.id}">Delete</button>
+    </div></td></tr>
+  `).join(""):emptyRow(11);
+}
+$("customerSearch").addEventListener("input",renderCustomers);
+
+async function callUserManagement(payload) {
+  const {data,error}=await db.auth.getSession();
+  if(error) throw error;
+  const token=data.session?.access_token;
+  if(!token) throw new Error("Your admin session has expired. Please sign in again.");
+  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-user-management",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
+    body:JSON.stringify(payload)
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(result.error||"Customer account operation failed.");
+  return result;
+}
+function closeCustomerEditor(){$("customerEditModal").style.display="none";}
+function openCustomerEditor(id){
+  const p=profiles.find(x=>x.id===id);if(!p)return;
+  $("editCustomerId").value=p.id;
+  $("editFullName").value=p.full_name||"";$("editEmail").value=p.email||"";
+  $("editPhone").value=p.phone||"";$("editDob").value=p.date_of_birth||"";
+  $("editAllergies").value=p.allergies||"";$("editArea").value=p.delivery_area||"";
+  $("editBlock").value=p.block||"";$("editRoad").value=p.road||"";
+  $("editBuilding").value=p.building||"";$("editApartment").value=p.apartment||"";
+  $("editLandmark").value=p.landmark||"";$("editDeliveryNotes").value=p.delivery_notes||"";
+  $("customerEditModal").style.display="flex";
+}
+$("closeCustomerEdit").addEventListener("click",closeCustomerEditor);
+$("cancelCustomerEdit").addEventListener("click",closeCustomerEditor);
+$("refreshCustomersBtn").addEventListener("click",loadAll);
+$("customerEditForm").addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("saveCustomerEdit");button.disabled=true;button.textContent="Saving…";
+  try{
+    await callUserManagement({action:"update",user_id:$("editCustomerId").value,profile:{
+      full_name:$("editFullName").value.trim(),email:$("editEmail").value.trim(),phone:$("editPhone").value.trim(),
+      date_of_birth:$("editDob").value||null,allergies:$("editAllergies").value.trim(),delivery_area:$("editArea").value.trim(),
+      block:$("editBlock").value.trim(),road:$("editRoad").value.trim(),building:$("editBuilding").value.trim(),
+      apartment:$("editApartment").value.trim(),landmark:$("editLandmark").value.trim(),delivery_notes:$("editDeliveryNotes").value.trim()
+    }});
+    closeCustomerEditor();toast("Customer account updated.");await loadAll();
+  }catch(error){fail(error);}
+  finally{button.disabled=false;button.textContent="Save customer details";}
+});
+async function handleCustomerAction(action,id){
+  const p=profiles.find(x=>x.id===id);if(!p)return;
+  if(action==="edit")return openCustomerEditor(id);
+  if(action==="deactivate"&&!confirm("Deactivate "+p.full_name+"? They will lose sign-in access, but all customer history will be kept."))return;
+  if(action==="reactivate"&&!confirm("Reactivate "+p.full_name+" and restore sign-in access?"))return;
+  let adminDeleteCode="";
+  if(action==="delete"){
+    const typed=prompt("This permanently deletes the account and linked customer records. This cannot be undone. Type PERMANENTLY DELETE to continue.");
+    if(typed!=="PERMANENTLY DELETE")return;
+    adminDeleteCode=prompt("Enter the security code to permanently delete this account.")||"";
+    if(!adminDeleteCode)return;
+  }
+  try{
+    const payload={action,user_id:id};if(action==="delete"){payload.confirmation="PERMANENTLY DELETE";payload.admin_delete_code=adminDeleteCode;}
+    const result=await callUserManagement(payload);toast(result.message||"Customer account updated.");await loadAll();
+  }catch(error){fail(error);}
+}
+
+
+function renderCustomerSelections() {
+  const filter=$("selectionWeekFilter");
+  const current=filter.value;
+  filter.innerHTML='<option value="">All menu weeks</option>'+menuWeeks.map(w=>
+    `<option value="${w.id}">${date(w.week_start)} – ${date(w.week_end)}</option>`
+  ).join("");
+  if(menuWeeks.some(w=>w.id===current)) filter.value=current;
+  const selectedWeek=filter.value;
+  const list=mealSelections.filter(s=>{
+    const item=menuItems.find(i=>i.id===s.menu_item_id);
+    return !selectedWeek || item?.menu_week_id===selectedWeek;
+  }).sort((a,b)=>a.service_date.localeCompare(b.service_date));
+  $("customerSelectionsTable").innerHTML=list.length?list.map(s=>{
+    const p=profiles.find(x=>x.id===s.customer_id);
+    const item=menuItems.find(x=>x.id===s.menu_item_id);
+    return `<tr><td><b>${esc(p?.customer_ref||"—")}</b></td><td>${esc(p?.full_name||"Customer")}</td>
+      <td>${date(s.service_date)}</td><td>${esc(s.category)}</td><td>${esc(item?.meal_name||"Menu item unavailable")}</td>
+      <td>${s.is_auto_assigned?"Auto assigned":"Customer choice"}</td></tr>`;
+  }).join(""):emptyRow(6,"No meal selections have been saved for this filter.");
+}
+$("selectionWeekFilter").addEventListener("change",renderCustomerSelections);
+
+function renderTasteProfiles() {
+  $("tasteProfilesTable").innerHTML=tasteProfiles.length?tasteProfiles.map(t=>{
+    const p=profiles.find(x=>x.id===t.customer_id);
+    const joined=arr=>(arr||[]).map(esc).join(", ")||"—";
+    return `<tr><td><b>${esc(p?.customer_ref||"—")}</b></td><td>${esc(p?.full_name||"Customer")}</td>
+      <td>${joined(t.favorite_proteins)}</td><td>${joined(t.favorite_cuisines)}</td>
+      <td>${joined(t.preferred_flavors)}</td><td>${joined(t.disliked_ingredients)}</td>
+      <td>${esc(t.preferred_spice_level||"—")}</td></tr>`;
+  }).join(""):emptyRow(7,"Customers have not saved taste preferences yet.");
+}
+
+/* =========================================
+   SUBSCRIPTIONS
+========================================= */
+function renderSubscriptions() {
+  const q=($("subscriptionSearch").value||"").toLowerCase();
+  const list=subscriptions.filter(s=>
+    (customerName(s.customer_id)+" "+s.package_type+" "+s.subscription_period+" "+s.fulfillment_type+" "+s.status).toLowerCase().includes(q)
+  );
+  $("subscriptionsTable").innerHTML=list.length?list.map(s=>`
+    <tr><td>${esc(customerName(s.customer_id))}</td>
+    <td>${esc(s.package_type)}</td><td>${esc(s.subscription_period)}</td>
+    <td>${esc(s.fulfillment_type)}</td><td>${money(s.price)}</td>
+    <td>${badge(s.payment_status)}</td><td>${badge(s.status)}</td>
+    <td>${date(s.start_date)} – ${date(s.end_date)}${s.paused_at?'<br><small>Frozen since '+date(s.paused_at)+'</small>':''}<br><small>Frozen days: ${Number(s.paused_days_total||0)}</small></td>
+    <td><div class="actions">
+      ${s.status==="active"?'<button class="btn secondary" data-sub-action="pause_subscription" data-id="'+s.id+'">Freeze</button>':''}
+      ${s.status==="paused"?'<button class="btn success" data-sub-action="resume_subscription" data-id="'+s.id+'">Resume</button>':''}
+      <button class="btn secondary" data-sub-action="adjust_subscription_days" data-id="${s.id}">Adjust days</button>
+    </div></td></tr>
+  `).join(""):emptyRow(9);
+}
+$("subscriptionSearch").addEventListener("input",renderSubscriptions);
+
+/* =========================================
+   MENU WEEKS
+========================================= */
+function renderWeeks() {
+  $("weeksTable").innerHTML=menuWeeks.length?menuWeeks.map(w=>`
+    <tr><td>${date(w.week_start)}</td><td>${date(w.week_end)}</td>
+    <td>${esc(w.rotation_week??"—")}</td><td>${badge(w.status)}</td>
+    <td>${date(w.selection_deadline)}</td>
+    <td><div class="actions">
+      ${w.status!=="published"?`<button class="btn success" data-publish-week="${w.id}">Publish</button>`:""}
+      <button class="btn secondary" data-select-week="${w.id}">View items</button>
+    </div></td></tr>
+  `).join(""):emptyRow(6,"No menu weeks created yet.");
+  const current=$("menuWeekFilter").value;
+  $("menuWeekFilter").innerHTML='<option value="">Select a menu week</option>'+menuWeeks.map(w=>`<option value="${w.id}">${date(w.week_start)} – ${date(w.week_end)} (${esc(w.status)})</option>`).join("");
+  if(menuWeeks.some(w=>w.id===current)) $("menuWeekFilter").value=current;
+}
+$("addWeekBtn").addEventListener("click",async()=>{
+  const start=prompt("Enter the Saturday start date (YYYY-MM-DD):");
+  if(!start) return;
+  const end=prompt("Enter the Wednesday end date (YYYY-MM-DD):");
+  if(!end) return;
+  const startDate=new Date(start+"T12:00:00");
+  const endDate=new Date(end+"T12:00:00");
+  if(Number.isNaN(startDate.getTime())||Number.isNaN(endDate.getTime())||startDate.getDay()!==6||endDate.getDay()!==3||Math.round((endDate-startDate)/86400000)!==4){
+    return toast("A menu week must run Saturday through Wednesday.");
+  }
+  const rotation=Number(prompt("Enter rotation week number (1, 2, 3...):","1"));
+  if(!Number.isInteger(rotation)||rotation<1) return toast("Enter a valid rotation number.");
+  const {error}=await db.from("menu_weeks").insert({
+    week_start:start,week_end:end,rotation_week:rotation,status:"draft"
+  });
+  if(error) return fail(error);
+  toast("Menu week created.");
+  await loadAll();
+});
+async function publishWeek(id) {
+  if(!confirm("Publish this menu week? Customers may be able to view and select meals.")) return;
+  const {error}=await db.from("menu_weeks").update({
+    status:"published",
+    published_at:new Date().toISOString(),
+    selection_deadline:new Date(Date.now()+48*60*60*1000).toISOString()
+  }).eq("id",id);
+  if(error) return fail(error);
+  toast("Menu week published.");
+  await loadAll();
+}
+$("menuWeekFilter").addEventListener("change",renderItems);
+$("addItemBtn").addEventListener("click",async()=>{
+  const weekId=$("menuWeekFilter").value;
+  if(!weekId) return toast("Select a menu week first.");
+  const meal=prompt("Meal name:");
+  if(!meal) return;
+  const category=prompt("Category: lunch, dinner or snack","lunch");
+  if(!["lunch","dinner","snack"].includes((category||"").toLowerCase())) return toast("Use lunch, dinner or snack.");
+  const description=prompt("Meal description (optional):","")||"";
+  const caloriesInput=prompt("Calories (optional):","");
+  const calories=caloriesInput===""?null:Number(caloriesInput);
+  if(calories!==null&&!Number.isFinite(calories)) return toast("Calories must be a number.");
+  const {error}=await db.from("menu_items").insert({
+    menu_week_id:weekId,
+    meal_name:meal.trim(),
+    category:category.toLowerCase(),
+    description,
+    is_vegan:false,
+    diet_type:"normal",
+    is_available:true,
+    calories
+  });
+  if(error) return fail(error);
+  toast("Menu item added.");
+  await loadAll();
+});
+function renderPhotoGallery() {
+  const grouped=new Map();
+  menuItems.forEach(item=>{
+    const key=String(item.meal_name||"Unnamed meal").trim().toLocaleLowerCase();
+    if(!grouped.has(key)) grouped.set(key,{name:item.meal_name||"Unnamed meal",url:item.image_url||"",records:0,available:0,ids:[]});
+    const group=grouped.get(key);
+    group.records++;
+    if(item.is_available) group.available++;
+    if(!group.url&&item.image_url) group.url=item.image_url;
+    group.ids.push(item.id);
+  });
+  const all=[...grouped.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const uploaded=all.filter(x=>!!x.url).length;
+  $("photoMealCount").textContent=all.length;
+  $("photoUploadedCount").textContent=uploaded;
+  $("photoMissingCount").textContent=all.length-uploaded;
+  const q=($("photoSearch").value||"").trim().toLocaleLowerCase();
+  const filter=$("photoFilter").value;
+  const list=all.filter(x=>(!q||x.name.toLocaleLowerCase().includes(q))&&(filter==="all"||(filter==="uploaded"?!!x.url:!x.url)));
+  $("photoGallery").innerHTML=list.length?list.map(x=>{
+    const firstId=x.ids[0];
+    const image=x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" title="Open full-size photo"><img loading="lazy" src="'+esc(x.url)+'" alt="'+esc(x.name)+'"></a>':'<div class="photo-placeholder">No photo uploaded</div>';
+    return '<article class="photo-card">'+image+'<div class="photo-card-body"><div class="photo-card-title">'+esc(x.name)+'</div><div class="photo-card-meta">'+(x.url?'Photo uploaded':'Photo missing')+' · '+x.records+' menu record'+(x.records===1?'':'s')+' · '+x.available+' available</div><button class="btn secondary" data-image-item="'+esc(firstId)+'">'+(x.url?'Change photo':'Add photo')+'</button></div></article>';
+  }).join(""):'<div class="empty">No meals match this search or filter.</div>';
+}
+
+function renderItems() {
+  const id=$("menuWeekFilter").value;
+  const list=menuItems.filter(i=>!id||i.menu_week_id===id);
+  $("itemsTable").innerHTML=list.length?list.map(i=>`
+    <tr><td><b>${esc(i.meal_name)}</b><br><span class="small">${esc(i.description||"")}</span></td>
+    <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
+    <td>${date(i.service_date)}</td><td>${esc(i.calories??"—")}</td>
+    <td>${badge(i.is_available?"Available":"Unavailable")}</td>
+    <td><div class="actions"><button class="btn secondary" data-image-item="${i.id}">${i.image_url?"Change photo":"Add photo"}</button><button class="btn secondary" data-toggle-item="${i.id}" data-available="${i.is_available}">${i.is_available?"Disable":"Enable"}</button></div></td></tr>
+  `).join(""):emptyRow(8,"No menu items for this selection.");
+}
+
+/* =========================================
+   DELIVERIES
+========================================= */
+function renderDeliveries() {
+  const q=($("deliverySearch").value||"").toLowerCase();
+  const list=deliveries.filter(d=>
+    (customerName(d.customer_id)+" "+d.service_date+" "+d.status+" "+d.fulfillment_type).toLowerCase().includes(q)
+  );
+  $("deliveriesTable").innerHTML=list.length?list.map(d=>`
+    <tr><td>${esc(customerName(d.customer_id))}</td><td>${date(d.service_date)}</td>
+    <td>${date(d.dispatch_date)}</td><td>${esc(d.fulfillment_type)}</td>
+    <td>${esc(d.delivery_window||"—")}</td><td>${badge(d.status)}</td>
+    <td>${esc(d.delivery_provider||"—")}</td><td>${esc(d.provider_reference||"—")}</td>
+    <td><button class="btn secondary" data-edit-delivery="${d.id}">Edit</button></td></tr>
+  `).join(""):emptyRow(9);
+}
+$("deliverySearch").addEventListener("input",renderDeliveries);
+$("exportDeliveryCsv").addEventListener("click",async()=>{
+  const button=$("exportDeliveryCsv");button.disabled=true;button.textContent="Preparing…";
+  try{
+    const {data,error}=await db.rpc("get_outsourced_delivery_csv");
+    if(error)throw error;
+    if(!data||!data.length){toast("No delivery records are available for export.");return;}
+    const columns=Object.keys(data[0]);
+    const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+    const csv=[columns.join(","),...data.map(row=>columns.map(key=>quote(row[key])).join(","))].join("\r\n");
+    const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);const link=document.createElement("a");
+    link.href=url;link.download="macros-delivery-provider-"+localISODate()+".csv";
+    document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    toast("Delivery provider CSV downloaded.");
+  }catch(error){fail(error);}
+  finally{button.disabled=false;button.textContent="Export provider CSV";}
+});
+async function editDelivery(id) {
+  const d=deliveries.find(x=>x.id===id);
+  if(!d) return;
+  const status=prompt("Enter delivery status:",d.status||"");
+  if(status===null) return;
+  const provider=prompt("Delivery provider:",d.delivery_provider||"") ;
+  if(provider===null) return;
+  const reference=prompt("Provider reference:",d.provider_reference||"");
+  if(reference===null) return;
+  const notes=prompt("Provider notes:",d.provider_notes||"");
+  if(notes===null) return;
+  const {error}=await db.from("delivery_records").update({
+    status:status.trim(),
+    delivery_provider:provider.trim()||null,
+    provider_reference:reference.trim()||null,
+    provider_notes:notes.trim()||null,
+    updated_at:new Date().toISOString()
+  }).eq("id",id);
+  if(error) return fail(error);
+  toast("Delivery record updated.");
+  await loadAll();
+}
+
+/* =========================================
+   CUSTOMER REQUESTS
+========================================= */
+function renderRequests() {
+  const cancels=subscriptions.filter(s=>s.cancellation_request_status==="requested");
+  $("cancellationsTable").innerHTML=cancels.length?cancels.map(s=>`
+    <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period)}</td>
+    <td>${esc(s.cancellation_reason||"—")}</td><td>${date(s.cancellation_requested_at)}</td>
+    <td>${badge(s.cancellation_request_status)}</td>
+    <td><div class="actions"><button class="btn success" data-cancel-action="approved" data-id="${s.id}">Approve</button><button class="btn danger" data-cancel-action="rejected" data-id="${s.id}">Reject</button></div></td></tr>
+  `).join(""):emptyRow(6,"No pending cancellation requests.");
+  const renewals=subscriptions.filter(s=>s.renewal_request_status==="requested");
+  $("renewalsTable").innerHTML=renewals.length?renewals.map(s=>`
+    <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period)}</td>
+    <td>${date(s.renewal_requested_at)}</td><td>${badge(s.renewal_request_status)}</td>
+    <td><span class="small">Review renewal payment workflow</span></td></tr>
+  `).join(""):emptyRow(5,"No pending renewal requests.");
+}
+
+/* =========================================
+   NOTIFICATIONS
+========================================= */
+function populateCustomerSelect() {
+  $("notificationCustomer").innerHTML='<option value="">Select customer</option>'+profiles.map(p=>
+    `<option value="${p.id}">${esc(p.full_name)} — ${esc(p.email||p.phone||"")}</option>`
+  ).join("");
+}
+function renderNotifications() {
+  $("notificationsTable").innerHTML=notifications.length?notifications.slice(0,50).map(n=>`
+    <tr><td>${esc(customerName(n.customer_id))}</td><td>${esc(n.title)}</td>
+    <td>${esc(n.message)}</td><td>${esc(n.notification_type)}</td><td>${date(n.created_at)}</td></tr>
+  `).join(""):emptyRow(5);
+}
+$("notificationForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const customer=$("notificationCustomer").value;
+  if(!customer) return toast("Select a customer.");
+  const {error}=await db.from("notifications").insert({
+    customer_id:customer,
+    title:$("notificationTitle").value.trim(),
+    message:$("notificationMessage").value.trim(),
+    notification_type:$("notificationType").value,
+    is_read:false
+  });
+  if(error) return fail(error);
+  $("notificationForm").reset();
+  toast("Notification sent.");
+  await loadAll();
+});
+
+
+/* =========================================
+   FINANCE, CUSTOMER GROWTH & CUSTOMISATION
+========================================= */
+function mealName(id){return menuItems.find(x=>x.id===id)?.meal_name||"Menu item";}
+function renderGrowthTools(){
+  const itemOptions='<option value="">Choose a meal</option>'+menuItems.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.meal_name)+'</option>').join("");
+  ["recipeMenuItem","costMenuItem","customMenuItem"].forEach(id=>{if($(id))$(id).innerHTML=itemOptions;});
+  if($("recipeIngredient"))$("recipeIngredient").innerHTML='<option value="">Choose ingredient</option>'+ingredients.filter(x=>x.is_active).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.ingredient_name)+' ('+esc(x.unit)+')</option>').join("");
+  if($("pointsPerBhd"))$("pointsPerBhd").value=Number(loyaltySettings.points_per_bhd||0);
+  if($("referralRewardPoints"))$("referralRewardPoints").value=Number(loyaltySettings.referral_reward_points||0);
+  if($("expenseDate")&&!$("expenseDate").value)$("expenseDate").value=localISODate();
+  $("ingredientTable").innerHTML=ingredients.length?ingredients.map(x=>'<tr><td><b>'+esc(x.ingredient_name)+'</b></td><td>'+esc(x.unit)+'</td><td>'+money(x.unit_cost_bhd)+'</td><td>'+esc(x.supplier||"—")+'</td><td>'+badge(x.is_active?"active":"inactive")+'</td></tr>').join(""):emptyRow(5,"Add your first ingredient to start costing meals.");
+  const ingredientMap=new Map(ingredients.map(x=>[x.id,x]));
+  const unitFamily={g:"weight",kg:"weight",ml:"volume",L:"volume",piece:"piece"};
+  const unitScale={g:1,kg:1000,ml:1,L:1000,piece:1};
+  function recipeLineCost(row){
+    const ingredient=ingredientMap.get(row.ingredient_id);if(!ingredient)return null;
+    const base=ingredient.unit||"",used=row.unit||base;
+    if(unitFamily[base]!==unitFamily[used])return {ingredient,cost:null,invalid:true};
+    const quantityInBase=Number(row.quantity||0)*unitScale[used]/unitScale[base];
+    return {ingredient,cost:quantityInBase*Number(ingredient.unit_cost_bhd||0),invalid:false};
+  }
+  const recipeCostByMeal=new Map();
+  recipeRows.forEach(row=>{
+    const line=recipeLineCost(row);if(!line||line.invalid||line.cost===null)return;
+    const current=recipeCostByMeal.get(row.menu_item_id)||{cost:0,count:0};
+    current.cost+=line.cost;current.count++;recipeCostByMeal.set(row.menu_item_id,current);
+  });
+  $("recipeDetailTable").innerHTML=recipeRows.length?recipeRows.map(row=>{
+    const line=recipeLineCost(row),ingredient=line?.ingredient;
+    const costText=!line?"Missing ingredient":line.invalid?"UNIT MISMATCH":money(line.cost);
+    return '<tr><td>'+esc(mealName(row.menu_item_id))+'</td><td>'+esc(ingredient?.ingredient_name||"Unknown ingredient")+'</td><td>'+Number(row.quantity||0)+' '+esc(row.unit||"")+'</td><td>'+(ingredient?money(ingredient.unit_cost_bhd)+' / '+esc(ingredient.unit):"—")+'</td><td>'+costText+'</td><td><button class="btn danger" data-delete-recipe="'+row.id+'">Remove</button></td></tr>';
+  }).join(""):emptyRow(6,"Add ingredients to each menu item above.");
+  let totalRecipeCost=0;
+  $("mealCostTable").innerHTML=menuItems.length?menuItems.map(item=>{
+    const recipe=recipeCostByMeal.get(item.id)||{cost:0,count:0};
+    const setting=mealCostSettings.find(x=>x.menu_item_id===item.id)||{};
+    const extras=Number(setting.packaging_cost_bhd||0)+Number(setting.labour_cost_bhd||0)+Number(setting.other_cost_bhd||0);
+    const total=recipe.cost+extras;totalRecipeCost+=total;
+    const sale=Number(setting.sale_price_bhd||0);
+    const margin=sale-total;
+    return '<tr><td><b>'+esc(item.meal_name)+'</b></td><td>'+recipe.count+'</td><td>'+money(recipe.cost)+'</td><td>'+money(extras)+'</td><td>'+money(total)+'</td><td>'+money(sale)+'</td><td style="color:'+(margin>=0?'#198754':'#d94848')+'">'+money(margin)+'</td></tr>';
+  }).join(""):emptyRow(7,"No menu items found.");
+  $("growthExpenses").textContent=money(businessExpenses.reduce((sum,x)=>sum+Number(x.amount_bhd||0),0));
+  $("growthRecipeCost").textContent=money(totalRecipeCost);
+  $("growthReviewCount").textContent=customerReviews.length;
+  $("growthReferralCount").textContent=referralRows.length;
+  $("expenseTable").innerHTML=businessExpenses.length?[...businessExpenses].sort((a,b)=>b.expense_date.localeCompare(a.expense_date)).map(x=>'<tr><td>'+date(x.expense_date)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.vendor||"—")+'</td><td>'+money(x.amount_bhd)+'</td><td><button class="btn danger" data-delete-expense="'+x.id+'">Delete</button></td></tr>').join(""):emptyRow(6,"No expenses recorded yet.");
+  $("loyaltyTable").innerHTML=loyaltyAccounts.length?loyaltyAccounts.map(x=>'<tr><td>'+esc(customerName(x.customer_id))+'</td><td>'+Number(x.points_balance||0)+'</td><td>'+Number(x.lifetime_points||0)+'</td></tr>').join(""):emptyRow(3,"No loyalty points have been earned yet. Set an earning rate to activate points.");
+  $("referralTable").innerHTML=referralRows.length?referralRows.map(x=>{
+    const code=referralCodes.find(c=>c.id===x.referral_code_id);
+    return '<tr><td>'+esc(customerName(x.referrer_customer_id))+'</td><td>'+esc(customerName(x.referred_customer_id))+'</td><td>'+esc(code?.code||"—")+'</td><td>'+badge(x.status)+'</td><td>'+date(x.created_at)+'</td><td>'+(x.status==="pending"?'<button class="btn secondary" data-qualify-referral="'+x.id+'">Qualify & reward</button>':"—")+'</td></tr>';
+  }).join(""):emptyRow(6,"No referrals submitted yet.");
+  $("reviewTable").innerHTML=customerReviews.length?customerReviews.map(x=>'<tr><td>'+esc(customerName(x.customer_id))+'</td><td>'+Number(x.rating)+'/5</td><td>'+esc(x.feedback||"—")+'</td><td>'+badge(x.status||"pending")+'</td><td>'+date(x.created_at)+'</td><td>'+(x.status==="published"?"Published":'<button class="btn secondary" data-review-status="published" data-id="'+x.id+'">Publish</button> <button class="btn danger" data-review-status="hidden" data-id="'+x.id+'">Hide</button>')+'</td></tr>').join(""):emptyRow(6,"No customer reviews yet.");
+  $("customOptionTable").innerHTML=customOptions.length?customOptions.map(x=>'<tr><td>'+esc(mealName(x.menu_item_id))+'</td><td>'+esc(x.option_group)+'</td><td>'+esc(x.option_name)+'</td><td>'+Number(x.calories_delta||0)+' kcal · P '+Number(x.protein_delta||0)+'g · C '+Number(x.carbohydrates_delta||0)+'g · F '+Number(x.fat_delta||0)+'g</td><td>'+badge(x.is_available?"active":"inactive")+'</td><td><button class="btn secondary" data-toggle-custom="'+x.id+'" data-active="'+x.is_available+'">'+(x.is_available?"Disable":"Enable")+'</button></td></tr>').join(""):emptyRow(6,"No meal customisations created yet.");
+}
+$("ingredientForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("ingredient_catalog").upsert({ingredient_name:$("ingredientName").value.trim(),unit:$("ingredientUnit").value,unit_cost_bhd:Number($("ingredientCost").value),supplier:$("ingredientSupplier").value.trim()||null,is_active:true,updated_at:new Date().toISOString()},{onConflict:"ingredient_name"});
+  if(error)return fail(error);$("ingredientForm").reset();toast("Ingredient saved.");await loadAll();
+});
+$("recipeForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("menu_item_ingredients").upsert({menu_item_id:$("recipeMenuItem").value,ingredient_id:$("recipeIngredient").value,quantity:Number($("recipeQuantity").value),unit:$("recipeUnit").value},{onConflict:"menu_item_id,ingredient_id"});
+  if(error)return fail(error);$("recipeForm").reset();toast("Recipe ingredient saved.");await loadAll();
+});
+$("mealCostForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("menu_item_cost_settings").upsert({menu_item_id:$("costMenuItem").value,sale_price_bhd:Number($("costSalePrice").value||0),packaging_cost_bhd:Number($("costPackaging").value||0),labour_cost_bhd:Number($("costLabour").value||0),other_cost_bhd:Number($("costOther").value||0),updated_at:new Date().toISOString()},{onConflict:"menu_item_id"});
+  if(error)return fail(error);toast("Meal cost settings saved.");await loadAll();
+});
+$("recipeDetailTable").addEventListener("click",async e=>{
+   const button=e.target.closest("[data-delete-recipe]");if(!button)return;
+   if(!confirm("Remove this ingredient from the recipe?"))return;
+   const {error}=await db.from("menu_item_ingredients").delete().eq("id",button.dataset.deleteRecipe);
+   if(error)return fail(error);toast("Recipe ingredient removed.");await loadAll();
+ });
+ $("recipeIngredient").addEventListener("change",()=>{
+   const ingredient=ingredients.find(x=>x.id===$("recipeIngredient").value);
+   if(ingredient&&$("recipeUnit"))$("recipeUnit").value=ingredient.unit;
+ });
+ $("expenseForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("business_expenses").insert({expense_date:$("expenseDate").value,category:$("expenseCategory").value,description:$("expenseDescription").value.trim(),amount_bhd:Number($("expenseAmount").value),vendor:$("expenseVendor").value.trim()||null,created_by:currentUser.id});
+  if(error)return fail(error);$("expenseForm").reset();$("expenseDate").value=localISODate();toast("Expense recorded.");await loadAll();
+});
+$("loyaltySettingsForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("loyalty_program_settings").upsert({id:true,points_per_bhd:Number($("pointsPerBhd").value||0),referral_reward_points:Number($("referralRewardPoints").value||0),updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error)return fail(error);toast("Loyalty settings saved.");await loadAll();
+});
+$("customOptionForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("meal_customization_options").insert({menu_item_id:$("customMenuItem").value,option_group:$("customGroup").value.trim(),option_name:$("customName").value.trim(),calories_delta:Number($("customCalories").value||0),protein_delta:Number($("customProtein").value||0),carbohydrates_delta:Number($("customCarbs").value||0),fat_delta:Number($("customFat").value||0),additional_price_bhd:0,is_available:true});
+  if(error)return fail(error);$("customOptionForm").reset();toast("Meal customisation added.");await loadAll();
+});
+
+/* =========================================
+   TABLE ACTIONS
+========================================= */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");
+  if(!b) return;
+
+  if(b.dataset.subAction) {
+    const action=b.dataset.subAction,id=b.dataset.id;
+    if(action==="pause_subscription"&&!confirm("Freeze this subscription now? Its remaining days will be preserved and added back when resumed."))return;
+    if(action==="resume_subscription"&&!confirm("Resume this subscription and restore its frozen days?"))return;
+    let payload={action,subscription_id:id};
+    if(action==="adjust_subscription_days"){
+      const delta=Number(prompt("Enter days to add (positive) or remove (negative), for example 7 or -3:"));
+      if(!Number.isInteger(delta)||delta===0||Math.abs(delta)>365)return toast("Enter a whole number from 1 to 365, or -1 to -365.");
+      payload.days_delta=delta;
+    }
+    try{const result=await callUserManagement(payload);toast(result.message||"Subscription updated.");await loadAll();}
+    catch(error){fail(error);}
+    return;
+  }
+  if(b.dataset.customerAction) return handleCustomerAction(b.dataset.customerAction,b.dataset.id);
+  if(b.dataset.receipt) return showReceipt(b.dataset.receipt);
+  if(b.dataset.reviewStatus){const {error}=await db.from("reviews").update({status:b.dataset.reviewStatus}).eq("id",b.dataset.id);if(error)return fail(error);toast("Review updated.");return loadAll();}
+  if(b.dataset.qualifyReferral){if(!confirm("Qualify this referral and issue the configured reward points to both customers?"))return;const {error}=await db.from("referral_redemptions").update({status:"qualified",qualified_at:new Date().toISOString()}).eq("id",b.dataset.qualifyReferral);if(error)return fail(error);toast("Referral qualified.");return loadAll();}
+  if(b.dataset.deleteExpense){if(!confirm("Delete this expense record?"))return;const {error}=await db.from("business_expenses").delete().eq("id",b.dataset.deleteExpense);if(error)return fail(error);toast("Expense deleted.");return loadAll();}
+  if(b.dataset.toggleCustom){const active=b.dataset.active==="true";const {error}=await db.from("meal_customization_options").update({is_available:!active}).eq("id",b.dataset.toggleCustom);if(error)return fail(error);toast("Customisation updated.");return loadAll();}
+  if(b.dataset.paymentAction) return paymentAction(b.dataset.id,b.dataset.paymentAction);
+  if(b.dataset.publishWeek) return publishWeek(b.dataset.publishWeek);
+  if(b.dataset.selectWeek) {
+    $("menuWeekFilter").value=b.dataset.selectWeek;
+    openPage("menus");
+    renderItems();
+    return;
+  }
+  if(b.dataset.imageItem) {
+    const item=menuItems.find(x=>x.id===b.dataset.imageItem);
+    if(!item) return;
+    const entered=prompt("Paste a public HTTPS image URL for "+item.meal_name+". Leave blank to remove the photo:",item.image_url||"");
+    if(entered===null) return;
+    const imageUrl=entered.trim();
+    if(imageUrl && !(imageUrl.startsWith("https://") || imageUrl.startsWith("http://"))) return toast("Please use a valid HTTPS or HTTP image URL.");
+    const {error}=await db.from("menu_items").update({image_url:imageUrl||null}).eq("id",item.id);
+    if(error) return fail(error);
+    toast(imageUrl?"Meal photo saved.":"Meal photo removed.");
+    return loadAll();
+  }
+  if(b.dataset.toggleItem) {
+    const available=b.dataset.available==="true";
+    const {error}=await db.from("menu_items").update({is_available:!available}).eq("id",b.dataset.toggleItem);
+    if(error) return fail(error);
+    toast("Menu item updated.");
+    return loadAll();
+  }
+  if(b.dataset.editDelivery) return editDelivery(b.dataset.editDelivery);
+  if(b.dataset.cancelAction) {
+    const status=b.dataset.cancelAction;
+    if(!confirm("Set cancellation request to "+status+"?")) return;
+    const {error}=await db.from("subscriptions").update({
+      cancellation_request_status:status
+    }).eq("id",b.dataset.id);
+    if(error) return fail(error);
+    toast("Cancellation request updated.");
+    return loadAll();
+  }
+});
+
+/* =========================================
+   STARTUP
+========================================= */
+checkSession().catch(error=>{
+  console.error(error);
+  showLogin(error.message||"Unable to verify administrator access.");
+});
+</script>
+</body>
+</html>
