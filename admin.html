@@ -1129,7 +1129,7 @@ function renderCustomers() {
         : '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Reactivate</button>'}
       <button class="btn danger" data-customer-action="delete" data-id="${p.id}">Delete</button>
     </div></td></tr>
-  `).join(""):emptyRow(9);
+  `).join(""):emptyRow(11);
 }
 $("customerSearch").addEventListener("input",renderCustomers);
 
