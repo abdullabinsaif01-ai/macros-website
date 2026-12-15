@@ -395,3 +395,24 @@ body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 :root[data-macros-gender="female"] button:focus-visible,
 :root[data-macros-gender="female"] input:focus-visible,
 :root[data-macros-gender="female"] select:focus-visible { outline-color:color-mix(in srgb,var(--teal) 38%,transparent); }
+
+/* Female Coach/Tracker mode: keep performance cards, progress bars and selection states warm. */
+:root[data-macros-gender="female"] .cp-tabs button.active,
+:root[data-macros-gender="female"] .cp-primary {
+ background:var(--teal)!important;color:#fff!important;
+}
+:root[data-macros-gender="female"] .cp-overview-grid button,
+:root[data-macros-gender="female"] .cp-notice,
+:root[data-macros-gender="female"] .cp-intake-total span {
+ color:var(--teal-dark)!important;
+}
+:root[data-macros-gender="female"] .cp-note,
+:root[data-macros-gender="female"] .cp-intake-total,
+:root[data-macros-gender="female"] .cp-meal-picker label.selected {
+ background:var(--teal-soft)!important;color:var(--text)!important;border-color:var(--teal-line)!important;
+}
+:root[data-macros-gender="female"] .cp-meal-picker input { accent-color:var(--teal)!important; }
+:root[data-macros-gender="female"] .cp-bar-col i { background:linear-gradient(180deg,#D58B68,#B85F45)!important; }
+:root[data-macros-gender="female"] .coach-section-nav button.active {
+ background:var(--teal-soft)!important;color:var(--teal-dark)!important;
+}
