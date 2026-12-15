@@ -776,12 +776,13 @@ $("refreshBtn").addEventListener("click",loadAll);
 /* =========================================
    LOAD DATABASE DATA
 ========================================= */
+let userRoles=[];
 async function loadAll() {
   const status=$("dataStatus");
   if(status) status.textContent="Connecting to Supabase and loading dashboard records…";
   toast("Refreshing dashboard...");
   const tables = [
-    ["profiles","profiles"],["payments","payments"],["subscriptions","subscriptions"],
+    ["profiles","profiles"],["user roles","user_roles"],["payments","payments"],["subscriptions","subscriptions"],
     ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
 ["notifications","notifications"],
     ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
@@ -801,6 +802,7 @@ async function loadAll() {
     const errors=results.filter(r=>r.error);
     const dataFor=name=>results.find(r=>r.name===name)?.data||[];
     profiles=dataFor("profiles");
+    userRoles=dataFor("user roles");
     payments=dataFor("payments");
     subscriptions=dataFor("subscriptions");
     menuWeeks=dataFor("menu weeks");
@@ -1127,7 +1129,7 @@ function renderCustomers() {
       ${(p.account_status||"active")==="active"
         ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Deactivate</button>'
         : '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Reactivate</button>'}
-      <button class="btn danger" data-customer-action="delete" data-id="${p.id}">Delete</button>
+      <button class="btn danger" data-customer-action="delete" data-admin-target="${userRoles.some(r=>r.user_id===p.id&&r.role==="admin")?"true":"false"}" data-id="${p.id}">Delete</button>
     </div></td></tr>
   `).join(""):emptyRow(11);
 }
@@ -1180,12 +1182,18 @@ async function handleCustomerAction(action,id){
   if(action==="edit")return openCustomerEditor(id);
   if(action==="deactivate"&&!confirm("Deactivate "+p.full_name+"? They will lose sign-in access, but all customer history will be kept."))return;
   if(action==="reactivate"&&!confirm("Reactivate "+p.full_name+" and restore sign-in access?"))return;
+  let adminDeleteCode="";
   if(action==="delete"){
-    const typed=prompt("This permanently deletes the customer account and linked customer records. This cannot be undone. Type PERMANENTLY DELETE to continue.");
+    const typed=prompt("This permanently deletes the account and linked customer records. This cannot be undone. Type PERMANENTLY DELETE to continue.");
     if(typed!=="PERMANENTLY DELETE")return;
+    const button=document.querySelector('[data-customer-action="delete"][data-id="'+id+'"]');
+    if(button?.dataset.adminTarget==="true"){
+      adminDeleteCode=prompt("ADMINISTRATOR ACCOUNT: enter the security code to permanently delete this admin account.")||"";
+      if(!adminDeleteCode)return;
+    }
   }
   try{
-    const payload={action,user_id:id};if(action==="delete")payload.confirmation="PERMANENTLY DELETE";
+    const payload={action,user_id:id};if(action==="delete"){payload.confirmation="PERMANENTLY DELETE";if(adminDeleteCode)payload.admin_delete_code=adminDeleteCode;}
     const result=await callUserManagement(payload);toast(result.message||"Customer account updated.");await loadAll();
   }catch(error){fail(error);}
 }
