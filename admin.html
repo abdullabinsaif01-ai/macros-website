@@ -1248,7 +1248,7 @@ function renderSubscriptions() {
       ${s.status==="paused"?'<button class="btn success" data-sub-action="resume_subscription" data-id="'+s.id+'">Resume</button>':''}
       <button class="btn secondary" data-sub-action="adjust_subscription_days" data-id="${s.id}">Adjust days</button>
     </div></td></tr>
-  `).join(""):emptyRow(8);
+  `).join(""):emptyRow(9);
 }
 $("subscriptionSearch").addEventListener("input",renderSubscriptions);
 
