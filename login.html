@@ -571,7 +571,7 @@ const fulfillment = params.get("fulfillment");
 
 const validPlan = plan === "normal";
 const validPeriod = ["weekly","monthly"].includes(period);
-const validFulfillment = ["delivery","pickup"].includes(fulfillment);
+const validFulfillment = fulfillment === "delivery";
 
 const hasCheckoutSelection =
   validPlan && validPeriod && validFulfillment;
