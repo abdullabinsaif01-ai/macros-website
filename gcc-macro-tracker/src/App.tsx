@@ -27,9 +27,10 @@ function App(){
  const [screen,setScreen]=useState('diary');const [query,setQuery]=useState('');const [showSearch,setShowSearch]=useState(false);
  const [viewMode,setViewMode]=useState<'web'|'mobile'>(()=>localStorage.getItem('macros-view-mode')==='mobile'?'mobile':'web');
  const changeViewMode=(mode:'web'|'mobile')=>{setViewMode(mode);localStorage.setItem('macros-view-mode',mode);};
- const [range,setRange]=useState(7);const [profile,setProfile]=useState<Profile>({age:30,sex:'male',weightKg:80,heightCm:175,activity:'moderate',goal:'maintain'});
+ const [range,setRange]=useState(7);const [profile,setProfile]=useState<Profile>({age:30,sex:localStorage.getItem('macros_gender')==='female'?'female':'male',weightKg:80,heightCm:175,activity:'moderate',goal:'maintain'});
  const [showProfile,setShowProfile]=useState(false);const [notice,setNotice]=useState('');
  const [countExercise,setCountExercise]=useState(()=>localStorage.getItem('gcc-count-exercise')!=='false');
+ useEffect(()=>{const gender=profile.sex==='female'?'female':'male';document.documentElement.setAttribute('data-macros-gender',gender);localStorage.setItem('macros_gender',gender);},[profile.sex]);
 
  useEffect(()=>{let alive=true;const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(alive)setAuthStatus(session?'signed-in':'signed-out');});void supabase.auth.getSession().then(({data,error})=>{if(alive)setAuthStatus(!error&&data.session?'signed-in':'signed-out');}).catch(()=>{if(alive)setAuthStatus('signed-out');});return()=>{alive=false;listener.subscription.unsubscribe();};},[]);
 
