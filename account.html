@@ -967,7 +967,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
               <label class="fitness-chip"><input type="checkbox" value="all_equipment" checked> Full gym · all equipment</label>
             </div>
           </div>
-          <div class="fitness-field coach-wide"><label for="fitnessLimitations">Anything to avoid? <span class="muted">(optional)</span></label><textarea id="fitnessLimitations" rows="2" maxlength="500" placeholder="Optional movement limitations"></textarea></div>
+          
         </div>
         <p class="fitness-note">MACROS Coach creates a structured training plan using MACROS' exercise library and training rules. No AI API.</p>
         <button class="btn" type="submit" id="saveFitnessButton">Build my programme</button>
@@ -2211,7 +2211,7 @@ async function loadFitnessProfile(){
  let selectedCoachWeek=1;try{selectedCoachWeek=Number(localStorage.getItem("macros-coach-week-"+(currentUser?.id||"guest")))||1;}catch(e){}
  const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:normalizeCoachSessions(saved.sessions_per_week),session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:Array.isArray(saved.equipment)&&saved.equipment.length?(saved.equipment.length===1&&saved.equipment[0]==="bodyweight"?["all_equipment"]:saved.equipment):["all_equipment"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||"",selected_week:Math.max(1,Math.min(12,selectedCoachWeek))};
  fitnessProfile=p;
- $("fitnessGoal").value=p.fitness_goal;$("fitnessExperience").value=p.experience_level;$("fitnessSessions").value=String(p.sessions_per_week);$("fitnessMinutes").value=String(p.session_minutes);$("fitnessLimitations").value=p.limitations;
+ $("fitnessGoal").value=p.fitness_goal;$("fitnessExperience").value=p.experience_level;$("fitnessSessions").value=String(p.sessions_per_week);$("fitnessMinutes").value=String(p.session_minutes);
  [["fitnessSports",p.sports],["fitnessDays",p.available_days],["fitnessEquipment",p.equipment]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
  refreshPrimarySportOptions(p.primary_sport);
  if(data?.payload?.plan){try{await ensureMacrosCoachDatabase();renderFitnessPlan();}catch(loadError){console.error("MACROS Coach library:",loadError);$("fitnessResults").hidden=false;$("fitnessResults").innerHTML='<div class="calorie-empty">Your training library could not load. Refresh and try again.</div>';}}
@@ -2594,7 +2594,7 @@ $("fitnessProfileForm").addEventListener("submit",async event=>{
  const sessions=Number($("fitnessSessions").value);
  if(days.length<sessions){message.textContent="Select at least as many available days as weekly sessions.";message.className="error-text";return;}
 
- const p={sports:selectedSports,primary_sport:primarySport,fitness_goal:$("fitnessGoal").value,experience_level:$("fitnessExperience").value,sessions_per_week:sessions,session_minutes:Number($("fitnessMinutes").value),available_days:days,equipment,cardio_sessions_per_week:Math.min(2,Math.max(0,7-days.length)),cardio_minutes:20,cardio_type:"mixed",limitations:$("fitnessLimitations").value.trim(),selected_week:Math.max(1,Math.min(12,Number(fitnessProfile?.selected_week)||1))};
+ const p={sports:selectedSports,primary_sport:primarySport,fitness_goal:$("fitnessGoal").value,experience_level:$("fitnessExperience").value,sessions_per_week:sessions,session_minutes:Number($("fitnessMinutes").value),available_days:days,equipment,cardio_sessions_per_week:Math.min(2,Math.max(0,7-days.length)),cardio_minutes:20,cardio_type:"mixed",limitations:"",selected_week:Math.max(1,Math.min(12,Number(fitnessProfile?.selected_week)||1))};
  button.disabled=true;button.textContent="Building your programme…";message.textContent="";
  try{
   const {error}=await db.from("macro_training_plans").upsert({user_id:currentUser.id,payload:{profile:p,plan:"generated",updated_at:new Date().toISOString()}},{onConflict:"user_id"});
