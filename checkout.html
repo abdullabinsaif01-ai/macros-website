@@ -436,19 +436,12 @@ const db = window.supabase.createClient(
 // Replace these messages with your official
 // payment details before accepting real payments.
 
-const BENEFITPAY_INSTRUCTIONS =
-  "Please contact MACROS for the official BenefitPay payment details. Do not transfer money until you have confirmed the correct account.";
-
 const MACROS_IBAN = "BH40ALSA00321154150000";
 const BANK_INSTRUCTIONS =
   "Transfer your subscription payment to the MACROS bank account using the IBAN below. Include your name or customer reference in the transfer description, then upload your payment receipt. Your subscription will be activated only after MACROS approves the payment.";
 
 function renderPaymentInstructions(method) {
   const panel = document.getElementById("paymentInstructions");
-  if (method === "BenefitPay") {
-    panel.innerHTML = "<strong>BenefitPay instructions</strong><br>" + BENEFITPAY_INSTRUCTIONS;
-    return;
-  }
   panel.innerHTML = `
     <strong>Bank transfer instructions</strong>
     <p style="margin:8px 0"> ${BANK_INSTRUCTIONS} </p>
