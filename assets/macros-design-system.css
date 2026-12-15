@@ -171,3 +171,49 @@ html[data-macros-gender="female"] header,
 html[data-macros-gender="female"] .sidebar {
  background:rgba(255,252,248,.96);
 }
+
+/* Final brand refinement: female theme has no blue-tinted surfaces or gradients. */
+html[data-macros-gender="female"] .hero {
+ background:
+  radial-gradient(circle at 85% 20%,rgba(232,170,135,.25),transparent 27%),
+  radial-gradient(circle at 12% 95%,rgba(184,95,69,.12),transparent 32%),
+  linear-gradient(135deg,#FAF1EA 0%,#FFFCF8 100%) !important;
+}
+html[data-macros-gender="female"] .hero h1 span {
+ background:linear-gradient(90deg,#914832,#D58B68);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html[data-macros-gender="female"] .hero .eyebrow,
+html[data-macros-gender="female"] .tool-kicker { color:var(--macros-accent-strong)!important; }
+html[data-macros-gender="female"] .coach-card {
+ background:linear-gradient(145deg,#F8EDE7,#FFFCF8 68%)!important;
+}
+html[data-macros-gender="female"] .tracker-card {
+ background:linear-gradient(145deg,#F2F4E9,#FFFCF8 68%)!important;
+}
+html[data-macros-gender="female"] .menu-card {
+ background:linear-gradient(145deg,#FAF0E8,#FFFCF8 68%)!important;
+}
+html[data-macros-gender="female"] .account-tab.active,
+html[data-macros-gender="female"] .account-tab[aria-selected="true"] {
+ background:var(--macros-accent-soft)!important;color:var(--macros-accent-strong)!important;
+ border-color:var(--macros-accent-line)!important;
+}
+html[data-macros-gender="female"] .nav-btn:hover,
+html[data-macros-gender="female"] .nav-btn.active {
+ background:var(--macros-accent-soft)!important;color:var(--macros-accent-strong)!important;
+}
+html[data-macros-gender="female"] .summary,
+html[data-macros-gender="female"] .method.selected,
+html[data-macros-gender="female"] .tabs {
+ background:var(--macros-accent-soft)!important;border-color:var(--macros-accent-line)!important;
+}
+html[data-macros-gender="female"] .tab.active {
+ background:var(--macros-surface)!important;color:var(--macros-accent-strong)!important;
+}
+html[data-macros-gender="female"] .progress span,
+html[data-macros-gender="female"] .progress-bar,
+html[data-macros-gender="female"] .prep-progress-fill {
+ background:var(--macros-accent)!important;
+}
+html[data-macros-gender="female"] .coach-hint { color:var(--macros-muted); }
