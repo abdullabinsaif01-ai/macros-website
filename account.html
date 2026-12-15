@@ -315,7 +315,7 @@ footer {
 .hidden {display:none!important}
 @media(max-width:760px) {
   header {padding:0 16px}
-  .header-right span {display:none}
+  .header-right span {display:inline}
   main {padding:25px 12px 50px}
   .grid {grid-template-columns:1fr}
   .card.full {grid-column:auto}
@@ -869,9 +869,9 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
       <div id="paymentsContent" class="loading">Loading payments...</div>
     </section>
 
-    <!-- PICKUP / DELIVERY INFORMATION -->
+    <!-- HOME DELIVERY INFORMATION -->
     <section class="card">
-      <h2>Collection and delivery details</h2>
+      <h2>Home delivery details</h2>
       <div id="fulfillmentContent" class="loading">Loading details...</div>
     </section>
 
@@ -882,7 +882,6 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
     </section>
 
     <!-- CALORIES HISTORY -->
-    <style>.account-dashboard-tools-placeholder{display:none}</style>
     <section class="card full" id="caloriesHistoryCard">
       <div class="tracker-heading">
         <div><span class="tracker-kicker">MACROS · DAILY NUTRITION</span><h2>Food Tracker</h2><p>Simple tracking. Better habits.</p></div>
@@ -1066,7 +1065,6 @@ let menuItems = [];
 let mealSelections = [];
 let currentMenuWeek = null;
 let currentMenuDates = [];
-let currentPickupStation = null;
 let currentPreference = null;
 let selectionAllowed = false;
 let menuItemsLoaded = false;
@@ -1241,7 +1239,7 @@ async function loadDashboard() {
       '<div class="empty">Your delivery schedule will appear here after your subscription is approved.</div>';
 
     $("fulfillmentContent").innerHTML =
-      '<div class="empty">Your delivery or pickup information will appear here after subscribing.</div>';
+      '<div class="empty">Your home delivery details will appear here after subscribing.</div>';
 
     $("menuContent").innerHTML =
       '<div class="empty">Meal selection will become available after your subscription is approved and a weekly menu is published.</div>';
@@ -1501,51 +1499,17 @@ function renderPayments() {
 }
 
 /* =========================================
-   DELIVERY / PICKUP DETAILS
+   HOME DELIVERY DETAILS
 ========================================= */
 
 async function loadFulfillment() {
-  const s = activeSubscription;
-
-  if (s.fulfillment_type === "pickup") {
-    if (!s.pickup_station_id) {
-      $("fulfillmentContent").innerHTML =
-        '<div class="empty">No pickup station has been assigned.</div>';
-      return;
-    }
-
-    const {data,error} = await db
-      .from("pickup_stations")
-      .select("station_name,address")
-      .eq("id",s.pickup_station_id)
-      .maybeSingle();
-
-    if (error || !data) {
-      $("fulfillmentContent").innerHTML =
-        '<div class="empty">Pickup station information is unavailable.</div>';
-      return;
-    }
-
-    currentPickupStation = data;
-
-    $("fulfillmentContent").innerHTML = `
-      <div class="info-row"><span>Method</span><strong>Pickup</strong></div>
-      <div class="info-row"><span>Station</span><strong>${escapeHTML(data.station_name)}</strong></div>
-      <div class="info-row"><span>Address</span><strong>${escapeHTML(data.address || "—")}</strong></div>
-    `;
-    $("deliveryPreferenceCard").classList.add("hidden");
-    return;
-  }
-
   $("deliveryPreferenceCard").classList.remove("hidden");
-
   const address = [
     profile?.building ? "Building " + profile.building : "",
     profile?.road ? "Road " + profile.road : "",
     profile?.block ? "Block " + profile.block : "",
     profile?.delivery_area || ""
   ].filter(Boolean).join(", ");
-
   $("fulfillmentContent").innerHTML = `
     <div class="info-row"><span>Method</span><strong>Home delivery</strong></div>
     <div class="info-row"><span>Address</span><strong>${escapeHTML(address || "No saved address")}</strong></div>
@@ -1601,9 +1565,7 @@ function renderDeliveries() {
         ${statusBadge(record.status)}
       </div>
       <div class="item-detail">
-        ${record.fulfillment_type === "delivery"
-          ? "Home delivery"
-          : "Pickup"}
+        Home delivery
         ${record.delivery_window
           ? `<br>Window: ${escapeHTML(record.delivery_window)}`
           : ""}
@@ -3283,11 +3245,6 @@ async function saveDaySelections(date,button) {
 ========================================= */
 
 function renderDeliveryPreference() {
-  if (activeSubscription.fulfillment_type !== "delivery") {
-    $("deliveryPreferenceCard").classList.add("hidden");
-    return;
-  }
-
   $("deliveryPreferenceCard").classList.remove("hidden");
 
   const week = currentMenuWeek;
