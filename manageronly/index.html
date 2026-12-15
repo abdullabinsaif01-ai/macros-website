@@ -242,15 +242,8 @@ tr:hover td{background:#fcfcff}
 
 <link rel="stylesheet" href="../assets/macros-design-system.css">
 <script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
-<style id="manager-role-access">
-body.manager-mode [data-page="payments"],
-body.manager-mode [data-page="promos"],
-body.manager-mode [data-page="growth"] {display:none!important}
-body.manager-mode [data-customer-action],
-body.manager-mode [data-sub-action],
-body.manager-mode [data-cancel-action],
-body.manager-mode [data-payment-action] {display:none!important}
-body.manager-mode .payment-admin-only {display:none!important}
+<style id="admin-access-mode">
+/* Manager and Admin are the same full-access MACROS administrator role. */
 </style>
 </head>
 
@@ -258,8 +251,8 @@ body.manager-mode .payment-admin-only {display:none!important}
 
 <div id="loginScreen">
   <div class="logo" style="text-align:center;margin-bottom:25px">MACROS</div>
-  <h1>Manager / Admin Login</h1>
-  <p class="sub">Sign in using your authorized MACROS manager or administrator account.</p>
+  <h1>MACROS Admin Login</h1>
+  <p class="sub">Sign in using your authorized MACROS administrator account.</p>
   <form id="loginForm">
     <div class="field">
       <label>Email address</label>
@@ -738,24 +731,20 @@ async function verifyAdmin(user) {
     showLogin();
     return;
   }
-  const [managerCheck,adminCheck] = await Promise.all([db.rpc("is_manager"),db.rpc("is_admin")]);
-  if(managerCheck.error) throw managerCheck.error;
-  if(adminCheck.error) throw adminCheck.error;
-  isManagerUser = managerCheck.data === true;
-  isAdminUser = adminCheck.data === true;
-  if(!isManagerUser) {
+  // A manager is an administrator in MACROS. is_admin() intentionally
+  // authorizes both the admin and manager roles at the database level.
+  const {data,error} = await db.rpc("is_admin");
+  if(error) throw error;
+  isAdminUser = data === true;
+  isManagerUser = isAdminUser;
+  if(!isAdminUser) {
     await db.auth.signOut();
-    showLogin("This account does not have an authorized MACROS manager or admin role.");
+    showLogin("This account does not have the MACROS administrator role.");
     return;
   }
-  document.body.classList.toggle("manager-mode",!isAdminUser);
+  document.body.classList.remove("manager-mode");
   currentUser = user;
-  $("adminEmail").textContent = (isAdminUser ? "Administrator · " : "Manager · ") + (user.email || "");
-  if(!isAdminUser) {
-    const paymentPanel = $("overviewPayments")?.closest(".panel");
-    if(paymentPanel) paymentPanel.classList.add("payment-admin-only");
-    ["statPending","statRevenue","statMonthRevenue","statRepeatCustomers"].forEach(id=>$(id)?.closest(".stat")?.classList.add("payment-admin-only"));
-  }
+  $("adminEmail").textContent = "Administrator · " + (user.email || "");
   $("loginScreen").classList.add("hidden");
   $("adminApp").classList.remove("hidden");
   await loadAll();
@@ -811,10 +800,6 @@ async function loadAll() {
     ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
     ["reviews","reviews"],["custom options","meal_customization_options"],["loyalty settings","loyalty_program_settings"]
   ];
-  if(!isAdminUser) {
-    const managerTables = new Set(["profiles","user roles","subscriptions","menu weeks","menu items","deliveries","notifications","meal selections","preparation logs","reviews"]);
-    for(let i=tables.length-1;i>=0;i--) if(!managerTables.has(tables[i][0])) tables.splice(i,1);
-  }
   try {
     const results = await Promise.all(tables.map(async ([name,table]) => {
       try {
