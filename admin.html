@@ -1214,7 +1214,7 @@ async function handleCustomerAction(action,id){
   }
   try{
     const payload={action,user_id:id};
-    if(action==="delete")payload.confirmation_code="112233";
+    if(action==="delete"){payload.confirmation_code="112233";payload.confirmation="PERMANENTLY DELETE";}
     const result=await callUserManagement(payload);toast(result.message||"Customer account updated.");await loadAll();
   }catch(error){fail(error);}
 }
