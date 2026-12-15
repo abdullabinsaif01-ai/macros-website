@@ -307,3 +307,32 @@ body:has(.file-row) .file-row { padding:16px 4px; }
  #adminApp .photo-gallery { grid-template-columns:1fr; }
  .account-tab { font-size:11px; }
 }
+
+/* Female mode stays non-blue even when dark appearance is selected. */
+:root[data-theme="dark"][data-macros-gender="female"] .side-link:hover,
+:root[data-theme="dark"][data-macros-gender="female"] .side-link.active {
+ color:#E7B29A!important;
+ background:rgba(184,95,69,.16)!important;
+}
+:root[data-theme="dark"][data-macros-gender="female"] button:focus-visible,
+:root[data-theme="dark"][data-macros-gender="female"] input:focus-visible,
+:root[data-theme="dark"][data-macros-gender="female"] select:focus-visible {
+ outline-color:rgba(184,95,69,.5)!important;
+}
+html[data-macros-gender="female"] .coach-section-nav button.active,
+html[data-macros-gender="female"] .coach-section-nav button[aria-current="page"] {
+ color:var(--macros-accent-strong)!important;
+ background:var(--macros-accent-soft)!important;
+ border-color:var(--macros-accent-line)!important;
+}
+html[data-macros-gender="female"] .coach-simple-header,
+html[data-macros-gender="female"] .coach-result,
+html[data-macros-gender="female"] .coach-anatomy,
+html[data-macros-gender="female"] .coach-method-card,
+html[data-macros-gender="female"] .coach-test-card {
+ border-color:var(--macros-accent-line)!important;
+}
+html[data-macros-gender="female"] .coach-hint,
+html[data-macros-gender="female"] .coach-kicker {
+ color:var(--macros-accent-strong)!important;
+}
