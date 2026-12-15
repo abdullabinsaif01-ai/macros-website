@@ -1206,12 +1206,15 @@ async function handleCustomerAction(action,id){
   if(action==="deactivate"&&!confirm("Deactivate "+p.full_name+"? They will lose sign-in access, but all customer history will be kept."))return;
   if(action==="reactivate"&&!confirm("Reactivate "+p.full_name+" and restore sign-in access?"))return;
   if(action==="delete"){
-    const typed=prompt("This permanently deletes the account and all linked customer records. This cannot be undone. Type PERMANENTLY DELETE to continue.");
-    if(typed!=="PERMANENTLY DELETE")return;
+    const code=prompt("Permanent deletion is protected. Enter the administrator confirmation code to continue:");
+    if(code===null)return;
+    if(code!=="112233")return toast("Incorrect confirmation code. No changes were made.");
+    const typed=prompt("This permanently deletes the account and linked customer records. This cannot be undone. Type DELETE to confirm.");
+    if(typed!=="DELETE")return;
   }
   try{
     const payload={action,user_id:id};
-    if(action==="delete")payload.confirmation="PERMANENTLY DELETE";
+    if(action==="delete")payload.confirmation_code="112233";
     const result=await callUserManagement(payload);toast(result.message||"Customer account updated.");await loadAll();
   }catch(error){fail(error);}
 }
