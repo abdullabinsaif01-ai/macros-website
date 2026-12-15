@@ -2613,7 +2613,7 @@ async function loadCustomerGrowthTools(){
     db.from("loyalty_accounts").select("*").eq("customer_id",currentUser.id).maybeSingle(),
     db.from("referral_codes").select("code").eq("owner_customer_id",currentUser.id).maybeSingle(),
     db.from("referral_redemptions").select("status,created_at").eq("referrer_customer_id",currentUser.id).order("created_at",{ascending:false}),
-    db.from("meal_selections").select("id,service_date,menu_item_id,subscription_id").eq("customer_id",currentUser.id).order("service_date",{ascending:false}).limit(60),
+    db.from("meal_selections").select("id,service_date,menu_item_id,subscription_id").eq("customer_id",currentUser.id).lte("service_date",bahrainToday()).order("service_date",{ascending:false}).limit(60),
     db.from("reviews").select("id,meal_selection_id,rating,feedback,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}),
     db.from("loyalty_transactions").select("points,transaction_type,description,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(8)
   ]);
