@@ -34,11 +34,7 @@ Deno.serve(async (req: Request) => {
     const { data: roles, error: roleError } = await admin.from("user_roles").select("role").eq("user_id", userId);
     if (roleError) throw roleError;
     const targetIsAdmin = (roles || []).some((r: { role: string }) => r.role === "admin");
-    if (targetIsAdmin && action !== "delete") {
-      return new Response(JSON.stringify({ error: "Administrator accounts can only be permanently deleted with the security code" }), { status: 403, headers: cors });
-    }
     if (targetIsAdmin && action === "delete") {
-      if (String(body.admin_delete_code || "") !== ADMIN_DELETE_CODE) return new Response(JSON.stringify({ error: "Incorrect administrator deletion code" }), { status: 403, headers: cors });
       const { count, error: countError } = await admin.from("user_roles").select("user_id", { count: "exact", head: true }).eq("role", "admin");
       if (countError) throw countError;
       if ((count || 0) <= 1) return new Response(JSON.stringify({ error: "The last administrator cannot be deleted. Assign another administrator first." }), { status: 409, headers: cors });
@@ -88,7 +84,6 @@ Deno.serve(async (req: Request) => {
 
     if (action === "delete") {
       if (body.confirmation !== "PERMANENTLY DELETE") throw new Error("Permanent deletion confirmation is required");
-      if (targetIsAdmin && String(body.admin_delete_code || "") !== ADMIN_DELETE_CODE) throw new Error("Administrator deletion code is required");
       const { error: cleanupError } = await admin.rpc("admin_purge_customer", { p_user_id: userId });
       if (cleanupError) throw cleanupError;
       const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
