@@ -1419,7 +1419,7 @@ function renderSubscription() {
     const cursor=new Date((s.start_date>today?s.start_date:today)+"T12:00:00");
     const lastDate=new Date(s.end_date+"T12:00:00");
     while(cursor<=lastDate){
-      if(cursor.getDay()<=4){
+      if(cursor.getDay()<=3 || cursor.getDay()===6){
         if(!nextServiceDate) nextServiceDate=cursor.toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
         remainingServiceDays++;
       }
