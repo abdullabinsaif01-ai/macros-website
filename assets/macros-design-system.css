@@ -336,3 +336,24 @@ html[data-macros-gender="female"] .coach-hint,
 html[data-macros-gender="female"] .coach-kicker {
  color:var(--macros-accent-strong)!important;
 }
+
+html[data-macros-gender="female"] .account-tabs {
+ background:#F8EDE7!important;
+ border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] .account-tab {
+ color:#80695F!important;
+}
+html[data-macros-gender="female"] .account-tab.active {
+ background:#FFFCF8!important;
+ color:#914832!important;
+ border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] .coach-section-nav button,
+html[data-macros-gender="female"] .coach-section-nav button:hover {
+ color:var(--macros-muted);
+}
+html[data-macros-gender="female"] .coach-section-nav button.active {
+ background:var(--macros-accent-soft)!important;
+ color:var(--macros-accent-strong)!important;
+}
