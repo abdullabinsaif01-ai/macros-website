@@ -242,6 +242,16 @@ tr:hover td{background:#fcfcff}
 
 <link rel="stylesheet" href="../assets/macros-design-system.css">
 <script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
+<style id="manager-role-access">
+body.manager-mode [data-page="payments"],
+body.manager-mode [data-page="promos"],
+body.manager-mode [data-page="growth"] {display:none!important}
+body.manager-mode [data-customer-action],
+body.manager-mode [data-sub-action],
+body.manager-mode [data-cancel-action],
+body.manager-mode [data-payment-action] {display:none!important}
+body.manager-mode .payment-admin-only {display:none!important}
+</style>
 </head>
 
 <body>
@@ -633,6 +643,8 @@ const SUPABASE_KEY = "sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser = null;
+let isAdminUser = false;
+let isManagerUser = false;
 let profiles = [];
 let payments = [];
 let subscriptions = [];
@@ -726,15 +738,23 @@ async function verifyAdmin(user) {
     showLogin();
     return;
   }
-  const {data,error} = await db.rpc("is_admin");
-  if(error) throw error;
-  if(data !== true) {
+  const [managerCheck,adminCheck] = await Promise.all([db.rpc("is_manager"),db.rpc("is_admin")]);
+  if(managerCheck.error) throw managerCheck.error;
+  if(adminCheck.error) throw adminCheck.error;
+  isManagerUser = managerCheck.data === true;
+  isAdminUser = adminCheck.data === true;
+  if(!isManagerUser) {
     await db.auth.signOut();
-    showLogin("This account does not have administrator access.");
+    showLogin("This account does not have an authorized MACROS manager or admin role.");
     return;
   }
+  document.body.classList.toggle("manager-mode",!isAdminUser);
   currentUser = user;
-  $("adminEmail").textContent = user.email || "Administrator";
+  $("adminEmail").textContent = (isAdminUser ? "Administrator · " : "Manager · ") + (user.email || "");
+  if(!isAdminUser) {
+    const paymentPanel = $("overviewPayments")?.closest(".panel");
+    if(paymentPanel) paymentPanel.classList.add("payment-admin-only");
+  }
   $("loginScreen").classList.add("hidden");
   $("adminApp").classList.remove("hidden");
   await loadAll();
@@ -790,6 +810,10 @@ async function loadAll() {
     ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
     ["reviews","reviews"],["custom options","meal_customization_options"],["loyalty settings","loyalty_program_settings"]
   ];
+  if(!isAdminUser) {
+    const managerTables = new Set(["profiles","user roles","subscriptions","menu weeks","menu items","deliveries","notifications","meal selections","preparation logs","reviews"]);
+    for(let i=tables.length-1;i>=0;i--) if(!managerTables.has(tables[i][0])) tables.splice(i,1);
+  }
   try {
     const results = await Promise.all(tables.map(async ([name,table]) => {
       try {
