@@ -355,16 +355,6 @@ button{min-height:49px;border-radius:11px}
     <section class="card">
       <h2>Payment method</h2>
 
-      <label class="method" id="benefitLabel">
-        <span class="method-title">
-          <input type="radio" name="paymentMethod" value="BenefitPay" disabled>
-          BenefitPay
-        </span>
-        <p class="method-description">
-          BenefitPay is not available yet. Please use bank transfer for launch.
-        </p>
-      </label>
-
       <label class="method selected" id="bankLabel">
         <span class="method-title">
           <input type="radio" name="paymentMethod" value="Bank Transfer" checked>
@@ -376,9 +366,7 @@ button{min-height:49px;border-radius:11px}
       </label>
 
       <div class="instructions" id="paymentInstructions">
-        <strong>BenefitPay instructions</strong><br>
-        Please contact MACROS for the official BenefitPay payment details.
-        Do not transfer money until you have confirmed the correct account.
+        <strong>Bank transfer instructions</strong><br>Transfer to the MACROS IBAN shown below. Your subscription activates after payment approval.
       </div>
     </section>
 
@@ -406,6 +394,10 @@ button{min-height:49px;border-radius:11px}
       </div>
 
       <div class="checkout-note">Your subscription is not activated immediately. MACROS will review your receipt first. Once approved, your meal-selection options will become available in your account.</div>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.6;margin:14px 0">
+        <input id="policyConsent" type="checkbox" required style="min-height:18px;width:18px;margin-top:2px;flex:0 0 auto">
+        <span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>, <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, <a href="refunds.html" target="_blank" rel="noopener">Refund &amp; Payment Policy</a>, <a href="subscription.html" target="_blank" rel="noopener">Subscription Policy</a> and <a href="delivery.html" target="_blank" rel="noopener">Delivery Policy</a>.</span>
+      </label>
       <button id="submitOrder" type="button">
         Submit Subscription
       </button>
@@ -622,23 +614,7 @@ document.getElementById("applyPromoBtn").addEventListener("click",async()=>{
 // PAYMENT METHOD
 // =====================================
 
-document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
-  input.addEventListener("change",() => {
-    document.getElementById("benefitLabel").classList.toggle(
-      "selected",
-      input.value === "BenefitPay" && input.checked
-    );
-
-    document.getElementById("bankLabel").classList.toggle(
-      "selected",
-      input.value === "Bank Transfer" && input.checked
-    );
-
-    renderPaymentInstructions(input.value);
-  });
-});
-
-// Show the configured bank account immediately; BenefitPay remains available when its details are confirmed.
+// Bank transfer is the only payment method for launch.
 renderPaymentInstructions("Bank Transfer");
 
 // =====================================
@@ -675,6 +651,11 @@ async function initializeCheckout() {
 
 submitButton.addEventListener("click",async () => {
   showMessage("");
+
+  if (!document.getElementById("policyConsent").checked) {
+    showMessage("Please agree to the customer policies before submitting.");
+    return;
+  }
 
   submitButton.disabled = true;
   submitButton.textContent = "Submitting...";
@@ -717,13 +698,7 @@ submitButton.addEventListener("click",async () => {
     }
 
     // Payment method
-    const paymentMethod = document.querySelector(
-      'input[name="paymentMethod"]:checked'
-    )?.value;
-
-    if (!paymentMethod) {
-      throw new Error("Please select a payment method.");
-    }
+    const paymentMethod = "Bank Transfer";
 
     // Upload receipt to customer's private folder
     const extension = file.name.split(".").pop().toLowerCase();
