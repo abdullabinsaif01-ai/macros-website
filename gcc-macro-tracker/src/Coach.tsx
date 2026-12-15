@@ -67,7 +67,9 @@ export default function Coach() {
       ]);
       const manager = !roleError && (roles||[]).some((r:any)=>['admin','manager','super_admin'].includes(r.role));
       const today = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bahrain'});
-      const paid = !planError && (plans||[]).some((p:any)=>(!p.start_date||p.start_date<=today)&&(!p.end_date||p.end_date>=today));
+      const paid = !planError && (plans||[]).some((p:any)=>
+        (!p.start_date||p.start_date<=today) && (!p.end_date||p.end_date>=today)
+      );
       const entitled = manager || paid;
       if (!active) return;
       setUserId(user.id);
