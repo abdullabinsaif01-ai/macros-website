@@ -1430,10 +1430,12 @@ function renderSubscription() {
   const statusMessage=s.payment_status!=="approved"
     ? '<div class="empty" style="margin-top:14px">Your payment is waiting for MACROS approval. Meal selection will open once your payment is approved.</div>'
     : s.status==="active"
-      ? '<div class="empty" style="margin-top:14px">Your plan is active. You can manage your meals from the menu section below.</div>'
-      : s.status==="pending"
-        ? '<div class="empty" style="margin-top:14px">Your subscription is being reviewed. We will update your account when it is approved.</div>'
-        : "";
+      ? '<div class="empty" style="margin-top:14px">Your plan is active. Deliveries run Saturday through Wednesday. You can manage your meals from the menu section below.</div>'
+      : s.status==="paused"
+        ? '<div class="empty" style="margin-top:14px">Your subscription is on hold. Your remaining service days will be restored when MACROS resumes your plan.</div>'
+        : s.status==="pending"
+          ? '<div class="empty" style="margin-top:14px">Your subscription is being reviewed. We will update your account when it is approved.</div>'
+          : "";
 
   $("subscriptionStatus").className = "status " + String(s.status || "").toLowerCase();
   $("subscriptionStatus").textContent = s.status || "Unknown";
@@ -2898,10 +2900,12 @@ async function loadMenuWeek(weekId) {
   const dates = dateRange(
     week.week_start,
     week.week_end
-  ).filter(date =>
-    date >= activeSubscription.start_date &&
-    date <= activeSubscription.end_date
-  );
+  ).filter(date => {
+    const day = new Date(date + "T12:00:00").getDay();
+    return date >= activeSubscription.start_date &&
+      date <= activeSubscription.end_date &&
+      (day <= 3 || day === 6);
+  });
 
   currentMenuDates = dates;
 
@@ -3290,7 +3294,7 @@ function renderDeliveryPreference() {
 
 function getPreferenceDeadline(week) {
   const start = new Date(week.week_start + "T12:00:00");
-  start.setDate(start.getDate()-2);
+  start.setDate(start.getDate() - (start.getDay() === 6 ? 1 : 2));
   start.setHours(15,0,0,0);
 
   // Convert Bahrain Friday 3 PM to UTC.
