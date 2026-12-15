@@ -1274,6 +1274,11 @@ $("addWeekBtn").addEventListener("click",async()=>{
   if(!start) return;
   const end=prompt("Enter the Wednesday end date (YYYY-MM-DD):");
   if(!end) return;
+  const startDate=new Date(start+"T12:00:00");
+  const endDate=new Date(end+"T12:00:00");
+  if(Number.isNaN(startDate.getTime())||Number.isNaN(endDate.getTime())||startDate.getDay()!==6||endDate.getDay()!==3||Math.round((endDate-startDate)/86400000)!==4){
+    return toast("A menu week must run Saturday through Wednesday.");
+  }
   const rotation=Number(prompt("Enter rotation week number (1, 2, 3...):","1"));
   if(!Number.isInteger(rotation)||rotation<1) return toast("Enter a valid rotation number.");
   const {error}=await db.from("menu_weeks").insert({
