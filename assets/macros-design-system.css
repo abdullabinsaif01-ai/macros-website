@@ -1,0 +1,72 @@
+/* MACROS unified visual system — additive layer; preserves existing page behavior. */
+:root {
+  --macros-accent: #6B7FFF;
+  --macros-accent-strong: #5268F0;
+  --macros-accent-soft: #EEF0FF;
+  --macros-accent-line: #D9DEFF;
+  --macros-ink: #202438;
+  --macros-muted: #73798D;
+  --macros-canvas: #F6F7FB;
+  --macros-surface: #FFFFFF;
+  --macros-line: #E7E9F1;
+  --macros-radius: 18px;
+  --macros-shadow: 0 12px 34px rgba(32,36,56,.07);
+  --brand-accent: var(--macros-accent);
+  --brand-accent-mid: var(--macros-accent);
+  --brand-accent-dark: var(--macros-accent-strong);
+  --brand-accent-soft: var(--macros-accent-soft);
+  --brand-accent-border: var(--macros-accent-line);
+}
+html[data-macros-gender="female"] {
+  --macros-accent: #B85F45;
+  --macros-accent-strong: #914832;
+  --macros-accent-soft: #F8EDE7;
+  --macros-accent-line: #EBD0C4;
+  --macros-ink: #332824;
+  --macros-muted: #83736C;
+  --macros-canvas: #FAF6F1;
+  --macros-surface: #FFFCF8;
+  --macros-line: #EDE2D9;
+  --brand-accent: var(--macros-accent);
+  --brand-accent-mid: var(--macros-accent);
+  --brand-accent-dark: var(--macros-accent-strong);
+  --brand-accent-soft: var(--macros-accent-soft);
+  --brand-accent-border: var(--macros-accent-line);
+  color-scheme: light;
+}
+html, body { min-height: 100%; }
+body {
+  color: var(--macros-ink);
+  background: var(--macros-canvas);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+a { transition: color .18s ease; }
+button, .btn, .filter, .tab, .nav-btn { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--macros-accent) 34%, transparent);
+  outline-offset: 2px;
+}
+header, .topbar, .sidebar { backdrop-filter: saturate(140%) blur(14px); }
+.card, .panel, .stat, .plan, .meal, .day-card, .delivery-item, .payment-item, .notification-item, .bottom {
+  border-radius: var(--macros-radius);
+  box-shadow: var(--macros-shadow);
+}
+.btn, button.btn, .actions .btn, .filter.active, .tab.active, .nav-btn.active {
+  background-color: var(--macros-accent);
+  border-color: var(--macros-accent);
+}
+.btn:hover, button.btn:hover, .actions .btn:hover { filter: brightness(.96); transform: translateY(-1px); }
+.btn.secondary, .btn.light, .tab, .filter { border-radius: 12px; }
+.logo, .brand, .header-link, .eyebrow, .section-title .eyebrow { color: var(--macros-accent); }
+input, select, textarea { border-radius: 11px; }
+.card, .panel, .stat, .plan, .meal, .day-card { border-color: var(--macros-line); }
+@media (max-width: 720px) {
+  header { min-height: 64px; }
+  main { padding-top: 22px; }
+  .card, .panel, .stat { padding: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
