@@ -407,10 +407,10 @@ tr:hover td{background:#fcfcff}
 
 <section class="page" id="page-customers">
   <h1>Customers</h1>
-  <p class="sub">Registered customer information and delivery addresses.</p>
+  <p class="sub">Search, edit, deactivate, reactivate or permanently delete customer accounts.</p>
   <div class="panel">
-    <div class="panel-head"><h2>Customer directory</h2><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"></div>
-    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+    <div class="panel-head"><h2>Customer directory</h2><div class="row"><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"><button class="btn secondary" id="refreshCustomersBtn" type="button">Refresh customers</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th><th>Account</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Customer meal selections</h2><select class="search" id="selectionWeekFilter"><option value="">All menu weeks</option></select></div>
@@ -599,6 +599,29 @@ tr:hover td{background:#fcfcff}
   </div>
 </div>
 
+<div id="customerEditModal" style="display:none;position:fixed;inset:0;background:#0009;z-index:45;align-items:center;justify-content:center;padding:16px">
+  <div class="modal" style="max-width:760px">
+    <div class="panel-head"><h2>Edit customer account</h2><button class="btn danger" type="button" id="closeCustomerEdit">Close</button></div>
+    <form id="customerEditForm">
+      <input type="hidden" id="editCustomerId">
+      <div class="form-grid">
+        <div class="field"><label for="editFullName">FULL NAME</label><input id="editFullName" required maxlength="150"></div>
+        <div class="field"><label for="editEmail">EMAIL</label><input id="editEmail" type="email" required maxlength="254"></div>
+        <div class="field"><label for="editPhone">PHONE</label><input id="editPhone" maxlength="40"></div>
+        <div class="field"><label for="editDob">DATE OF BIRTH</label><input id="editDob" type="date"></div>
+        <div class="field"><label for="editAllergies">FOOD ALLERGIES</label><input id="editAllergies" maxlength="500"></div>
+        <div class="field"><label for="editArea">AREA</label><input id="editArea" maxlength="120"></div>
+        <div class="field"><label for="editBlock">BLOCK</label><input id="editBlock" maxlength="40"></div>
+        <div class="field"><label for="editRoad">ROAD</label><input id="editRoad" maxlength="60"></div>
+        <div class="field"><label for="editBuilding">BUILDING</label><input id="editBuilding" maxlength="60"></div>
+        <div class="field"><label for="editApartment">APARTMENT / FLAT</label><input id="editApartment" maxlength="60"></div>
+        <div class="field"><label for="editLandmark">LANDMARK</label><input id="editLandmark" maxlength="180"></div>
+        <div class="field"><label for="editDeliveryNotes">DELIVERY NOTES</label><input id="editDeliveryNotes" maxlength="500"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end"><button class="btn secondary" type="button" id="cancelCustomerEdit">Cancel</button><button class="btn" id="saveCustomerEdit">Save customer details</button></div>
+    </form>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -1097,10 +1120,76 @@ function renderCustomers() {
   $("customersTable").innerHTML=list.length?list.map(p=>`
     <tr><td><b>${esc(p.customer_ref||"—")}</b></td><td><b>${esc(p.full_name)}</b></td><td>${esc(p.email||"—")}</td>
     <td>${esc(p.phone||"—")}</td><td>${esc(p.date_of_birth||"—")}</td><td>${esc(p.allergies||"Not provided")}</td><td>${esc(p.delivery_area||"—")}</td>
-    <td>${esc(customerAddress(p))}</td><td>${date(p.created_at)}</td></tr>
+    <td>${esc(customerAddress(p))}</td><td>${date(p.created_at)}</td>
+    <td>${badge(p.account_status||"active")}</td>
+    <td><div class="actions">
+      <button class="btn secondary" data-customer-action="edit" data-id="${p.id}">Edit</button>
+      ${(p.account_status||"active")==="active"
+        ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Deactivate</button>'
+        : '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Reactivate</button>'}
+      <button class="btn danger" data-customer-action="delete" data-id="${p.id}">Delete</button>
+    </div></td></tr>
   `).join(""):emptyRow(9);
 }
 $("customerSearch").addEventListener("input",renderCustomers);
+
+async function callUserManagement(payload) {
+  const {data,error}=await db.auth.getSession();
+  if(error) throw error;
+  const token=data.session?.access_token;
+  if(!token) throw new Error("Your admin session has expired. Please sign in again.");
+  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-user-management",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
+    body:JSON.stringify(payload)
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(result.error||"Customer account operation failed.");
+  return result;
+}
+function closeCustomerEditor(){$("customerEditModal").style.display="none";}
+function openCustomerEditor(id){
+  const p=profiles.find(x=>x.id===id);if(!p)return;
+  $("editCustomerId").value=p.id;
+  $("editFullName").value=p.full_name||"";$("editEmail").value=p.email||"";
+  $("editPhone").value=p.phone||"";$("editDob").value=p.date_of_birth||"";
+  $("editAllergies").value=p.allergies||"";$("editArea").value=p.delivery_area||"";
+  $("editBlock").value=p.block||"";$("editRoad").value=p.road||"";
+  $("editBuilding").value=p.building||"";$("editApartment").value=p.apartment||"";
+  $("editLandmark").value=p.landmark||"";$("editDeliveryNotes").value=p.delivery_notes||"";
+  $("customerEditModal").style.display="flex";
+}
+$("closeCustomerEdit").addEventListener("click",closeCustomerEditor);
+$("cancelCustomerEdit").addEventListener("click",closeCustomerEditor);
+$("refreshCustomersBtn").addEventListener("click",loadAll);
+$("customerEditForm").addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("saveCustomerEdit");button.disabled=true;button.textContent="Saving…";
+  try{
+    await callUserManagement({action:"update",user_id:$("editCustomerId").value,profile:{
+      full_name:$("editFullName").value.trim(),email:$("editEmail").value.trim(),phone:$("editPhone").value.trim(),
+      date_of_birth:$("editDob").value||null,allergies:$("editAllergies").value.trim(),delivery_area:$("editArea").value.trim(),
+      block:$("editBlock").value.trim(),road:$("editRoad").value.trim(),building:$("editBuilding").value.trim(),
+      apartment:$("editApartment").value.trim(),landmark:$("editLandmark").value.trim(),delivery_notes:$("editDeliveryNotes").value.trim()
+    }});
+    closeCustomerEditor();toast("Customer account updated.");await loadAll();
+  }catch(error){fail(error);}
+  finally{button.disabled=false;button.textContent="Save customer details";}
+});
+async function handleCustomerAction(action,id){
+  const p=profiles.find(x=>x.id===id);if(!p)return;
+  if(action==="edit")return openCustomerEditor(id);
+  if(action==="deactivate"&&!confirm("Deactivate "+p.full_name+"? They will lose sign-in access, but all customer history will be kept."))return;
+  if(action==="reactivate"&&!confirm("Reactivate "+p.full_name+" and restore sign-in access?"))return;
+  if(action==="delete"){
+    const typed=prompt("This permanently deletes the customer account and linked customer records. This cannot be undone. Type PERMANENTLY DELETE to continue.");
+    if(typed!=="PERMANENTLY DELETE")return;
+  }
+  try{
+    const payload={action,user_id:id};if(action==="delete")payload.confirmation="PERMANENTLY DELETE";
+    const result=await callUserManagement(payload);toast(result.message||"Customer account updated.");await loadAll();
+  }catch(error){fail(error);}
+}
+
 
 function renderCustomerSelections() {
   const filter=$("selectionWeekFilter");
@@ -1472,6 +1561,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("button");
   if(!b) return;
 
+  if(b.dataset.customerAction) return handleCustomerAction(b.dataset.customerAction,b.dataset.id);
   if(b.dataset.receipt) return showReceipt(b.dataset.receipt);
   if(b.dataset.reviewStatus){const {error}=await db.from("reviews").update({status:b.dataset.reviewStatus}).eq("id",b.dataset.id);if(error)return fail(error);toast("Review updated.");return loadAll();}
   if(b.dataset.qualifyReferral){if(!confirm("Qualify this referral and issue the configured reward points to both customers?"))return;const {error}=await db.from("referral_redemptions").update({status:"qualified",qualified_at:new Date().toISOString()}).eq("id",b.dataset.qualifyReferral);if(error)return fail(error);toast("Referral qualified.");return loadAll();}
