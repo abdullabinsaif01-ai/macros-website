@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MACROS | Admin Dashboard</title>
+<title>MACROS | Manager Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
@@ -258,8 +258,8 @@ body.manager-mode .payment-admin-only {display:none!important}
 
 <div id="loginScreen">
   <div class="logo" style="text-align:center;margin-bottom:25px">MACROS</div>
-  <h1>Admin Login</h1>
-  <p class="sub">Sign in using your authorized administrator account.</p>
+  <h1>Manager / Admin Login</h1>
+  <p class="sub">Sign in using your authorized MACROS manager or administrator account.</p>
   <form id="loginForm">
     <div class="field">
       <label>Email address</label>
@@ -754,6 +754,7 @@ async function verifyAdmin(user) {
   if(!isAdminUser) {
     const paymentPanel = $("overviewPayments")?.closest(".panel");
     if(paymentPanel) paymentPanel.classList.add("payment-admin-only");
+    ["statPending","statRevenue","statMonthRevenue","statRepeatCustomers"].forEach(id=>$(id)?.closest(".stat")?.classList.add("payment-admin-only"));
   }
   $("loginScreen").classList.add("hidden");
   $("adminApp").classList.remove("hidden");
