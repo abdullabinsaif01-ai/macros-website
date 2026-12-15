@@ -224,15 +224,21 @@ const SPORT_GROUPS = [
 const findExercise=(name:string)=>LIBRARY.find(e=>e.name===name);
 const selectExercises=(names:string[],equipment:string,injuries:string,limit:number)=>{
  const equip=equipment.toLowerCase();
- const noGear=/bodyweight|no equipment|none|outdoors/.test(equip);
+ const noGear=/bodyweight only|no equipment|none|outdoors/.test(equip);
  const homeBasics=/home basics|basic home|bands and dumbbells/.test(equip);
- const fullGym=/full gym|gym/.test(equip);
+ const fullGym=/full gym|all equipment|gym/.test(equip);
+ const weightsOnly=/weights only|free weights/.test(equip);
+ const mixed=/bodyweight\s*\+\s*weights|mixed/.test(equip);
  const normalise=(value:string)=>{const text=value.toLowerCase().replace(/_/g,' ');return text.endsWith('s')?text.slice(0,-1):text;};
+ const weightTags=['dumbbell','kettlebell','barbell','cable','machine','bench','pull-up bar','resistance band','band'];
+ const bodyweightTags=['floor','wall','chair','hand','outdoor'];
  const available=(e:Exercise)=>{
    const tags=e.equipment.map(normalise);
    const hasEquipment=fullGym || tags.includes('none') ||
+     (weightsOnly && tags.some(tag=>weightTags.includes(tag))) ||
+     (mixed && tags.some(tag=>weightTags.includes(tag)||bodyweightTags.includes(tag))) ||
      tags.some(tag=>equip.includes(tag) || (homeBasics && ['floor','wall','chair','hand','dumbbell','bench','resistance band','band','step'].includes(tag)) ||
-       (noGear && ['floor','wall','chair','hand','outdoor'].includes(tag)));
+       (noGear && bodyweightTags.includes(tag)));
    return hasEquipment && isExerciseSuitableForLimitations(e.name,e.muscles,e.pattern,injuries);
  };
  const planned=names.map(findExercise).filter((e):e is Exercise=>!!e);

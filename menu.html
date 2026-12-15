@@ -46,7 +46,7 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
 <meta name="apple-mobile-web-app-title" content="MACROS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-<style id="macros-gender-theme">:root{--brand-accent:#6B7FFF;--brand-accent-mid:#6578f5;--brand-accent-dark:#4f63e8;--brand-accent-soft:#f1f3ff;--brand-accent-border:#dce1ff}html[data-macros-gender="female"]{--brand-accent:#e86b9a;--brand-accent-mid:#db5688;--brand-accent-dark:#c84275;--brand-accent-soft:#fff0f6;--brand-accent-border:#f6c5d8}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
+<style id="macros-gender-theme">:root{--brand-accent:#6B7FFF;--brand-accent-mid:#6578f5;--brand-accent-dark:#4f63e8;--brand-accent-soft:#f1f3ff;--brand-accent-border:#dce1ff}html[data-macros-gender="female"]{--brand-accent:#B85F45;--brand-accent-mid:#B85F45;--brand-accent-dark:#914832;--brand-accent-soft:#F8EDE7;--brand-accent-border:#EBD0C4}</style><script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
 <style id="macros-iphone-layout">
 @media(max-width:600px){
  html,body{max-width:100%;overflow-x:hidden}
@@ -66,6 +66,9 @@ h2{font-size:16px;margin:0 0 8px;line-height:1.35}.description{font-size:12px;li
  .btn{min-height:46px;width:100%}
 }
 </style>
+
+<link rel="stylesheet" href="./assets/macros-design-system.css">
+<script>(function(){try{var g=localStorage.getItem("macros_gender");if(g==="male"||g==="female")document.documentElement.setAttribute("data-macros-gender",g);}catch(e){}})();</script>
 </head>
 <body>
 <header><a class="logo" href="./">MACROS</a><a class="header-link" href="login.html">Create account / Log in</a></header>
@@ -102,25 +105,19 @@ function render(){
   const weekOK=weekSelect.value==="all"||m.menu_week_id===weekSelect.value;
   return filterOK&&weekOK;
  });
- // Show a small rotating preview: up to four distinct meals in each category.
+ // Keep the public-facing showcase intentionally small: four samples total.
+ // De-duplicate by dish name and never expose category / meal-type labels on sample cards.
  const unique=new Map();
- filtered.forEach(m=>{const key=(m.category||"meal")+"|"+m.meal_name;if(!unique.has(key))unique.set(key,m);});
- const groups={};
- [...unique.values()].forEach(m=>{const key=(m.category||"meal").toLowerCase();(groups[key]??=[]).push(m);});
- let rows=[];
- Object.values(groups).forEach(group=>{
-  for(let i=group.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[group[i],group[j]]=[group[j],group[i]];}
-  rows.push(...group.slice(0,4));
- });
- count.textContent=rows.length+" featured menu options";
+ filtered.forEach(m=>{const key=String(m.meal_name||"").trim().toLocaleLowerCase();if(key&&!unique.has(key))unique.set(key,m);});
+ const rows=[...unique.values()].slice(0,4);
+ count.textContent=rows.length+" sample dishes";
  if(!rows.length){grid.innerHTML='<div class="empty">No meals are available for this filter yet. Try another category or menu week.</div>';return;}
  grid.innerHTML=rows.map(m=>{
-  const vegetarian=m.meal_name==="Falafel Bowl";
   const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.style.display=&quot;none&quot;;this.parentElement.classList.add(&quot;photo-missing&quot;)">':'<div class="placeholder">Meal photo coming soon</div>';
   const macros=[m.calories!=null?"~"+esc(m.calories)+" kcal":null,m.protein!=null?"~"+esc(m.protein)+"g protein":null,m.carbohydrates!=null?"~"+esc(m.carbohydrates)+"g carbs":null,m.fat!=null?"~"+esc(m.fat)+"g fat":null].filter(Boolean).join(" · ");
   const rating=mealRatings.get(m.id);
   const ratingHtml=rating?'<div class="review-summary">★ '+rating.average.toFixed(1)+' <span>('+rating.count+' customer reviews)</span></div>':"";
-  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><div class="tags"><span class="tag">'+esc(m.category||"meal")+'</span><span class="tag">'+(vegetarian?"Vegetarian":"Regular")+'</span></div><h2>'+esc(m.meal_name)+'</h2>'+ratingHtml+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition"><strong>ESTIMATED:</strong> '+macros+'</div>':'')+'</div></article>';
+  return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><h2>'+esc(m.meal_name)+'</h2>'+ratingHtml+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition"><strong>ESTIMATED:</strong> '+macros+'</div>':'')+'</div></article>';
  }).join("");
 }
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});

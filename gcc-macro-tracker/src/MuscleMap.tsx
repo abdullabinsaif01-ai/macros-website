@@ -52,7 +52,7 @@ function Figure({view,onSelect,selectedId}:{view:View;onSelect:(id:string)=>void
         <path d="M94 292 Q82 296 83 313 L88 389 Q88 403 98 403 Q106 403 107 390 L111 319 L120 315 L129 319 L133 390 Q134 403 142 403 Q152 403 152 389 L157 313 Q158 296 146 292 L132 300 L120 304 L108 300 Z"/>
         <path d="M98 402 L94 438 Q94 448 106 448 L119 447 L120 414 L121 447 L134 448 Q146 448 146 438 L142 402 Z"/>
       </g>
-      <g fill="#6B7FFF" opacity=".25" stroke="#6B7FFF" strokeWidth="1.2">
+      <g fill="var(--teal)" opacity=".25" stroke="var(--teal)" strokeWidth="1.2">
         {view==='front' ? <>
           <ellipse cx="92" cy="112" rx="19" ry="13"/><ellipse cx="148" cy="112" rx="19" ry="13"/>
           <ellipse cx="76" cy="119" rx="10" ry="13"/><ellipse cx="164" cy="119" rx="10" ry="13"/>
