@@ -300,7 +300,7 @@ tr:hover td{background:#fcfcff}
   <p class="sub">Your MACROS business at a glance.</p>
   <div id="dataStatus" class="notice" role="status">Waiting for database connection…</div>
   <div class="stats">
-    <div class="stat"><div class="stat-label">REGISTERED CUSTOMERS</div><div class="stat-value" id="statCustomers">—</div></div>
+    <div class="stat"><div class="stat-label">ACTIVE PAID CUSTOMERS</div><div class="stat-value" id="statCustomers">—</div></div>
     <div class="stat"><div class="stat-label">ACTIVE SUBSCRIPTIONS</div><div class="stat-value" id="statActive">—</div></div>
     <div class="stat"><div class="stat-label">PENDING PAYMENTS</div><div class="stat-value" id="statPending">—</div></div>
     <div class="stat"><div class="stat-label">APPROVED PAYMENT TOTAL</div><div class="stat-value" id="statRevenue">—</div></div>
@@ -900,7 +900,7 @@ $("refreshPromos").addEventListener("click",loadPromos);
    OVERVIEW
 ========================================= */
 function renderOverview() {
-  $("statCustomers").textContent=profiles.length;
+  $("statCustomers").textContent=profiles.filter(p=>p.account_status==="active" && payments.some(pay=>pay.customer_id===p.id && pay.status==="approved")).length;
   $("statActive").textContent=subscriptions.filter(s=>s.status==="active" && s.payment_status==="approved").length;
   $("statPending").textContent=payments.filter(p=>p.status==="pending").length;
   const approvedPayments=payments.filter(p=>p.status==="approved");
@@ -1148,7 +1148,9 @@ function renderCustomers() {
       <button class="btn secondary" data-customer-action="edit" data-id="${p.id}">Edit</button>
       ${(p.account_status||"active")==="active"
         ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Hold account</button>'
-        : '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Restore account</button>'}
+        : (p.account_status==="deactivated"
+          ? '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Restore account</button>'
+          : '<span class="badge">Awaiting payment</span>')}
       <button class="btn danger" data-customer-action="delete" data-admin-target="${userRoles.some(r=>r.user_id===p.id&&r.role==="admin")?"true":"false"}" data-id="${p.id}">Delete</button>
     </div></td></tr>
   `).join(""):emptyRow(11);
