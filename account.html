@@ -585,7 +585,7 @@ body[data-tool-page] .welcome h1{font-size:30px}
 
 .nutrition-progress-card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:16px;margin:12px 0 16px}.nutrition-progress-title,.nutrition-progress-label{display:flex;justify-content:space-between;align-items:center;gap:10px}.nutrition-progress-title{margin-bottom:14px}.nutrition-progress-title strong{font-size:13px}.nutrition-progress-title span,.nutrition-progress-label span{font-size:10px;color:var(--muted)}.nutrition-progress-row{margin:13px 0}.nutrition-progress-label strong{font-size:11px}.nutrition-progress-track{height:10px;background:#eef0f7;border-radius:99px;overflow:hidden;margin-top:7px}.nutrition-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand-accent-mid),#8e9aff);transition:width .25s}.nutrition-progress-empty{font-size:12px;color:var(--muted);line-height:1.6}
 .account-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 20px;padding:5px;background:#e9ecfb;border-radius:13px;width:max-content;max-width:100%}
-.account-tab{border:1px solid transparent;background:transparent;color:#65708f;border-radius:9px;padding:11px 17px;font-size:12px;font-weight:800;cursor:pointer}
+.account-tab{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid transparent;background:transparent;color:#65708f;border-radius:9px;padding:11px 17px;font-size:12px;font-weight:800;cursor:pointer}
 .account-tab.active{background:#fff;color:var(--brand-accent-dark);border-color:var(--brand-accent-border);box-shadow:0 3px 10px rgba(32,36,56,.06)}
 .account-tracker-panel{display:none;background:#fff;border:1px solid var(--border);border-radius:17px;overflow:hidden;box-shadow:var(--shadow)}
 .account-tracker-panel.active{display:block}
@@ -808,8 +808,8 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
   </div>
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
-    <button type="button" class="account-tab" data-account-tab="tracker">Food Tracker</button>
-    <button type="button" class="account-tab" data-account-tab="coach">MACROS Coach</button>
+    <a class="account-tab" href="gcc-macro-tracker/">Food Tracker</a>
+    <a class="account-tab" href="gcc-macro-tracker/#/coach">MACROS Coach</a>
   </nav>
 
   <div id="pageMessage"></div>
@@ -1105,7 +1105,8 @@ function switchAccountTab(tab){
 }
 document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>switchAccountTab(button.dataset.accountTab)));
 const requestedTab=new URLSearchParams(location.search).get('tab');
-if(requestedTab==='tracker'||requestedTab==='coach')switchAccountTab(requestedTab);
+if(requestedTab==='tracker')location.replace('gcc-macro-tracker/');
+if(requestedTab==='coach')location.replace('gcc-macro-tracker/#/coach');
 const accountToolMode=null; // Legacy Coach and Tracker views are retired; the new GCC Macro Tracker is standalone.
 
 function escapeHTML(value) {
