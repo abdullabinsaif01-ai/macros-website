@@ -980,13 +980,20 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
       <div id="customerGrowthContent" class="loading">Loading your rewards...</div>
     </section>
     <section class="card full" id="mealReviewCard">
-      <div class="section-title"><h2>Rate a meal</h2><span class="status">Your feedback matters</span></div>
-      <p class="muted">Tell us what you thought after enjoying a MACROS meal. Your review will be checked before it appears publicly.</p>
+      <div class="section-title"><h2>Rate your daily meals</h2><span class="status">Your food, your feedback</span></div>
+      <p class="muted">Choose a meal from your own daily meal plan and react with an emoji. Every review is linked to the meal and date you received.</p>
       <form id="mealReviewForm" class="review-form" style="margin-top:14px">
-        <select id="reviewMealSelection" required><option value="">Choose a meal you received</option></select>
-        <select id="reviewRating" required aria-label="Rating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select>
-        <textarea id="reviewFeedback" maxlength="1000" placeholder="What did you like? What could we improve? (optional)"></textarea>
-        <button class="btn" type="submit" id="submitMealReview">Submit review</button>
+        <select id="reviewMealSelection" required><option value="">Choose one of your delivered meals</option></select>
+        <label for="reviewRating" class="muted" style="display:block;margin:10px 0 6px">How was it?</label>
+        <select id="reviewRating" required aria-label="Meal reaction">
+          <option value="5">😍 Loved it!</option>
+          <option value="4">😋 Really good</option>
+          <option value="3">🙂 It was okay</option>
+          <option value="2">😕 Not for me</option>
+          <option value="1">🤢 Didn't enjoy it</option>
+        </select>
+        <textarea id="reviewFeedback" maxlength="1000" placeholder="Tell us what you liked or what we should improve (optional)"></textarea>
+        <button class="btn" type="submit" id="submitMealReview">Send reaction</button>
       </form>
       <div id="myReviews" class="growth-list"></div>
     </section>
@@ -2652,7 +2659,9 @@ function renderCustomerGrowthTools(){
     if(error){showMessage(error.message);return;}
     showMessage(data?.message||"Referral code applied.","success");await loadCustomerGrowthTools();
   });
-  $("myReviews").innerHTML=customerGrowthReviews.length?customerGrowthReviews.map(x=>'<div class="growth-list-item"><span><b>'+Number(x.rating)+'/5</b> · '+escapeHTML(x.feedback||"No written comment")+'</span><strong>'+escapeHTML(x.status||"pending")+'</strong></div>').join(""):'<p class="muted">You have not submitted a meal review yet.</p>';
+  const reviewEmojis={5:"😍",4:"😋",3:"🙂",2:"😕",1:"🤢"};
+  const reviewedMealNames=new Map(customerGrowthSelections.map(x=>[x.id,x.meal_name+" · "+formatDate(x.service_date)]));
+  $("myReviews").innerHTML=customerGrowthReviews.length?customerGrowthReviews.map(x=>'<div class="growth-list-item"><span><b>'+ (reviewEmojis[Number(x.rating)]||"🙂") +' '+escapeHTML(reviewedMealNames.get(x.meal_selection_id)||"MACROS meal")+'</b><br><small>'+escapeHTML(x.feedback||"No written comment")+'</small></span><strong>'+escapeHTML(x.status||"pending")+'</strong></div>').join(""):'<p class="muted">You have not reacted to a meal yet.</p>';
   const reviewed=new Set(customerGrowthReviews.map(x=>x.meal_selection_id).filter(Boolean));
   const available=customerGrowthSelections.filter(x=>!reviewed.has(x.id));
   $("reviewMealSelection").innerHTML='<option value="">Choose a meal you received</option>'+available.map(x=>'<option value="'+escapeHTML(x.id)+'">'+escapeHTML(x.meal_name)+' · '+formatDate(x.service_date)+'</option>').join("");
@@ -2667,7 +2676,7 @@ $("mealReviewForm").addEventListener("submit",async e=>{
   const {error}=await db.from("reviews").insert({customer_id:currentUser.id,subscription_id:selection.subscription_id,meal_selection_id:selection.id,menu_item_id:selection.menu_item_id,rating:Number($("reviewRating").value),feedback:$("reviewFeedback").value.trim()||null,status:"pending"});
   if(error)showMessage("Could not submit your review: "+error.message);
   else{showMessage("Thank you! Your review has been sent for approval.","success");$("reviewFeedback").value="";await loadCustomerGrowthTools();}
-  button.disabled=false;button.textContent="Submit review";
+  button.disabled=false;button.textContent="Send reaction";
 });
 async function toggleMealFavorite(menuItemId){
   const saved=favoriteMealIds.has(menuItemId);
