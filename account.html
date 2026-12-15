@@ -808,8 +808,8 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
   </div>
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
-    <button type="button" class="account-tab" data-account-tab="tracker">Food Tracker</button>
-    <button type="button" class="account-tab" data-account-tab="coach">MACROS Coach</button>
+    <a class="account-tab" href="gcc-macro-tracker/">Food Tracker</a>
+    <a class="account-tab" href="gcc-macro-tracker/#/coach">MACROS Coach</a>
   </nav>
 
   <div id="pageMessage"></div>
@@ -1105,7 +1105,8 @@ function switchAccountTab(tab){
 }
 document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>switchAccountTab(button.dataset.accountTab)));
 const requestedTab=new URLSearchParams(location.search).get('tab');
-if(requestedTab==='tracker'||requestedTab==='coach')switchAccountTab(requestedTab);
+if(requestedTab==='tracker')location.replace('gcc-macro-tracker/');
+if(requestedTab==='coach')location.replace('gcc-macro-tracker/#/coach');
 const accountToolMode=null; // Legacy Coach and Tracker views are retired; the new GCC Macro Tracker is standalone.
 
 function escapeHTML(value) {
