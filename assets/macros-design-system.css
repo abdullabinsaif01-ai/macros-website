@@ -357,3 +357,65 @@ html[data-macros-gender="female"] .coach-section-nav button.active {
  background:var(--macros-accent-soft)!important;
  color:var(--macros-accent-strong)!important;
 }
+
+/* Female palette for the detailed customer Coach programme and training feedback. */
+html[data-macros-gender="female"] #fitnessCoachCard {
+ --coach-blue:#B85F45!important; --coach-blue-dark:#914832!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-program-bar {
+ background:linear-gradient(120deg,#6E4033 0%,#914832 54%,#B85F45 100%)!important;
+ box-shadow:0 12px 28px rgba(145,72,50,.16)!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-session-kicker,
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-week-stat strong,
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-exercise-effort {
+ color:#914832!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-session-emoji,
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-exercise-symbol,
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-exercise-help,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-wave-note {
+ background:#F8EDE7!important;color:#914832!important;border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-training-block,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-fst7-block,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-exercise-detail,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-session-checkin,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-week-select-wrap {
+ background:#FFFCF8!important;border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-training-block h4:before,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-week-track span.is-passed {
+ background:#B85F45!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-week-select-wrap label,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-week-select-wrap select {
+ color:#6E4033!important;border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-wave-note { color:#914832!important; }
+html[data-macros-gender="female"] #adminApp .notice {
+ background:#F8EDE7!important;color:#914832!important;border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] #adminApp .revenue-fill {
+ background:linear-gradient(90deg,#B85F45,#D58B68)!important;
+}
+html[data-macros-gender="female"] .cp-tabs button.active,
+html[data-macros-gender="female"] .cp-primary {
+ background:#B85F45!important;color:#fff!important;
+}
+html[data-macros-gender="female"] .cp-overview-grid button,
+html[data-macros-gender="female"] .cp-notice {
+ color:#914832!important;
+}
+html[data-macros-gender="female"] .cp-note,
+html[data-macros-gender="female"] .cp-intake-total,
+html[data-macros-gender="female"] .cp-meal-picker label.selected {
+ background:#F8EDE7!important;color:#6E4033!important;border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] .cp-meal-picker label.selected,
+html[data-macros-gender="female"] .cp-meal-picker input {
+ accent-color:#B85F45!important;
+}
+html[data-macros-gender="female"] .cp-bar-col i {
+ background:linear-gradient(180deg,#D58B68,#B85F45)!important;
+}
