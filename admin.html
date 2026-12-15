@@ -1127,8 +1127,8 @@ function renderCustomers() {
     <td><div class="actions">
       <button class="btn secondary" data-customer-action="edit" data-id="${p.id}">Edit</button>
       ${(p.account_status||"active")==="active"
-        ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Deactivate</button>'
-        : '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Reactivate</button>'}
+        ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Hold account</button>'
+        : '<button class="btn success" data-customer-action="reactivate" data-id="'+p.id+'">Restore account</button>'}
       <button class="btn danger" data-customer-action="delete" data-admin-target="${userRoles.some(r=>r.user_id===p.id&&r.role==="admin")?"true":"false"}" data-id="${p.id}">Delete</button>
     </div></td></tr>
   `).join(""):emptyRow(11);
