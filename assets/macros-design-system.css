@@ -70,3 +70,32 @@ input, select, textarea { border-radius: 11px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Ensure legacy pages using fixed accent variables also follow the profile palette. */
+html[data-macros-gender="female"] { --blue:var(--macros-accent)!important; --blue-light:var(--macros-accent-soft)!important; }
+html[data-macros-gender="female"] .logo,
+html[data-macros-gender="female"] .header-link,
+html[data-macros-gender="female"] .nav-btn.active,
+html[data-macros-gender="female"] .tab.active,
+html[data-macros-gender="female"] .filter.active,
+html[data-macros-gender="female"] .big-price,
+html[data-macros-gender="female"] .eyebrow,
+html[data-macros-gender="female"] .section-title .eyebrow {
+ color:var(--macros-accent)!important;
+}
+html[data-macros-gender="female"] .nav-btn.active,
+html[data-macros-gender="female"] .tab.active,
+html[data-macros-gender="female"] .filter.active,
+html[data-macros-gender="female"] .badge.blue,
+html[data-macros-gender="female"] .tag,
+html[data-macros-gender="female"] .notice {
+ background:var(--macros-accent-soft)!important;
+ color:var(--macros-accent-strong)!important;
+ border-color:var(--macros-accent-line)!important;
+}
+html[data-macros-gender="female"] .btn:not(.danger):not(.success),
+html[data-macros-gender="female"] button.btn:not(.danger):not(.success) {
+ background:var(--macros-accent)!important;
+ border-color:var(--macros-accent)!important;
+ color:#fff!important;
+}
