@@ -1100,8 +1100,9 @@ async function paymentAction(id,action) {
     if(!["pending","approved","rejected"].includes(normalizedStatus))return toast("Status must be pending, approved, or rejected.");
     const submittedDate=new Date(submitted);if(Number.isNaN(submittedDate.getTime()))return toast("Enter a valid date/time.");
     const update={amount,payment_method:method.trim()||null,transaction_reference:reference.trim()||null,submitted_at:submittedDate.toISOString(),admin_notes:notes.trim()||null,status:normalizedStatus,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()};
-    if(normalizedStatus==="approved")update.approved_at=p.approved_at||new Date().toISOString();
-    if(normalizedStatus==="rejected")update.rejection_reason=notes.trim()||p.rejection_reason||"Updated by administrator";
+    if(normalizedStatus==="approved"){update.approved_at=p.approved_at||new Date().toISOString();update.rejection_reason=null;}
+    else if(normalizedStatus==="rejected"){update.approved_at=null;update.rejection_reason=notes.trim()||p.rejection_reason||"Updated by administrator";}
+    else {update.approved_at=null;update.rejection_reason=null;}
     const {error}=await db.from("payments").update(update).eq("id",id);
     if(error)return fail(error);
     toast("Payment history updated.");await loadAll();return;
