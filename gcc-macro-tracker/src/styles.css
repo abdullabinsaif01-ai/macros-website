@@ -12,7 +12,7 @@
 
 
 /* MACROS account visual system */
-:root{font-family:Arial,Helvetica,sans-serif;color:#222438;background:#f7f8fc;--teal:var(--teal);--teal-dark:var(--teal-dark);--bg:#f7f8fc;--surface:#fff;--text:#222438;--muted:#85899a;--line:#e9eaf0;--shadow:0 7px 22px rgba(32,36,56,.045)}
+:root{font-family:Arial,Helvetica,sans-serif;color:#222438;background:#f7f8fc;--teal:#6B7FFF;--teal-dark:#4F63E8;--bg:#f7f8fc;--surface:#fff;--text:#222438;--muted:#85899a;--line:#e9eaf0;--shadow:0 7px 22px rgba(32,36,56,.045)}
 body{background:#f7f8fc;color:#222438;font-family:Arial,Helvetica,sans-serif}
 .sidebar{background:#fff;border-color:#e9eaf0}
 .brand-mark{background:var(--teal)}
