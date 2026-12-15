@@ -1186,14 +1186,11 @@ async function handleCustomerAction(action,id){
   if(action==="delete"){
     const typed=prompt("This permanently deletes the account and linked customer records. This cannot be undone. Type PERMANENTLY DELETE to continue.");
     if(typed!=="PERMANENTLY DELETE")return;
-    const button=document.querySelector('[data-customer-action="delete"][data-id="'+id+'"]');
-    if(button?.dataset.adminTarget==="true"){
-      adminDeleteCode=prompt("ADMINISTRATOR ACCOUNT: enter the security code to permanently delete this admin account.")||"";
-      if(!adminDeleteCode)return;
-    }
+    adminDeleteCode=prompt("Enter the security code to permanently delete this account.")||"";
+    if(!adminDeleteCode)return;
   }
   try{
-    const payload={action,user_id:id};if(action==="delete"){payload.confirmation="PERMANENTLY DELETE";if(adminDeleteCode)payload.admin_delete_code=adminDeleteCode;}
+    const payload={action,user_id:id};if(action==="delete"){payload.confirmation="PERMANENTLY DELETE";payload.admin_delete_code=adminDeleteCode;}
     const result=await callUserManagement(payload);toast(result.message||"Customer account updated.");await loadAll();
   }catch(error){fail(error);}
 }
