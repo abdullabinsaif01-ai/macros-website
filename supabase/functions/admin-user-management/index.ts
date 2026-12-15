@@ -66,8 +66,17 @@ Deno.serve(async (req: Request) => {
       const deactivate = action === "deactivate";
       const { error: authUpdateError } = await admin.auth.admin.updateUserById(userId, { ban_duration: deactivate ? "876000h" : "none" });
       if (authUpdateError) throw authUpdateError;
+      let restoredStatus = "pending_payment";
+      if (!deactivate) {
+        const { data: paidRows, error: paidError } = await admin.from("payments")
+          .select("id,subscriptions!inner(status)")
+          .eq("customer_id", userId).eq("status", "approved")
+          .in("subscriptions.status", ["active", "paused", "completed"]).limit(1);
+        if (paidError) throw paidError;
+        if ((paidRows || []).length) restoredStatus = "active";
+      }
       const { error: profileError } = await admin.from("profiles").update({
-        account_status: deactivate ? "deactivated" : "active",
+        account_status: deactivate ? "deactivated" : restoredStatus,
         deactivated_at: deactivate ? new Date().toISOString() : null
       }).eq("id", userId);
       if (profileError) {
