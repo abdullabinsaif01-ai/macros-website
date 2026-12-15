@@ -1270,9 +1270,9 @@ function renderWeeks() {
   if(menuWeeks.some(w=>w.id===current)) $("menuWeekFilter").value=current;
 }
 $("addWeekBtn").addEventListener("click",async()=>{
-  const start=prompt("Enter the Sunday start date (YYYY-MM-DD):");
+  const start=prompt("Enter the Saturday start date (YYYY-MM-DD):");
   if(!start) return;
-  const end=prompt("Enter the Thursday end date (YYYY-MM-DD):");
+  const end=prompt("Enter the Wednesday end date (YYYY-MM-DD):");
   if(!end) return;
   const rotation=Number(prompt("Enter rotation week number (1, 2, 3...):","1"));
   if(!Number.isInteger(rotation)||rotation<1) return toast("Enter a valid rotation number.");
@@ -1303,7 +1303,6 @@ $("addItemBtn").addEventListener("click",async()=>{
   const category=prompt("Category: lunch, dinner or snack","lunch");
   if(!["lunch","dinner","snack"].includes((category||"").toLowerCase())) return toast("Use lunch, dinner or snack.");
   const description=prompt("Meal description (optional):","")||"";
-  const vegan=confirm("Is this meal vegan?");
   const caloriesInput=prompt("Calories (optional):","");
   const calories=caloriesInput===""?null:Number(caloriesInput);
   if(calories!==null&&!Number.isFinite(calories)) return toast("Calories must be a number.");
@@ -1312,8 +1311,8 @@ $("addItemBtn").addEventListener("click",async()=>{
     meal_name:meal.trim(),
     category:category.toLowerCase(),
     description,
-    is_vegan:vegan,
-    diet_type:vegan?"vegan":"normal",
+    is_vegan:false,
+    diet_type:"normal",
     is_available:true,
     calories
   });
