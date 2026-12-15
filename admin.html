@@ -82,7 +82,7 @@ tr:last-child td{border-bottom:0}
 @media(max-width:850px){
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sidebar{width:65px;padding:12px 6px}
- .nav-label{display:none}
+ .nav-label{display:block}
  .nav-btn{font-size:0;text-align:center;padding:13px 3px}
  .nav-btn span{font-size:17px}
  main{padding:18px 12px}
@@ -155,7 +155,7 @@ tr:hover td{background:#fcfcff}
 @media(max-width:850px){
  .layout{display:block}
  .sidebar{width:100%;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--border);position:sticky;top:70px;z-index:8}
- .nav-label{display:none}
+ .nav-label{display:block}
  .nav-btn{width:auto;white-space:nowrap;flex:0 0 auto;margin:0;padding:10px 12px;font-size:12px}
  .nav-btn span{width:auto;margin-right:5px}
  main{padding:22px 14px}
@@ -215,7 +215,7 @@ tr:hover td{background:#fcfcff}
  .header-right{gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:10px}
  .layout{display:block;min-height:calc(100vh - 62px)}
  .sidebar{position:sticky;top:62px;z-index:9;width:100%;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:8px 10px;border:0;border-bottom:1px solid var(--border)}
- .nav-label{display:none}
+ .nav-label{display:block}
  .nav-btn{width:auto;flex:0 0 auto;font-size:11px;text-align:center;padding:9px 11px;margin:0;min-height:40px}
  .nav-btn span{font-size:13px;width:auto;margin-right:4px}
  main{width:100%;padding:16px 10px 30px}
@@ -288,7 +288,6 @@ tr:hover td{background:#fcfcff}
   <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
   <button class="nav-btn" data-page="promos"><span>%</span> Promo codes</button>
   <button class="nav-btn" data-page="deliveries"><span>➜</span> Deliveries</button>
-  <button class="nav-btn" data-page="stations"><span>⌖</span> Pickup stations</button>
   <button class="nav-btn" data-page="requests"><span>↻</span> Requests</button>
   <button class="nav-btn" data-page="notifications"><span>♧</span> Notifications</button>
   <button class="nav-btn" data-page="growth"><span>↗</span> Finance & growth</button>
@@ -472,15 +471,6 @@ tr:hover td{background:#fcfcff}
   </div>
 </section>
 
-<section class="page" id="page-stations">
-  <h1>Pickup stations</h1>
-  <p class="sub">Manage locations customers can select for pickup.</p>
-  <div class="panel">
-    <div class="panel-head"><h2>Pickup locations</h2><button class="btn" id="addStationBtn">+ Add station</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Station</th><th>Address</th><th>Status</th><th>Actions</th></tr></thead><tbody id="stationsTable"></tbody></table></div>
-  </div>
-</section>
-
 <section class="page" id="page-requests">
   <h1>Customer requests</h1>
   <p class="sub">Review cancellation and renewal requests.</p>
@@ -626,7 +616,6 @@ let subscriptions = [];
 let menuWeeks = [];
 let menuItems = [];
 let deliveries = [];
-let stations = [];
 let notifications = [];
 let mealSelections = [];
 let tasteProfiles = [];
@@ -771,7 +760,7 @@ async function loadAll() {
   const tables = [
     ["profiles","profiles"],["payments","payments"],["subscriptions","subscriptions"],
     ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
-    ["pickup stations","pickup_stations"],["notifications","notifications"],
+["notifications","notifications"],
     ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
     ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
     ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
@@ -794,7 +783,6 @@ async function loadAll() {
     menuWeeks=dataFor("menu weeks");
     menuItems=dataFor("menu items");
     deliveries=dataFor("deliveries");
-    stations=dataFor("pickup stations");
     notifications=dataFor("notifications");
     mealSelections=dataFor("meal selections");
     tasteProfiles=dataFor("taste profiles");
@@ -831,7 +819,7 @@ function renderAll() {
   renderItems();
   renderPhotoGallery();
   renderDeliveries();
-  renderStations();
+
   renderRequests();
   renderNotifications();
   renderPreparation();
@@ -1330,29 +1318,6 @@ async function editDelivery(id) {
 }
 
 /* =========================================
-   PICKUP STATIONS
-========================================= */
-function renderStations() {
-  $("stationsTable").innerHTML=stations.length?stations.map(s=>`
-    <tr><td><b>${esc(s.station_name)}</b></td><td>${esc(s.address)}</td>
-    <td>${badge(s.is_active?"Active":"Inactive")}</td>
-    <td><button class="btn secondary" data-toggle-station="${s.id}" data-active="${s.is_active}">${s.is_active?"Deactivate":"Activate"}</button></td></tr>
-  `).join(""):emptyRow(4,"No pickup stations yet.");
-}
-$("addStationBtn").addEventListener("click",async()=>{
-  const name=prompt("Pickup station name:");
-  if(!name) return;
-  const address=prompt("Pickup station address:");
-  if(!address) return;
-  const {error}=await db.from("pickup_stations").insert({
-    station_name:name.trim(),address:address.trim(),is_active:true
-  });
-  if(error) return fail(error);
-  toast("Pickup station added.");
-  await loadAll();
-});
-
-/* =========================================
    CUSTOMER REQUESTS
 ========================================= */
 function renderRequests() {
@@ -1540,13 +1505,6 @@ document.addEventListener("click",async e=>{
     return loadAll();
   }
   if(b.dataset.editDelivery) return editDelivery(b.dataset.editDelivery);
-  if(b.dataset.toggleStation) {
-    const active=b.dataset.active==="true";
-    const {error}=await db.from("pickup_stations").update({is_active:!active}).eq("id",b.dataset.toggleStation);
-    if(error) return fail(error);
-    toast("Pickup station updated.");
-    return loadAll();
-  }
   if(b.dataset.cancelAction) {
     const status=b.dataset.cancelAction;
     if(!confirm("Set cancellation request to "+status+"?")) return;

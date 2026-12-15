@@ -282,7 +282,7 @@ button{min-height:49px;border-radius:11px}
   <h1>Complete Your Subscription</h1>
   <p class="subtitle">Crave More, Regret Less.</p>
   <div class="checkout-steps" aria-label="Subscription process">
-    <div class="checkout-step"><b>01 · Your plan</b><span>Choose meals and delivery or pickup</span></div>
+    <div class="checkout-step"><b>01 · Your plan</b><span>Choose your meals and home delivery</span></div>
     <div class="checkout-step"><b>02 · Payment</b><span>Submit payment and receipt</span></div>
     <div class="checkout-step"><b>03 · Get started</b><span>MACROS approves, then you choose meals</span></div>
   </div>
@@ -307,22 +307,7 @@ button{min-height:49px;border-radius:11px}
         </select>
       </div>
 
-      <div class="field">
-        <label for="fulfillment">How would you like to receive your meals?</label>
-        <select id="fulfillment">
-          <option value="delivery">Home delivery</option>
-          <option value="pickup">Pickup station</option>
-        </select>
-        <p class="help" id="pickupExplanation" hidden>Pickup means you collect your prepared meals yourself from the MACROS pickup station you select below, on your scheduled service days. No home delivery is included with this option.</p>
-      </div>
-
-      <div class="field" id="stationField" hidden>
-        <label for="station">Choose your pickup station</label>
-        <select id="station">
-          <option value="">Loading pickup stations...</option>
-        </select>
-        <p class="help">Choose an active MACROS pickup station.</p>
-      </div>
+      <div class="field"><label for="fulfillment">Meal delivery</label><select id="fulfillment" aria-label="Meal delivery"><option value="delivery">Home delivery</option></select><p class="help">Your meals are delivered to your registered address on your scheduled service days.</p></div>
 
       <div class="summary">
         <div class="summary-row">
@@ -499,20 +484,17 @@ function renderPaymentInstructions(method) {
 const packageSelect = document.getElementById("package");
 const periodSelect = document.getElementById("period");
 const fulfillmentSelect = document.getElementById("fulfillment");
-const stationSelect = document.getElementById("station");
-const stationField = document.getElementById("stationField");
 const receiptInput = document.getElementById("receipt");
 const submitButton = document.getElementById("submitOrder");
 const message = document.getElementById("message");
 
 let currentUser = null;
-let pickupStations = [];
 
 // Prices in BHD
 const prices = {
   normal: {
-    weekly: {delivery:22, pickup:20},
-    monthly: {delivery:65, pickup:55}
+    weekly: {delivery:22},
+    monthly: {delivery:65}
   },
 };
 
@@ -543,7 +525,7 @@ const urlParams = new URLSearchParams(location.search);
 
 const allowedPlans = ["normal"];
 const allowedPeriods = ["weekly","monthly"];
-const allowedFulfillment = ["delivery","pickup"];
+const allowedFulfillment = ["delivery"];
 
 const urlPlan = urlParams.get("plan");
 const urlPeriod = urlParams.get("period");
@@ -582,7 +564,7 @@ function updateSummary() {
     periodSelect.value === "weekly" ? "Weekly" : "Monthly";
 
   const fulfillmentName =
-    fulfillmentSelect.value === "delivery" ? "Delivery" : "Pickup";
+    "Home delivery";
 
   const days =
     periodSelect.value === "weekly" ? 5 : 20;
@@ -601,17 +583,7 @@ function updateSummary() {
       "− " + formatPrice(appliedPromoDiscount);
   }
 
-  stationField.hidden = fulfillmentSelect.value !== "pickup";
-  document.getElementById("pickupExplanation").hidden = fulfillmentSelect.value !== "pickup";
-
-  updateStationRequirement();
-}
-
-function updateStationRequirement() {
-  stationSelect.required = fulfillmentSelect.value === "pickup";
-  if (fulfillmentSelect.value === "pickup") {
-    loadPickupStations();
-  }
+  fulfillmentSelect.value = "delivery";
 }
 
 packageSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
@@ -670,56 +642,6 @@ document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
 renderPaymentInstructions("Bank Transfer");
 
 // =====================================
-// LOAD ACTIVE PICKUP STATIONS
-// =====================================
-
-let stationsLoaded = false;
-
-async function loadPickupStations() {
-  if (stationsLoaded) return;
-  if (fulfillmentSelect.value !== "pickup") return;
-
-  stationSelect.innerHTML =
-    '<option value="">Loading pickup stations...</option>';
-
-  const {data,error} = await db
-    .from("pickup_stations")
-    .select("id,station_name,address")
-    .eq("is_active",true)
-    .order("station_name");
-
-  if (error) {
-    stationSelect.innerHTML =
-      '<option value="">Unable to load stations</option>';
-    showMessage("Could not load pickup stations: " + error.message);
-    return;
-  }
-
-  pickupStations = data || [];
-  stationsLoaded = true;
-
-  stationSelect.innerHTML = "";
-
-  if (!pickupStations.length) {
-    stationSelect.innerHTML =
-      '<option value="">No active pickup stations available</option>';
-    return;
-  }
-
-  stationSelect.add(new Option("Select a pickup station",""));
-
-  pickupStations.forEach(station => {
-    const description = station.address
-      ? station.station_name + " — " + station.address
-      : station.station_name;
-
-    stationSelect.add(
-      new Option(description,station.id)
-    );
-  });
-}
-
-// =====================================
 // CHECK AUTHENTICATION
 // =====================================
 
@@ -771,17 +693,7 @@ submitButton.addEventListener("click",async () => {
 
     currentUser = sessionData.session.user;
 
-    // Validate pickup selection
-    let pickupStationId = null;
-
-    if (fulfillmentSelect.value === "pickup") {
-      pickupStationId = stationSelect.value;
-
-      if (!pickupStationId) {
-        throw new Error("Please select a pickup station.");
-      }
-    }
-
+    // Home delivery is the only available fulfillment method.
     // Validate receipt
     const file = receiptInput.files[0];
 
@@ -842,8 +754,8 @@ submitButton.addEventListener("click",async () => {
       await db.rpc("submit_initial_subscription_with_promo",{
         p_package_type:packageSelect.value,
         p_subscription_period:periodSelect.value,
-        p_fulfillment_type:fulfillmentSelect.value,
-        p_pickup_station_id:pickupStationId,
+        p_fulfillment_type:"delivery",
+        p_pickup_station_id:null,
         p_payment_method:paymentMethod,
         p_transaction_reference:
           document.getElementById("transactionReference").value.trim(),
