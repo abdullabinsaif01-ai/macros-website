@@ -419,3 +419,28 @@ html[data-macros-gender="female"] .cp-meal-picker input {
 html[data-macros-gender="female"] .cp-bar-col i {
  background:linear-gradient(180deg,#D58B68,#B85F45)!important;
 }
+
+html[data-macros-gender="female"] #fitnessCoachCard .fitness-program-bar {
+ background:linear-gradient(120deg,#4B352D 0%,#6E4033 54%,#914832 100%)!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-feedback-button {
+ background:#FFFCF8!important;color:#914832!important;border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-feedback-button.is-selected {
+ background:#B85F45!important;color:#fff!important;border-color:#B85F45!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-week-summary,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-progression-card {
+ background:linear-gradient(135deg,#FFFCF8 0%,#F8EDE7 100%)!important;
+ border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-week-track span.is-passed {
+ background:#B85F45!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-wave-note,
+html[data-macros-gender="female"] #fitnessCoachCard .coach-exercise-help {
+ background:#F8EDE7!important;color:#914832!important;border-color:#EBD0C4!important;
+}
+html[data-macros-gender="female"] #fitnessCoachCard .coach-exercise-effort {
+ color:#914832!important;
+}
