@@ -34,13 +34,11 @@ Deno.serve(async (req: Request) => {
     const { data: roles, error: roleError } = await admin.from("user_roles").select("role").eq("user_id", userId);
     if (roleError) throw roleError;
     const targetIsAdmin = (roles || []).some((r: { role: string }) => ["admin", "manager"].includes(r.role));
-    if (action === "delete" && body.confirmation_code !== "112233") {
-      return new Response(JSON.stringify({ error: "Incorrect administrator confirmation code" }), { status: 403, headers: cors });
-    }
     if (targetIsAdmin && action === "delete") {
-      const { count, error: countError } = await admin.from("user_roles").select("user_id", { count: "exact", head: true }).in("role", ["admin", "manager"]);
+      const { data: adminRoleRows, error: countError } = await admin.from("user_roles").select("user_id").in("role", ["admin", "manager"]);
       if (countError) throw countError;
-      if ((count || 0) <= 1) return new Response(JSON.stringify({ error: "The last administrator cannot be deleted. Assign another administrator first." }), { status: 409, headers: cors });
+      const adminUserCount = new Set((adminRoleRows || []).map((row: { user_id: string }) => row.user_id)).size;
+      if (adminUserCount <= 1) return new Response(JSON.stringify({ error: "The last administrator cannot be deleted. Assign another administrator first." }), { status: 409, headers: cors });
     }
 
     if (action === "update") {
@@ -86,7 +84,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "delete") {
-
+      if (body.confirmation !== "PERMANENTLY DELETE") throw new Error("Permanent deletion confirmation is required");
       const { error: cleanupError } = await admin.rpc("admin_purge_customer", { p_user_id: userId });
       if (cleanupError) throw cleanupError;
       const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
