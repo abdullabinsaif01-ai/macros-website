@@ -1483,11 +1483,11 @@ function renderSubscription() {
   const details = `
     <div class="big-price">${money(complimentary ? 0 : s.price)}</div>
     ${complimentary ? '<div class="empty" style="margin:10px 0">Complimentary manager access · 100% discount · No payment collected. Test account only — do not prepare or deliver meals.</div>' : ''}
-    <p class="muted">${escapeHTML(s.package_type)} package · ${escapeHTML(s.subscription_period)} subscription</p>
+    <p class="muted">${escapeHTML(s.package_type)} package · ${escapeHTML(s.subscription_period === "3_days" ? "3-Day Starter Pack" : s.subscription_period)} subscription</p>
     <div class="info-row"><span>Package</span><strong>${escapeHTML(s.package_type)}</strong></div>
-    <div class="info-row"><span>Period</span><strong>${escapeHTML(s.subscription_period)}</strong></div>
+    <div class="info-row"><span>Period</span><strong>${escapeHTML(s.subscription_period === "3_days" ? "3-Day Starter Pack" : s.subscription_period)}</strong></div>
     <div class="info-row"><span>Meals included</span><strong>2 meals + 2 snacks daily</strong></div>
-    <div class="info-row"><span>Service days</span><strong>${s.subscription_period === "monthly" ? "20 days" : "5 days"}</strong></div>
+    <div class="info-row"><span>Service days</span><strong>${s.subscription_period === "3_days" ? "3 days" : s.subscription_period === "monthly" ? "20 days" : "5 days"}</strong></div>
     <div class="info-row"><span>Fulfillment</span><strong>${escapeHTML(s.fulfillment_type)}</strong></div>
     <div class="info-row"><span>Payment</span><strong>${complimentary ? 'Complimentary · 100% discount' : statusBadge(s.payment_status)}</strong></div>
     <div class="info-row"><span>Start date</span><strong>${formatDate(s.start_date)}</strong></div>
