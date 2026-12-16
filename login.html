@@ -570,7 +570,7 @@ const period = params.get("period");
 const fulfillment = params.get("fulfillment");
 
 const validPlan = plan === "normal";
-const validPeriod = ["weekly","monthly"].includes(period);
+const validPeriod = ["3_days","weekly","monthly"].includes(period);
 const validFulfillment = fulfillment === "delivery";
 
 const hasCheckoutSelection =
