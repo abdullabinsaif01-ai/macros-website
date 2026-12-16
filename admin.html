@@ -414,6 +414,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       <div class="row" style="margin:5px 0 15px">
         <label><input type="checkbox" id="promoWeekly" checked> Weekly</label>
         <label><input type="checkbox" id="promoMonthly" checked> Monthly</label>
+        <label><input type="checkbox" id="promoThreeDays"> 3-Day Pack</label>
         <label><input type="checkbox" id="promoFirst"> First-time customers only</label>
         <label><input type="checkbox" id="promoActive"> Activate immediately</label>
       </div>
@@ -589,7 +590,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     </form>
     <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Vendor</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table></div>
   </div>
-  <div class="panel">
+  <div class="panel" style="display:none" aria-hidden="true">
     <div class="panel-head"><h2>Loyalty programme settings</h2><span class="small">Points are disabled until you set an earning rate</span></div>
     <form id="loyaltySettingsForm" class="form-grid">
       <div class="field"><label for="pointsPerBhd">POINTS PER 1 BHD PAID</label><input id="pointsPerBhd" type="number" min="0" step="0.5" value="0"></div>
@@ -598,7 +599,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     </form>
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Points balance</th><th>Lifetime points</th></tr></thead><tbody id="loyaltyTable"></tbody></table></div>
   </div>
-  <div class="panel">
+  <div class="panel" style="display:none" aria-hidden="true">
     <div class="panel-head"><h2>Referral programme</h2><span class="small">Approve qualified referrals to issue rewards</span></div>
     <div class="table-wrap"><table><thead><tr><th>Referrer</th><th>New customer</th><th>Code</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead><tbody id="referralTable"></tbody></table></div>
   </div>
@@ -919,14 +920,14 @@ async function deletePromo(id){
 }
 $("promoForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const periods=[];if($("promoWeekly").checked)periods.push("weekly");if($("promoMonthly").checked)periods.push("monthly");
+ const periods=[];if($("promoWeekly").checked)periods.push("weekly");if($("promoMonthly").checked)periods.push("monthly");if($("promoThreeDays")?.checked)periods.push("3_days");
  if(!periods.length){toast("Select at least one subscription period.");return;}
  const value=Number($("promoValue").value);
  if($("promoType").value==="percentage"&&value>100){toast("Percentage discount cannot exceed 100%.");return;}
  const payload={code:$("promoCode").value.trim().toUpperCase(),discount_type:$("promoType").value,discount_value:value,min_order_amount:Number($("promoMinimum").value||0),applicable_periods:periods,first_time_only:$("promoFirst").checked,max_uses:$("promoLimit").value?Number($("promoLimit").value):null,starts_at:$("promoStart").value?new Date($("promoStart").value+"T00:00:00").toISOString():null,expires_at:$("promoExpiry").value?new Date($("promoExpiry").value+"T23:59:59").toISOString():null,is_active:$("promoActive").checked};
  const {error}=await db.from("promo_codes").insert(payload);
  if(error){toast("Could not create promo code: "+error.message);return;}
- $("promoForm").reset();$("promoWeekly").checked=true;$("promoMonthly").checked=true;$("promoMinimum").value="0";toast("Promo code created.");loadPromos();
+ $("promoForm").reset();$("promoWeekly").checked=true;$("promoMonthly").checked=true;$("promoThreeDays").checked=false;$("promoMinimum").value="0";toast("Promo code created.");loadPromos();
 });
 $("refreshPromos").addEventListener("click",loadPromos);
 
