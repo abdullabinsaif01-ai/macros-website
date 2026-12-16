@@ -1866,8 +1866,7 @@ async function searchExternalFoods(){
    if(response.ok){
     const data=await response.json();
     external=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&Number(p.nutriments["energy-kcal_100g"]??(Number(p.nutriments["energy_100g"]||0)/4.184))>0);
-    const cacheRows=external.filter(p=>p.code).map(p=>({code:p.code,product_name:p.product_name,brands:p.brands||"",calories:Number(p.nutriments["energy-kcal_100g"]??(Number(p.nutriments["energy_100g"]||0)/4.184)),protein:Number(p.nutriments.proteins_100g||0),carbs:Number(p.nutriments.carbohydrates_100g||0),fat:Number(p.nutriments.fat_100g||0),fiber:p.nutriments.fiber_100g??null,sugar:p.nutriments.sugars_100g??null,sodium:Number(p.nutriments.sodium_100g||0)*1000,image:p.image_front_small_url||""}));
-    if(cacheRows.length){const {data:cachedCount,error:cacheError}=await db.rpc("cache_open_food_facts_products",{products:cacheRows});if(cacheError)console.warn("Shared food catalogue cache:",cacheError);else message.textContent="Saved "+cachedCount+" products to the shared MACROS database.";}
+    // Customer searches use live Open Food Facts results directly; they must not write unverified nutrition into the shared catalogue.
    }
   }catch(e){console.warn("External product search:",e);}
   const seen=new Set(),combined=[...local,...saved,...external].filter(p=>{const k=(p.product_name+"|"+(p.brands||"")).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
