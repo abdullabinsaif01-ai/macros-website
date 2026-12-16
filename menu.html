@@ -108,15 +108,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 <header><a class="logo" href="./">MACROS</a><a class="header-link" href="login.html">Create account / Log in</a></header>
 <main>
 <section class="intro"><div class="eyebrow">GOOD FOOD. MADE SIMPLE.</div><h1>Explore our meals.</h1><p>Take a look at the meals and ingredients on our published menus.<br>No account needed to browse.</p></section>
-<div class="toolbar">
- <div class="filters" id="filters">
-  <button class="filter active" data-filter="all">All options</button>
-  <button class="filter" data-filter="lunch">Main meals</button>
-  <button class="filter" data-filter="snack">Snacks</button>
-  <button class="filter" data-filter="normal">Normal</button>
- </div>
- <select id="weekSelect" aria-label="Choose published menu week"><option value="all">All published weeks</option></select>
-</div>
+<div class="count" id="count">Loading menu…</div>
 <div class="count" id="count">Loading menu…</div>
 <div class="grid" id="mealGrid"><div class="loading">Loading published meals…</div></div>
 <section class="bottom"><h3>Found your favourites?</h3><p>Create an account to subscribe and choose your meals.</p><a class="btn" href="login.html#signup">Create your account</a></section>
@@ -125,42 +117,32 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 const SUPABASE_URL="https://bzgrctwyhionpxahckie.supabase.co";
 const SUPABASE_KEY="sb_publishable_U_zmYGawbdhdDDoGlP4wHw_v7w620mz";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let meals=[],activeFilter="all",mealRatings=new Map();
-const grid=document.getElementById("mealGrid"),weekSelect=document.getElementById("weekSelect"),count=document.getElementById("count");
+let meals=[],mealRatings=new Map();
+const grid=document.getElementById("mealGrid"),count=document.getElementById("count");
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function formatDate(value){return new Date(value+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
 function render(){
- const filtered=meals.filter(m=>{
-  const type=(m.diet_type||"normal").toLowerCase();
-  const cat=(m.category||"").toLowerCase();
-  const filterOK=activeFilter==="all"||
-    (activeFilter==="normal"?(type==="normal"||type==="both"):
-    (activeFilter==="lunch"?(cat==="lunch"||cat==="dinner"):cat===activeFilter));
-  const weekOK=weekSelect.value==="all"||m.menu_week_id===weekSelect.value;
-  return filterOK&&weekOK;
- });
- // Keep the public-facing showcase intentionally small: four samples total.
- // De-duplicate by dish name and never expose category / meal-type labels on sample cards.
+ // Public Explore page is a small five-item showcase. Only meals with an assigned photo are eligible.
  const unique=new Map();
- filtered.forEach(m=>{const key=String(m.meal_name||"").trim().toLocaleLowerCase();if(key&&!unique.has(key))unique.set(key,m);});
- const rows=[...unique.values()].slice(0,4);
- count.textContent=rows.length+" sample dishes";
- if(!rows.length){grid.innerHTML='<div class="empty">No meals are available for this filter yet. Try another category or menu week.</div>';return;}
+ meals.forEach(m=>{
+  const key=String(m.meal_name||"").trim().toLocaleLowerCase();
+  if(key&&m.image_url&&/^https?:\/\//i.test(m.image_url)&&!unique.has(key))unique.set(key,m);
+ });
+ const rows=[...unique.values()].slice(0,5);
+ count.textContent=rows.length+" featured meals";
+ if(!rows.length){grid.innerHTML='<div class="empty">Featured meal photos are being prepared. Please check back soon.</div>';return;}
  grid.innerHTML=rows.map(m=>{
-  const image=m.image_url?'<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy" onerror="this.style.display=&quot;none&quot;;this.parentElement.classList.add(&quot;photo-missing&quot;)">':'<div class="placeholder">Meal photo coming soon</div>';
+  const image='<img src="'+esc(m.image_url)+'" alt="'+esc(m.meal_name)+'" loading="lazy">';
   const macros=[m.calories!=null?"~"+esc(m.calories)+" kcal":null,m.protein!=null?"~"+esc(m.protein)+"g protein":null,m.carbohydrates!=null?"~"+esc(m.carbohydrates)+"g carbs":null,m.fat!=null?"~"+esc(m.fat)+"g fat":null].filter(Boolean).join(" · ");
   const rating=mealRatings.get(m.id);
   const ratingHtml=rating?'<div class="review-summary">★ '+rating.average.toFixed(1)+' <span>('+rating.count+' customer reviews)</span></div>':"";
   return '<article class="meal"><div class="photo">'+image+'</div><div class="details"><h2>'+esc(m.meal_name)+'</h2>'+ratingHtml+(m.description?'<p class="description">'+esc(m.description)+'</p>':'')+'<div class="ingredients"><strong>INGREDIENTS</strong>'+esc(m.ingredients||"Ingredients to be confirmed.")+'</div>'+(m.allergens?'<div class="ingredients"><strong>ALLERGENS</strong>'+esc(m.allergens)+'</div>':'')+(macros?'<div class="nutrition"><strong>ESTIMATED:</strong> '+macros+'</div>':'')+'</div></article>';
  }).join("");
 }
-document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
-weekSelect.addEventListener("change",render);
 async function load(){
  try{
   const {data:weeks,error:weekError}=await db.from("menu_weeks").select("id,week_start,week_end").eq("status","published").order("week_start");
   if(weekError)throw weekError;
-  (weeks||[]).forEach(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=formatDate(w.week_start)+" – "+formatDate(w.week_end);weekSelect.appendChild(o);});
   if(!weeks||!weeks.length){meals=[];render();return;}
   const {data,error}=await db.from("menu_items").select("id,menu_week_id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,is_available,is_vegan,diet_type,display_order").in("menu_week_id",weeks.map(w=>w.id)).eq("is_available",true).order("display_order",{ascending:true});
   if(error)throw error;
