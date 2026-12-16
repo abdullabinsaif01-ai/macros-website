@@ -387,9 +387,9 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     </section>
 
     <section class="card" id="studentOfferCard">
-      <h2>University student offer</h2>
+      <h2>Uni Offer</h2>
       <p class="help">University students receive 20% off the monthly plan: BHD 80 becomes BHD 64. Upload a valid student ID once; MACROS will review it before the discount is activated.</p>
-      <div id="studentOfferStatus" class="help" role="status">Checking student offer status…</div>
+      <div id="studentOfferStatus" class="help" role="status">Checking Uni Offer status…</div>
       <div id="studentOfferUpload" class="field" style="margin-top:12px">
         <label for="studentIdFile">University student ID *</label>
         <input id="studentIdFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
@@ -695,7 +695,7 @@ function renderStudentOfferStatus(){
   const status=document.getElementById("studentOfferStatus");
   const upload=document.getElementById("studentOfferUpload");
   if(studentOfferStatus==="approved"){
-    status.textContent="Student offer approved. Your monthly subscription price is BHD 64 (20% off).";
+    status.textContent="Uni Offer approved. Your monthly subscription price is BHD 64 (20% off).";
     upload.style.display="none";
   }else if(studentOfferStatus==="pending"){
     status.textContent="Your student ID is awaiting MACROS review. The BHD 64 student price will be available once approved.";
