@@ -448,7 +448,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <p class="sub">Search, edit, deactivate, reactivate or permanently delete customer accounts.</p>
   <div class="panel">
     <div class="panel-head"><h2>Customer directory</h2><div class="row"><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"><button class="btn secondary" id="refreshCustomersBtn" type="button">Refresh customers</button></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th><th>Account</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th><th>Account</th><th>Student offer</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Customer meal selections</h2><select class="search" id="selectionWeekFilter"><option value="">All menu weeks</option></select></div>
@@ -1191,6 +1191,11 @@ function renderCustomers() {
     <td>${esc(customerAddress(p))}</td><td>${date(p.created_at)}</td>
     <td>${badge(p.account_status||"active")}</td>
     <td><div class="actions">
+      ${badge(p.student_offer_status||"not_requested")}
+      ${p.student_id_path ? '<button class="btn secondary" data-student-doc="'+p.id+'">View ID</button>' : ''}
+      ${p.student_offer_status==="pending" ? '<button class="btn success" data-student-decision="approve" data-id="'+p.id+'">Approve</button><button class="btn danger" data-student-decision="reject" data-id="'+p.id+'">Reject</button>' : ''}
+    </div></td>
+    <td><div class="actions">
       <button class="btn secondary" data-customer-action="edit" data-id="${p.id}">Edit</button>
       ${(p.account_status||"active")==="active"
         ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Hold account</button>'
@@ -1199,7 +1204,7 @@ function renderCustomers() {
           : '<span class="badge">Awaiting payment</span>')}
       <button class="btn danger" data-customer-action="delete" data-admin-target="${userRoles.some(r=>r.user_id===p.id&&r.role==="admin")?"true":"false"}" data-id="${p.id}">Delete</button>
     </div></td></tr>
-  `).join(""):emptyRow(11);
+  `).join(""):emptyRow(12);
 }
 $("customerSearch").addEventListener("input",renderCustomers);
 
@@ -1657,6 +1662,29 @@ document.addEventListener("click",async e=>{
     try{const result=await callUserManagement(payload);toast(result.message||"Subscription updated.");await loadAll();}
     catch(error){fail(error);}
     return;
+  }
+  if(b.dataset.studentDoc){
+    const p=profiles.find(x=>x.id===b.dataset.studentDoc);
+    if(!p?.student_id_path)return toast("No student ID is attached.");
+    const popup=window.open("about:blank","_blank");
+    try{
+      const {data,error}=await db.storage.from("student-verifications").createSignedUrl(p.student_id_path,300);
+      if(error)throw error;
+      if(popup)popup.location.href=data.signedUrl;else toast("Student ID link: "+data.signedUrl);
+    }catch(error){if(popup)popup.close();fail(error);}
+    return;
+  }
+  if(b.dataset.studentDecision){
+    const p=profiles.find(x=>x.id===b.dataset.id);if(!p)return;
+    const approved=b.dataset.studentDecision==="approve";
+    if(!confirm((approved?"Approve":"Reject")+" the university student offer for "+p.full_name+"?"))return;
+    const {error}=await db.from("profiles").update({
+      student_offer_status:approved?"approved":"rejected",
+      student_offer_verified_at:approved?new Date().toISOString():null
+    }).eq("id",p.id);
+    if(error)return fail(error);
+    toast(approved?"Student offer approved. Monthly price is now BHD 64.":"Student offer rejected.");
+    return loadAll();
   }
   if(b.dataset.customerAction) return handleCustomerAction(b.dataset.customerAction,b.dataset.id);
   if(b.dataset.receipt) return showReceipt(b.dataset.receipt);
