@@ -8,6 +8,26 @@ const cors = {
   "Content-Type": "application/json"
 };
 
+
+async function removeStorageFolder(admin: ReturnType<typeof createClient>, bucket: string, prefix: string): Promise<void> {
+  const storage = admin.storage.from(bucket);
+  while (true) {
+    const { data: items, error } = await storage.list(prefix, { limit: 1000, offset: 0 });
+    if (error) throw error;
+    if (!items?.length) return;
+    const files = items.filter((item: { id?: string | null; name: string }) => Boolean(item.id))
+      .map((item: { name: string }) => `${prefix}/${item.name}`);
+    const folders = items.filter((item: { id?: string | null; name: string }) => !item.id);
+    for (const folder of folders) await removeStorageFolder(admin, bucket, `${prefix}/${folder.name}`);
+    if (files.length) {
+      const { error: removeError } = await storage.remove(files);
+      if (removeError) throw removeError;
+    } else if (!folders.length) {
+      return;
+    }
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: cors });
@@ -85,6 +105,9 @@ Deno.serve(async (req: Request) => {
 
     if (action === "delete") {
       if (body.confirmation !== "PERMANENTLY DELETE") throw new Error("Permanent deletion confirmation is required");
+      for (const bucket of ["payment-receipts", "student-verifications"]) {
+        await removeStorageFolder(admin, bucket, userId);
+      }
       const { error: cleanupError } = await admin.rpc("admin_purge_customer", { p_user_id: userId });
       if (cleanupError) throw cleanupError;
       const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
