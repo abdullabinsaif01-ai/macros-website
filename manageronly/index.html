@@ -448,7 +448,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <p class="sub">Search, edit, deactivate, reactivate or permanently delete customer accounts.</p>
   <div class="panel">
     <div class="panel-head"><h2>Customer directory</h2><div class="row"><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"><button class="btn secondary" id="refreshCustomersBtn" type="button">Refresh customers</button></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th><th>Account</th><th>Student offer</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th><th>Account</th><th>Uni Offer</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Customer meal selections</h2><select class="search" id="selectionWeekFilter"><option value="">All menu weeks</option></select></div>
@@ -1677,13 +1677,13 @@ document.addEventListener("click",async e=>{
   if(b.dataset.studentDecision){
     const p=profiles.find(x=>x.id===b.dataset.id);if(!p)return;
     const approved=b.dataset.studentDecision==="approve";
-    if(!confirm((approved?"Approve":"Reject")+" the university student offer for "+p.full_name+"?"))return;
+    if(!confirm((approved?"Approve":"Reject")+" the Uni Offer for "+p.full_name+"?"))return;
     const {error}=await db.from("profiles").update({
       student_offer_status:approved?"approved":"rejected",
       student_offer_verified_at:approved?new Date().toISOString():null
     }).eq("id",p.id);
     if(error)return fail(error);
-    toast(approved?"Student offer approved. Monthly price is now BHD 64.":"Student offer rejected.");
+    toast(approved?"Uni Offer approved. Monthly price is now BHD 64.":"Uni Offer rejected.");
     return loadAll();
   }
   if(b.dataset.customerAction) return handleCustomerAction(b.dataset.customerAction,b.dataset.id);
