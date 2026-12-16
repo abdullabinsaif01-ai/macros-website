@@ -1308,7 +1308,7 @@ function renderSubscriptions() {
   );
   $("subscriptionsTable").innerHTML=list.length?list.map(s=>`
     <tr><td>${esc(customerName(s.customer_id))}</td>
-    <td>${esc(s.package_type)}</td><td>${esc(s.subscription_period)}</td>
+    <td>${esc(s.package_type)}</td><td>${esc(s.subscription_period==="3_days"?"3-Day Starter Pack":s.subscription_period)}</td>
     <td>${esc(s.fulfillment_type)}</td><td>${money(s.price)}</td>
     <td>${badge(s.payment_status)}</td><td>${badge(s.status)}</td>
     <td>${date(s.start_date)} – ${date(s.end_date)}${s.paused_at?'<br><small>Frozen since '+date(s.paused_at)+'</small>':''}<br><small>Frozen days: ${Number(s.paused_days_total||0)}</small></td>
@@ -1495,7 +1495,7 @@ async function editDelivery(id) {
 function renderRequests() {
   const cancels=subscriptions.filter(s=>s.cancellation_request_status==="requested");
   $("cancellationsTable").innerHTML=cancels.length?cancels.map(s=>`
-    <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period)}</td>
+    <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period==="3_days"?"3-Day Starter Pack":s.subscription_period)}</td>
     <td>${esc(s.cancellation_reason||"—")}</td><td>${date(s.cancellation_requested_at)}</td>
     <td>${badge(s.cancellation_request_status)}</td>
     <td><div class="actions"><button class="btn success" data-cancel-action="approved" data-id="${s.id}">Approve</button><button class="btn danger" data-cancel-action="rejected" data-id="${s.id}">Reject</button></div></td></tr>
