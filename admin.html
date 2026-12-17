@@ -1504,7 +1504,7 @@ function renderRequests() {
     <td><div class="actions"><button class="btn success" data-cancel-action="approved" data-id="${s.id}">Approve</button><button class="btn danger" data-cancel-action="rejected" data-id="${s.id}">Reject</button></div></td></tr>
   `).join(""):emptyRow(6,"No pending cancellation requests.");
   const serviceRows=customerServiceRequests.filter(r=>r.status==="pending");
-  $("serviceRequestsTable").innerHTML=serviceRows.length?serviceRows.map(r=>'<tr><td>'+esc(customerName(r.customer_id))+'</td><td>'+esc(r.request_type==="pause_subscription"?"Pause subscription":"Skip delivery")+'</td><td>'+date(r.service_date)+'</td><td>'+esc(r.reason||"—")+'</td><td>'+date(r.created_at)+'</td><td>'+badge(r.status)+'</td><td><div class="actions"><button class="btn success" data-service-request-action="approved" data-id="'+r.id+'">Approve</button><button class="btn danger" data-service-request-action="rejected" data-id="'+r.id+'">Reject</button></div></td></tr>').join(""):emptyRow(7,"No pending pause or delivery-skip requests.");
+  $("serviceRequestsTable").innerHTML=serviceRows.length?serviceRows.map(r=>'<tr><td>'+esc(customerName(r.customer_id))+'</td><td>'+esc(r.request_type==="pause_subscription"?"Pause subscription":r.request_type==="resume_subscription"?"Resume subscription":"Skip delivery")+'</td><td>'+date(r.service_date)+'</td><td>'+esc(r.reason||"—")+'</td><td>'+date(r.created_at)+'</td><td>'+badge(r.status)+'</td><td><div class="actions"><button class="btn success" data-service-request-action="approved" data-id="'+r.id+'">Approve</button><button class="btn danger" data-service-request-action="rejected" data-id="'+r.id+'">Reject</button></div></td></tr>').join(""):emptyRow(7,"No pending pause or delivery-skip requests.");
   const renewals=subscriptions.filter(s=>s.renewal_request_status==="requested");
   $("renewalsTable").innerHTML=renewals.length?renewals.map(s=>`
     <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period)}</td>
@@ -1726,8 +1726,8 @@ document.addEventListener("click",async e=>{
     const decision=b.dataset.serviceRequestAction;
     if(!confirm((decision==="approved"?"Approve":"Reject")+" this "+(request.request_type==="pause_subscription"?"pause":"delivery skip")+" request?"))return;
     try{
-      if(decision==="approved"&&request.request_type==="pause_subscription"){
-        await callUserManagement({action:"pause_subscription",subscription_id:request.subscription_id});
+      if(decision==="approved"&&(request.request_type==="pause_subscription"||request.request_type==="resume_subscription")){
+        await callUserManagement({action:request.request_type,subscription_id:request.subscription_id});
       }
       if(decision==="approved"&&request.request_type==="skip_delivery"){
         const {data:delivery,error:deliveryError}=await db.from("delivery_records").update({status:"skipped",notes:"Customer delivery skip approved",updated_at:new Date().toISOString()}).eq("customer_id",request.customer_id).eq("subscription_id",request.subscription_id).eq("service_date",request.service_date).eq("status","scheduled").select("id");
