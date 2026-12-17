@@ -612,11 +612,11 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Rating</th><th>Feedback</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="reviewTable"></tbody></table></div>
   </div>
   <div class="panel">
-    <div class="panel-head"><h2>Meal customisation options</h2><span class="small">Only publish options the kitchen can reliably fulfil. Customer choices will appear in kitchen preparation.</span></div>
+    <div class="panel-head"><h2>Meal customisation options</h2><span class="small">Add removals, sauce requests and approved swaps. For a swap, use group “Swap: ingredient being replaced” and option “replacement ingredient”. Customers can choose only one replacement per swap group. Publish only items the kitchen has approved.</span></div>
     <form id="customOptionForm" class="form-grid">
       <div class="field"><label for="customMenuItem">MEAL</label><select id="customMenuItem" required><option value="">Choose a meal</option></select></div>
-      <div class="field"><label for="customGroup">OPTION GROUP</label><input id="customGroup" required maxlength="60" placeholder="Sauce"></div>
-      <div class="field"><label for="customName">OPTION</label><input id="customName" required maxlength="80" placeholder="Sauce on the side"></div>
+      <div class="field"><label for="customGroup">OPTION GROUP</label><input id="customGroup" required maxlength="60" placeholder="Remove or Swap: Rice or Sauce"></div>
+      <div class="field"><label for="customName">OPTION</label><input id="customName" required maxlength="80" placeholder="Brown rice or Sauce on the side"></div>
       <div class="field"><label for="customCalories">CALORIES CHANGE</label><input id="customCalories" type="number" step="1" value="0"></div>
       <div class="field"><label for="customProtein">PROTEIN CHANGE (G)</label><input id="customProtein" type="number" step="0.1" value="0"></div>
       <div class="field"><label for="customCarbs">CARBS CHANGE (G)</label><input id="customCarbs" type="number" step="0.1" value="0"></div>
