@@ -3183,6 +3183,11 @@ function renderMealDays() {
         custom.classList.toggle("hidden",!input.checked);
         custom.querySelectorAll(".meal-custom-choice").forEach(choice=>{choice.disabled=!selectionAllowed||!input.checked;});
       }
+    } else if(input.checked && String(input.dataset.optionGroup||"").startsWith("Swap:")){
+      const group=input.dataset.optionGroup;
+      document.querySelectorAll('.meal-custom-choice[data-custom-item="'+input.dataset.customItem+'"]').forEach(choice=>{
+        if(choice!==input && choice.dataset.optionGroup===group) choice.checked=false;
+      });
     }
     updateNutritionSummary();
   }));
@@ -3237,7 +3242,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
     const extraHtml=extras.length?'<div class="meal-custom-options '+(checked?"":"hidden")+'" data-custom-menu="'+item.id+'"><strong>CUSTOMISE THIS MEAL</strong><small class="meal-custom-hint">Choose only changes you want the kitchen to make. Unchecked ingredients stay in the recipe.</small>'+extras.map(opt=>{
       const key=selection?selection.id+":"+opt.id:"";
       const label=opt.option_group==="Remove"?"Remove: "+opt.option_name:opt.option_group+": "+opt.option_name;
-      return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+((editable&&checked)?"":"disabled")+'><span>'+escapeHTML(label)+'</span></label>';
+      return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" data-option-group="'+escapeHTML(opt.option_group)+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+((editable&&checked)?"":"disabled")+'><span>'+escapeHTML(label)+'</span></label>';
     }).join("")+'<small class="meal-custom-hint">Nutrition values remain the original recipe estimate when ingredients are removed.</small></div>':"";
     return '<div class="meal-option-wrap"><label class="meal-option">'+
       '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+
