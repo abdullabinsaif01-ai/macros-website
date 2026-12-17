@@ -3238,7 +3238,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       const key=selection?selection.id+":"+opt.id:"";
       const label=opt.option_group==="Remove"?"Remove: "+opt.option_name:opt.option_group+": "+opt.option_name;
       return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+((editable&&checked)?"":"disabled")+'><span>'+escapeHTML(label)+'</span></label>';
-    }).join("")+'</div>':"";
+    }).join("")+'<small class="meal-custom-hint">Nutrition values remain the original recipe estimate when ingredients are removed.</small></div>':"";
     return '<div class="meal-option-wrap"><label class="meal-option">'+
       '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+
       photo+'<span class="meal-option-body"><strong>'+escapeHTML(item.meal_name)+'</strong>'+
