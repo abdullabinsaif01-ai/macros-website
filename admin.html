@@ -374,7 +374,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <div class="panel">
     <div class="panel-head"><h2>Daily kitchen production list</h2><span class="small" id="prepDateLabel"></span></div>
     <div class="notice">Required quantities count every saved customer selection for the selected service date. Enter the number actually prepared, then save the report to keep a preparation history.</div>
-    <div class="table-wrap"><table><thead><tr><th>Meal / snack</th><th>Category</th><th>Required</th><th>Prepared</th></tr></thead><tbody id="prepTable"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Meal / snack</th><th>Category</th><th>Customer customisations</th><th>Required</th><th>Prepared</th></tr></thead><tbody id="prepTable"></tbody></table></div>
     <div class="prep-save"><button class="btn" id="savePrepBtn">Save preparation report</button></div>
   </div>
   <div class="panel">
@@ -612,7 +612,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Rating</th><th>Feedback</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="reviewTable"></tbody></table></div>
   </div>
   <div class="panel">
-    <div class="panel-head"><h2>Meal customisation options</h2><span class="small">Create no-extra-charge choices such as sauce on the side</span></div>
+    <div class="panel-head"><h2>Meal customisation options</h2><span class="small">Only publish options the kitchen can reliably fulfil. Customer choices will appear in kitchen preparation.</span></div>
     <form id="customOptionForm" class="form-grid">
       <div class="field"><label for="customMenuItem">MEAL</label><select id="customMenuItem" required><option value="">Choose a meal</option></select></div>
       <div class="field"><label for="customGroup">OPTION GROUP</label><input id="customGroup" required maxlength="60" placeholder="Sauce"></div>
@@ -680,6 +680,7 @@ let menuItems = [];
 let deliveries = [];
 let notifications = [];
 let mealSelections = [];
+let mealCustomizationChoices = [];
 let tasteProfiles = [];
 let prepLogs = [];
 let ingredients = [];
@@ -825,7 +826,7 @@ async function loadAll() {
     ["profiles","profiles"],["user roles","user_roles"],["payments","payments"],["subscriptions","subscriptions"],
     ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
 ["notifications","notifications"],
-    ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
+    ["meal selections","meal_selections"],["meal customisation choices","meal_customization_choices"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
     ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
     ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
     ["reviews","reviews"],["custom options","meal_customization_options"],["loyalty settings","loyalty_program_settings"],["service requests","customer_service_requests"]
@@ -850,6 +851,7 @@ async function loadAll() {
     deliveries=dataFor("deliveries");
     notifications=dataFor("notifications");
     mealSelections=dataFor("meal selections");
+    mealCustomizationChoices=dataFor("meal customisation choices");
     tasteProfiles=dataFor("taste profiles");
     prepLogs=dataFor("preparation logs");
     ingredients=dataFor("ingredients");recipeRows=dataFor("recipes");mealCostSettings=dataFor("meal costs");businessExpenses=dataFor("expenses");
@@ -990,8 +992,15 @@ function getPrepRows(serviceDate){
   mealSelections.filter(s=>s.service_date===serviceDate&&!deliveries.some(d=>d.customer_id===s.customer_id&&d.service_date===serviceDate&&d.status==="skipped")).forEach(s=>{
     const item=menuItems.find(i=>i.id===s.menu_item_id);
     if(!item) return;
-    const current=counts.get(item.id)||{item:item,required:0};
+    const current=counts.get(item.id)||{item:item,required:0,customizations:new Map()};
     current.required++;
+    mealCustomizationChoices.filter(choice=>choice.meal_selection_id===s.id).forEach(choice=>{
+      const option=customOptions.find(opt=>opt.id===choice.option_id);
+      if(option){
+        const label=option.option_group+": "+option.option_name;
+        current.customizations.set(label,(current.customizations.get(label)||0)+1);
+      }
+    });
     counts.set(item.id,current);
   });
   return [...counts.values()].sort((a,b)=>
@@ -1017,8 +1026,9 @@ function renderPreparation(){
   $("prepDateLabel").textContent=date(selectedDate);
   $("prepTable").innerHTML=rows.length?rows.map(r=>{
     const log=saved.get(r.item.id);
-    return "<tr><td><b>"+esc(r.item.meal_name)+"</b></td><td>"+esc(r.item.category)+"</td><td><b>"+r.required+"</b></td><td><input class=\"prep-qty\" type=\"number\" min=\"0\" step=\"1\" value=\""+Number(log?.prepared_quantity||0)+"\" data-prepared-item=\""+r.item.id+"\" aria-label=\"Prepared quantity for "+esc(r.item.meal_name)+"\"></td></tr>";
-  }).join(""):emptyRow(4,"No customer meal selections are recorded for this service date.");
+    const customisationText=[...r.customizations.entries()].map(([label,count])=>esc(label)+" × "+count).join("<br>")||"—";
+    return "<tr><td><b>"+esc(r.item.meal_name)+"</b></td><td>"+esc(r.item.category)+"</td><td>"+customisationText+"</td><td><b>"+r.required+"</b></td><td><input class=\"prep-qty\" type=\"number\" min=\"0\" step=\"1\" value=\""+Number(log?.prepared_quantity||0)+"\" data-prepared-item=\""+r.item.id+"\" aria-label=\"Prepared quantity for "+esc(r.item.meal_name)+"\"></td></tr>";
+  }).join(""):emptyRow(5,"No customer meal selections are recorded for this service date.");
   const history=[...prepLogs].sort((a,b)=>b.service_date.localeCompare(a.service_date)||String(b.updated_at||b.created_at).localeCompare(String(a.updated_at||a.created_at)));
   $("prepHistoryTable").innerHTML=history.length?history.map(x=>"<tr><td>"+date(x.service_date)+"</td><td>"+esc(x.meal_name)+"</td><td>"+Number(x.required_quantity||0)+"</td><td>"+Number(x.prepared_quantity||0)+"</td><td>"+date(x.updated_at||x.created_at)+"</td></tr>").join(""):emptyRow(5,"No preparation reports have been saved yet.");
 }
