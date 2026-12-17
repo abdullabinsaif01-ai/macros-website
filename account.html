@@ -1473,13 +1473,30 @@ async function loadCustomerServiceRequests(){
 function renderCustomerServiceRequests(){
   const host=$("customerServiceRequestList");
   if(!host)return;
-  host.innerHTML=customerServiceRequests.length?customerServiceRequests.slice(0,5).map(r=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)"><span>'+escapeHTML(r.request_type==="pause_subscription"?"Pause subscription":"Skip delivery · "+formatDate(r.service_date))+'</span><strong>'+escapeHTML(r.status)+'</strong></div>').join(""):'No requests yet.';
+  const rows=customerServiceRequests.slice(0,5).map(r=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)"><span>'+escapeHTML(r.request_type==="pause_subscription"?"Pause subscription":r.request_type==="resume_subscription"?"Resume subscription":"Skip delivery · "+formatDate(r.service_date))+'</span><strong>'+escapeHTML(r.status)+'</strong></div>');
+  if(activeSubscription?.cancellation_request_status&&activeSubscription.cancellation_request_status!=="not_requested")rows.unshift('<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)"><span>Cancellation request</span><strong>'+escapeHTML(activeSubscription.cancellation_request_status)+'</strong></div>');
+  host.innerHTML=rows.join("")||'No requests yet.';
 }
 function bindCustomerServiceRequestButtons(){
   const pause=$("requestPauseButton"),resume=$("requestResumeButton"),skip=$("requestSkipButton");
   if(pause)pause.addEventListener("click",()=>submitCustomerServiceRequest("pause_subscription",null));
   if(resume)resume.addEventListener("click",()=>submitCustomerServiceRequest("resume_subscription",null));
   if(skip)skip.addEventListener("click",()=>submitCustomerServiceRequest("skip_delivery",$("skipDeliveryDate")?.value));
+  const cancel=$("requestCancellationButton");
+  if(cancel)cancel.addEventListener("click",submitCustomerCancellationRequest);
+}
+async function submitCustomerCancellationRequest(){
+  if(!activeSubscription||activeSubscription.payment_status!=="approved"||!["active","paused"].includes(activeSubscription.status))return showMessage("Only an active, paid subscription can request cancellation.");
+  if(activeSubscription.cancellation_request_status==="requested")return showMessage("Your cancellation request is already under review.");
+  const reason=$("serviceRequestReason")?.value.trim()||"Customer requested cancellation";
+  const button=$("requestCancellationButton");
+  if(button){button.disabled=true;button.textContent="Submitting...";}
+  const requestedAt=new Date().toISOString();
+  const {error}=await db.from("subscriptions").update({cancellation_request_status:"requested",cancellation_requested_at:requestedAt,cancellation_reason:reason}).eq("id",activeSubscription.id).eq("customer_id",currentUser.id);
+  if(error){showMessage(error.message);if(button){button.disabled=false;button.textContent="Request cancellation";}return;}
+  activeSubscription={...activeSubscription,cancellation_request_status:"requested",cancellation_requested_at:requestedAt,cancellation_reason:reason};
+  showMessage("Your cancellation request has been sent to MACROS for review. Your plan remains active until it is reviewed.","success");
+  renderSubscription();
 }
 async function submitCustomerServiceRequest(type,serviceDate){
   if(!activeSubscription||activeSubscription.payment_status!=="approved")return showMessage("An approved subscription payment is required.");
@@ -1551,11 +1568,13 @@ function renderSubscription() {
   `;
   const pendingPauseRequest=customerServiceRequests.some(r=>r.request_type==="pause_subscription"&&r.status==="pending");
   const pendingResumeRequest=customerServiceRequests.some(r=>r.request_type==="resume_subscription"&&r.status==="pending");
+  const pendingCancellationRequest=s.cancellation_request_status==="requested";
   const requestControls=(activeAndPaid||pausedAndPaid)
     ? '<div class="panel" style="margin-top:14px;padding:14px;background:#f8f9ff;border:1px solid var(--brand-accent-border);border-radius:12px">'+
       '<strong>Manage your plan</strong><p class="muted" style="margin:6px 0 12px">Pause and resume requests are reviewed by MACROS. Delivery skips must be requested at least 48 hours before the service date.</p>'+
       (activeAndPaid?'<button class="btn secondary" type="button" id="requestPauseButton" '+(pendingPauseRequest?"disabled":"")+'>'+(pendingPauseRequest?"Pause request pending":"Request a pause")+'</button>':'')+
       (pausedAndPaid?'<button class="btn success" type="button" id="requestResumeButton" '+(pendingResumeRequest?"disabled":"")+'>'+(pendingResumeRequest?"Resume request pending":"Request to resume")+'</button>':'')+
+      ((activeAndPaid||pausedAndPaid)?'<button class="btn secondary" type="button" id="requestCancellationButton" style="margin-left:8px" '+(pendingCancellationRequest?"disabled":"")+'>'+(pendingCancellationRequest?"Cancellation request pending":"Request cancellation")+'</button>':'')+
       (activeAndPaid?'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px"><label class="muted">Skip a delivery date<input type="date" id="skipDeliveryDate" min="'+minimumSkipDate()+'" style="display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:9px"></label><label class="muted">Reason (optional)<input id="serviceRequestReason" maxlength="180" placeholder="Reason" style="display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:9px"></label></div><button class="btn" type="button" id="requestSkipButton" style="margin-top:10px">Request delivery skip</button>':'')+
       '<div style="margin-top:12px"><strong>Recent requests</strong><div id="customerServiceRequestList" class="muted" style="margin-top:7px"></div></div></div>'
     : "";
