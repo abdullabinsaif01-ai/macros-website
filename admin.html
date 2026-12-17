@@ -1730,9 +1730,18 @@ document.addEventListener("click",async e=>{
         await callUserManagement({action:request.request_type,subscription_id:request.subscription_id});
       }
       if(decision==="approved"&&request.request_type==="skip_delivery"){
-        const {data:delivery,error:deliveryError}=await db.from("delivery_records").update({status:"skipped",notes:"Customer delivery skip approved",updated_at:new Date().toISOString()}).eq("customer_id",request.customer_id).eq("subscription_id",request.subscription_id).eq("service_date",request.service_date).eq("status","scheduled").select("id");
-        if(deliveryError)throw deliveryError;
-        if(!delivery?.length)throw new Error("No scheduled delivery record was found. The request remains pending.");
+        const {data:existingDelivery,error:lookupError}=await db.from("delivery_records").select("id,status").eq("subscription_id",request.subscription_id).eq("service_date",request.service_date).maybeSingle();
+        if(lookupError)throw lookupError;
+        if(existingDelivery&&existingDelivery.status!=="scheduled")throw new Error("This delivery is already being processed and cannot be skipped.");
+        if(existingDelivery){
+          const {error}=await db.from("delivery_records").update({status:"skipped",notes:"Customer delivery skip approved",updated_at:new Date().toISOString()}).eq("id",existingDelivery.id);
+          if(error)throw error;
+        }else{
+          const sub=subscriptions.find(item=>item.id===request.subscription_id);
+          if(!sub)throw new Error("The related subscription could not be found.");
+          const {error}=await db.from("delivery_records").insert({customer_id:request.customer_id,subscription_id:request.subscription_id,service_date:request.service_date,fulfillment_type:sub.fulfillment_type,pickup_station_id:sub.pickup_station_id||null,status:"skipped",notes:"Customer delivery skip approved"});
+          if(error)throw error;
+        }
       }
       const {error}=await db.from("customer_service_requests").update({status:decision,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",request.id).eq("status","pending");
       if(error)throw error;
