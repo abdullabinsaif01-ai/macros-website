@@ -1119,6 +1119,7 @@ let customerGrowthSelections = [];
 let customerGrowthReviews = [];
 let customizationOptions = [];
 let savedCustomizationChoiceKeys = new Set();
+let customerServiceRequests = [];
 
 const $ = id => document.getElementById(id);
 const nativeTrackerCard=document.getElementById('caloriesHistoryCard');
@@ -1251,7 +1252,8 @@ async function loadDashboard() {
     loadSubscriptions(),
     loadNotifications(),
     loadTastePreferences(),
-    loadCustomerGrowthTools()
+    loadCustomerGrowthTools(),
+    loadCustomerServiceRequests()
   ]);
 
   await loadCaloriesHistory();
@@ -1454,6 +1456,40 @@ async function loadSubscriptions() {
   renderSubscription();
 }
 
+function minimumSkipDate(){
+  const d=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Bahrain"}));
+  d.setDate(d.getDate()+2);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+async function loadCustomerServiceRequests(){
+  if(!currentUser)return;
+  const {data,error}=await db.from("customer_service_requests").select("*").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+  if(error){console.warn("Service requests unavailable:",error.message);customerServiceRequests=[];return;}
+  customerServiceRequests=data||[];
+}
+function renderCustomerServiceRequests(){
+  const host=$("customerServiceRequestList");
+  if(!host)return;
+  host.innerHTML=customerServiceRequests.length?customerServiceRequests.slice(0,5).map(r=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)"><span>'+escapeHTML(r.request_type==="pause_subscription"?"Pause subscription":"Skip delivery · "+formatDate(r.service_date))+'</span><strong>'+escapeHTML(r.status)+'</strong></div>').join(""):'No requests yet.';
+}
+function bindCustomerServiceRequestButtons(){
+  const pause=$("requestPauseButton"),skip=$("requestSkipButton");
+  if(pause)pause.addEventListener("click",()=>submitCustomerServiceRequest("pause_subscription",null));
+  if(skip)skip.addEventListener("click",()=>submitCustomerServiceRequest("skip_delivery",$("skipDeliveryDate")?.value));
+}
+async function submitCustomerServiceRequest(type,serviceDate){
+  if(!activeSubscription||activeSubscription.status!=="active"||activeSubscription.payment_status!=="approved")return showMessage("An active, paid subscription is required.");
+  if(type==="skip_delivery"&&!serviceDate)return showMessage("Choose the delivery date you want to skip.");
+  const reason=$("serviceRequestReason")?.value.trim()||null;
+  const button=$(type==="pause_subscription"?"requestPauseButton":"requestSkipButton");
+  if(button){button.disabled=true;button.textContent="Submitting...";}
+  const {error}=await db.from("customer_service_requests").insert({customer_id:currentUser.id,subscription_id:activeSubscription.id,request_type:type,service_date:serviceDate,reason});
+  if(error){showMessage(error.message);if(button){button.disabled=false;button.textContent=type==="pause_subscription"?"Request a pause":"Request delivery skip";}return;}
+  showMessage("Your request has been sent to MACROS for review.","success");
+  await loadCustomerServiceRequests();
+  renderSubscription();
+}
+
 function renderSubscription() {
   if (!activeSubscription) {
     $("subscriptionStatus").className="status";
@@ -1506,7 +1542,17 @@ function renderSubscription() {
     ${activeAndPaid?'<div class="info-row"><span>Next service day</span><strong>'+(nextServiceDate?formatDate(nextServiceDate):"No service days remaining")+'</strong></div><div class="info-row"><span>Service days remaining</span><strong>'+remainingServiceDays+'</strong></div>':""}
     ${statusMessage}
   `;
-  $("subscriptionContent").innerHTML = details;
+  const requestControls=activeAndPaid
+    ? '<div class="panel" style="margin-top:14px;padding:14px;background:#f8f9ff;border:1px solid var(--brand-accent-border);border-radius:12px">'+
+      '<strong>Manage your plan</strong><p class="muted" style="margin:6px 0 12px">Pause requests are reviewed by MACROS. Delivery skips must be requested at least 48 hours before the service date.</p>'+
+      '<button class="btn secondary" type="button" id="requestPauseButton" '+(customerServiceRequests.some(r=>r.request_type==="pause_subscription"&&r.status==="pending")?"disabled":"")+'>'+ (customerServiceRequests.some(r=>r.request_type==="pause_subscription"&&r.status==="pending")?"Pause request pending":"Request a pause")+'</button>'+
+      '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px"><label class="muted">Skip a delivery date<input type="date" id="skipDeliveryDate" min="'+minimumSkipDate()+'" style="display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:9px"></label><label class="muted">Reason (optional)<input id="serviceRequestReason" maxlength="180" placeholder="Reason" style="display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:9px"></label></div>'+
+      '<button class="btn" type="button" id="requestSkipButton" style="margin-top:10px">Request delivery skip</button>'+
+      '<div style="margin-top:12px"><strong>Recent requests</strong><div id="customerServiceRequestList" class="muted" style="margin-top:7px"></div></div></div>'
+    : "";
+  $("subscriptionContent").innerHTML = details+requestControls;
+  renderCustomerServiceRequests();
+  bindCustomerServiceRequestButtons();
 }
 
 /* =========================================
