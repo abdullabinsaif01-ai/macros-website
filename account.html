@@ -3288,7 +3288,6 @@ function renderMealGroup(date,category,selectedIds,editable) {
     const optionGroups=[...new Set(extras.map(opt=>opt.option_group))].sort((a,b)=>(a==="Remove"?-1:b==="Remove"?1:a.localeCompare(b)));
     const builderGroups=optionGroups.map(group=>{
       const groupOptions=extras.filter(opt=>opt.option_group===group);
-      const title=group==="Remove"?"Remove ingredients":group.startsWith("Swap:")?group.replace(/^Swap:\\s*/,"Choose replacement for "):group;
       const groupLabel=group==="Remove"?"Leave out ingredients":group.startsWith("Swap:")?"Choose one replacement":"Serving preferences";
       return '<section class="meal-builder-group"><div class="meal-builder-group-title"><span>'+escapeHTML(groupLabel)+'</span><span>'+groupOptions.length+' available</span></div><div class="meal-builder-options">'+groupOptions.map(opt=>{
         const key=selection?selection.id+":"+opt.id:"";
