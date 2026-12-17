@@ -3218,7 +3218,7 @@ function renderMealDays() {
   document.querySelectorAll(".meal-choice,.meal-custom-choice").forEach(input => input.addEventListener("change",()=>{
     if(input.classList.contains("meal-choice")){
       const wrap=input.closest(".meal-option-wrap");
-      const custom=wrap?.querySelector(".meal-custom-options");
+      const custom=wrap?.querySelector(".meal-builder-panel");
       if(custom){
         custom.classList.toggle("hidden",!input.checked);
         custom.querySelectorAll(".meal-custom-choice").forEach(choice=>{choice.disabled=!selectionAllowed||!input.checked;});
