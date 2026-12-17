@@ -386,18 +386,6 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       </div>
     </section>
 
-    <section class="card" id="studentOfferCard">
-      <h2>Uni Offer</h2>
-      <p class="help">University students receive 20% off the monthly plan: BHD 80 becomes BHD 64. Upload a valid student ID once; MACROS will review it before the discount is activated.</p>
-      <div id="studentOfferStatus" class="help" role="status">Checking Uni Offer status…</div>
-      <div id="studentOfferUpload" class="field" style="margin-top:12px">
-        <label for="studentIdFile">University student ID *</label>
-        <input id="studentIdFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
-        <p class="help">JPG, PNG, WEBP or PDF · maximum 5 MB. Your document is private and visible only to MACROS administrators.</p>
-        <button id="submitStudentId" type="button" class="btn secondary">Submit student ID for approval</button>
-      </div>
-    </section>
-
     <section class="card">
       <h2>Payment method</h2>
 
@@ -520,19 +508,16 @@ const submitButton = document.getElementById("submitOrder");
 const message = document.getElementById("message");
 
 let currentUser = null;
-let studentOfferStatus = "not_requested";
-
 // Prices in BHD
 const prices = {
   normal: {
     3_days: {delivery:12},
     weekly: {delivery:22},
-    monthly: {delivery:80}
+    monthly: {delivery:70}
   },
 };
 
 function getPrice() {
-  if(periodSelect.value==="monthly" && studentOfferStatus==="approved") return 64;
   return prices[
     packageSelect.value
   ][
@@ -684,52 +669,8 @@ async function initializeCheckout() {
     return;
   }
 
-  const {data:profile,error:profileError}=await db.from("profiles").select("student_offer_status").eq("id",currentUser.id).single();
-  if(profileError) throw profileError;
-  studentOfferStatus=profile?.student_offer_status||"not_requested";
-  renderStudentOfferStatus();
   updateSummary();
 }
-
-function renderStudentOfferStatus(){
-  const status=document.getElementById("studentOfferStatus");
-  const upload=document.getElementById("studentOfferUpload");
-  if(studentOfferStatus==="approved"){
-    status.textContent="Uni Offer approved. Your monthly subscription price is BHD 64 (20% off).";
-    upload.style.display="none";
-  }else if(studentOfferStatus==="pending"){
-    status.textContent="Your student ID is awaiting MACROS review. The BHD 64 student price will be available once approved.";
-    upload.style.display="none";
-  }else if(studentOfferStatus==="rejected"){
-    status.textContent="Your previous student ID was not approved. Upload a valid, current university ID to apply again.";
-    upload.style.display="block";
-  }else{
-    status.textContent="Not verified yet. Submit your student ID to request the monthly discount.";
-    upload.style.display="block";
-  }
-}
-
-document.getElementById("submitStudentId").addEventListener("click",async()=>{
-  const button=document.getElementById("submitStudentId");
-  const file=document.getElementById("studentIdFile").files[0];
-  if(!currentUser){showMessage("Please sign in again.");return;}
-  if(!file){showMessage("Please choose your university student ID.");return;}
-  const allowed=["image/jpeg","image/png","image/webp","application/pdf"];
-  if(!allowed.includes(file.type)||file.size>5*1024*1024){showMessage("Upload a JPG, PNG, WEBP or PDF file smaller than 5 MB.");return;}
-  button.disabled=true;button.textContent="Submitting…";
-  try{
-    const ext=(file.name.split(".").pop()||"file").toLowerCase();
-    const safe=/^[a-z0-9]+$/.test(ext)?ext:"file";
-    const path=currentUser.id+"/"+crypto.randomUUID()+"."+safe;
-    const {error:uploadError}=await db.storage.from("student-verifications").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-    if(uploadError)throw uploadError;
-    const {error:updateError}=await db.from("profiles").update({student_id_path:path}).eq("id",currentUser.id);
-    if(updateError)throw updateError;
-    studentOfferStatus="pending";renderStudentOfferStatus();
-    showMessage("Student ID submitted. MACROS will review it and your discounted price will appear after approval.",true);
-  }catch(error){showMessage(error.message||"Unable to submit student ID.");}
-  finally{button.disabled=false;button.textContent="Submit student ID for approval";}
-});
 
 // =====================================
 // SUBMIT CHECKOUT
