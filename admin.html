@@ -514,6 +514,10 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Subscription</th><th>Reason</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody id="cancellationsTable"></tbody></table></div>
   </div>
   <div class="panel">
+    <div class="panel-head"><h2>Pause and delivery-skip requests</h2><span class="small">Approved skips are removed from kitchen preparation totals.</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Request</th><th>Service date</th><th>Reason</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody id="serviceRequestsTable"></tbody></table></div>
+  </div>
+  <div class="panel">
     <div class="panel-head"><h2>Renewal requests</h2></div>
     <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Subscription</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead><tbody id="renewalsTable"></tbody></table></div>
   </div>
@@ -812,6 +816,7 @@ $("refreshBtn").addEventListener("click",loadAll);
    LOAD DATABASE DATA
 ========================================= */
 let userRoles=[];
+let customerServiceRequests=[];
 async function loadAll() {
   const status=$("dataStatus");
   if(status) status.textContent="Connecting to Supabase and loading dashboard records…";
@@ -823,7 +828,7 @@ async function loadAll() {
     ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
     ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
     ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
-    ["reviews","reviews"],["custom options","meal_customization_options"],["loyalty settings","loyalty_program_settings"]
+    ["reviews","reviews"],["custom options","meal_customization_options"],["loyalty settings","loyalty_program_settings"],["service requests","customer_service_requests"]
   ];
   try {
     const results = await Promise.all(tables.map(async ([name,table]) => {
@@ -849,7 +854,8 @@ async function loadAll() {
     prepLogs=dataFor("preparation logs");
     ingredients=dataFor("ingredients");recipeRows=dataFor("recipes");mealCostSettings=dataFor("meal costs");businessExpenses=dataFor("expenses");
     loyaltyAccounts=dataFor("loyalty accounts");loyaltyTransactions=dataFor("loyalty transactions");referralCodes=dataFor("referral codes");referralRows=dataFor("referrals");
-    customerReviews=dataFor("reviews");customOptions=dataFor("custom options");loyaltySettings=dataFor("loyalty settings")[0]||loyaltySettings;
+    customerReviews=dataFor("reviews");
+    customerServiceRequests=dataFor("service requests");customOptions=dataFor("custom options");loyaltySettings=dataFor("loyalty settings")[0]||loyaltySettings;
     renderAll();
     const counts=results.map(r=>r.name+": "+r.data.length).join(" | ");
     if(errors.length) {
@@ -981,7 +987,7 @@ function localISODate(){
 }
 function getPrepRows(serviceDate){
   const counts=new Map();
-  mealSelections.filter(s=>s.service_date===serviceDate).forEach(s=>{
+  mealSelections.filter(s=>s.service_date===serviceDate&&!deliveries.some(d=>d.customer_id===s.customer_id&&d.service_date===serviceDate&&d.status==="skipped")).forEach(s=>{
     const item=menuItems.find(i=>i.id===s.menu_item_id);
     if(!item) return;
     const current=counts.get(item.id)||{item:item,required:0};
@@ -1487,6 +1493,8 @@ function renderRequests() {
     <td>${badge(s.cancellation_request_status)}</td>
     <td><div class="actions"><button class="btn success" data-cancel-action="approved" data-id="${s.id}">Approve</button><button class="btn danger" data-cancel-action="rejected" data-id="${s.id}">Reject</button></div></td></tr>
   `).join(""):emptyRow(6,"No pending cancellation requests.");
+  const serviceRows=customerServiceRequests.filter(r=>r.status==="pending");
+  $("serviceRequestsTable").innerHTML=serviceRows.length?serviceRows.map(r=>'<tr><td>'+esc(customerName(r.customer_id))+'</td><td>'+esc(r.request_type==="pause_subscription"?"Pause subscription":"Skip delivery")+'</td><td>'+date(r.service_date)+'</td><td>'+esc(r.reason||"—")+'</td><td>'+date(r.created_at)+'</td><td>'+badge(r.status)+'</td><td><div class="actions"><button class="btn success" data-service-request-action="approved" data-id="'+r.id+'">Approve</button><button class="btn danger" data-service-request-action="rejected" data-id="'+r.id+'">Reject</button></div></td></tr>').join(""):emptyRow(7,"No pending pause or delivery-skip requests.");
   const renewals=subscriptions.filter(s=>s.renewal_request_status==="requested");
   $("renewalsTable").innerHTML=renewals.length?renewals.map(s=>`
     <tr><td>${esc(customerName(s.customer_id))}</td><td>${esc(s.package_type)} / ${esc(s.subscription_period)}</td>
@@ -1702,6 +1710,27 @@ document.addEventListener("click",async e=>{
     return loadAll();
   }
   if(b.dataset.editDelivery) return editDelivery(b.dataset.editDelivery);
+  if(b.dataset.serviceRequestAction){
+    const request=customerServiceRequests.find(r=>r.id===b.dataset.id);
+    if(!request||request.status!=="pending")return toast("This request is no longer pending.");
+    const decision=b.dataset.serviceRequestAction;
+    if(!confirm((decision==="approved"?"Approve":"Reject")+" this "+(request.request_type==="pause_subscription"?"pause":"delivery skip")+" request?"))return;
+    try{
+      if(decision==="approved"&&request.request_type==="pause_subscription"){
+        await callUserManagement({action:"pause_subscription",subscription_id:request.subscription_id});
+      }
+      if(decision==="approved"&&request.request_type==="skip_delivery"){
+        const {data:delivery,error:deliveryError}=await db.from("delivery_records").update({status:"skipped",notes:"Customer delivery skip approved",updated_at:new Date().toISOString()}).eq("customer_id",request.customer_id).eq("subscription_id",request.subscription_id).eq("service_date",request.service_date).eq("status","scheduled").select("id");
+        if(deliveryError)throw deliveryError;
+        if(!delivery?.length)throw new Error("No scheduled delivery record was found. The request remains pending.");
+      }
+      const {error}=await db.from("customer_service_requests").update({status:decision,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",request.id).eq("status","pending");
+      if(error)throw error;
+      toast(decision==="approved"?"Request approved.":"Request rejected.");
+      await loadAll();
+    }catch(error){fail(error);}
+    return;
+  }
   if(b.dataset.cancelAction) {
     const status=b.dataset.cancelAction;
     if(!confirm("Set cancellation request to "+status+"?")) return;
