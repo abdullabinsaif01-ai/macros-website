@@ -1255,6 +1255,7 @@ async function loadDashboard() {
     loadCustomerGrowthTools(),
     loadCustomerServiceRequests()
   ]);
+  renderSubscription();
 
   await loadCaloriesHistory();
   await loadFitnessProfile();
