@@ -730,6 +730,27 @@ body[data-tool-page] .welcome h1{font-size:30px}
 #fitnessResults .fitness-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:15px}
 @media(max-width:650px){.coach-setup-grid{grid-template-columns:1fr}.coach-setup-grid .coach-wide{grid-column:auto}.coach-plan-overview{align-items:flex-start;flex-direction:column}}
 
+
+/* MACROS BUILD-YOUR-OWN MEAL BUILDER */
+.meal-builder-panel{margin-top:9px;padding:13px;border:1px solid #dfe3ff;border-radius:13px;background:linear-gradient(180deg,#fbfbff,#f5f6ff);display:grid;gap:11px;min-width:0}
+.meal-builder-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.meal-builder-heading strong{font-size:12px;letter-spacing:.35px;color:#30385f}
+.meal-builder-heading span{font-size:10px;color:var(--brand-accent-dark);font-weight:800;background:#e9ecff;padding:5px 8px;border-radius:20px}
+.meal-builder-base{background:#fff;border:1px solid #eaecf5;border-radius:10px;padding:10px 11px}
+.meal-builder-base b{display:block;font-size:10px;color:#69708a;margin-bottom:5px;text-transform:uppercase;letter-spacing:.35px}
+.meal-builder-base p{font-size:11px;line-height:1.55;color:#50566b;margin:0}
+.meal-builder-group{display:grid;gap:7px}
+.meal-builder-group-title{font-size:10px;font-weight:800;color:#555d78;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between;gap:8px}
+.meal-builder-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.meal-builder-option{display:flex!important;align-items:center;gap:8px;background:#fff;border:1px solid #e8eaf3;border-radius:9px;padding:9px!important;min-width:0;font-size:11px!important;color:#41475e!important;line-height:1.35}
+.meal-builder-option input{flex:0 0 16px;width:16px;height:16px;min-height:16px;margin:0;accent-color:var(--brand-accent-mid)}
+.meal-builder-option span{min-width:0;overflow-wrap:anywhere}
+.meal-builder-option:has(input:checked){border-color:var(--brand-accent-border);background:#f0f2ff;color:#30385f!important}
+.meal-builder-summary{padding:9px 10px;border-radius:9px;background:#fff;border:1px dashed #d8dcf3;font-size:10px;line-height:1.5;color:#626983}
+.meal-builder-summary strong{color:#333a59}
+.meal-builder-note{font-size:10px;line-height:1.5;color:#777d91;margin:0}
+.meal-builder-empty{font-size:11px;line-height:1.55;color:#6d7388;background:#fff;border:1px dashed #e1e4ee;border-radius:9px;padding:11px;margin:0}
+@media(max-width:520px){.meal-builder-panel{padding:10px}.meal-builder-options{grid-template-columns:1fr}.meal-builder-option{padding:10px!important}}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -3214,6 +3235,11 @@ function renderMealDays() {
 }
 
 function updateNutritionSummary() {
+  document.querySelectorAll("[data-custom-menu]").forEach(panel=>{
+    const chosen=[...panel.querySelectorAll(".meal-custom-choice:checked")].map(input=>input.dataset.optionLabel||input.value||"").filter(Boolean);
+    const summary=panel.querySelector("[data-custom-summary]");
+    if(summary)summary.innerHTML="<strong>Your changes:</strong> "+(chosen.length?chosen.map(escapeHTML).join(" · "):"No changes selected.");
+  });
   if (!$("weekNutritionSummary")) return;
   let weekCalories = 0;
   let weekProtein = 0;
@@ -3259,11 +3285,18 @@ function renderMealGroup(date,category,selectedIds,editable) {
     const allergens=item.allergens?'<small class="error-text"><b>Allergens:</b> '+escapeHTML(item.allergens)+'</small>':'<small class="error-text"><b>Allergens:</b> Not confirmed. Please contact MACROS before ordering if you have an allergy.</small>';
     const selection=mealSelections.find(x=>x.service_date===date&&x.menu_item_id===item.id);
     const extras=customizationOptions.filter(x=>x.menu_item_id===item.id);
-    const extraHtml=extras.length?'<div class="meal-custom-options '+(checked?"":"hidden")+'" data-custom-menu="'+item.id+'"><strong>CUSTOMISE THIS MEAL</strong><small class="meal-custom-hint">Choose only changes you want the kitchen to make. Unchecked ingredients stay in the recipe.</small>'+extras.map(opt=>{
-      const key=selection?selection.id+":"+opt.id:"";
-      const label=opt.option_group==="Remove"?"Remove: "+opt.option_name:opt.option_group+": "+opt.option_name;
-      return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" data-option-group="'+escapeHTML(opt.option_group)+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+((editable&&checked)?"":"disabled")+'><span>'+escapeHTML(label)+'</span></label>';
-    }).join("")+'<small class="meal-custom-hint">Nutrition values remain the original recipe estimate when ingredients are removed.</small></div>':"";
+    const optionGroups=[...new Set(extras.map(opt=>opt.option_group))].sort((a,b)=>(a==="Remove"?-1:b==="Remove"?1:a.localeCompare(b)));
+    const builderGroups=optionGroups.map(group=>{
+      const groupOptions=extras.filter(opt=>opt.option_group===group);
+      const title=group==="Remove"?"Remove ingredients":group.startsWith("Swap:")?group.replace(/^Swap:\\s*/,"Choose replacement for "):group;
+      const groupLabel=group==="Remove"?"Leave out ingredients":group.startsWith("Swap:")?"Choose one replacement":"Serving preferences";
+      return '<section class="meal-builder-group"><div class="meal-builder-group-title"><span>'+escapeHTML(groupLabel)+'</span><span>'+groupOptions.length+' available</span></div><div class="meal-builder-options">'+groupOptions.map(opt=>{
+        const key=selection?selection.id+":"+opt.id:"";
+        const label=group==="Remove"?"No "+opt.option_name:group.startsWith("Swap:")?opt.option_name:opt.option_name;
+        return '<label class="meal-builder-option"><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" data-option-group="'+escapeHTML(opt.option_group)+'" data-option-label="'+escapeHTML(label)+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+((editable&&checked)?"":"disabled")+'><span>'+escapeHTML(label)+'</span></label>';
+      }).join("")+'</div></section>';
+    }).join("");
+    const extraHtml='<div class="meal-builder-panel '+(checked?"":"hidden")+'" data-custom-menu="'+item.id+'"><div class="meal-builder-heading"><strong>BUILD YOUR MEAL</strong><span>'+(extras.length?extras.length+' approved choices':'Standard recipe')+'</span></div><div class="meal-builder-base"><b>Your base recipe · included</b><p>'+escapeHTML(item.ingredients||"Recipe ingredients are not listed. Contact MACROS for details.")+'</p></div>'+(extras.length?builderGroups:'<p class="meal-builder-empty">No custom changes are currently configured for this recipe. It will be prepared as listed.</p>')+'<div class="meal-builder-summary" data-custom-summary><strong>Your changes:</strong> No changes selected.</div><p class="meal-builder-note">Your main protein stays included. Only options approved for this specific meal are shown. Nutrition remains the original recipe estimate after removals.</p></div>';
     return '<div class="meal-option-wrap"><label class="meal-option">'+
       '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+
       photo+'<span class="meal-option-body"><strong>'+escapeHTML(item.meal_name)+'</strong>'+
