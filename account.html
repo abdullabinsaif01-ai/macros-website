@@ -3250,7 +3250,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       (recommendationScore(item)>0?'<small class="success-text">Matches your taste preferences</small>':"")+
       (hasDislikedIngredient(item)?'<small class="error-text">Contains an ingredient you marked to avoid</small>':"")+
       (allergyBlocked?'<small class="error-text"><b>Allergy conflict:</b> '+escapeHTML(allergyMatches.join(", "))+' appears in the meal details. This meal cannot be newly selected.</small>':"")+
-      (item.description?'<small>'+escapeHTML(item.description)+'</small>':"")+ingredients+allergens+
+      (Number(item.calories)<500?'<small class="success-text">LIGHT &amp; CALORIE-CONSCIOUS · UNDER 500 KCAL</small>':"")+(item.description?'<small>'+escapeHTML(item.description)+'</small>':"")+ingredients+allergens+
       '<span class="meal-macros">'+(item.calories?'<span>'+escapeHTML(item.calories)+' kcal</span>':"")+(item.protein?'<span>'+escapeHTML(item.protein)+'g protein</span>':"")+'</span></span></label>'+
       '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥ Saved":"♡ Save")+'</button>'+extraHtml+'</div>';
   }).join("");
