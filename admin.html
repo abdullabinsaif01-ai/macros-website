@@ -1753,11 +1753,12 @@ document.addEventListener("click",async e=>{
   if(b.dataset.cancelAction) {
     const status=b.dataset.cancelAction;
     if(!confirm("Set cancellation request to "+status+"?")) return;
-    const {error}=await db.from("subscriptions").update({
-      cancellation_request_status:status
-    }).eq("id",b.dataset.id);
+    const cancellationUpdate=status==="approved"
+      ?{cancellation_request_status:"approved",status:"cancelled",cancelled_at:new Date().toISOString(),cancellation_reason:subscriptions.find(s=>s.id===b.dataset.id)?.cancellation_reason||"Customer requested cancellation"}
+      :{cancellation_request_status:"rejected"};
+    const {error}=await db.from("subscriptions").update(cancellationUpdate).eq("id",b.dataset.id).eq("cancellation_request_status","requested");
     if(error) return fail(error);
-    toast("Cancellation request updated.");
+    toast(status==="approved"?"Subscription cancelled after approval.":"Cancellation request rejected.");
     return loadAll();
   }
 });
