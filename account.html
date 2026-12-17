@@ -386,7 +386,7 @@ footer{padding:28px}
 .meal-option:has(input:checked) .meal-option-body{padding:12px}
 .meal-option .meal-choice{position:absolute;top:11px;left:11px;width:21px;height:21px;z-index:2;accent-color:var(--blue);background:#fff;border-radius:5px}
 .meal-option strong{margin:0 0 7px;font-size:14px;line-height:1.35}
-.meal-option small{font-size:11px}
+.meal-option small{font-size:11px}.meal-option .meal-description{display:block;font-size:12px;line-height:1.55;color:#42495e;margin:6px 0 0;white-space:normal}.meal-option .meal-description b{color:#202438}.meal-option .meal-ingredients{display:none}
 .meal-option .meal-ingredients{margin-top:8px;padding-top:8px;border-top:1px solid #eef0f5;color:#73798d}
 .meal-option .meal-macros{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;color:#596078;font-size:10px;font-weight:700}
 .nutrition-summary{margin:12px 0 4px;padding:13px 15px;border:1px solid var(--brand-accent-border);background:#f7f8ff;border-radius:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}.nutrition-summary strong{font-size:13px;color:var(--dark)}.nutrition-summary span{font-size:12px;color:#596078}.nutrition-summary .nutrition-total{color:var(--blue-dark);font-weight:800}.week-nutrition{margin:15px 0 20px;padding:17px 18px;background:#202438;color:#fff;border-radius:14px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.week-nutrition h3{font-size:14px;margin:0 0 5px}.week-nutrition p{font-size:11px;color:#c8cce0;margin:0}.week-nutrition-stats{display:flex;gap:18px;flex-wrap:wrap}.week-nutrition-stats span{font-size:12px;color:#e4e7f5}.week-nutrition-stats strong{display:block;font-size:20px;color:#fff;margin-bottom:2px}.nutrition-note{font-size:10px;color:var(--muted);margin:8px 0 0;line-height:1.5}
@@ -3236,6 +3236,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       ? '<img class="meal-photo" src="'+escapeHTML(imageUrl)+'" alt="'+escapeHTML(item.meal_name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="meal-photo-placeholder" style="display:none"><span>🍽️</span>Photo unavailable</div>'
       : '<div class="meal-photo-placeholder"><span>🍽️</span>Photo coming soon</div>';
     const ingredients=item.ingredients?'<small class="meal-ingredients"><b>Ingredients:</b> '+escapeHTML(item.ingredients)+'</small>':"";
+    const mealDescription=item.description?'<small class="meal-description">'+escapeHTML(item.description)+'</small>':"";
     const allergens=item.allergens?'<small class="error-text"><b>Allergens:</b> '+escapeHTML(item.allergens)+'</small>':'<small class="error-text"><b>Allergens:</b> Not confirmed. Please contact MACROS before ordering if you have an allergy.</small>';
     const selection=mealSelections.find(x=>x.service_date===date&&x.menu_item_id===item.id);
     const extras=customizationOptions.filter(x=>x.menu_item_id===item.id);
@@ -3250,7 +3251,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       (recommendationScore(item)>0?'<small class="success-text">Matches your taste preferences</small>':"")+
       (hasDislikedIngredient(item)?'<small class="error-text">Contains an ingredient you marked to avoid</small>':"")+
       (allergyBlocked?'<small class="error-text"><b>Allergy conflict:</b> '+escapeHTML(allergyMatches.join(", "))+' appears in the meal details. This meal cannot be newly selected.</small>':"")+
-      (Number(item.calories)<500?'<small class="success-text">LIGHT &amp; CALORIE-CONSCIOUS · UNDER 500 KCAL</small>':"")+(item.description?'<small>'+escapeHTML(item.description)+'</small>':"")+ingredients+allergens+
+      (Number(item.calories)<500?'<small class="success-text">LIGHT &amp; CALORIE-CONSCIOUS · UNDER 500 KCAL</small>':"")+mealDescription+(item.description&&item.description.includes("Full ingredients:")?"":ingredients)+allergens+
       '<span class="meal-macros">'+(item.calories?'<span>'+escapeHTML(item.calories)+' kcal</span>':"")+(item.protein?'<span>'+escapeHTML(item.protein)+'g protein</span>':"")+'</span></span></label>'+
       '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥ Saved":"♡ Save")+'</button>'+extraHtml+'</div>';
   }).join("");
