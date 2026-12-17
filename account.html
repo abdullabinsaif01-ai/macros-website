@@ -1400,10 +1400,21 @@ function recommendationScore(item) {
   return score;
 }
 
+function ingredientText(item) {
+  return [item.meal_name,item.description,item.ingredients,item.allergens].filter(Boolean).join(" ").toLowerCase();
+}
+function containsIngredientTerm(text, value) {
+  const term=String(value||"").trim().toLowerCase();
+  return term.length>1 && text.includes(term);
+}
 function hasDislikedIngredient(item) {
-  const text=[item.meal_name,item.description,item.ingredients].join(" ").toLowerCase();
-  return (currentTastePreferences?.disliked_ingredients||[])
-    .some(value=>String(value).trim().length>1 && text.includes(String(value).trim().toLowerCase()));
+  const text=ingredientText(item);
+  return (currentTastePreferences?.disliked_ingredients||[]).some(value=>containsIngredientTerm(text,value));
+}
+function allergyConflict(item) {
+  const allergies=String(profile?.allergies||"").split(/[,;\n]+/).map(v=>v.trim()).filter(v=>v.length>1);
+  const text=ingredientText(item);
+  return allergies.filter(value=>containsIngredientTerm(text,value));
 }
 
 /* =========================================
@@ -3094,7 +3105,7 @@ function renderMealDays() {
     <p class="nutrition-note">Nutrition figures are estimates and may vary with actual ingredients and portion weights. Totals update as you select meals and snacks.</p>
     <p class="muted">
       ${editable
-        ? "Your selection window is open. Save each day after choosing your meals."
+        ? "Choose any 2 main meals and 2 snacks for each service day. Change your choices freely until the selection deadline, then save each day."
         : "The selection window is closed. Contact MACROS if you need assistance."}
       ${week.selection_deadline
         ? `<br>Deadline: ${formatDateTime(week.selection_deadline)}`
@@ -3144,9 +3155,11 @@ function updateNutritionSummary() {
 function renderMealGroup(date,category,selectedIds,editable) {
   const items=getItemsForDate(date,category).sort((a,b)=>recommendationScore(b)-recommendationScore(a));
   if(!items.length)return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+'</div><div class="empty">No '+category+' options available for this day.</div></div>';
-  const title=category==="snack"?"Choose 2 of 3 snacks":"Main meal option";
+  const title=category==="snack"?"Choose 2 snacks":"Choose 2 mains · swap freely before the deadline";
   const options=items.map(item=>{
     const checked=selectedIds.includes(item.id);
+    const allergyMatches=allergyConflict(item);
+    const allergyBlocked=allergyMatches.length>0;
     const rawImageUrl=String(item.image_url||"");
     const imageUrl=(rawImageUrl.startsWith("https://")||rawImageUrl.startsWith("http://")||/^data:image\/(?:webp|png|jpeg);base64,/i.test(rawImageUrl))?rawImageUrl:"";
     const photo=imageUrl
@@ -3161,10 +3174,11 @@ function renderMealGroup(date,category,selectedIds,editable) {
       return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+(editable?"":"disabled")+'><span>'+escapeHTML(opt.option_group)+': '+escapeHTML(opt.option_name)+' <small>('+Number(opt.calories_delta||0)+' kcal)</small></span></label>';
     }).join("")+'</div>':"";
     return '<div class="meal-option-wrap"><label class="meal-option">'+
-      '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+(editable?"":"disabled")+'>'+
+      '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+
       photo+'<span class="meal-option-body"><strong>'+escapeHTML(item.meal_name)+'</strong>'+
       (recommendationScore(item)>0?'<small class="success-text">Matches your taste preferences</small>':"")+
       (hasDislikedIngredient(item)?'<small class="error-text">Contains an ingredient you marked to avoid</small>':"")+
+      (allergyBlocked?'<small class="error-text"><b>Allergy conflict:</b> '+escapeHTML(allergyMatches.join(", "))+' appears in the meal details. This meal cannot be newly selected.</small>':"")+
       (item.description?'<small>'+escapeHTML(item.description)+'</small>':"")+ingredients+allergens+
       '<span class="meal-macros">'+(item.calories?'<span>'+escapeHTML(item.calories)+' kcal</span>':"")+(item.protein?'<span>'+escapeHTML(item.protein)+'g protein</span>':"")+'</span></span></label>'+
       '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥ Saved":"♡ Save")+'</button>'+extraHtml+'</div>';
@@ -3206,6 +3220,15 @@ async function saveDaySelections(date,button) {
   }
 
   const desired = [...mealChoices,...snackChoices];
+  const conflictingChoice=desired.find(choice=>{
+    const item=menuItems.find(menuItem=>menuItem.id===choice.dataset.id);
+    return item && allergyConflict(item).length>0;
+  });
+  if(conflictingChoice){
+    const item=menuItems.find(menuItem=>menuItem.id===conflictingChoice.dataset.id);
+    showMessage("Please remove "+(item?.meal_name||"the selected meal")+" from your choices. Its listed ingredients or allergens match an allergy saved in your profile.");
+    return;
+  }
 
   const existing = selectionsFor(date);
 
