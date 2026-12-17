@@ -1724,7 +1724,7 @@ document.addEventListener("click",async e=>{
     const request=customerServiceRequests.find(r=>r.id===b.dataset.id);
     if(!request||request.status!=="pending")return toast("This request is no longer pending.");
     const decision=b.dataset.serviceRequestAction;
-    if(!confirm((decision==="approved"?"Approve":"Reject")+" this "+(request.request_type==="pause_subscription"?"pause":"delivery skip")+" request?"))return;
+    if(!confirm((decision==="approved"?"Approve":"Reject")+" this "+(request.request_type==="pause_subscription"?"pause":request.request_type==="resume_subscription"?"resume":"delivery skip")+" request?"))return;
     try{
       if(decision==="approved"&&(request.request_type==="pause_subscription"||request.request_type==="resume_subscription")){
         await callUserManagement({action:request.request_type,subscription_id:request.subscription_id});
