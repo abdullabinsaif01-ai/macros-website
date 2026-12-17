@@ -784,6 +784,7 @@ body[data-tool-page="coach"] .welcome p,body[data-tool-page="food"] .welcome p{c
  img,video,canvas,svg{max-width:100%}
  .table-wrap{max-width:100%;overflow-x:auto}
 }
+.meal-custom-options{margin:10px 0 0 92px;padding:12px 14px;border:1px solid #e5e9ff;border-radius:12px;background:#f8f9ff;display:grid;gap:8px}.meal-custom-options strong{font-size:11px;letter-spacing:.06em;color:#5268ed}.meal-custom-options label{display:flex;align-items:center;gap:9px;font-size:12px;color:#41475d}.meal-custom-options label input{min-height:16px;width:16px;accent-color:#6578f5}.meal-custom-hint{font-size:11px;color:#747b91;line-height:1.5}.meal-custom-options.hidden{display:none}@media(max-width:600px){.meal-custom-options{margin-left:0}}
 </style>
 
 <link rel="stylesheet" href="./assets/macros-design-system.css">
@@ -3174,7 +3175,17 @@ function renderMealDays() {
       saveDaySelections(button.dataset.date,button)
     );
   });
-  document.querySelectorAll(".meal-choice,.meal-custom-choice").forEach(input => input.addEventListener("change",updateNutritionSummary));
+  document.querySelectorAll(".meal-choice,.meal-custom-choice").forEach(input => input.addEventListener("change",()=>{
+    if(input.classList.contains("meal-choice")){
+      const wrap=input.closest(".meal-option-wrap");
+      const custom=wrap?.querySelector(".meal-custom-options");
+      if(custom){
+        custom.classList.toggle("hidden",!input.checked);
+        custom.querySelectorAll(".meal-custom-choice").forEach(choice=>{choice.disabled=!selectionAllowed||!input.checked;});
+      }
+    }
+    updateNutritionSummary();
+  }));
   updateNutritionSummary();
 }
 
@@ -3223,9 +3234,10 @@ function renderMealGroup(date,category,selectedIds,editable) {
     const allergens=item.allergens?'<small class="error-text"><b>Allergens:</b> '+escapeHTML(item.allergens)+'</small>':'<small class="error-text"><b>Allergens:</b> Not confirmed. Please contact MACROS before ordering if you have an allergy.</small>';
     const selection=mealSelections.find(x=>x.service_date===date&&x.menu_item_id===item.id);
     const extras=customizationOptions.filter(x=>x.menu_item_id===item.id);
-    const extraHtml=extras.length?'<div class="meal-custom-options"><strong>MAKE IT YOUR WAY</strong>'+extras.map(opt=>{
+    const extraHtml=extras.length?'<div class="meal-custom-options '+(checked?"":"hidden")+'" data-custom-menu="'+item.id+'"><strong>CUSTOMISE THIS MEAL</strong><small class="meal-custom-hint">Choose only changes you want the kitchen to make. Unchecked ingredients stay in the recipe.</small>'+extras.map(opt=>{
       const key=selection?selection.id+":"+opt.id:"";
-      return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+(editable?"":"disabled")+'><span>'+escapeHTML(opt.option_group)+': '+escapeHTML(opt.option_name)+' <small>('+Number(opt.calories_delta||0)+' kcal)</small></span></label>';
+      const label=opt.option_group==="Remove"?"Remove: "+opt.option_name:opt.option_group+": "+opt.option_name;
+      return '<label><input type="checkbox" class="meal-custom-choice" data-custom-item="'+item.id+'" data-option-id="'+opt.id+'" '+(key&&savedCustomizationChoiceKeys.has(key)?"checked":"")+' '+((editable&&checked)?"":"disabled")+'><span>'+escapeHTML(label)+'</span></label>';
     }).join("")+'</div>':"";
     return '<div class="meal-option-wrap"><label class="meal-option">'+
       '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+
