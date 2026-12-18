@@ -128,7 +128,64 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 @media(max-width:760px){body{font-size:14px}.wrap{padding:16px!important}.container{padding:16px!important}.panel,.card{padding:15px;border-radius:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat-value{font-size:22px}.panel-head{align-items:flex-start;flex-wrap:wrap}.table-wrap{margin-left:-2px;margin-right:-2px}td,th{padding:10px;font-size:12px}.btn,.primary{min-height:40px}.grid{gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
-  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">\n</head>
+  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">
+<style id="macros-landing-mobile-final">
+/* Landing page: mobile-first layout and full-width plan cards */
+.macros-nav{width:min(1180px,92%);min-width:0}
+.price-row{grid-template-columns:minmax(0,1fr)!important}
+.price-row>.price{width:100%;min-width:0}
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .wrap,.macros-tools,.pricing,.details{width:calc(100% - 32px)!important;max-width:none}
+  header.macros-nav{height:auto!important;min-height:62px;padding:10px 0!important;display:flex;flex-wrap:wrap;gap:8px}
+  .macros-nav .logo{font-size:21px;letter-spacing:3px}
+  .macros-nav nav{display:flex!important;order:3;flex:1 0 100%;width:100%;justify-content:flex-start;gap:22px;overflow-x:auto;white-space:nowrap;padding:8px 2px 4px;scrollbar-width:none}
+  .macros-nav nav::-webkit-scrollbar{display:none}
+  .macros-nav nav a{font-size:12px;flex:0 0 auto}
+  .nav-account{margin-left:auto;padding:10px 13px!important;font-size:11px}
+  .hero{margin:12px auto 0!important;padding:38px 21px 30px!important;border-radius:21px!important;text-align:left!important;min-height:0}
+  .hero h1{font-size:clamp(42px,11vw,58px)!important;line-height:1.02!important;letter-spacing:-2px!important;margin:14px 0}
+  .hero .intro{max-width:100%!important;margin:0 0 20px!important;font-size:14px!important;line-height:1.65}
+  .hero .actions{display:grid!important;grid-template-columns:1fr!important;gap:10px;width:100%;max-width:none;margin:0}
+  .hero .actions .btn{width:100%;min-height:48px}
+  .hero:after{right:-16px!important;top:auto!important;bottom:8px!important;font-size:76px!important;opacity:.10!important}
+  .macros-tools{padding:36px 0 24px!important}
+  .macros-tools .section-title{text-align:left!important;margin-bottom:15px}
+  .macros-tools .section-title h2{font-size:27px!important}
+  .macros-tools .section-title p{font-size:13px;line-height:1.55}
+  .tool-cards{grid-template-columns:1fr!important;gap:11px}
+  .tool-card{min-height:0!important;padding:18px!important;border-radius:17px!important}
+  .tool-emoji{font-size:25px;margin-bottom:9px}
+  .tool-card h3{font-size:19px;margin:4px 0}
+  .tool-card p{font-size:12px;margin-bottom:13px}
+  .tools-footnote{text-align:left;line-height:1.6}
+  .pricing{padding:22px 0 28px!important}
+  .pricing .section-title{text-align:left!important;margin-bottom:14px}
+  .pricing .section-title h2{font-size:26px!important}
+  .plan{padding:16px!important;border-radius:18px!important}
+  .plan-head{align-items:flex-start;flex-wrap:wrap;gap:8px}
+  .plan-head h3{font-size:18px}
+  .included{font-size:12px;line-height:1.55}
+  .duration{margin:18px 0 8px}
+  .price-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+  .price{width:100%;padding:15px!important;border-radius:14px!important}
+  .amount{font-size:30px}
+  .price .btn{width:100%;min-height:46px;font-size:12px}
+  .saving{font-size:11px;line-height:1.6}
+  .details{text-align:left!important;font-size:12px;line-height:1.7;padding-bottom:24px}
+  footer{margin-top:12px!important;padding:20px 16px!important}
+  footer span{line-height:1.8}
+}
+@media(max-width:380px){
+  .wrap,.macros-tools,.pricing,.details{width:calc(100% - 26px)!important}
+  .hero{padding:32px 17px 26px!important}
+  .hero h1{font-size:40px!important}
+  .plan{padding:13px!important}
+  .tag{font-size:8px}
+}
+</style>
+
+</head>
 <body>
   <header class="wrap macros-nav">
     <a class="logo" href="index.html">MACROS<span>.</span></a>
