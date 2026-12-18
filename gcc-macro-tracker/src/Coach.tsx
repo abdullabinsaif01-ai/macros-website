@@ -13,6 +13,25 @@ type Mode = 'plan' | 'checkin' | 'swap' | 'explain';
 type Level = 'beginner' | 'advanced';
 type CoachSection = 'dashboard'|'focus'|'builder'|'anatomy'|'methods'|'tests'|'progress'|'recovery';
 const normalizeLevel = (value: unknown): Level => value === 'advanced' || value === 'elite' ? 'advanced' : 'beginner';
+
+const equipmentToString = (value: unknown): string => {
+  const values = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(/[,;+|/]+/)
+      : value && typeof value === 'object'
+        ? Object.entries(value as Record<string, unknown>).filter(([, enabled]) => enabled === true).map(([key]) => key)
+        : [];
+  const cleaned = values.map((item) => String(item ?? '').trim()).filter(Boolean);
+  return cleaned.length ? cleaned.join(', ') : 'Full gym';
+};
+
+const equipmentToArray = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value.map((item) => String(item ?? '').trim()).filter(Boolean);
+  if (value && typeof value === 'object') return Object.entries(value as Record<string, unknown>).filter(([, enabled]) => enabled === true).map(([key]) => key);
+  if (typeof value === 'string') return value.split(/[,;+|/]+/).map((item) => item.trim()).filter(Boolean);
+  return ['Full gym'];
+};
 type CoachProfile = {
   category: Category; focus: string; level: Level; days: number; minutes: number;
   equipment: string; injuries: string; age: string; weight: string; height: string;
@@ -85,12 +104,12 @@ export default function Coach() {
         focus: (fitness.sports||[])[0] || fitness.fitness_goal || p.focus,
         level: normalizeLevel(fitness.experience_level), days: fitness.sessions_per_week ?? p.days,
         minutes: fitness.session_minutes ?? p.minutes,
-        equipment: (fitness.equipment||[]).join(', ') || p.equipment,
+        equipment: equipmentToString(fitness.equipment) || p.equipment,
         injuries: fitness.limitations || '', weight: fitness.weight_kg ? String(fitness.weight_kg) : '',
         height: fitness.height_cm ? String(fitness.height_cm) : '',
         sex: fitness.sex_for_calculation==='male'?'Male':fitness.sex_for_calculation==='female'?'Female':'Prefer not to say'
       }));
-      if (plan?.payload?.plan) { setPlanText(plan.payload.plan); setProfile(p=>({...p,...(plan.payload.profile||{}),level:normalizeLevel(plan.payload.profile?.level ?? p.level)})); setAnswer(plan.payload.latestResponse || plan.payload.plan); setMessages(Array.isArray(plan.payload.messages)?plan.payload.messages:[]); setSavedPlan(true); }
+      if (plan?.payload?.plan) { setPlanText(plan.payload.plan); setProfile(p=>({...p,...(plan.payload.profile||{}),equipment:equipmentToString(plan.payload.profile?.equipment ?? p.equipment),level:normalizeLevel(plan.payload.profile?.level ?? p.level)})); setAnswer(plan.payload.latestResponse || plan.payload.plan); setMessages(Array.isArray(plan.payload.messages)?plan.payload.messages:[]); setSavedPlan(true); }
     };
     void load().catch(()=>{if(active)setError('We could not load your coaching access. Refresh and try again.');});
     return ()=>{active=false;};
@@ -112,7 +131,7 @@ export default function Coach() {
       fitness_goal:goal, sports:profile.category==='sport'&&profile.focus?[profile.focus]:[],
       sessions_per_week:profile.days, session_minutes:profile.minutes,
       experience_level:profile.level,
-      equipment:profile.equipment.split(',').map(x=>x.trim()).filter(Boolean),
+      equipment:equipmentToArray(profile.equipment),
       limitations:profile.injuries || null, training_profile:profile.category==='women'?'ladies':'standard',
       cardio_type:({'Mixed':'mixed','Incline walk':'incline_walk','Steady cardio':'steady','Intervals':'intervals','Cycling':'cycling','Swimming':'swimming','Sport practice':'sport'} as Record<string,string>)[profile.cardio] || 'mixed', updated_at:new Date().toISOString()
     };
