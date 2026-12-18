@@ -987,6 +987,32 @@ footer{color:#8a90a1!important}
  .day-heading{align-items:flex-start}
 }
 
+
+/* DAILY ORDER PREVIEW + EMOJI FOOD REVIEW */
+.daily-order-preview{margin:14px 0 12px;padding:15px;border:1px solid #e3e8f7;border-radius:14px;background:#f8f9ff}
+.daily-order-preview.is-complete{border-color:#cbd5ff;background:#f2f4ff}
+.daily-order-preview-heading,.daily-order-preview-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.daily-order-preview-heading strong{font-size:12px;color:#30395e}
+.daily-order-preview-heading span{font-size:10px;font-weight:800;color:#6473d8;background:#e9edff;padding:5px 8px;border-radius:99px}
+.daily-order-preview-items{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.order-preview-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+.order-preview-group b{font-size:10px;color:#6b75a0;margin-bottom:2px}
+.order-preview-group span{font-size:11px;line-height:1.4;color:#424b68;overflow-wrap:anywhere}
+.order-empty{font-size:11px;color:#9299aa;grid-column:1/-1}
+.daily-order-preview-foot{border-top:1px solid #e6e9f5;padding-top:9px;font-size:10px;font-weight:750;color:#68749a}
+.meal-reaction-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;grid-column:1/-1}
+.meal-reaction-picker button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:10px 4px;border:1px solid #e5e9f3;border-radius:12px;background:#fff;color:#66708a}
+.meal-reaction-picker button span{font-size:25px;line-height:1.2}
+.meal-reaction-picker button small{font-size:9px;line-height:1.2;text-align:center}
+.meal-reaction-picker button.active{border:2px solid #788aff;background:#f0f2ff;color:#465bd1;box-shadow:0 4px 12px rgba(89,106,218,.1);padding:9px 3px}
+.review-rating-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#mealReviewCard{border-radius:18px}
+#mealReviewCard .review-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#mealReviewCard #reviewMealSelection{width:100%;padding:12px;border:1px solid #e2e7f2;border-radius:11px;background:#fff}
+#mealReviewCard #reviewFeedback{width:100%;min-height:88px;padding:12px;resize:vertical}
+#mealReviewCard .growth-list-item{padding:13px;border:1px solid #edf0f6;border-radius:12px;background:#fff;margin-top:8px}
+@media(max-width:480px){.daily-order-preview-items{grid-template-columns:1fr}.meal-reaction-picker{gap:4px}.meal-reaction-picker button{padding:9px 2px}.meal-reaction-picker button span{font-size:22px}.meal-reaction-picker button small{font-size:8px}}
+
 </style>
   <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">\n</head>
 
@@ -1206,12 +1232,15 @@ footer{color:#8a90a1!important}
       <form id="mealReviewForm" class="review-form" style="margin-top:14px">
         <select id="reviewMealSelection" required><option value="">Choose one of your delivered meals</option></select>
         <label for="reviewRating" class="muted" style="display:block;margin:10px 0 6px">How was it?</label>
-        <select id="reviewRating" required aria-label="Meal reaction">
-          <option value="5">😍 Loved it!</option>
-          <option value="4">😋 Really good</option>
-          <option value="3">🙂 It was okay</option>
-          <option value="2">😕 Not for me</option>
-          <option value="1">🤢 Didn't enjoy it</option>
+        <div class="meal-reaction-picker" role="group" aria-label="Choose your meal reaction">
+          <button type="button" data-review-rating="5" aria-pressed="true"><span>😍</span><small>Loved it</small></button>
+          <button type="button" data-review-rating="4" aria-pressed="false"><span>😋</span><small>Really good</small></button>
+          <button type="button" data-review-rating="3" aria-pressed="false"><span>🙂</span><small>Okay</small></button>
+          <button type="button" data-review-rating="2" aria-pressed="false"><span>😕</span><small>Not for me</small></button>
+          <button type="button" data-review-rating="1" aria-pressed="false"><span>🤢</span><small>Didn't enjoy</small></button>
+        </div>
+        <select id="reviewRating" required aria-label="Meal reaction" class="review-rating-native">
+          <option value="5" selected>😍 Loved it!</option><option value="4">😋 Really good</option><option value="3">🙂 It was okay</option><option value="2">😕 Not for me</option><option value="1">🤢 Didn't enjoy it</option>
         </select>
         <textarea id="reviewFeedback" maxlength="1000" placeholder="Tell us what you liked or what we should improve (optional)"></textarea>
         <button class="btn" type="submit" id="submitMealReview">Send reaction</button>
@@ -3065,6 +3094,14 @@ function renderCustomerGrowthTools(){
   $("submitMealReview").disabled=!available.length;
   if(!available.length)$("reviewMealSelection").innerHTML='<option value="">No unreviewed meals available</option>';
 }
+document.querySelectorAll("[data-review-rating]").forEach(button=>button.addEventListener("click",()=>{
+  $("reviewRating").value=button.dataset.reviewRating;
+  document.querySelectorAll("[data-review-rating]").forEach(choice=>{
+    const active=choice===button;
+    choice.classList.toggle("active",active);
+    choice.setAttribute("aria-pressed",active?"true":"false");
+  });
+}));
 $("mealReviewForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const selection=customerGrowthSelections.find(x=>x.id===$("reviewMealSelection").value);
@@ -3411,6 +3448,11 @@ function renderMealDays() {
         <div class="selection-count">
           Select any 2 main meals in total (lunch/dinner combined) and any 2 of the 3 snacks.
         </div>
+        <div class="daily-order-preview" data-order-preview>
+          <div class="daily-order-preview-heading"><strong>Your daily order</strong><span data-order-state>Not complete</span></div>
+          <div class="daily-order-preview-items" data-order-items><span class="order-empty">Choose your meals and snacks to build your order.</span></div>
+          <div class="daily-order-preview-foot"><span data-order-main>0 / 2 mains</span><span data-order-snacks>0 / 2 snacks</span></div>
+        </div>
         <div class="nutrition-summary" data-day-nutrition="${date}">
           <strong>Daily nutrition</strong>
           <span class="nutrition-total" data-day-calories>0 kcal</span>
@@ -3489,14 +3531,32 @@ function updateNutritionSummary() {
     const extras=customizationOptions.filter(option=>extraIds.includes(option.id));
     const calories = chosen.reduce((sum,item) => sum + Number(item.calories || 0),0)+extras.reduce((sum,item)=>sum+Number(item.calories_delta||0),0);
     const protein = chosen.reduce((sum,item) => sum + Number(item.protein || 0),0)+extras.reduce((sum,item)=>sum+Number(item.protein_delta||0),0);
+    const carbs = chosen.reduce((sum,item) => sum + Number(item.carbs || 0),0);
+    const fat = chosen.reduce((sum,item) => sum + Number(item.fat || 0),0);
     weekCalories += calories;
     weekProtein += protein;
+    const mainChosen=[...dayCard.querySelectorAll('.meal-choice:checked')].filter(x=>x.dataset.category!=="snack");
+    const snackChosen=[...dayCard.querySelectorAll('.meal-choice:checked')].filter(x=>x.dataset.category==="snack");
+    const mainNames=mainChosen.map(x=>menuItems.find(item=>item.id===x.dataset.id)?.meal_name).filter(Boolean);
+    const snackNames=snackChosen.map(x=>menuItems.find(item=>item.id===x.dataset.id)?.meal_name).filter(Boolean);
+    const preview=dayCard.querySelector("[data-order-preview]");
+    if(preview){
+      const complete=mainChosen.length===2&&snackChosen.length===2;
+      preview.querySelector("[data-order-state]").textContent=complete?"Ready to save":"In progress";
+      preview.classList.toggle("is-complete",complete);
+      preview.querySelector("[data-order-main]").textContent=mainChosen.length+" / 2 mains";
+      preview.querySelector("[data-order-snacks]").textContent=snackChosen.length+" / 2 snacks";
+      preview.querySelector("[data-order-items]").innerHTML=
+        (mainNames.length?'<div class="order-preview-group"><b>🍽️ Main meals</b>'+mainNames.map(name=>'<span>'+escapeHTML(name)+'</span>').join("")+'</div>':'')+
+        (snackNames.length?'<div class="order-preview-group"><b>🍪 Snacks</b>'+snackNames.map(name=>'<span>'+escapeHTML(name)+'</span>').join("")+'</div>':'')+
+        (!chosen.length?'<span class="order-empty">Choose your meals and snacks to build your order.</span>':'');
+    }
     const caloriesEl = dayCard.querySelector("[data-day-calories]");
     const proteinEl = dayCard.querySelector("[data-day-protein]");
     const progressEl = dayCard.querySelector("[data-day-progress]");
     if (caloriesEl) caloriesEl.textContent = calories.toLocaleString("en-US") + " kcal";
     if (proteinEl) proteinEl.textContent = "Protein: " + (Math.round(protein*10)/10) + "g";
-    if (progressEl) progressEl.textContent = chosen.length + " / 4 selected";
+    if (progressEl) progressEl.textContent = chosen.length + " / 4 selected · Carbs "+Math.round(carbs*10)/10+"g · Fat "+Math.round(fat*10)/10+"g";
   });
   const dayCount = currentMenuDates.length || 1;
   $("weekNutritionSummary").querySelector("[data-week-calories]").textContent = weekCalories.toLocaleString("en-US");
