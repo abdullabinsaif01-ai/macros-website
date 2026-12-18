@@ -1341,7 +1341,7 @@ function renderWeeks() {
       ${w.status!=="published"?`<button class="btn success" data-publish-week="${w.id}">Publish</button>`:""}
       <button class="btn secondary" data-select-week="${w.id}">View items</button>
     </div></td></tr>
-  `).join(""):emptyRow(6,"No menu weeks created yet.");
+  `).join(""):emptyRow(5,"No menu weeks created yet.");
   const current=$("menuWeekFilter").value;
   $("menuWeekFilter").innerHTML='<option value="">Select a menu week</option>'+menuWeeks.map(w=>`<option value="${w.id}">${date(w.week_start)} – ${date(w.week_end)} (${esc(w.status)})</option>`).join("");
   if(menuWeeks.some(w=>w.id===current)) $("menuWeekFilter").value=current;
