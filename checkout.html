@@ -337,7 +337,6 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       <div class="field">
         <label for="period">Subscription period</label>
         <select id="period">
-          <option value="3_days">3-Day Starter Pack — 3 service days</option>
           <option value="weekly">Weekly — 5 days</option>
           <option value="monthly">Monthly — 20 days</option>
         </select>
@@ -356,7 +355,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
         </div>
         <div class="summary-row">
           <span>Meals</span>
-          <strong>2 meals + 2 snacks daily</strong>
+          <strong>2 meals daily + 1 snack assigned automatically</strong>
         </div>
         <div class="summary-row">
           <span>Service days</span>
@@ -373,7 +372,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       </div>
 
       <p class="price-note">
-        Delivery days are Saturday to Wednesday. The 3-Day Starter Pack covers 3 service days; weekly subscriptions cover 5 service days; monthly subscriptions cover 20 service days.
+        Delivery days are Saturday to Wednesday. Weekly subscriptions cover 5 service days; monthly subscriptions cover 20 service days.
         No automatic recurring charges.
       </p>
       <div style="margin-top:18px;padding:15px;border:1px solid #e7e9f1;border-radius:12px">
@@ -512,7 +511,6 @@ let currentUser = null;
 // Prices in BHD
 const prices = {
   normal: {
-    3_days: {delivery:12},
     weekly: {delivery:22},
     monthly: {delivery:70}
   },
@@ -544,7 +542,7 @@ function formatPrice(amount) {
 const urlParams = new URLSearchParams(location.search);
 
 const allowedPlans = ["normal"];
-const allowedPeriods = ["3_days","weekly","monthly"];
+const allowedPeriods = ["weekly","monthly"];
 const allowedFulfillment = ["delivery"];
 
 const urlPlan = urlParams.get("plan");
@@ -581,13 +579,13 @@ function updateSummary() {
   const packageName = "Normal";
 
   const periodName =
-    periodSelect.value === "3_days" ? "3-Day Starter Pack" : periodSelect.value === "weekly" ? "Weekly" : "Monthly";
+    periodSelect.value === "weekly" ? "Weekly" : "Monthly";
 
   const fulfillmentName =
     "Home delivery";
 
   const days =
-    periodSelect.value === "3_days" ? 3 : periodSelect.value === "weekly" ? 5 : 20;
+    periodSelect.value === "weekly" ? 5 : 20;
 
   document.getElementById("summaryPackage").textContent = packageName;
   document.getElementById("summaryPeriod").textContent = periodName;
