@@ -1255,7 +1255,7 @@ footer{color:#8a90a1!important}
       </div>
 
       <p class="muted">
-        Choose exactly 2 main meals and 2 snacks for each service day. Pick 2 of the 3 snack options: Brownies, Green Salad and Mini Éclair.
+        Choose exactly 2 main meals and 1 snack for each service day. Pick 1 snack from the available options.
         Meal selections are available only when your subscription is active,
         payment is approved and the weekly menu is published.
       </p>
@@ -1865,7 +1865,7 @@ function renderSubscription() {
     <p class="muted">${escapeHTML(s.package_type)} package · ${escapeHTML(s.subscription_period === "3_days" ? "3-Day Starter Pack" : s.subscription_period)} subscription</p>
     <div class="info-row"><span>Package</span><strong>${escapeHTML(s.package_type)}</strong></div>
     <div class="info-row"><span>Period</span><strong>${escapeHTML(s.subscription_period === "3_days" ? "3-Day Starter Pack" : s.subscription_period)}</strong></div>
-    <div class="info-row"><span>Meals included</span><strong>2 meals + 2 snacks daily</strong></div>
+    <div class="info-row"><span>Meals included</span><strong>2 meals + 1 snack daily</strong></div>
     <div class="info-row"><span>Service days</span><strong>${s.subscription_period === "3_days" ? "3 days" : s.subscription_period === "monthly" ? "20 days" : "5 days"}</strong></div>
     <div class="info-row"><span>Fulfillment</span><strong>${escapeHTML(s.fulfillment_type)}</strong></div>
     <div class="info-row"><span>Payment</span><strong>${complimentary ? 'Complimentary · 100% discount' : statusBadge(s.payment_status)}</strong></div>
@@ -3438,7 +3438,7 @@ function renderMealDays() {
           <h3>${formatDate(date)}</h3>
           ${autoAssigned
             ? '<span class="status pending">Auto assigned</span>'
-            : `<span class="status">${mealIds.length}/2 meals · ${snackIds.length}/2 snacks</span>`}
+            : `<span class="status">${mealIds.length}/2 meals · ${snackIds.length}/1 snack</span>`}
         </div>
 
         ${renderMealGroup(date,"lunch",mealIds,editable && !autoAssigned)}
@@ -3446,18 +3446,18 @@ function renderMealDays() {
         ${renderMealGroup(date,"snack",snackIds,editable && !autoAssigned)}
 
         <div class="selection-count">
-          Select any 2 main meals in total (lunch/dinner combined) and any 2 of the 3 snacks.
+          Select any 2 main meals in total (lunch/dinner combined) and 1 snack.
         </div>
         <div class="daily-order-preview" data-order-preview>
           <div class="daily-order-preview-heading"><strong>Your daily order</strong><span data-order-state>Not complete</span></div>
           <div class="daily-order-preview-items" data-order-items><span class="order-empty">Choose your meals and snacks to build your order.</span></div>
-          <div class="daily-order-preview-foot"><span data-order-main>0 / 2 mains</span><span data-order-snacks>0 / 2 snacks</span></div>
+          <div class="daily-order-preview-foot"><span data-order-main>0 / 2 mains</span><span data-order-snacks>0 / 1 snack</span></div>
         </div>
         <div class="nutrition-summary" data-day-nutrition="${date}">
           <strong>Daily nutrition</strong>
           <span class="nutrition-total" data-day-calories>0 kcal</span>
           <span data-day-protein>Protein: 0g</span>
-          <span data-day-progress>0 / 4 selected</span>
+          <span data-day-progress>0 / 3 selected</span>
         </div>
 
         ${editable && !autoAssigned
@@ -3479,7 +3479,7 @@ function renderMealDays() {
     <p class="nutrition-note">Nutrition figures are estimates and may vary with actual ingredients and portion weights. Totals update as you select meals and snacks.</p>
     <p class="muted">
       ${editable
-        ? "Choose any 2 main meals and 2 snacks for each service day. Change your choices freely until the selection deadline, then save each day."
+        ? "Choose any 2 main meals and 1 snack for each service day. Change your choices freely until the selection deadline, then save each day."
         : "The selection window is closed. Contact MACROS if you need assistance."}
       ${week.selection_deadline
         ? `<br>Deadline: ${formatDateTime(week.selection_deadline)}`
@@ -3495,6 +3495,18 @@ function renderMealDays() {
     );
   });
   document.querySelectorAll(".meal-choice,.meal-custom-choice").forEach(input => input.addEventListener("change",()=>{
+    if(input.classList.contains("meal-choice") && input.checked){
+      const dayCard=input.closest("[data-day]");
+      const category=input.dataset.category==="snack"?"snack":"main";
+      const selector=category==="snack"?'.meal-choice[data-category="snack"]:checked':'.meal-choice:not([data-category="snack"]):checked';
+      const limit=category==="snack"?1:2;
+      if(dayCard.querySelectorAll(selector).length>limit){
+        input.checked=false;
+        showMessage(category==="snack"?"You can choose only 1 snack per day.":"You can choose only 2 main meals per day.");
+        updateNutritionSummary();
+        return;
+      }
+    }
     if(input.classList.contains("meal-choice")){
       const wrap=input.closest(".meal-option-wrap");
       const custom=wrap?.querySelector(".meal-builder-panel");
@@ -3541,11 +3553,11 @@ function updateNutritionSummary() {
     const snackNames=snackChosen.map(x=>menuItems.find(item=>item.id===x.dataset.id)?.meal_name).filter(Boolean);
     const preview=dayCard.querySelector("[data-order-preview]");
     if(preview){
-      const complete=mainChosen.length===2&&snackChosen.length===2;
+      const complete=mainChosen.length===2&&snackChosen.length===1;
       preview.querySelector("[data-order-state]").textContent=complete?"Ready to save":"In progress";
       preview.classList.toggle("is-complete",complete);
       preview.querySelector("[data-order-main]").textContent=mainChosen.length+" / 2 mains";
-      preview.querySelector("[data-order-snacks]").textContent=snackChosen.length+" / 2 snacks";
+      preview.querySelector("[data-order-snacks]").textContent=snackChosen.length+" / 1 snack";
       preview.querySelector("[data-order-items]").innerHTML=
         (mainNames.length?'<div class="order-preview-group"><b>🍽️ Main meals</b>'+mainNames.map(name=>'<span>'+escapeHTML(name)+'</span>').join("")+'</div>':'')+
         (snackNames.length?'<div class="order-preview-group"><b>🍪 Snacks</b>'+snackNames.map(name=>'<span>'+escapeHTML(name)+'</span>').join("")+'</div>':'')+
@@ -3556,7 +3568,7 @@ function updateNutritionSummary() {
     const progressEl = dayCard.querySelector("[data-day-progress]");
     if (caloriesEl) caloriesEl.textContent = calories.toLocaleString("en-US") + " kcal";
     if (proteinEl) proteinEl.textContent = "Protein: " + (Math.round(protein*10)/10) + "g";
-    if (progressEl) progressEl.textContent = chosen.length + " / 4 selected · Carbs "+Math.round(carbs*10)/10+"g · Fat "+Math.round(fat*10)/10+"g";
+    if (progressEl) progressEl.textContent = chosen.length + " / 3 selected · Carbs "+Math.round(carbs*10)/10+"g · Fat "+Math.round(fat*10)/10+"g";
   });
   const dayCount = currentMenuDates.length || 1;
   $("weekNutritionSummary").querySelector("[data-week-calories]").textContent = weekCalories.toLocaleString("en-US");
@@ -3567,7 +3579,7 @@ function updateNutritionSummary() {
 function renderMealGroup(date,category,selectedIds,editable) {
   const items=getItemsForDate(date,category).sort((a,b)=>recommendationScore(b)-recommendationScore(a));
   if(!items.length)return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+'</div><div class="empty">No '+category+' options available for this day.</div></div>';
-  const title=category==="snack"?"Choose 2 snacks":"Choose 2 mains · swap freely before the deadline";
+  const title=category==="snack"?"Choose 1 snack":"Choose 2 mains · swap freely before the deadline";
   const options=items.map(item=>{
     const checked=selectedIds.includes(item.id);
     const allergyMatches=allergyConflict(item);
@@ -3634,8 +3646,8 @@ async function saveDaySelections(date,button) {
     return;
   }
 
-  if (snackChoices.length !== 2) {
-    showMessage("Please select exactly 2 snacks (Brownies, Green Salad or Mini Éclair) for " + formatDate(date) + ".");
+  if (snackChoices.length !== 1) {
+    showMessage("Please select exactly 1 snack for " + formatDate(date) + ".");
     return;
   }
 
