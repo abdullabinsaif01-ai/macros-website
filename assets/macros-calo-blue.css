@@ -1,0 +1,128 @@
+/* MACROS blue experience — Calo-inspired hierarchy, original MACROS styling. */
+:root{
+  --brand-accent:#6B7FFF!important;--brand-accent-mid:#5B70F2!important;--brand-accent-dark:#465CE0!important;
+  --brand-accent-soft:#EEF0FF!important;--brand-accent-border:#DCE1FF!important;
+  --macros-accent:#6B7FFF!important;--macros-accent-strong:#465CE0!important;--macros-accent-soft:#EEF0FF!important;--macros-accent-line:#DCE1FF!important;
+  --macros-ink:#20243A;--macros-muted:#73798D;--macros-canvas:#F5F7FC;--macros-surface:#fff;--macros-line:#E6EAF3;
+  --blue:#6B7FFF!important;--brand:#6B7FFF!important;--ink:#20243A;--dark:#20243A;--muted:#73798D;--line:#E6EAF3;
+  color-scheme:light;
+}
+html[data-macros-gender="female"]{
+  --brand-accent:#6B7FFF!important;--brand-accent-mid:#5B70F2!important;--brand-accent-dark:#465CE0!important;
+  --brand-accent-soft:#EEF0FF!important;--brand-accent-border:#DCE1FF!important;
+  --macros-accent:#6B7FFF!important;--macros-accent-strong:#465CE0!important;--macros-accent-soft:#EEF0FF!important;--macros-accent-line:#DCE1FF!important;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#F5F7FC!important;color:#20243A!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid rgba(107,127,255,.3)!important;outline-offset:2px}
+header{background:rgba(255,255,255,.96)!important;border-color:#E6EAF3!important;box-shadow:0 3px 18px rgba(31,45,92,.035)}
+.logo{color:#5369EA!important;letter-spacing:4px!important;font-weight:900!important}
+.btn,.primary,.nav-account,.header-link,.filter.active{background:#6B7FFF!important;color:#fff!important;border-color:#6B7FFF!important;border-radius:12px!important;font-weight:800!important;box-shadow:0 7px 18px rgba(82,104,237,.13)}
+.btn.light,.btn.secondary,.secondary,.secondary-btn{background:#EEF0FF!important;color:#5369EA!important;border:1px solid #DCE1FF!important;box-shadow:none}
+.btn.danger{background:#FFF0F1!important;color:#C34D5C!important;border-color:#F5D6DA!important}
+.card,.plan,.price,.meal,.panel,.tool-card,.bottom,.container>.card,.login-card{
+  background:#fff!important;border:1px solid #E6EAF3!important;border-radius:20px!important;
+  box-shadow:0 12px 34px rgba(32,48,104,.055)!important
+}
+input,select,textarea{border:1px solid #DDE3F0!important;border-radius:11px!important;background:#fff!important;color:#20243A!important;min-height:42px}
+label{color:#3D4560}
+h1,h2,h3,h4{color:#20243A;letter-spacing:-.035em}
+small,.muted,.sub,.small,.intro p{color:#73798D}
+.tag,.status,.badge{background:#EEF0FF!important;color:#5369EA!important;border-color:#DCE1FF!important}
+.tabs,.account-tabs{background:#EEF1FA!important;border-radius:14px!important;padding:5px!important}
+.tab.active,.account-tab.active{background:#fff!important;color:#5369EA!important;box-shadow:0 3px 12px rgba(31,45,92,.08)!important;border-radius:10px!important}
+.grid{gap:18px}
+#loginScreen,.container{max-width:650px}
+#loginScreen{background:#fff;border:1px solid #E6EAF3;border-radius:22px;box-shadow:0 18px 55px rgba(32,48,104,.09);padding:32px!important}
+.container{padding-top:34px}
+.container>.card{padding:clamp(22px,4vw,36px)!important}
+#loginScreen h1,.container h1{text-align:center}
+header .header-link{padding:10px 15px}
+body:has(.macros-nav) main{padding-bottom:48px}
+.macros-nav{width:min(1180px,92%);height:76px;border-radius:0 0 18px 18px!important;padding:0 20px!important}
+.macros-nav nav a{font-size:13px!important;font-weight:750!important;color:#5E6680!important}
+.macros-nav nav a:hover{color:#5369EA!important}
+.nav-account{padding:12px 18px!important}
+.hero{width:min(1180px,92%)!important;margin:24px auto 0!important;text-align:left!important;padding:clamp(42px,7vw,86px)!important;border-radius:28px!important;
+background:radial-gradient(circle at 82% 22%,rgba(107,127,255,.2),transparent 30%),linear-gradient(115deg,#EDF0FF 0%,#F8F9FF 52%,#fff 100%)!important}
+.hero:after{content:""!important;right:5%!important;top:16%!important;width:34%;height:70%;font-size:0!important;opacity:.75!important;border-radius:28px!important;
+background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(107,127,255,.08)),url("https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1100&q=85") center/cover!important;
+box-shadow:0 22px 55px rgba(42,57,130,.15)}
+.hero .eyebrow{background:#fff!important;color:#5369EA!important;border:1px solid #E1E5FF}
+.hero .eyebrow-dot{background:#6B7FFF!important}
+.hero h1{max-width:620px;font-size:clamp(46px,7vw,78px)!important;line-height:.98!important;letter-spacing:-.065em!important}
+.hero h1 span{background:none!important;color:#5369EA!important;-webkit-text-fill-color:#5369EA!important}
+.hero .intro{margin-left:0!important;max-width:470px!important;font-size:16px!important;line-height:1.7}
+.hero .actions{justify-content:flex-start!important}
+.macros-tools,.pricing,.details{width:min(1180px,92%)!important}
+.macros-tools{padding-top:60px!important}
+.section-title{text-align:left!important}
+.section-title h2{font-size:clamp(27px,4vw,38px)!important}
+.tool-card{border-radius:20px!important;padding:24px!important}
+.coach-card,.tracker-card,.menu-card{background:#fff!important}
+.tool-card:hover,.price:hover{border-color:#C9D2FF!important;transform:translateY(-3px)}
+.pricing{padding-top:34px!important}
+.plan{max-width:none!important;padding:26px!important;border-radius:22px!important}
+.price{background:#fff!important}
+.price.month{background:#F3F5FF!important;border-color:#DCE1FF!important}
+.saving{background:#EEF0FF!important;color:#5369EA!important}
+.details{text-align:left!important}
+footer{background:#fff!important;border-top:1px solid #E6EAF3!important}
+body:has(#mealGrid) main{width:min(1180px,92%)!important;padding-top:44px!important}
+body:has(#mealGrid) .intro{text-align:left!important;margin:0 0 26px!important;padding:34px!important;background:linear-gradient(115deg,#EDF0FF,#fff)!important;border-radius:24px!important}
+body:has(#mealGrid) .intro h1{font-size:clamp(34px,5vw,52px)!important}
+body:has(#mealGrid) .count{color:#5369EA!important;font-weight:800}
+#mealGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important}
+#mealGrid .meal{overflow:hidden!important;padding:0!important}
+#mealGrid .photo{height:230px!important;background:#EEF0FF!important}
+#mealGrid .photo img{width:100%;height:100%;object-fit:cover}
+#mealGrid .details{padding:18px!important}
+#mealGrid .meal h3{font-size:20px!important}
+#mealGrid .nutrition{background:#F3F5FF!important;border-radius:12px!important;padding:11px!important;color:#5369EA!important}
+body:has(#mealGrid) .bottom{padding:28px!important;text-align:center!important;margin:34px 0!important;background:#EDF0FF!important}
+body:has(.account-tabs) main{max-width:1240px!important}
+.welcome{padding:24px 26px!important;border-radius:20px!important;background:linear-gradient(110deg,#EDF0FF,#fff)!important;border:1px solid #E0E5FF!important}
+.welcome h1{font-size:clamp(26px,4vw,36px)!important}
+.account-tabs{display:flex!important;gap:6px!important;overflow-x:auto!important;margin:0 0 22px!important}
+.account-tab{border-radius:10px!important;padding:11px 16px!important;white-space:nowrap!important;color:#66708A!important;font-weight:750!important}
+body:has(.account-tabs) .card{padding:22px!important}
+body:has(.account-tabs) .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body:has(.account-tabs) .info-row{border-bottom:1px solid #E9ECF5;padding:12px 0}
+body:has(#adminApp) header{padding:0 24px!important}
+body:has(#adminApp) .layout{background:#F5F7FC!important}
+body:has(#adminApp) .sidebar{background:#fff!important;border-right:1px solid #E6EAF3!important;padding:20px 14px!important}
+body:has(#adminApp) .nav-label{color:#929BB1!important}
+body:has(#adminApp) .nav-btn{border-radius:11px!important;color:#626D87!important;padding:12px 13px!important}
+body:has(#adminApp) .nav-btn:hover,body:has(#adminApp) .nav-btn.active{background:#EEF0FF!important;color:#5369EA!important}
+body:has(#adminApp) main{padding:30px!important}
+body:has(#adminApp) .stat,body:has(#adminApp) .panel{border-radius:17px!important}
+body:has(#adminApp) #loginScreen{max-width:420px;margin:10vh auto!important}
+body:has(#adminApp) .page h1{font-size:30px!important}
+@media(max-width:760px){
+ .macros-nav{height:auto!important;min-height:64px!important;padding:10px 14px!important}
+ .macros-nav nav{display:flex!important;order:3;flex:1 0 100%;justify-content:space-between;gap:12px;overflow:auto;white-space:nowrap}
+ .hero{padding:40px 22px!important;margin-top:14px!important}
+ .hero:after{right:-4%!important;top:48%!important;width:40%!important;height:43%!important;opacity:.22!important}
+ .hero h1{font-size:clamp(42px,11vw,58px)!important}
+ .hero .intro{max-width:65%!important;font-size:14px!important}
+ .tool-cards{grid-template-columns:1fr!important}
+ #mealGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #mealGrid .photo{height:180px!important}
+ body:has(#adminApp) .layout{display:block!important}
+ body:has(#adminApp) .sidebar{width:100%!important;display:flex;overflow-x:auto;gap:5px;padding:8px!important;border-bottom:1px solid #E6EAF3}
+ body:has(#adminApp) .nav-label{display:none}
+ body:has(#adminApp) .nav-btn{white-space:nowrap;width:auto;flex:0 0 auto;margin:0}
+ body:has(#adminApp) main{padding:18px 12px!important}
+}
+@media(max-width:480px){
+ #mealGrid{grid-template-columns:1fr!important}
+ #mealGrid .photo{height:220px!important}
+ body:has(.account-tabs) .welcome{padding:18px!important}
+ body:has(.account-tabs) .grid{grid-template-columns:1fr!important}
+ .hero:after{width:42%!important;height:30%!important;top:64%!important;opacity:.16!important}
+ .hero .intro{max-width:100%!important}
+ #loginScreen{margin:5vh 14px!important;padding:24px 18px!important}
+}
