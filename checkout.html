@@ -515,6 +515,7 @@ const prices = {
     weekly: {delivery:22},
     monthly: {delivery:75}
   },
+  build_strength: { monthly: {delivery:99} }
 };
 
 function getPrice() {
@@ -558,6 +559,7 @@ if (allowedPeriods.includes(urlPeriod)) {
 if (allowedFulfillment.includes(urlFulfillment)) {
   fulfillmentSelect.value = urlFulfillment;
 }
+periodSelect.querySelector('option[value="weekly"]').disabled = packageSelect.value === "build_strength";
 
 // =====================================
 // UPDATE PRICE AND SUMMARY
