@@ -108,8 +108,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 <header><a class="logo" href="./">MACROS</a><a class="header-link" href="login.html">Create account / Log in</a></header>
 <main>
 <section class="intro"><div class="eyebrow">GOOD FOOD. MADE SIMPLE.</div><h1>Explore our meals.</h1><p>Take a look at the meals and ingredients on our published menus.<br>No account needed to browse.</p></section>
-<div class="count" id="count">Loading menu…</div>
-<div class="count" id="count">Loading menu…</div>
+<div class="count" id="count" aria-live="polite">Loading menu…</div>
 <div class="grid" id="mealGrid"><div class="loading">Loading published meals…</div></div>
 <section class="bottom"><h3>Found your favourites?</h3><p>Create an account to subscribe and choose your meals.</p><a class="btn" href="login.html#signup">Create your account</a></section>
 </main>
@@ -128,7 +127,7 @@ function render(){
   const key=String(m.meal_name||"").trim().toLocaleLowerCase();
   if(key&&m.image_url&&/^https?:\/\//i.test(m.image_url)&&!unique.has(key))unique.set(key,m);
  });
- const rows=[...unique.values()].slice(0,5);
+ const rows=[...unique.values()].slice(0,4);
  count.textContent=rows.length+" featured meals";
  if(!rows.length){grid.innerHTML='<div class="empty">Featured meal photos are being prepared. Please check back soon.</div>';return;}
  grid.innerHTML=rows.map(m=>{
