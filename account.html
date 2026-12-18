@@ -3421,9 +3421,29 @@ async function loadMenuWeek(weekId) {
 ========================================= */
 
 function getItemsForDate(date,category) {
-  // Customers see three main-meal choices and choose two. Snack allocation is handled by MACROS.
-  if(category==="main") return menuItems.filter(item=>["lunch","dinner","meal","main"].includes(item.category)).sort((a,b)=>recommendationScore(b)-recommendationScore(a)).slice(0,3);
-  return menuItems.filter(item => item.category === category);
+  // Resolve the selected service date to its rotation day. Menu items are stored
+  // against rotation_day (or service_date for newer date-specific entries).
+  const dateIndex=currentMenuDates.indexOf(date);
+  const rotationDays=menuItems.map(item=>Number(item.rotation_day)).filter(day=>Number.isInteger(day)&&day>0);
+  const firstRotationDay=rotationDays.length?Math.min(...rotationDays):null;
+  const targetRotationDay=firstRotationDay!==null&&dateIndex>=0?firstRotationDay+dateIndex:null;
+
+  if(category==="main") {
+    const mainCategories=["lunch","dinner","meal","main"];
+    const datedItems=menuItems.filter(item=>mainCategories.includes(item.category)&&(
+      item.service_date===date ||
+      (item.service_date==null&&targetRotationDay!==null&&Number(item.rotation_day)===targetRotationDay)
+    ));
+    // Preserve compatibility with older menus that have no date or rotation mapping.
+    const hasAnyDateMapping=menuItems.some(item=>item.service_date!=null||Number(item.rotation_day)>0);
+    const items=datedItems.length?datedItems:(hasAnyDateMapping?[]:menuItems.filter(item=>mainCategories.includes(item.category)));
+    return items.sort((a,b)=>recommendationScore(b)-recommendationScore(a)).slice(0,3);
+  }
+  return menuItems.filter(item=>item.category===category&&(
+    item.service_date===date ||
+    (item.service_date==null&&targetRotationDay!==null&&Number(item.rotation_day)===targetRotationDay) ||
+    (item.service_date==null&&!Number(item.rotation_day))
+  ));
 }
 
 function selectionsFor(date) {
