@@ -843,6 +843,71 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 @media(min-width:900px){main{min-width:0}.page{max-width:1500px}.stats{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}}
 @media(max-width:760px){body{font-size:14px}.wrap{padding:16px!important}.container{padding:16px!important}.panel,.card{padding:15px;border-radius:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat-value{font-size:22px}.panel-head{align-items:flex-start;flex-wrap:wrap}.table-wrap{margin-left:-2px;margin-right:-2px}td,th{padding:10px;font-size:12px}.btn,.primary{min-height:40px}.grid{gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* MACROS dashboard v2 — subscription-first, calm Calo-inspired customer workspace */
+:root{--blue:#6B7FFF;--blue-dark:#5268eb;--blue-light:#eef1ff;--dark:#20243a;--muted:#737b91;--border:#e7eaf3;--bg:#f5f7fc;--surface:#fff;--shadow:0 10px 30px rgba(37,49,103,.055)}
+body{background:#f5f7fc!important;color:var(--dark)!important}
+header{height:72px!important;padding:0 max(20px,calc((100vw - 1180px)/2))!important;background:rgba(255,255,255,.94)!important;border-bottom:1px solid #e8ebf4!important;box-shadow:0 3px 18px rgba(32,42,91,.035)!important;backdrop-filter:blur(16px)}
+.logo{font-size:22px!important;letter-spacing:5px!important;color:#6B7FFF!important}
+main{max-width:1180px!important;padding:28px 20px 76px!important}
+.welcome{position:relative;overflow:hidden;padding:34px 36px!important;margin:0 0 18px!important;border:1px solid #dfe5ff;border-radius:24px;background:linear-gradient(115deg,#eaf0ff 0%,#f7f8ff 54%,#fff 100%)!important}
+.welcome:after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;right:-65px;top:-120px;background:rgba(107,127,255,.10);pointer-events:none}
+.welcome h1{font-size:clamp(25px,3vw,34px)!important;letter-spacing:-1.1px!important;font-weight:850!important;color:#20243a!important}
+.welcome p{font-size:14px!important;color:#737b91!important}
+.account-tabs{position:sticky;top:72px;z-index:8;display:flex;gap:7px!important;overflow-x:auto;white-space:nowrap;padding:10px 4px 13px!important;margin:0 0 18px!important;background:rgba(245,247,252,.92);backdrop-filter:blur(12px);scrollbar-width:none}
+.account-tabs::-webkit-scrollbar{display:none}
+.account-tab{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:#70788e!important;font-size:13px!important;font-weight:750!important;text-decoration:none!important;flex:0 0 auto;transition:all .18s ease}
+.account-tab:hover{background:#fff!important;border-color:#e6e9f3!important;color:#485bd0!important}
+.account-tab.active{background:#fff!important;color:#4e63e5!important;border-color:#dce2ff!important;box-shadow:0 4px 14px rgba(44,59,133,.06)!important}
+#accountDashboardPanel>.grid{align-items:start;gap:17px!important}
+#accountDashboardPanel .card{background:#fff!important;border:1px solid #e7eaf3!important;border-radius:19px!important;padding:22px!important;box-shadow:0 7px 24px rgba(37,49,103,.045)!important;min-width:0}
+#accountDashboardPanel .card h2{font-size:16px!important;font-weight:800!important;letter-spacing:-.25px!important;color:#252a40!important}
+#accountDashboardPanel .card h3{font-weight:800!important;color:#303750!important}
+#accountDashboardPanel .card.full{grid-column:1/-1}
+#customPlanCard{background:linear-gradient(135deg,#f0f2ff 0%,#fff 58%)!important;border-color:#dfe4ff!important}
+#customPlanCard .big-price{color:#5268eb!important}
+#accountDashboardPanel .status{padding:6px 10px!important;border-radius:99px!important;font-size:10px!important;letter-spacing:.2px}
+#accountDashboardPanel .info-row{border-color:#edf0f6!important;padding:12px 0!important;font-size:12px!important}
+#accountDashboardPanel .info-row span:first-child{color:#788096!important}
+#accountDashboardPanel .btn{min-height:43px!important;padding:11px 17px!important;border-radius:12px!important;background:#6B7FFF!important;box-shadow:0 6px 16px rgba(107,127,255,.16)!important}
+#accountDashboardPanel .btn:hover{background:#5369ef!important;transform:translateY(-1px)}
+#accountDashboardPanel .btn.secondary{background:#f0f2ff!important;color:#5268e8!important;border:1px solid #dfe4ff!important;box-shadow:none!important}
+#accountDashboardPanel .empty{background:#f8f9fd!important;border:1px dashed #e1e5f0!important;border-radius:13px!important}
+#accountDashboardPanel .delivery-item,#accountDashboardPanel .payment-item,#accountDashboardPanel .notification-item,#accountDashboardPanel .day-card{border:1px solid #e8ebf3!important;border-radius:14px!important;background:#fff}
+#accountDashboardPanel .meal-options{gap:11px!important}
+#accountDashboardPanel .meal-option{border:1px solid #e6e9f2!important;border-radius:13px!important;background:#fff!important;padding:14px!important;transition:border-color .16s,box-shadow .16s,background .16s}
+#accountDashboardPanel .meal-option:hover{border-color:#bfc9ff!important;box-shadow:0 5px 16px rgba(70,88,190,.07)}
+#accountDashboardPanel .meal-option:has(input:checked){border:1.5px solid #6B7FFF!important;background:#f2f4ff!important;box-shadow:0 4px 14px rgba(107,127,255,.09)}
+#accountDashboardPanel input:not([type=checkbox]):not([type=radio]),#accountDashboardPanel select{border:1px solid #e0e4ef!important;border-radius:11px!important;background:#fff!important;min-height:45px!important}
+#accountDashboardPanel input:focus,#accountDashboardPanel select:focus{outline:0!important;border-color:#8493ff!important;box-shadow:0 0 0 3px rgba(107,127,255,.12)!important}
+#accountDashboardPanel .section-title{margin-bottom:15px!important}
+#accountDashboardPanel .tracker-heading{background:linear-gradient(115deg,#edf0ff,#fff)!important;border:1px solid #e1e6ff!important;border-radius:17px!important;padding:20px!important}
+#accountDashboardPanel .tracker-kicker{color:#5369e8!important;font-weight:800;letter-spacing:1px}
+#accountDashboardPanel .tracker-add,#accountDashboardPanel .tracker-history{border-color:#e7eaf3!important}
+#accountDashboardPanel .tracker-plus{color:#5268eb!important}
+#pageMessage{border-radius:12px}
+footer{color:#8a90a1!important}
+@media(max-width:760px){
+ main{padding:17px 12px 55px!important}
+ header{height:64px!important;padding:0 15px!important}
+ .logo{font-size:20px!important;letter-spacing:4px!important}
+ .header-right{gap:8px!important}
+ .header-right span{font-size:11px!important;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .header-right .btn{padding:9px 11px!important;font-size:11px!important}
+ .welcome{padding:25px 21px!important;border-radius:19px!important}
+ .account-tabs{top:64px;margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important}
+ #accountDashboardPanel>.grid{grid-template-columns:1fr!important;gap:12px!important}
+ #accountDashboardPanel .card,#accountDashboardPanel .card.full{grid-column:1!important;padding:18px!important;border-radius:16px!important}
+ #accountDashboardPanel .meal-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:430px){
+ .welcome h1{font-size:24px!important}
+ #accountDashboardPanel .meal-options{grid-template-columns:1fr!important}
+ #accountDashboardPanel .info-row{gap:9px!important}
+ #accountDashboardPanel .info-row strong{max-width:58%}
+}
+@media(prefers-reduced-motion:reduce){#accountDashboardPanel *,#accountDashboardPanel *:before,#accountDashboardPanel *:after{transition:none!important}}
+
 </style>
   <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">\n</head>
 
