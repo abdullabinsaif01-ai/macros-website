@@ -883,7 +883,7 @@ async function loadRecipeQuality(){
       return '<tr><td><b>'+esc(recipe.recipe_name)+'</b></td><td>'+esc(recipe.category||"—")+'</td><td>'+recipe.ingredientCount+'</td><td><span class="'+(weightsOk?"quality-good":"quality-pending")+'">'+recipe.confirmedCount+'/'+recipe.ingredientCount+'</span></td><td><span class="'+(nutritionOk?"quality-good":"quality-pending")+'">'+recipe.nutritionCount+'/'+recipe.ingredientCount+'</span></td><td>'+badge(recipe.nutrition_status==="label_verified"?"label verified":recipe.nutrition_status==="calculated_from_recipe"?"calculated":"pending")+'</td><td>'+badge(recipe.preparation_status||"not set")+'</td></tr>';
     }).join(""):'<tr><td colspan="7" class="empty">No recipe records found.</td></tr>';
     const verified=recipes.filter(recipe=>recipe.nutrition_status==="label_verified").length;
-    notice.textContent="Loaded "+recipes.length+" recipes and "+totalLines+" ingredient lines. "+verified+" recipes have verified nutrition; "+confirmedLines+" ingredient quantities are confirmed. Estimated or provisional values are not treated as final.";
+    notice.textContent="Loaded "+recipes.length+" recipes and "+totalLines+" ingredient lines. "+verified+" recipes have verified nutrition; "+confirmedLines+" ingredient quantities are kitchen-verified. Estimated or provisional values are not treated as final.";
   }catch(error){
     if(notice)notice.textContent="Recipe quality could not load: "+(error.message||String(error));
     if(body)body.innerHTML='<tr><td colspan="7" class="empty">Unable to load recipe records. Check admin access and database policies.</td></tr>';
