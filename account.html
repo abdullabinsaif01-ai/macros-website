@@ -3420,8 +3420,8 @@ async function loadMenuWeek(weekId) {
 ========================================= */
 
 function getItemsForDate(date,category) {
-  // One menu for the whole service week: no per-day meal rotation.
-  // Historical service_date and rotation_day values remain in the database.
+  // Customers see three main-meal choices and choose two. Snack allocation is handled by MACROS.
+  if(category==="main") return menuItems.filter(item=>["lunch","dinner","meal","main"].includes(item.category)).sort((a,b)=>recommendationScore(b)-recommendationScore(a)).slice(0,3);
   return menuItems.filter(item => item.category === category);
 }
 
@@ -3450,7 +3450,7 @@ function renderMealDays() {
       .filter(s => s.category === "snack")
       .map(s => s.menu_item_id);
 
-    const autoAssigned = selected.some(s => s.is_auto_assigned);
+    const autoAssigned = selected.some(s => s.is_auto_assigned && s.category !== "snack");
 
     return `
       <div class="day-card" data-day="${date}">
@@ -3461,8 +3461,7 @@ function renderMealDays() {
             : `<span class="status">${mealIds.length}/2 meals selected</span>`}
         </div>
 
-        ${renderMealGroup(date,"lunch",mealIds,editable && !autoAssigned)}
-        ${renderMealGroup(date,"dinner",mealIds,editable && !autoAssigned)}
+        ${renderMealGroup(date,"main",mealIds,editable && !autoAssigned)}
         <div class="snack-auto-note"><span>🍏</span><div><strong>Your daily snack is included</strong><small>MACROS assigns your snack automatically.</small></div></div>
 
         <div class="selection-count">
@@ -3598,7 +3597,7 @@ function updateNutritionSummary() {
 function renderMealGroup(date,category,selectedIds,editable) {
   const items=getItemsForDate(date,category).sort((a,b)=>recommendationScore(b)-recommendationScore(a));
   if(!items.length)return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+'</div><div class="empty">No '+category+' options available for this day.</div></div>';
-  const title=category==="snack"?"Choose 1 snack":"Choose 2 mains · swap freely before the deadline";
+  const title=category==="snack"?"Choose 1 snack": "Choose 2 of today’s 3 meals";
   const options=items.map(item=>{
     const checked=selectedIds.includes(item.id);
     const allergyMatches=allergyConflict(item);
