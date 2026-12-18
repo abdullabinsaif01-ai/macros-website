@@ -3218,31 +3218,10 @@ async function loadMenuWeek(weekId) {
    RENDER MEAL SELECTION
 ========================================= */
 
-function expectedRotationDay(date,week) {
-  const start = new Date(week.week_start + "T12:00:00");
-  const current = new Date(date + "T12:00:00");
-  const diff = Math.round((current-start)/86400000);
-
-  return ((Number(week.rotation_week)-1)*5) + diff + 1;
-}
-
 function getItemsForDate(date,category) {
-  const rotationDay = expectedRotationDay(date,currentMenuWeek);
-
-  return menuItems.filter(item => {
-    if (item.category !== category) return false;
-
-    if (item.service_date && item.service_date !== date) {
-      return false;
-    }
-
-    if (category !== "snack" &&
-        Number(item.rotation_day) !== rotationDay) {
-      return false;
-    }
-
-    return true;
-  });
+  // One menu for the whole service week: no per-day meal rotation.
+  // Historical service_date and rotation_day values remain in the database.
+  return menuItems.filter(item => item.category === category);
 }
 
 function selectionsFor(date) {
