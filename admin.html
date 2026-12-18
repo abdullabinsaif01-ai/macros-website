@@ -295,6 +295,17 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   .page>.sub{margin-bottom:16px;line-height:1.55}
 }
 </style>
+
+<style id="macros-recipe-quality">
+#page-recipes .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#page-recipes .stat-value{font-variant-numeric:tabular-nums}
+#page-recipes .small{font-size:12px;line-height:1.65;margin:0 0 14px}
+#page-recipes td{vertical-align:top}
+#page-recipes .quality-good{color:#218653;font-weight:800}
+#page-recipes .quality-pending{color:#a46a17;font-weight:800}
+@media(max-width:600px){#page-recipes .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
 </head>
 
 <body>
@@ -335,6 +346,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <button class="nav-btn" data-page="customers"><span>♙</span> Customers</button>
   <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
   <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
+  <button class="nav-btn" data-page="recipes"><span>✓</span> Recipe quality</button>
   <a class="nav-btn" href="./menu-assets.html"><span>▧</span> Menu photo uploader</a>
   <button class="nav-btn" data-page="photos"><span>▧</span> Photo gallery</button>
   <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
@@ -375,6 +387,23 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   </div>
 </section>
 
+
+<section class="page" id="page-recipes">
+  <h1>Recipe quality</h1>
+  <p class="sub">Check recipe quantities and nutrition evidence before publishing customer-facing meal information.</p>
+  <div class="notice" id="recipeQualityNotice" role="status">Recipe quality data has not been loaded yet.</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">TOTAL RECIPES</div><div class="stat-value" id="recipeQualityTotal">—</div></div>
+    <div class="stat"><div class="stat-label">VERIFIED NUTRITION</div><div class="stat-value" id="recipeQualityVerified">—</div></div>
+    <div class="stat"><div class="stat-label">CONFIRMED INGREDIENT WEIGHTS</div><div class="stat-value" id="recipeQualityWeights">—</div></div>
+    <div class="stat"><div class="stat-label">INGREDIENTS WITH NUTRITION DATA</div><div class="stat-value" id="recipeQualityNutrition">—</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Recipe review queue</h2><button class="btn secondary" id="refreshRecipeQuality">Refresh</button></div>
+    <p class="small">A recipe is not marked ready just because estimated macros exist. Ingredient quantities must be confirmed against kitchen weights, and nutrition values must be verified against supplier labels or a documented source.</p>
+    <div class="table-wrap"><table><thead><tr><th>Recipe</th><th>Category</th><th>Ingredient lines</th><th>Weights confirmed</th><th>Ingredient nutrition</th><th>Nutrition status</th><th>Preparation</th></tr></thead><tbody id="recipeQualityTable"><tr><td colspan="7" class="empty">Open this page to load recipe quality data.</td></tr></tbody></table></div>
+  </div>
+</section>
 
 <section class="page" id="page-preparation">
   <h1>Kitchen preparation</h1>
@@ -821,6 +850,47 @@ db.auth.onAuthStateChange((event,session)=>{
   if(event==="SIGNED_OUT") showLogin();
 });
 
+
+async function loadRecipeQuality(){
+  const notice=$("recipeQualityNotice");
+  const body=$("recipeQualityTable");
+  if(notice)notice.textContent="Loading recipe and ingredient records…";
+  if(body)body.innerHTML='<tr><td colspan="7" class="empty">Loading…</td></tr>';
+  try{
+    const [recipeResult,ingredientResult]=await Promise.all([
+      db.from("macros_recipes").select("id,recipe_name,category,nutrition_status,preparation_status"),
+      db.from("macros_recipe_ingredients").select("recipe_id,quantity,unit,quantity_status,nutrition_per_100g_calories,nutrition_per_100g_protein,nutrition_per_100g_carbohydrates,nutrition_per_100g_fat")
+    ]);
+    if(recipeResult.error)throw recipeResult.error;
+    if(ingredientResult.error)throw ingredientResult.error;
+    const recipes=recipeResult.data||[], lines=ingredientResult.data||[];
+    const summaries=recipes.map(recipe=>{
+      const rows=lines.filter(line=>line.recipe_id===recipe.id);
+      const confirmed=rows.filter(line=>line.quantity!==null&&line.quantity_status==="confirmed").length;
+      const nutrition=rows.filter(line=>[line.nutrition_per_100g_calories,line.nutrition_per_100g_protein,line.nutrition_per_100g_carbohydrates,line.nutrition_per_100g_fat].every(value=>value!==null)).length;
+      return {...recipe,ingredientCount:rows.length,confirmedCount:confirmed,nutritionCount:nutrition};
+    }).sort((a,b)=>a.recipe_name.localeCompare(b.recipe_name));
+    const totalLines=lines.length;
+    const confirmedLines=lines.filter(line=>line.quantity!==null&&line.quantity_status==="confirmed").length;
+    const nutritionLines=lines.filter(line=>[line.nutrition_per_100g_calories,line.nutrition_per_100g_protein,line.nutrition_per_100g_carbohydrates,line.nutrition_per_100g_fat].every(value=>value!==null)).length;
+    $("recipeQualityTotal").textContent=recipes.length;
+    $("recipeQualityVerified").textContent=recipes.filter(recipe=>recipe.nutrition_status==="verified").length;
+    $("recipeQualityWeights").textContent=totalLines?confirmedLines+"/"+totalLines:"0";
+    $("recipeQualityNutrition").textContent=totalLines?nutritionLines+"/"+totalLines:"0";
+    body.innerHTML=summaries.length?summaries.map(recipe=>{
+      const weightsOk=recipe.ingredientCount>0&&recipe.confirmedCount===recipe.ingredientCount;
+      const nutritionOk=recipe.ingredientCount>0&&recipe.nutritionCount===recipe.ingredientCount;
+      return '<tr><td><b>'+esc(recipe.recipe_name)+'</b></td><td>'+esc(recipe.category||"—")+'</td><td>'+recipe.ingredientCount+'</td><td><span class="'+(weightsOk?"quality-good":"quality-pending")+'">'+recipe.confirmedCount+'/'+recipe.ingredientCount+'</span></td><td><span class="'+(nutritionOk?"quality-good":"quality-pending")+'">'+recipe.nutritionCount+'/'+recipe.ingredientCount+'</span></td><td>'+badge(recipe.nutrition_status==="verified"?"verified":"not verified")+'</td><td>'+badge(recipe.preparation_status||"not set")+'</td></tr>';
+    }).join(""):'<tr><td colspan="7" class="empty">No recipe records found.</td></tr>';
+    const verified=recipes.filter(recipe=>recipe.nutrition_status==="verified").length;
+    notice.textContent="Loaded "+recipes.length+" recipes and "+totalLines+" ingredient lines. "+verified+" recipes have verified nutrition; "+confirmedLines+" ingredient quantities are confirmed. Estimated or provisional values are not treated as final.";
+  }catch(error){
+    if(notice)notice.textContent="Recipe quality could not load: "+(error.message||String(error));
+    if(body)body.innerHTML='<tr><td colspan="7" class="empty">Unable to load recipe records. Check admin access and database policies.</td></tr>';
+    console.error("MACROS recipe quality:",error);
+  }
+}
+
 /* =========================================
    NAVIGATION
 ========================================= */
@@ -829,11 +899,12 @@ function openPage(name) {
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   $("page-"+name).classList.add("active");
 }
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();if(b.dataset.page==="growth")renderGrowthTools();}));
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();if(b.dataset.page==="growth")renderGrowthTools();if(b.dataset.page==="recipes")loadRecipeQuality();}));
 $("photoSearch").addEventListener("input",renderPhotoGallery);
 $("photoFilter").addEventListener("change",renderPhotoGallery);
 $("refreshPhotosBtn").addEventListener("click",loadAll);
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
+$("refreshRecipeQuality")?.addEventListener("click",loadRecipeQuality);
 $("refreshBtn").addEventListener("click",loadAll);
 
 /* =========================================
