@@ -3317,7 +3317,8 @@ function dateRange(start,end) {
   const last = new Date(end + "T12:00:00");
 
   while (cursor <= last) {
-    if (cursor.getDay() >= 0 && cursor.getDay() <= 4) {
+    // MACROS service days are Saturday plus Sunday–Wednesday.
+    if (cursor.getDay() === 6 || (cursor.getDay() >= 0 && cursor.getDay() <= 3)) {
       result.push(
         cursor.getFullYear() + "-" +
         String(cursor.getMonth()+1).padStart(2,"0") + "-" +
