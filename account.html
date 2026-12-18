@@ -1339,6 +1339,7 @@ let mealSelections = [];
 let currentMenuWeek = null;
 let currentMenuDates = [];
 let currentSelectedMenuDate = null;
+const mealSelectionDrafts = new Map();
 let currentPreference = null;
 let selectionAllowed = false;
 let menuItemsLoaded = false;
@@ -3509,7 +3510,35 @@ function renderMealDays() {
     ${daysHTML}
   `;
 
-  document.querySelectorAll("[data-select-day]").forEach(button=>button.addEventListener("click",()=>{currentSelectedMenuDate=button.dataset.selectDay;renderMealDays();}));
+  document.querySelectorAll("[data-select-day]").forEach(button=>button.addEventListener("click",()=>{
+    const currentDate=currentSelectedMenuDate||currentMenuDates[0];
+    const currentCard=document.querySelector(`[data-day="${currentDate}"]`);
+    if(currentCard){
+      const draft=[];
+      currentCard.querySelectorAll(".meal-choice,.meal-custom-choice").forEach(input=>{
+        const key=input.classList.contains("meal-custom-choice") ? "custom:"+input.dataset.customItem+":"+input.dataset.optionId : "meal:"+input.dataset.id;
+        draft.push({key,checked:input.checked});
+      });
+      mealSelectionDrafts.set(currentDate,draft);
+    }
+    currentSelectedMenuDate=button.dataset.selectDay;
+    renderMealDays();
+  }));
+  const activeDraft=mealSelectionDrafts.get(currentSelectedMenuDate||currentMenuDates[0]);
+  if(activeDraft){
+    const draftMap=new Map(activeDraft.map(entry=>[entry.key,entry.checked]));
+    document.querySelectorAll("[data-day] .meal-choice,[data-day] .meal-custom-choice").forEach(input=>{
+      const key=input.classList.contains("meal-custom-choice") ? "custom:"+input.dataset.customItem+":"+input.dataset.optionId : "meal:"+input.dataset.id;
+      if(draftMap.has(key)) input.checked=draftMap.get(key);
+      if(input.classList.contains("meal-custom-choice")){
+        const wrap=input.closest(".meal-option-wrap");
+        const mainChoice=wrap?.querySelector(".meal-choice");
+        const panel=input.closest(".meal-builder-panel");
+        if(panel) panel.classList.toggle("hidden",!mainChoice?.checked);
+        input.disabled=!selectionAllowed||!mainChoice?.checked;
+      }
+    });
+  }
   document.querySelectorAll(".save-day").forEach(button => {
     button.addEventListener("click",() =>
       saveDaySelections(button.dataset.date,button)
@@ -3740,6 +3769,7 @@ async function saveDaySelections(date,button) {
       if(choiceRows.length){const {error:saveChoicesError}=await db.from("meal_customization_choices").insert(choiceRows);if(saveChoicesError)throw saveChoicesError;}
     }
     showMessage("Meals and customisations saved for " + formatDate(date) + ".","success");
+    mealSelectionDrafts.delete(date);
 
     await loadMenuWeek(currentMenuWeek.id);
 
