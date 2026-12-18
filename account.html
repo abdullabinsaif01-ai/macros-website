@@ -908,6 +908,85 @@ footer{color:#8a90a1!important}
 }
 @media(prefers-reduced-motion:reduce){#accountDashboardPanel *,#accountDashboardPanel *:before,#accountDashboardPanel *:after{transition:none!important}}
 
+
+/* VISUAL MENU SELECTION — photo-led meal cards and clear nutrition */
+#menuContent{min-width:0}
+#menuContent>.tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 12px;scrollbar-width:none}
+#menuContent>.tabs .tab{flex:0 0 auto;border-radius:12px;background:#fff;border:1px solid #e5e9f4;color:#6f7890;padding:11px 15px;font-weight:750}
+#menuContent>.tabs .tab.active{background:#eef1ff;border-color:#cfd7ff;color:#5268e8}
+#menuWeekContent>.muted{margin:10px 0 17px;line-height:1.7}
+.week-nutrition{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 22px;border-radius:18px;border:1px solid #dfe5ff;background:linear-gradient(115deg,#edf1ff,#fff);margin-bottom:10px}
+.week-nutrition h3{font-size:16px;margin:0 0 5px;color:#252b45}
+.week-nutrition p{margin:0;color:#747d95;font-size:12px}
+.week-nutrition-stats{display:flex;gap:18px;flex-wrap:wrap}
+.week-nutrition-stats span{font-size:11px;color:#717a91;display:flex;flex-direction:column;gap:3px}
+.week-nutrition-stats strong{font-size:19px;color:#4f63e5}
+.nutrition-note{font-size:11px;color:#858da1;line-height:1.6;margin:0 0 19px}
+.day-card{padding:20px!important;border:1px solid #e5e9f2!important;border-radius:19px!important;background:#fff!important;box-shadow:0 8px 24px rgba(37,49,103,.04)!important;margin:0 0 16px!important}
+.day-heading{padding-bottom:13px;border-bottom:1px solid #edf0f6;margin-bottom:15px!important}
+.day-heading h3{font-size:17px;color:#252b43}
+.day-heading .status{background:#f0f2ff;color:#566be7}
+.meal-group{margin-top:18px!important}
+.meal-group-title{display:flex;align-items:center;gap:8px;font-size:11px!important;letter-spacing:.65px;color:#5865a5;margin-bottom:11px!important}
+.meal-options{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+.meal-option-wrap{position:relative;min-width:0;border:1px solid #e7eaf3;border-radius:16px;background:#fff;overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .18s}
+.meal-option-wrap:has(.meal-choice:checked){border-color:#8494ff;box-shadow:0 7px 22px rgba(92,111,230,.12);background:#fbfbff}
+.meal-option-wrap:hover{border-color:#c5ceff;box-shadow:0 7px 20px rgba(51,68,150,.07);transform:translateY(-1px)}
+.meal-option{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important;border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;min-height:100%;cursor:pointer}
+.meal-option:has(input:checked){border:0!important;padding:0!important;background:transparent!important}
+.meal-option>input.meal-choice{position:absolute;z-index:3;top:13px;left:13px;width:21px;height:21px;min-height:21px;margin:0;accent-color:#667cff;cursor:pointer}
+.meal-photo{display:block;width:100%;height:190px;object-fit:cover;background:#f0f2f8}
+.meal-photo-placeholder{width:100%;height:190px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;background:linear-gradient(135deg,#edf0ff,#f8f9fc);color:#8790ac;font-size:12px}
+.meal-photo-placeholder span{font-size:30px}
+.meal-option-body{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 15px 13px!important;font-size:12px;line-height:1.55}
+.meal-option-body>strong{font-size:15px;line-height:1.35;color:#242a42;margin:0!important}
+.meal-option-body small{font-size:11px;line-height:1.55;margin:0!important}
+.meal-description{color:#69738a}
+.meal-ingredients{color:#81899d}
+.meal-option-body .error-text{color:#b34e5b}
+.meal-macros{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.macro-chip{display:inline-flex;align-items:center;gap:3px;border-radius:8px;background:#f0f2ff;color:#5367d8;padding:6px 8px;font-size:10px!important;white-space:nowrap}
+.macro-chip b{font-size:11px;color:#3e52c9}
+.meal-favorite-btn{position:relative;display:block;margin:0 14px 12px auto;border:1px solid #e5e9f3;border-radius:9px;background:#fff;color:#6e7890;padding:7px 11px;font-size:11px;font-weight:750}
+.meal-favorite-btn.saved{color:#5368e7;background:#f1f3ff;border-color:#dce2ff}
+.meal-builder-panel{margin:0 12px 13px;padding:13px;border:1px solid #e4e8f5;border-radius:13px;background:#f8f9ff}
+.meal-builder-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#5267dc;font-size:10px;letter-spacing:.5px}
+.meal-builder-heading span{color:#8790a5;letter-spacing:0;font-size:10px}
+.meal-builder-base{margin:10px 0;padding:10px;border-radius:10px;background:#fff;border:1px solid #edf0f7}
+.meal-builder-base b{font-size:11px;color:#343b58}
+.meal-builder-base p{font-size:11px;line-height:1.55;color:#737c92;margin:5px 0 0}
+.meal-builder-group{margin-top:12px}
+.meal-builder-group-title{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:750;color:#454d69;margin-bottom:7px}
+.meal-builder-group-title span+span{color:#8b93a6;font-weight:500}
+.meal-builder-options{display:flex;flex-wrap:wrap;gap:7px}
+.meal-builder-option{display:flex;align-items:center;gap:6px;border:1px solid #e3e7f1;border-radius:9px;background:#fff;padding:8px 10px;font-size:11px;color:#5f6880}
+.meal-builder-option input{width:15px;height:15px;min-height:15px;accent-color:#667cff}
+.meal-builder-summary{font-size:11px;color:#626d88;padding:10px 0 2px;line-height:1.6}
+.meal-builder-note,.meal-builder-empty{font-size:10px;color:#8a91a4;line-height:1.55}
+.selection-count{font-size:11px;color:#7b8499;margin:12px 0}
+.nutrition-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#f1f3ff;border:1px solid #e1e6ff;font-size:11px;color:#5d6885}
+.nutrition-summary strong{color:#36436f}
+.nutrition-total{font-size:14px;font-weight:850;color:#4e63df}
+.save-day{width:100%;min-height:46px!important;border-radius:12px!important}
+@media(max-width:760px){
+ .week-nutrition{align-items:flex-start;flex-direction:column;padding:17px}
+ .week-nutrition-stats{width:100%;justify-content:space-between;gap:10px}
+ .week-nutrition-stats strong{font-size:17px}
+ .day-card{padding:15px!important}
+ .meal-options{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .meal-photo,.meal-photo-placeholder{height:142px}
+ .meal-option-body{padding:11px!important}
+ .meal-option-body>strong{font-size:13px}
+ .macro-chip{padding:5px 6px;font-size:9px!important}
+ .meal-builder-panel{margin:0 8px 9px;padding:10px}
+}
+@media(max-width:480px){
+ .meal-options{grid-template-columns:1fr!important}
+ .meal-photo,.meal-photo-placeholder{height:190px}
+ .week-nutrition-stats span{font-size:10px}
+ .day-heading{align-items:flex-start}
+}
+
 </style>
   <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">\n</head>
 
@@ -3461,7 +3540,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       (hasDislikedIngredient(item)?'<small class="error-text">Contains an ingredient you marked to avoid</small>':"")+
       (allergyBlocked?'<small class="error-text"><b>Allergy conflict:</b> '+escapeHTML(allergyMatches.join(", "))+' appears in the meal details. This meal cannot be newly selected.</small>':"")+
       (Number(item.calories)<500?'<small class="success-text">LIGHT &amp; CALORIE-CONSCIOUS · UNDER 500 KCAL</small>':"")+mealDescription+(item.description&&item.description.includes("Full ingredients:")?"":ingredients)+allergens+
-      '<span class="meal-macros">'+(item.calories?'<span>'+escapeHTML(item.calories)+' kcal</span>':"")+(item.protein?'<span>'+escapeHTML(item.protein)+'g protein</span>':"")+'</span></span></label>'+
+      '<span class="meal-macros">'+(item.calories?'<span class="macro-chip"><b>'+escapeHTML(item.calories)+'</b> kcal</span>':"")+(item.protein?'<span class="macro-chip"><b>'+escapeHTML(item.protein)+'g</b> protein</span>':"")+(item.carbs?'<span class="macro-chip"><b>'+escapeHTML(item.carbs)+'g</b> carbs</span>':"")+(item.fat?'<span class="macro-chip"><b>'+escapeHTML(item.fat)+'g</b> fat</span>':"")+'</span></span></label>'+
       '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥ Saved":"♡ Save")+'</button>'+extraHtml+'</div>';
   }).join("");
   return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+' · '+title+'</div><div class="meal-options">'+options+'</div></div>';
