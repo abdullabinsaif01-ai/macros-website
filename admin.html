@@ -306,6 +306,13 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 @media(max-width:600px){#page-recipes .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
+<style id="macros-ingredient-catalog-css">
+#page-ingredients .grid-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#page-ingredients .grid-form .actions{grid-column:1/-1}
+#page-ingredients .field label{display:block;font-weight:700;font-size:12px;margin-bottom:6px}
+#page-ingredients .field input,#page-ingredients .field select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe3ef;border-radius:11px;background:#fff}
+@media(max-width:600px){#page-ingredients .grid-form{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
@@ -347,6 +354,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
   <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
   <button class="nav-btn" data-page="recipes"><span>✓</span> Recipe quality</button>
+  <button class="nav-btn" data-page="ingredients"><span>▤</span> Ingredient costs</button>
   <a class="nav-btn" href="./menu-assets.html"><span>▧</span> Menu photo uploader</a>
   <button class="nav-btn" data-page="photos"><span>▧</span> Photo gallery</button>
   <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
@@ -402,6 +410,26 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     <div class="panel-head"><h2>Recipe review queue</h2><button class="btn secondary" id="refreshRecipeQuality">Refresh</button></div>
     <p class="small">A recipe is not marked ready just because estimated macros exist. Ingredient quantities must be confirmed against kitchen weights, and nutrition values must be verified against supplier labels or a documented source.</p>
     <div class="table-wrap"><table><thead><tr><th>Recipe</th><th>Category</th><th>Ingredient lines</th><th>Weights confirmed</th><th>Ingredient nutrition</th><th>Nutrition status</th><th>Preparation</th></tr></thead><tbody id="recipeQualityTable"><tr><td colspan="7" class="empty">Open this page to load recipe quality data.</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="page-ingredients">
+  <h1>Ingredient costs</h1>
+  <p class="sub">Build the supplier price list before calculating recipe and meal costs. Enter the supplier's purchase unit consistently (kg, g, L, ml, each, pack).</p>
+  <div class="notice" id="ingredientCatalogNotice" role="status">Ingredient cost catalogue is ready to load.</div>
+  <div class="panel">
+    <div class="panel-head"><h2>Add supplier ingredient</h2></div>
+    <form id="ingredientCatalogForm" class="grid-form">
+      <div class="field"><label for="catalogIngredientName">Ingredient name</label><input id="catalogIngredientName" required maxlength="120" placeholder="e.g. Chicken breast"></div>
+      <div class="field"><label for="catalogIngredientUnit">Purchase unit</label><select id="catalogIngredientUnit" required><option value="">Choose unit</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="each">each</option><option value="pack">pack</option></select></div>
+      <div class="field"><label for="catalogIngredientCost">Cost per purchase unit (BHD)</label><input id="catalogIngredientCost" type="number" min="0" step="0.001" required placeholder="0.000"></div>
+      <div class="field"><label for="catalogIngredientSupplier">Supplier (optional)</label><input id="catalogIngredientSupplier" maxlength="120" placeholder="Supplier name"></div>
+      <div class="actions"><button class="btn primary" id="catalogIngredientSave" type="submit">Save ingredient</button></div>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Supplier price list</h2><button class="btn secondary" id="refreshIngredientCatalog" type="button">Refresh</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Ingredient</th><th>Purchase unit</th><th>Cost / unit</th><th>Supplier</th><th>Status</th><th>Action</th></tr></thead><tbody id="ingredientCatalogTable"><tr><td colspan="6" class="empty">Open this page to load the catalogue.</td></tr></tbody></table></div>
   </div>
 </section>
 
@@ -851,6 +879,33 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 
 
+
+async function loadIngredientCatalog(){
+ const notice=$("ingredientCatalogNotice"),body=$("ingredientCatalogTable");
+ if(notice)notice.textContent="Loading supplier prices…";
+ try{
+  const {data,error}=await db.from("ingredient_catalog").select("id,ingredient_name,unit,unit_cost_bhd,supplier,is_active").order("ingredient_name");
+  if(error)throw error;
+  const rows=data||[];
+  body.innerHTML=rows.length?rows.map(x=>'<tr><td><b>'+esc(x.ingredient_name)+'</b></td><td>'+esc(x.unit)+'</td><td>'+money(x.unit_cost_bhd)+'</td><td>'+esc(x.supplier||"—")+'</td><td>'+badge(x.is_active?"active":"inactive")+'</td><td><button class="btn secondary" type="button" data-toggle-ingredient="'+esc(x.id)+'" data-active="'+(x.is_active?"true":"false")+'">'+(x.is_active?"Deactivate":"Activate")+'</button></td></tr>').join(""):emptyRow(6,"No supplier prices entered yet.");
+  notice.textContent=rows.length+" ingredient price records loaded. Costs are not calculated into recipes until recipe lines are matched to these ingredients and their units.";
+ }catch(error){notice.textContent="Could not load ingredient catalogue: "+(error.message||String(error));body.innerHTML=emptyRow(6,"Check admin access and database permissions.");}
+}
+async function saveIngredientCatalog(event){
+ event.preventDefault();
+ const name=$("catalogIngredientName").value.trim(),unit=$("catalogIngredientUnit").value,cost=Number($("catalogIngredientCost").value),supplier=$("catalogIngredientSupplier").value.trim();
+ if(!name||!unit||!Number.isFinite(cost)||cost<0){toast("Enter a valid ingredient, unit and cost.");return;}
+ const button=$("catalogIngredientSave");button.disabled=true;
+ try{
+  const {error}=await db.from("ingredient_catalog").insert({ingredient_name:name,unit,unit_cost_bhd:cost,supplier:supplier||null,is_active:true});
+  if(error)throw error;
+  $("ingredientCatalogForm").reset();toast("Ingredient price saved.");await loadIngredientCatalog();
+ }catch(error){fail(error);}finally{button.disabled=false;}
+}
+async function toggleIngredientCatalog(id,active){
+ try{const {error}=await db.from("ingredient_catalog").update({is_active:!active}).eq("id",id);if(error)throw error;await loadIngredientCatalog();toast("Ingredient status updated.");}catch(error){fail(error);}
+}
+
 async function loadRecipeQuality(){
   const notice=$("recipeQualityNotice");
   const body=$("recipeQualityTable");
@@ -899,12 +954,15 @@ function openPage(name) {
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   $("page-"+name).classList.add("active");
 }
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();if(b.dataset.page==="growth")renderGrowthTools();if(b.dataset.page==="recipes")loadRecipeQuality();}));
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>{openPage(b.dataset.page);if(b.dataset.page==="promos")loadPromos();if(b.dataset.page==="growth")renderGrowthTools();if(b.dataset.page==="recipes")loadRecipeQuality();if(b.dataset.page==="ingredients")loadIngredientCatalog();}));
 $("photoSearch").addEventListener("input",renderPhotoGallery);
 $("photoFilter").addEventListener("change",renderPhotoGallery);
 $("refreshPhotosBtn").addEventListener("click",loadAll);
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.goto)));
 $("refreshRecipeQuality")?.addEventListener("click",loadRecipeQuality);
+$("ingredientCatalogForm")?.addEventListener("submit",saveIngredientCatalog);
+$("refreshIngredientCatalog")?.addEventListener("click",loadIngredientCatalog);
+$("ingredientCatalogTable")?.addEventListener("click",event=>{const b=event.target.closest("[data-toggle-ingredient]");if(b)toggleIngredientCatalog(b.dataset.toggleIngredient,b.dataset.active==="true");});
 $("refreshBtn").addEventListener("click",loadAll);
 
 /* =========================================
