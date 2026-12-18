@@ -3262,7 +3262,15 @@ async function loadMenu() {
     return;
   }
 
-  currentMenuWeek = menuWeeks[0];
+  // Open the next menu week whose selection window is still available.
+  // Older published weeks remain visible in the tabs, but must not be the default
+  // because their expired deadlines make every meal option read-only.
+  const now = new Date();
+  const today = new Date().toISOString().slice(0,10);
+  currentMenuWeek = menuWeeks.find(week =>
+    week.selections_reopened === true ||
+    (week.selection_deadline && new Date(week.selection_deadline) >= now)
+  ) || menuWeeks.find(week => week.week_end >= today) || menuWeeks[menuWeeks.length - 1];
 
   renderMenuWeekTabs();
   await loadMenuWeek(currentMenuWeek.id);
