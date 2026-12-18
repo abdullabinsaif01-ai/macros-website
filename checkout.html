@@ -330,7 +330,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       <div class="field">
         <label for="package">Package</label>
         <select id="package">
-          <option value="normal">Normal</option>
+          <option value="normal">Eat Healthy</option><option value="build_strength">Build Strength</option>
         </select>
       </div>
 
@@ -519,7 +519,7 @@ const prices = {
 
 function getPrice() {
   const basePrice = prices[packageSelect.value][periodSelect.value][fulfillmentSelect.value];
-  return periodSelect.value === "monthly" && studentOfferApproved
+  return packageSelect.value === "normal" && periodSelect.value === "monthly" && studentOfferApproved
     ? Number((basePrice * 0.85).toFixed(3))
     : basePrice;
 }
@@ -539,7 +539,7 @@ function formatPrice(amount) {
 
 const urlParams = new URLSearchParams(location.search);
 
-const allowedPlans = ["normal"];
+const allowedPlans = ["normal","build_strength"];
 const allowedPeriods = ["weekly","monthly"];
 const allowedFulfillment = ["delivery"];
 
@@ -574,7 +574,7 @@ function clearAppliedPromo() {
   if (status) status.textContent = "";
 }
 function updateSummary() {
-  const packageName = "Normal";
+  const packageName = packageSelect.value === "build_strength" ? "Build Strength" : "Eat Healthy";
 
   const periodName =
     periodSelect.value === "weekly" ? "Weekly" : "Monthly";
@@ -602,7 +602,7 @@ function updateSummary() {
   fulfillmentSelect.value = "delivery";
 }
 
-packageSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
+packageSelect.addEventListener("change",()=>{if(packageSelect.value==="build_strength")periodSelect.value="monthly";periodSelect.querySelector('option[value="weekly"]').disabled=packageSelect.value==="build_strength";clearAppliedPromo();updateSummary();});
 periodSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
 fulfillmentSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
 
