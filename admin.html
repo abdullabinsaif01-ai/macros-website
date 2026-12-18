@@ -1702,7 +1702,7 @@ document.addEventListener("click",async e=>{
       student_offer_verified_at:approved?new Date().toISOString():null
     }).eq("id",p.id);
     if(error)return fail(error);
-    toast(approved?"Uni Offer approved. Monthly price is now BHD 64.":"Uni Offer rejected.");
+    toast(approved?"Uni Offer approved. Monthly price is now BHD 60.":"Uni Offer rejected.");
     return loadAll();
   }
   if(b.dataset.customerAction) return handleCustomerAction(b.dataset.customerAction,b.dataset.id);
