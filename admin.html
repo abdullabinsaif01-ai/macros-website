@@ -276,7 +276,26 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 @media(max-width:760px){body{font-size:14px}.wrap{padding:16px!important}.container{padding:16px!important}.panel,.card{padding:15px;border-radius:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat-value{font-size:22px}.panel-head{align-items:flex-start;flex-wrap:wrap}.table-wrap{margin-left:-2px;margin-right:-2px}td,th{padding:10px;font-size:12px}.btn,.primary{min-height:40px}.grid{gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
-  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">\n  <meta name="theme-color" content="#6B7FFF">\n</head>
+  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">\n  <meta name="theme-color" content="#6B7FFF">\n<style id="macros-admin-mobile-nav">
+/* ADMIN MOBILE NAVIGATION — keep the workspace usable on narrow screens */
+@media(max-width:850px){
+  .sidebar .nav-label{display:none!important}
+  .sidebar{align-items:center;gap:7px!important;padding:9px 12px!important}
+  .sidebar .nav-btn{flex:0 0 auto!important;min-height:44px!important;white-space:nowrap!important;border:1px solid #edf0f6!important;background:#fff!important;border-radius:12px!important}
+  .sidebar .nav-btn.active{background:#eef0ff!important;border-color:#dce2ff!important;color:#5268ed!important}
+  .sidebar .nav-btn span{display:inline-block!important;width:auto!important;margin-right:5px!important;font-size:14px!important}
+  .sidebar::-webkit-scrollbar{display:none}
+  .sidebar{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:600px){
+  .sidebar{top:62px!important;padding:8px 10px!important;gap:6px!important}
+  .sidebar .nav-btn{padding:9px 11px!important;font-size:11px!important}
+  main{padding-top:16px!important}
+  .page>h1{margin-bottom:5px}
+  .page>.sub{margin-bottom:16px;line-height:1.55}
+}
+</style>
+</head>
 
 <body>
 
@@ -316,7 +335,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <button class="nav-btn" data-page="customers"><span>♙</span> Customers</button>
   <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
   <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
-  <a class="nav-btn" href="./menu-assets.html">▧ Menu photo uploader</a>
+  <a class="nav-btn" href="./menu-assets.html"><span>▧</span> Menu photo uploader</a>
   <button class="nav-btn" data-page="photos"><span>▧</span> Photo gallery</button>
   <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
   <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
