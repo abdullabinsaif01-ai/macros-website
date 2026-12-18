@@ -1013,8 +1013,23 @@ footer{color:#8a90a1!important}
 #mealReviewCard .growth-list-item{padding:13px;border:1px solid #edf0f6;border-radius:12px;background:#fff;margin-top:8px}
 @media(max-width:480px){.daily-order-preview-items{grid-template-columns:1fr}.meal-reaction-picker{gap:4px}.meal-reaction-picker button{padding:9px 2px}.meal-reaction-picker button span{font-size:22px}.meal-reaction-picker button small{font-size:8px}}
 
+
+/* Simplified day-by-day ordering and viewport preview */
+.day-switcher{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 16px;scrollbar-width:none}
+.day-switch{flex:1 0 56px;min-width:56px;display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid #e8eaf2;border-radius:14px;background:#fff;color:#667085;padding:10px 6px;cursor:pointer}
+.day-switch span{font-size:11px;font-weight:650}.day-switch strong{font-size:19px;color:#252b43}
+.day-switch.active{background:#6B7FFF;border-color:#6B7FFF;color:#fff;box-shadow:0 6px 16px #6b7fff30}.day-switch.active strong{color:#fff}
+.snack-auto-note{display:flex;align-items:center;gap:12px;padding:15px;border-radius:14px;background:#f4f6ff;border:1px solid #e4e8ff;margin:16px 0;color:#303955}
+.snack-auto-note>span{font-size:24px}.snack-auto-note div{display:flex;flex-direction:column;gap:3px}.snack-auto-note small{font-size:12px;color:#73798d}
+.day-card{max-width:1000px;margin-inline:auto!important}
+.mobile-preview main{max-width:430px!important;width:100%!important;margin:0 auto!important;padding:14px!important;background:#fff!important;box-shadow:0 0 0 8px #e7eaf2;border-radius:24px;min-height:80vh}
+.mobile-preview header{max-width:430px;margin:0 auto;border-radius:18px}
+.mobile-preview .meal-options{grid-template-columns:1fr!important}
+.mobile-preview .meal-photo,.mobile-preview .meal-photo-placeholder{height:210px}
+@media(max-width:640px){.day-switcher{gap:6px}.day-switch{min-width:50px;padding:9px 4px}.meal-options{grid-template-columns:1fr!important}.meal-photo,.meal-photo-placeholder{height:220px}}
+
 </style>
-  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=1">\n</head>
+  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=3">\n</head>
 
 <body>
 
@@ -1022,6 +1037,7 @@ footer{color:#8a90a1!important}
   <a href="./" class="logo">MACROS</a>
   <div class="header-right">
     <span id="headerName">My account</span>
+    <button type="button" class="btn secondary" id="viewModeToggle" aria-pressed="false">Mobile view</button>
     <button class="btn secondary" id="signOutButton">Sign out</button>
   </div>
 </header>
@@ -1322,6 +1338,7 @@ let menuItems = [];
 let mealSelections = [];
 let currentMenuWeek = null;
 let currentMenuDates = [];
+let currentSelectedMenuDate = null;
 let currentPreference = null;
 let selectionAllowed = false;
 let menuItemsLoaded = false;
@@ -1444,6 +1461,8 @@ async function initialize() {
     showMessage("Some account information could not load. Refresh and try again.");
   }
 }
+
+document.getElementById("viewModeToggle")?.addEventListener("click",()=>{const enabled=document.body.classList.toggle("mobile-preview");const button=document.getElementById("viewModeToggle");button.textContent=enabled?"Desktop view":"Mobile view";button.setAttribute("aria-pressed",String(enabled));});
 
 $("signOutButton").addEventListener("click",async () => {
   const {error} = await db.auth.signOut();
@@ -3301,6 +3320,7 @@ function dateRange(start,end) {
 async function loadMenuWeek(weekId) {
   currentMenuWeek = menuWeeks.find(w => w.id === weekId);
   if (!currentMenuWeek) return;
+  currentSelectedMenuDate = null;
 
   $("menuStatus").textContent = "Published";
 
@@ -3419,7 +3439,7 @@ function renderMealDays() {
 
   selectionAllowed = editable;
 
-  const daysHTML = currentMenuDates.map(date => {
+  const daysHTML = currentMenuDates.filter(date => date === (currentSelectedMenuDate || currentMenuDates[0])).map(date => {
     const selected = selectionsFor(date);
 
     const mealIds = selected
@@ -3438,26 +3458,26 @@ function renderMealDays() {
           <h3>${formatDate(date)}</h3>
           ${autoAssigned
             ? '<span class="status pending">Auto assigned</span>'
-            : `<span class="status">${mealIds.length}/2 meals · ${snackIds.length}/1 snack</span>`}
+            : `<span class="status">${mealIds.length}/2 meals selected</span>`}
         </div>
 
         ${renderMealGroup(date,"lunch",mealIds,editable && !autoAssigned)}
         ${renderMealGroup(date,"dinner",mealIds,editable && !autoAssigned)}
-        ${renderMealGroup(date,"snack",snackIds,editable && !autoAssigned)}
+        <div class="snack-auto-note"><span>🍏</span><div><strong>Your daily snack is included</strong><small>MACROS assigns your snack automatically.</small></div></div>
 
         <div class="selection-count">
-          Select any 2 main meals in total (lunch/dinner combined) and 1 snack.
+          Choose 2 meals from today’s menu. Your snack is included automatically.
         </div>
         <div class="daily-order-preview" data-order-preview>
           <div class="daily-order-preview-heading"><strong>Your daily order</strong><span data-order-state>Not complete</span></div>
           <div class="daily-order-preview-items" data-order-items><span class="order-empty">Choose your meals and snacks to build your order.</span></div>
-          <div class="daily-order-preview-foot"><span data-order-main>0 / 2 mains</span><span data-order-snacks>0 / 1 snack</span></div>
+          <div class="daily-order-preview-foot"><span data-order-main>0 / 2 mains</span><span data-order-snacks>Snack included</span></div>
         </div>
         <div class="nutrition-summary" data-day-nutrition="${date}">
           <strong>Daily nutrition</strong>
           <span class="nutrition-total" data-day-calories>0 kcal</span>
           <span data-day-protein>Protein: 0g</span>
-          <span data-day-progress>0 / 3 selected</span>
+          <span data-day-progress>0 / 2 meals selected</span>
         </div>
 
         ${editable && !autoAssigned
@@ -3476,19 +3496,21 @@ function renderMealDays() {
         <span><strong data-week-protein>0g</strong>protein total</span>
       </div>
     </div>
-    <p class="nutrition-note">Nutrition figures are estimates and may vary with actual ingredients and portion weights. Totals update as you select meals and snacks.</p>
+    <p class="nutrition-note">Nutrition figures are estimates. Your daily snack is assigned automatically.</p>
     <p class="muted">
       ${editable
-        ? "Choose any 2 main meals and 1 snack for each service day. Change your choices freely until the selection deadline, then save each day."
+        ? "Choose 2 meals for each service day. Your daily snack is assigned automatically."
         : "The selection window is closed. Contact MACROS if you need assistance."}
       ${week.selection_deadline
         ? `<br>Deadline: ${formatDateTime(week.selection_deadline)}`
         : ""}
       ${week.selections_reopened ? "<br>Selections have been reopened by MACROS." : ""}
     </p>
+    <div class="day-switcher" aria-label="Choose a service day">${currentMenuDates.map(date=>`<button type="button" class="day-switch ${date===(currentSelectedMenuDate||currentMenuDates[0])?"active":""}" data-select-day="${date}"><span>${new Date(date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short"})}</span><strong>${new Date(date+"T12:00:00").getDate()}</strong></button>`).join("")}</div>
     ${daysHTML}
   `;
 
+  document.querySelectorAll("[data-select-day]").forEach(button=>button.addEventListener("click",()=>{currentSelectedMenuDate=button.dataset.selectDay;renderMealDays();}));
   document.querySelectorAll(".save-day").forEach(button => {
     button.addEventListener("click",() =>
       saveDaySelections(button.dataset.date,button)
@@ -3553,15 +3575,12 @@ function updateNutritionSummary() {
     const snackNames=snackChosen.map(x=>menuItems.find(item=>item.id===x.dataset.id)?.meal_name).filter(Boolean);
     const preview=dayCard.querySelector("[data-order-preview]");
     if(preview){
-      const complete=mainChosen.length===2&&snackChosen.length===1;
+      const complete=mainChosen.length===2;
       preview.querySelector("[data-order-state]").textContent=complete?"Ready to save":"In progress";
       preview.classList.toggle("is-complete",complete);
       preview.querySelector("[data-order-main]").textContent=mainChosen.length+" / 2 mains";
-      preview.querySelector("[data-order-snacks]").textContent=snackChosen.length+" / 1 snack";
-      preview.querySelector("[data-order-items]").innerHTML=
-        (mainNames.length?'<div class="order-preview-group"><b>🍽️ Main meals</b>'+mainNames.map(name=>'<span>'+escapeHTML(name)+'</span>').join("")+'</div>':'')+
-        (snackNames.length?'<div class="order-preview-group"><b>🍪 Snacks</b>'+snackNames.map(name=>'<span>'+escapeHTML(name)+'</span>').join("")+'</div>':'')+
-        (!chosen.length?'<span class="order-empty">Choose your meals and snacks to build your order.</span>':'');
+      preview.querySelector("[data-order-snacks]").textContent="Snack assigned automatically";
+      preview.querySelector("[data-order-items]").innerHTML=(mainNames.length?'<div class="order-preview-group"><b>🍽️ Your meals</b>'+mainNames.map(name=>'<span>'+escapeHTML(name)+'</span>').join("")+'</div>':'<span class="order-empty">Choose 2 meals to complete your day.</span>')+'<div class="order-preview-group"><b>🍏 Daily snack</b><span>Assigned automatically by MACROS</span></div>';
     }
     const caloriesEl = dayCard.querySelector("[data-day-calories]");
     const proteinEl = dayCard.querySelector("[data-day-protein]");
@@ -3637,21 +3656,12 @@ async function saveDaySelections(date,button) {
     c.dataset.category !== "snack"
   );
 
-  const snackChoices = checked.filter(c =>
-    c.dataset.category === "snack"
-  );
-
   if (mealChoices.length !== 2) {
     showMessage("Please select exactly 2 main meals for " + formatDate(date) + ".");
     return;
   }
 
-  if (snackChoices.length !== 1) {
-    showMessage("Please select exactly 1 snack for " + formatDate(date) + ".");
-    return;
-  }
-
-  const desired = [...mealChoices,...snackChoices];
+  const desired = [...mealChoices];
   const conflictingChoice=desired.find(choice=>{
     const item=menuItems.find(menuItem=>menuItem.id===choice.dataset.id);
     return item && allergyConflict(item).length>0;
@@ -3669,7 +3679,7 @@ async function saveDaySelections(date,button) {
   const existingIds = existing.map(s => s.menu_item_id);
 
   const toDelete = existing.filter(s =>
-    !desiredIds.includes(s.menu_item_id)
+    s.category !== "snack" && !desiredIds.includes(s.menu_item_id)
   );
 
   const toInsert = desired.filter(c =>
