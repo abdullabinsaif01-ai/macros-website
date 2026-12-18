@@ -554,3 +554,12 @@ input,select,textarea{min-width:0;max-width:100%;border-radius:10px}
 @media(max-width:390px){
  .coach-method-grid,.coach-visual-grid,.cp-overview-grid{grid-template-columns:1fr}
 }
+
+
+/* Unified MACROS Tracker + Coach workspace */
+.workspace-switcher{display:flex;gap:8px;width:100%;max-width:1180px;margin:0 auto 20px;padding:5px;background:#eef0ff;border:1px solid #e0e4ff;border-radius:13px}
+.workspace-switcher button{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:46px;padding:10px 14px;border:0;border-radius:9px;background:transparent;color:#626985;font-size:13px;font-weight:750;cursor:pointer}
+.workspace-switcher button.active{background:#fff;color:#4f63e8;box-shadow:0 2px 9px rgba(43,54,110,.09)}
+.workspace-switcher button:focus-visible{outline:3px solid rgba(107,127,255,.35);outline-offset:2px}
+@media(max-width:600px){.workspace-switcher{margin:0 0 14px;gap:5px;padding:4px}.workspace-switcher button{min-height:44px;padding:9px 7px;gap:6px;font-size:12px}.workspace-switcher button svg{width:16px;height:16px}}
+@media(max-width:360px){.workspace-switcher button{font-size:11px}}
