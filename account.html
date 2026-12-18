@@ -3470,11 +3470,11 @@ function renderMealDays() {
         </div>
         <div class="daily-order-preview" data-order-preview>
           <div class="daily-order-preview-heading"><strong>Your daily order</strong><span data-order-state>Not complete</span></div>
-          <div class="daily-order-preview-items" data-order-items><span class="order-empty">Choose your meals and snacks to build your order.</span></div>
+          <div class="daily-order-preview-items" data-order-items><span class="order-empty">Choose 2 meals to complete your day. Your snack is assigned automatically.</span></div>
           <div class="daily-order-preview-foot"><span data-order-main>0 / 2 mains</span><span data-order-snacks>Snack included</span></div>
         </div>
         <div class="nutrition-summary" data-day-nutrition="${date}">
-          <strong>Daily nutrition</strong>
+          <strong>Selected-meal nutrition</strong>
           <span class="nutrition-total" data-day-calories>0 kcal</span>
           <span data-day-protein>Protein: 0g</span>
           <span data-day-progress>0 / 2 meals selected</span>
@@ -3615,7 +3615,7 @@ function updateNutritionSummary() {
     const progressEl = dayCard.querySelector("[data-day-progress]");
     if (caloriesEl) caloriesEl.textContent = calories.toLocaleString("en-US") + " kcal";
     if (proteinEl) proteinEl.textContent = "Protein: " + (Math.round(protein*10)/10) + "g";
-    if (progressEl) progressEl.textContent = chosen.length + " / 3 selected · Carbs "+Math.round(carbs*10)/10+"g · Fat "+Math.round(fat*10)/10+"g";
+    if (progressEl) progressEl.textContent = mainChosen.length + " / 2 meals selected · Carbs "+Math.round(carbs*10)/10+"g · Fat "+Math.round(fat*10)/10+"g";
   });
   const dayCount = currentMenuDates.length || 1;
   $("weekNutritionSummary").querySelector("[data-week-calories]").textContent = weekCalories.toLocaleString("en-US");
