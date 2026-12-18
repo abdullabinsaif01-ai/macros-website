@@ -471,7 +471,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <p class="sub">Create menu weeks, publish menus and manage meal options.</p>
   <div class="panel">
     <div class="panel-head"><h2>Menu weeks</h2><button class="btn" id="addWeekBtn">+ Create menu week</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Week starts</th><th>Week ends</th><th>Rotation</th><th>Status</th><th>Selection deadline</th><th>Actions</th></tr></thead><tbody id="weeksTable"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Week starts</th><th>Week ends</th><th>Status</th><th>Selection deadline</th><th>Actions</th></tr></thead><tbody id="weeksTable"></tbody></table></div>
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Menu items</h2><div class="row"><select class="search" id="menuWeekFilter"><option value="">Select a menu week</option></select><button class="btn" id="addItemBtn">+ Add meal</button></div></div>
@@ -494,6 +494,10 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       <button class="btn secondary" id="refreshPhotosBtn">Refresh gallery</button>
     </div></div>
     <div id="photoGallery" class="photo-gallery"><div class="empty">Loading photos…</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Photo files in storage</h2><span class="small">Sorted by filename · includes files not yet attached to a meal</span></div>
+    <div id="photoStorageGallery" class="photo-gallery"><div class="empty">Loading stored image files…</div></div>
   </div>
 </section>
 
@@ -886,6 +890,7 @@ function renderAll() {
   renderWeeks();
   renderItems();
   renderPhotoGallery();
+  loadPhotoStorageGallery();
   renderDeliveries();
 
   renderRequests();
@@ -1330,7 +1335,7 @@ $("subscriptionSearch").addEventListener("input",renderSubscriptions);
 function renderWeeks() {
   $("weeksTable").innerHTML=menuWeeks.length?menuWeeks.map(w=>`
     <tr><td>${date(w.week_start)}</td><td>${date(w.week_end)}</td>
-    <td>${esc(w.rotation_week??"—")}</td><td>${badge(w.status)}</td>
+    <td>${badge(w.status)}</td>
     <td>${date(w.selection_deadline)}</td>
     <td><div class="actions">
       ${w.status!=="published"?`<button class="btn success" data-publish-week="${w.id}">Publish</button>`:""}
@@ -1351,10 +1356,8 @@ $("addWeekBtn").addEventListener("click",async()=>{
   if(Number.isNaN(startDate.getTime())||Number.isNaN(endDate.getTime())||startDate.getDay()!==6||endDate.getDay()!==3||Math.round((endDate-startDate)/86400000)!==4){
     return toast("A menu week must run Saturday through Wednesday.");
   }
-  const rotation=Number(prompt("Enter rotation week number (1, 2, 3...):","1"));
-  if(!Number.isInteger(rotation)||rotation<1) return toast("Enter a valid rotation number.");
   const {error}=await db.from("menu_weeks").insert({
-    week_start:start,week_end:end,rotation_week:rotation,status:"draft"
+    week_start:start,week_end:end,status:"draft"
   });
   if(error) return fail(error);
   toast("Menu week created.");
@@ -1397,6 +1400,22 @@ $("addItemBtn").addEventListener("click",async()=>{
   toast("Menu item added.");
   await loadAll();
 });
+let photoStorageFiles=[];
+async function loadPhotoStorageGallery(){
+  const host=$("photoStorageGallery");
+  if(!host)return;
+  const {data,error}=await db.storage.from("menu-images").list("food",{limit:1000,sortBy:{column:"name",order:"asc"}});
+  if(error){host.innerHTML='<div class="empty">Could not load stored photos: '+esc(error.message)+'</div>';return;}
+  photoStorageFiles=(data||[]).filter(file=>file.name&&!file.name.startsWith("."));
+  const files=[...photoStorageFiles].sort((x,y)=>x.name.localeCompare(y.name));
+  host.innerHTML=files.length?files.map(file=>{
+    const path="food/"+file.name;
+    const url=db.storage.from("menu-images").getPublicUrl(path).data.publicUrl;
+    const linked=menuItems.filter(item=>item.image_url===url);
+    return '<article class="photo-card"><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="'+esc(url)+'" alt="'+esc(file.name)+'"></a><div class="photo-card-body"><div class="photo-card-title">'+esc(file.name)+'</div><div class="photo-card-meta">'+(linked.length?'Linked to: '+esc([...new Set(linked.map(item=>item.meal_name))].join(", ")):'Stored but not attached to a menu item')+'</div></div></article>';
+  }).join(""):'<div class="empty">No photos found in the menu-images bucket.</div>';
+}
+
 function renderPhotoGallery() {
   const grouped=new Map();
   menuItems.forEach(item=>{
@@ -1707,7 +1726,7 @@ document.addEventListener("click",async e=>{
     if(entered===null) return;
     const imageUrl=entered.trim();
     if(imageUrl && !(imageUrl.startsWith("https://") || imageUrl.startsWith("http://"))) return toast("Please use a valid HTTPS or HTTP image URL.");
-    const {error}=await db.from("menu_items").update({image_url:imageUrl||null}).eq("id",item.id);
+    const {error}=await db.from("menu_items").update({image_url:imageUrl||null}).eq("meal_name",item.meal_name);
     if(error) return fail(error);
     toast(imageUrl?"Meal photo saved.":"Meal photo removed.");
     return loadAll();
@@ -1762,6 +1781,10 @@ document.addEventListener("click",async e=>{
     return loadAll();
   }
 });
+
+$("photoSearch").addEventListener("input",renderPhotoGallery);
+$("photoFilter").addEventListener("change",renderPhotoGallery);
+$("refreshPhotosBtn").addEventListener("click",()=>{renderPhotoGallery();loadPhotoStorageGallery();});
 
 /* =========================================
    STARTUP
