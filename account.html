@@ -876,8 +876,9 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       <div class="section-title"><h2>Customised Plan balance</h2><span class="status" id="customPlanStatus">Checking</span></div>
       <div id="customPlanBalanceContent" class="loading">Loading your Customised Plan balance…</div>
       <div id="customPlanOrderPanel" class="hidden" style="margin-top:18px">
-        <h3>Build a customised meal</h3>
-        <p class="muted">All weights are cooked weights. Sauce or gravy is included in the cooked portion weight.</p>
+        <h3>Choose from the MACROS menu</h3>
+        <p class="muted">Customised Plan uses the same published MACROS meals as the regular menu. Choose your meal, then adjust its cooked protein and carbohydrate quantities. Sauce or gravy is included in cooked weights.</p>
+        <div class="field"><label for="customMenuItem">Menu meal</label><select id="customMenuItem"><option value="">Loading current menu…</option></select><p class="muted" id="customMenuDescription"></p></div>
         <div class="grid">
           <div class="field"><label for="customProteinGrams">Cooked protein</label><select id="customProteinGrams"><option value="100">100g</option><option value="150">150g</option><option value="200">200g</option><option value="250">250g</option><option value="300">300g</option></select></div>
           <div class="field"><label for="customCarbGrams">Cooked carbohydrates</label><select id="customCarbGrams"><option value="100">100g</option><option value="150">150g</option><option value="200">200g</option><option value="250">250g</option><option value="300">300g</option></select></div>
@@ -1370,6 +1371,18 @@ async function loadCustomPlanBalance() {
     return;
   }
   customPlanAccount = data || null;
+  const menuSelect=$("customMenuItem");
+  if(menuSelect){
+    const {data:weeks,error:weekError}=await db.from("menu_weeks").select("id,week_start,week_end").eq("status","published").order("week_start",{ascending:false}).limit(1);
+    if(weekError || !weeks?.length){
+      menuSelect.innerHTML='<option value="">No published menu available</option>';
+    } else {
+      const {data:menu,error:menuError}=await db.from("menu_items").select("id,meal_name,description,category,protein,carbohydrates,calories").eq("menu_week_id",weeks[0].id).eq("is_available",true).eq("is_vegan",false).order("display_order",{ascending:true});
+      const options=(menu||[]).filter(item=>item.category!=="snack" && item.meal_name);
+      menuSelect.innerHTML=menuError || !options.length ? '<option value="">No meals available in current menu</option>' : '<option value="">Choose a meal</option>'+options.map(item=>'<option value="'+escapeHTML(item.id)+'" data-description="'+escapeHTML(item.description||"")+'">'+escapeHTML(item.meal_name)+'</option>').join("");
+      menuSelect.onchange=()=>{$("customMenuDescription").textContent=menuSelect.selectedOptions[0]?.dataset.description||"";};
+    }
+  }
   if (!customPlanAccount || customPlanAccount.status !== "active" || new Date(customPlanAccount.expires_at) <= new Date()) {
     $("customPlanStatus").textContent = "Not active";
     host.innerHTML = '<div class="empty">You do not currently have an active Customised Plan credit balance. Once MACROS approves your Customised Plan payment, your BD 100 balance will appear here.</div>';
@@ -1396,9 +1409,11 @@ $("customCarbGrams")?.addEventListener("change",updateCustomMealQuote);
 $("placeCustomMealOrder")?.addEventListener("click",async()=>{
   const button=$("placeCustomMealOrder");
   const message=$("customOrderMessage");
+  if(!$("customMenuItem")?.value){message.textContent="Please choose a meal from the current MACROS menu.";message.className="error-text";return;}
   button.disabled=true;button.textContent="Confirming…";message.textContent="";
   try {
     const {data,error}=await db.rpc("place_custom_meal_order",{
+      p_menu_item_id:$("customMenuItem").value,
       p_protein_grams:Number($("customProteinGrams").value),
       p_carbohydrate_grams:Number($("customCarbGrams").value)
     });
