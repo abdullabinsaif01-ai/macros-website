@@ -395,7 +395,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <div class="stats">
     <div class="stat"><div class="stat-label">TOTAL RECIPES</div><div class="stat-value" id="recipeQualityTotal">—</div></div>
     <div class="stat"><div class="stat-label">VERIFIED NUTRITION</div><div class="stat-value" id="recipeQualityVerified">—</div></div>
-    <div class="stat"><div class="stat-label">CONFIRMED INGREDIENT WEIGHTS</div><div class="stat-value" id="recipeQualityWeights">—</div></div>
+    <div class="stat"><div class="stat-label">KITCHEN-VERIFIED WEIGHTS</div><div class="stat-value" id="recipeQualityWeights">—</div></div>
     <div class="stat"><div class="stat-label">INGREDIENTS WITH NUTRITION DATA</div><div class="stat-value" id="recipeQualityNutrition">—</div></div>
   </div>
   <div class="panel">
@@ -866,23 +866,23 @@ async function loadRecipeQuality(){
     const recipes=recipeResult.data||[], lines=ingredientResult.data||[];
     const summaries=recipes.map(recipe=>{
       const rows=lines.filter(line=>line.recipe_id===recipe.id);
-      const confirmed=rows.filter(line=>line.quantity!==null&&line.quantity_status==="confirmed").length;
+      const confirmed=rows.filter(line=>line.quantity!==null&&line.quantity_status==="kitchen_verified").length;
       const nutrition=rows.filter(line=>[line.nutrition_per_100g_calories,line.nutrition_per_100g_protein,line.nutrition_per_100g_carbohydrates,line.nutrition_per_100g_fat].every(value=>value!==null)).length;
       return {...recipe,ingredientCount:rows.length,confirmedCount:confirmed,nutritionCount:nutrition};
     }).sort((a,b)=>a.recipe_name.localeCompare(b.recipe_name));
     const totalLines=lines.length;
-    const confirmedLines=lines.filter(line=>line.quantity!==null&&line.quantity_status==="confirmed").length;
+    const confirmedLines=lines.filter(line=>line.quantity!==null&&line.quantity_status==="kitchen_verified").length;
     const nutritionLines=lines.filter(line=>[line.nutrition_per_100g_calories,line.nutrition_per_100g_protein,line.nutrition_per_100g_carbohydrates,line.nutrition_per_100g_fat].every(value=>value!==null)).length;
     $("recipeQualityTotal").textContent=recipes.length;
-    $("recipeQualityVerified").textContent=recipes.filter(recipe=>recipe.nutrition_status==="verified").length;
+    $("recipeQualityVerified").textContent=recipes.filter(recipe=>recipe.nutrition_status==="label_verified").length;
     $("recipeQualityWeights").textContent=totalLines?confirmedLines+"/"+totalLines:"0";
     $("recipeQualityNutrition").textContent=totalLines?nutritionLines+"/"+totalLines:"0";
     body.innerHTML=summaries.length?summaries.map(recipe=>{
       const weightsOk=recipe.ingredientCount>0&&recipe.confirmedCount===recipe.ingredientCount;
       const nutritionOk=recipe.ingredientCount>0&&recipe.nutritionCount===recipe.ingredientCount;
-      return '<tr><td><b>'+esc(recipe.recipe_name)+'</b></td><td>'+esc(recipe.category||"—")+'</td><td>'+recipe.ingredientCount+'</td><td><span class="'+(weightsOk?"quality-good":"quality-pending")+'">'+recipe.confirmedCount+'/'+recipe.ingredientCount+'</span></td><td><span class="'+(nutritionOk?"quality-good":"quality-pending")+'">'+recipe.nutritionCount+'/'+recipe.ingredientCount+'</span></td><td>'+badge(recipe.nutrition_status==="verified"?"verified":"not verified")+'</td><td>'+badge(recipe.preparation_status||"not set")+'</td></tr>';
+      return '<tr><td><b>'+esc(recipe.recipe_name)+'</b></td><td>'+esc(recipe.category||"—")+'</td><td>'+recipe.ingredientCount+'</td><td><span class="'+(weightsOk?"quality-good":"quality-pending")+'">'+recipe.confirmedCount+'/'+recipe.ingredientCount+'</span></td><td><span class="'+(nutritionOk?"quality-good":"quality-pending")+'">'+recipe.nutritionCount+'/'+recipe.ingredientCount+'</span></td><td>'+badge(recipe.nutrition_status==="label_verified"?"label verified":recipe.nutrition_status==="calculated_from_recipe"?"calculated":"pending")+'</td><td>'+badge(recipe.preparation_status||"not set")+'</td></tr>';
     }).join(""):'<tr><td colspan="7" class="empty">No recipe records found.</td></tr>';
-    const verified=recipes.filter(recipe=>recipe.nutrition_status==="verified").length;
+    const verified=recipes.filter(recipe=>recipe.nutrition_status==="label_verified").length;
     notice.textContent="Loaded "+recipes.length+" recipes and "+totalLines+" ingredient lines. "+verified+" recipes have verified nutrition; "+confirmedLines+" ingredient quantities are confirmed. Estimated or provisional values are not treated as final.";
   }catch(error){
     if(notice)notice.textContent="Recipe quality could not load: "+(error.message||String(error));
