@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { WebView } from 'react-native-webview';
 import {
   ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Linking,
   Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet,
@@ -15,13 +16,14 @@ const MUTED = '#7B8192';
 const LINE = '#E9EAF1';
 const BG = '#F7F8FC';
 const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
+const TRACKER_URL = 'https://macrosbh.com/gcc-macro-tracker/';
 
-type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout';
+type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout' | 'tracker' | 'coach';
 type Meal = {
   id: string; meal_name: string; description: string | null; category: string | null;
   ingredients: string | null; allergens: string | null; calories: number | null;
   protein: number | null; carbohydrates: number | null; fat: number | null;
-  image_url: string | null; diet_type: string | null; display_order: number | null;
+  image_url: string | null; diet_type: string | null; display_order: number | null; is_vegan?: boolean | null;
 };
 type Profile = {
   full_name: string | null; email: string | null; phone: string | null;
@@ -119,11 +121,52 @@ function NativeMeals({user,subscription}:{user:User|null;subscription:Subscripti
  if(loading)return <View style={styles.loading}><ActivityIndicator color={BLUE}/><Text style={styles.muted}>Loading your menu…</Text></View>;
  if(!week)return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="No published menu" detail="Your weekly menu will appear here once it is published."/></View>;
  return <ScrollView contentContainerStyle={styles.content}><SectionTitle title="Choose your meals" subtitle="Choose 2 of the 3 meals offered each service day. No breakfast or snack selection."/><View style={styles.card}><Text style={styles.cardTitle}>{label(week.week_start)} – {label(week.week_end)}</Text><Text style={styles.muted}>{open?"Selection window open":"Selection window closed"}</Text>{week.selection_deadline?<Text style={styles.note}>Deadline: {new Date(week.selection_deadline).toLocaleString("en-GB",{timeZone:"Asia/Bahrain"})} Bahrain time</Text>:null}</View>{!!msg&&<Text style={styles.error}>{msg}</Text>}
- {dates.map(date=>{const ids=draft[date]||[],old=saved.filter(x=>x.service_date===date),locked=old.some(x=>x.is_auto_assigned&&x.category!=="snack"),options=opts(date),snackRow=old.find(x=>x.category==="snack"||x.is_auto_assigned),snackItem=items.find(x=>x.id===snackRow?.menu_item_id);return <View key={date} style={styles.card}><View style={styles.dayHeader}><Text style={styles.cardTitle}>{label(date)}</Text><Text style={styles.category}>{ids.length}/2 selected</Text></View>{options.map((meal:any)=>{const yes=ids.includes(meal.id),used=Object.entries(draft).some(([day,chosen])=>day!==date&&chosen.includes(meal.id));return <Pressable key={meal.id} disabled={!open||locked||(!yes&&used)} onPress={()=>toggle(date,meal.id)} style={[styles.choice,yes&&styles.choiceSelected,used&&!yes&&{opacity:0.4}]}><View style={{flex:1}}><Text style={styles.infoValue}>{meal.meal_name}</Text><Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text></View><Text style={[styles.choiceMark,yes&&styles.choiceMarkSelected]}>{yes?"✓":used?"USED":"＋"}</Text></Pressable>;})}{snackItem?<View style={[styles.choice,{backgroundColor:"#F5F6FA"}]}><View style={{flex:1}}><Text style={styles.fieldLabel}>MACROS-ASSIGNED · NOT SELECTABLE</Text><Text style={styles.infoValue}>{snackItem.meal_name}</Text></View><Text style={styles.choiceMark}>✓</Text></View>:<Text style={styles.note}>Any included snack is assigned separately by MACROS.</Text>}{locked?<Text style={styles.note}>This day has an automatically assigned main meal and is locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy||ids.length!==2||options.length!==3}/>:null}</View>;})}</ScrollView>;
+ {dates.map(date=>{const ids=draft[date]||[],old=saved.filter(x=>x.service_date===date),locked=old.some(x=>x.is_auto_assigned&&x.category!=="snack"),options=opts(date),snackRow=old.find(x=>x.category==="snack"),snackItem=items.find(x=>x.id===snackRow?.menu_item_id);return <View key={date} style={styles.card}><View style={styles.dayHeader}><Text style={styles.cardTitle}>{label(date)}</Text><Text style={styles.category}>{ids.length}/2 selected</Text></View>{options.map((meal:any)=>{const yes=ids.includes(meal.id),used=Object.entries(draft).some(([day,chosen])=>day!==date&&chosen.includes(meal.id));return <Pressable key={meal.id} disabled={!open||locked||(!yes&&used)} onPress={()=>toggle(date,meal.id)} style={[styles.choice,yes&&styles.choiceSelected,used&&!yes&&{opacity:0.4}]}><View style={{flex:1}}><Text style={styles.infoValue}>{meal.meal_name}</Text><Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text></View><Text style={[styles.choiceMark,yes&&styles.choiceMarkSelected]}>{yes?"✓":used?"USED":"＋"}</Text></Pressable>;})}{snackItem?<View style={[styles.choice,{backgroundColor:"#F5F6FA"}]}><View style={{flex:1}}><Text style={styles.fieldLabel}>MACROS-ASSIGNED · NOT SELECTABLE</Text><Text style={styles.infoValue}>{snackItem.meal_name}</Text></View><Text style={styles.choiceMark}>✓</Text></View>:<Text style={styles.note}>Any included snack is assigned separately by MACROS.</Text>}{locked?<Text style={styles.note}>This day has an automatically assigned main meal and is locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy||ids.length!==2||options.length!==3}/>:null}</View>;})}</ScrollView>;
+}
+
+
+function NativeWebTool({tool,user,visible,onBack,webViewRef}:{tool:'tracker'|'coach';user:User|null;visible:boolean;onBack:()=>void;webViewRef:React.RefObject<WebView|null>}) {
+  const [injection,setInjection]=useState<string|null>(null);
+  const [failed,setFailed]=useState(false);
+  const url=TRACKER_URL+'#/'+(tool==='coach'?'coach':'diary');
+  useEffect(()=>{
+    let active=true;
+    setFailed(false);setInjection(null);
+    if(!user){
+      setInjection('');
+      webViewRef.current?.injectJavaScript("try{localStorage.removeItem('sb-bzgrctwyhionpxahckie-auth-token');window.location.reload();}catch(e){};true;");
+      return ()=>{active=false;};
+    }
+    void supabase.auth.getSession().then(({data,error})=>{
+      if(!active)return;
+      if(error||!data.session){setInjection('');return;}
+      const storageKey='sb-bzgrctwyhionpxahckie-auth-token';
+      const serialized=JSON.stringify(data.session);
+      setInjection("try{window.localStorage.setItem("+JSON.stringify(storageKey)+","+JSON.stringify(serialized)+");}catch(e){};true;");
+    }).catch(()=>{if(active)setInjection('');});
+    return ()=>{active=false;};
+  },[tool,user?.id]);
+  return <View style={{flex:1,display:visible?'flex':'none',backgroundColor:BG}}>
+    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,paddingVertical:12,backgroundColor:'#FFFFFF',borderBottomWidth:1,borderBottomColor:LINE}}>
+      <Pressable onPress={onBack} style={{paddingVertical:6,paddingRight:10}}><Text style={{color:BLUE,fontWeight:'800'}}>‹ Back</Text></Pressable>
+      <Text style={{color:INK,fontWeight:'900'}}>{tool==='coach'?'MACROS Coach':'Food Tracker'}</Text>
+      <Pressable onPress={()=>{void Linking.openURL(url);}} style={{paddingVertical:6,paddingLeft:10}}><Text style={{color:BLUE,fontWeight:'800',fontSize:12}}>Open in browser</Text></Pressable>
+    </View>
+    {failed?<View style={{flex:1,alignItems:'center',justifyContent:'center',padding:24}}>
+      <Text style={{color:INK,fontWeight:'800',marginBottom:8}}>Unable to load MACROS {tool==='coach'?'Coach':'Tracker'}.</Text>
+      <Text style={{color:MUTED,textAlign:'center',marginBottom:16}}>Check your connection and try again, or open it in your browser.</Text>
+      <Button title="Try again" onPress={()=>{setFailed(false);setInjection(null);void supabase.auth.getSession().then(({data})=>{const session=data.session;if(!session){setInjection('');return;}const serialized=JSON.stringify(session);setInjection("try{window.localStorage.setItem('sb-bzgrctwyhionpxahckie-auth-token',"+JSON.stringify(serialized)+");}catch(e){};true;");});}}/>
+      <Button title="Open in browser" secondary onPress={()=>{void Linking.openURL(url);}}/>
+    </View>
+    :injection===null?<View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={BLUE}/><Text style={styles.muted}>Connecting securely…</Text></View>
+    :<WebView key={tool} ref={webViewRef} source={{uri:url}} style={{flex:1}} javaScriptEnabled domStorageEnabled originWhitelist={['https://*']} injectedJavaScriptBeforeContentLoaded={injection||undefined} onError={()=>setFailed(true)} onHttpError={(event)=>{if(event.nativeEvent.statusCode>=500)setFailed(true);}} onOpenWindow={(event)=>{void Linking.openURL(event.nativeEvent.targetUrl);}} startInLoadingState renderLoading={()=><View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={BLUE}/></View>}/>}
+  </View>;
 }
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('explore');
+  const [toolOpened,setToolOpened]=useState(false);
+  const trackerWebView=useRef<WebView|null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [meals, setMeals] = useState<Meal[]>([]);
@@ -159,10 +202,10 @@ export default function App() {
     const ids = (weeks ?? []).map((w: { id: string }) => w.id);
     if (!ids.length) { setMeals([]); setMenuLoading(false); return; }
     const { data, error: mealError } = await supabase.from('menu_items')
-      .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order,is_available')
+      .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order,is_available,is_vegan')
       .in('menu_week_id', ids).eq('is_available', true).order('display_order', { ascending: true });
     if (mealError) setError(mealError.message);
-    else setMeals((data ?? []) as Meal[]);
+    else setMeals((data ?? []).filter((meal: any) => meal.is_vegan !== true && String(meal.diet_type ?? '').toLowerCase() !== 'vegan') as Meal[]);
     setMenuLoading(false);
   }, []);
 
@@ -292,9 +335,12 @@ export default function App() {
   }
 
   async function signOut() {
+    trackerWebView.current?.injectJavaScript("try{localStorage.removeItem('sb-bzgrctwyhionpxahckie-auth-token');window.location.reload();}catch(e){};true;");
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) Alert.alert('Sign out failed', signOutError.message);
   }
+
+  function openWebTool(tool:'tracker'|'coach') { setToolOpened(true); setTab(tool); }
 
   function openCheckout() {
     if (!user) { setAuthMode('login'); setTab('account'); return; }
@@ -400,6 +446,12 @@ export default function App() {
           </View>) : <Empty title="No upcoming meals" detail="Your upcoming meal selections will appear here." />}
         </View>
         <View style={styles.card}>
+          <Text style={styles.cardTitle}>Your MACROS tools</Text>
+          <Text style={styles.muted}>Open your food diary and training coach without leaving the app.</Text>
+          <Button title="Open Food Tracker" onPress={() => openWebTool('tracker')} />
+          <Button title="Open MACROS Coach" secondary onPress={() => openWebTool('coach')} />
+        </View>
+        <View style={styles.card}>
           <Text style={styles.cardTitle}>My details</Text>
           <Text style={styles.infoValue}>{profile?.full_name ?? user.email}</Text>
           <Text style={styles.muted}>{profile?.email ?? user.email}</Text>
@@ -410,11 +462,12 @@ export default function App() {
       </>}
     </ScrollView>}
 
+    {toolOpened && <NativeWebTool tool={tab === 'coach' ? 'coach' : 'tracker'} user={user} visible={tab === 'tracker' || tab === 'coach'} onBack={() => setTab('account')} webViewRef={trackerWebView} />}
     <View style={styles.tabBar}>
       <TabButton label="Explore" active={tab === 'explore'} onPress={() => setTab('explore')} />
       <TabButton label="Meals" active={tab === "meals"} onPress={() => setTab("meals")} />
       <TabButton label="Nutrition" active={tab === 'nutrition'} onPress={() => setTab('nutrition')} />
-      <TabButton label="Account" active={tab === 'account' || tab === 'checkout'} onPress={() => setTab('account')} />
+      <TabButton label="Account" active={tab === 'account' || tab === 'checkout' || tab === 'tracker' || tab === 'coach'} onPress={() => setTab('account')} />
     </View>
   </SafeAreaView>;
 }
