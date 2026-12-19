@@ -209,7 +209,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [upcoming, setUpcoming] = useState<UpcomingMeal[]>([]);
-  const [nutrition, setNutrition] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
+  const [nutrition, setNutrition] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0, pendingMeals: 0 });
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [authBusy, setAuthBusy] = useState(false);
   const [email, setEmail] = useState('');
@@ -237,10 +237,10 @@ export default function App() {
     const ids = (weeks ?? []).map((w: { id: string }) => w.id);
     if (!ids.length) { setMeals([]); setMenuLoading(false); return; }
     const { data, error: mealError } = await supabase.from('menu_items')
-      .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order,is_available,is_vegan')
+      .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order,is_available,is_vegan,portion_size,nutrition_verification_status')
       .in('menu_week_id', ids).eq('is_available', true).order('display_order', { ascending: true });
     if (mealError) setError(mealError.message);
-    else setMeals((data ?? []).filter((meal: any) => meal.is_vegan !== true && String(meal.diet_type ?? '').toLowerCase() !== 'vegan') as Meal[]);
+    else setMeals((data ?? []).filter((meal: any) => meal.is_vegan !== true && !['vegan','build_strength'].includes(String(meal.diet_type ?? '').toLowerCase())) as Meal[]);
     setMenuLoading(false);
   }, []);
 
@@ -262,13 +262,14 @@ export default function App() {
     let menuById = new Map<string, Meal>();
     if (menuIds.length) {
       const { data } = await supabase.from('menu_items')
-        .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order')
+        .select('id,meal_name,description,category,ingredients,allergens,calories,protein,carbohydrates,fat,image_url,diet_type,display_order,portion_size,nutrition_verification_status')
         .in('id', menuIds);
       menuById = new Map<string, Meal>(((data ?? []) as Meal[]).map(m => [m.id, m] as [string, Meal]));
     }
     setUpcoming(selectionRows.map((r: any) => ({ id: r.id, service_date: r.service_date, category: r.category, meal: menuById.get(r.menu_item_id) ?? null, is_eaten: eatenIds.has(r.id) })));
     const selectionIds = eatenRows.map((r: any) => r.meal_selection_id);
     let totals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+    let pendingMeals = 0;
     let days = new Set<string>();
     if (selectionIds.length) {
       const { data: loggedSelections } = await supabase.from('meal_selections')
@@ -276,10 +277,11 @@ export default function App() {
       const itemIds = [...new Set((loggedSelections ?? []).map((r: any) => r.menu_item_id).filter(Boolean))];
       if (itemIds.length) {
         const { data: loggedMeals } = await supabase.from('menu_items')
-          .select('id,calories,protein,carbohydrates,fat').in('id', itemIds);
+          .select('id,calories,protein,carbohydrates,fat,nutrition_verification_status').in('id', itemIds);
         const byId = new Map<string, any>((loggedMeals ?? []).map((m: any) => [m.id, m] as [string, any]));
         for (const row of (loggedSelections ?? []) as any[]) {
           const item: any = byId.get(row.menu_item_id);
+          if (item?.nutrition_verification_status === 'awaiting_kitchen_verification') { pendingMeals += 1; continue; }
           if (item) {
             totals.calories += Number(item.calories ?? 0);
             totals.protein += Number(item.protein ?? 0);
@@ -290,7 +292,7 @@ export default function App() {
       }
       days = new Set(eatenRows.map((r: any) => String(r.consumed_at).slice(0, 10)));
     }
-    setNutrition({ ...totals, days: days.size, meals: eatenRows.length });
+    setNutrition({ ...totals, days: days.size, meals: eatenRows.length, pendingMeals });
   }, []);
 
   useEffect(() => {
@@ -308,7 +310,7 @@ export default function App() {
         setTimeout(() => loadCustomerData(nextUser), 0);
       } else {
         setProfile(null); setSubscriptions([]); setUpcoming([]);
-        setNutrition({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0 });
+        setNutrition({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0, pendingMeals: 0 });
       }
     });
     return () => listener.subscription.unsubscribe();
@@ -431,6 +433,7 @@ export default function App() {
       {!user ? <View style={styles.card}><Empty title="Sign in to see your history" detail="Your nutrition history is private to your account." /><Button title="Sign in" onPress={() => { setAuthMode('login'); setTab('account'); }} /></View> :
         <><View style={styles.nutritionHero}><Text style={styles.eyebrow}>LAST 30 DAYS</Text><Text style={styles.calorieNumber}>{nutrition.calories.toLocaleString()}</Text><Text style={styles.nutritionCaption}>CALORIES LOGGED</Text><Text style={styles.muted}>{nutrition.meals} meals · {nutrition.days} days</Text></View>
           <View style={styles.macroGrid}><View style={styles.macroCard}><Macro value={nutrition.protein} label="PROTEIN" suffix="g" /></View><View style={styles.macroCard}><Macro value={nutrition.carbs} label="CARBS" suffix="g" /></View><View style={styles.macroCard}><Macro value={nutrition.fat} label="FAT" suffix="g" /></View></View>
+          {nutrition.pendingMeals>0&&<Text style={styles.note}>{nutrition.pendingMeals} Build Strength meal(s) are excluded from these totals until the kitchen verifies their final nutrition values.</Text>}
           <Text style={styles.note}>Only meals you mark as eaten are included. Meal selection alone does not add calories.</Text>
         </>}
     </ScrollView>}
