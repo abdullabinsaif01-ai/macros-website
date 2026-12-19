@@ -186,7 +186,7 @@ BEGIN
   FOR v_day IN
     SELECT generate_series(((v_rotation_week - 1) * 5) + 1, v_rotation_week * 5)
   LOOP
-    FOREACH v_plan IN ARRAY ARRAY['normal','vegan','build_strength']
+    FOREACH v_plan IN ARRAY ARRAY['normal','build_strength']
     LOOP
       SELECT count(*) INTO v_meal_count
       FROM public.menu_default_assignments
