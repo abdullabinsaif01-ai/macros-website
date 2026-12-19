@@ -10,7 +10,7 @@ echo "Checking the pinned AsyncStorage compatibility version..."
 node -e "const p=require('./package.json'); if(p.dependencies['@react-native-async-storage/async-storage']!=='2.2.0') { console.error('Expected AsyncStorage 2.2.0 in package.json'); process.exit(1); }"
 
 echo "Removing stale installed dependencies and lockfile..."
-rm -rf node_modules package-lock.json
+rm -rf node_modules
 
 echo "Installing the Expo-compatible dependency set..."
 npm install --no-audit --no-fund
