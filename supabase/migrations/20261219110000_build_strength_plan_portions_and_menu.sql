@@ -29,6 +29,16 @@ BEGIN
 END;
 $function$;
 
+DROP INDEX IF EXISTS public.menu_items_unique_active_dish_per_week;
+CREATE UNIQUE INDEX menu_items_unique_active_dish_per_week
+ON public.menu_items (
+  menu_week_id,
+  diet_type,
+  lower(regexp_replace(trim(meal_name), '[[:space:]]+', ' ', 'g'))
+)
+WHERE is_available IS TRUE
+  AND lower(coalesce(category,'')) IN ('lunch','dinner','meal','main','additional_meal');
+
 ALTER TABLE public.subscriptions
   DROP CONSTRAINT subscriptions_package_type_check,
   ADD CONSTRAINT subscriptions_package_type_check
