@@ -421,17 +421,12 @@ export default function App() {
 
 function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onSubmitted:()=>Promise<void>}) {
   const IBAN = 'BH40ALSA00321154150000';
-  const [period,setPeriod]=useState<'weekly'|'monthly'>('monthly');
-  const [fulfillment,setFulfillment]=useState<'delivery'|'pickup'>('delivery');
-  const [stations,setStations]=useState<any[]>([]);
-  const [stationId,setStationId]=useState('');
-  const [stationLoading,setStationLoading]=useState(false);
+  const [packageType,setPackageType]=useState<'normal'|'build_strength'>('normal');
   const [receipt,setReceipt]=useState<ImagePicker.ImagePickerAsset|null>(null);
   const [reference,setReference]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
-  const price = period==='weekly' ? (fulfillment==='delivery'?22:20) : (fulfillment==='delivery'?65:55);
-  useEffect(()=>{if(fulfillment!=='pickup')return;let alive=true;setStationLoading(true);supabase.from('pickup_stations').select('id,station_name,address').eq('is_active',true).order('station_name').then(({data,error})=>{if(!alive)return;if(error)setMessage(error.message);setStations(data??[]);setStationLoading(false);});return()=>{alive=false;};},[fulfillment]);
+  const price = packageType==='build_strength' ? 99 : 75;
   async function chooseReceipt(){
     const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8,base64:true});
     if(result.canceled||!result.assets?.length)return;
@@ -464,7 +459,6 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   async function submit(){
     setMessage('');
     if(!receipt?.base64){setMessage('Please upload a picture of your bank transfer receipt.');return;}
-    if(fulfillment==='pickup'&&!stationId){setMessage('Please select a pickup station.');return;}
     setBusy(true);
     let path:string|null=null;
     try{
@@ -475,8 +469,8 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
       const {error:uploadError}=await supabase.storage.from('payment-receipts').upload(path,decode(receipt.base64),{contentType:receipt.mimeType??'image/jpeg',upsert:false});
       if(uploadError)throw new Error('Receipt upload failed: '+uploadError.message);
       const {data:subscriptionId,error:submitError}=await supabase.rpc('submit_initial_subscription_with_promo',{
-        p_package_type:'normal',p_subscription_period:period,p_fulfillment_type:fulfillment,
-        p_pickup_station_id:fulfillment==='pickup'?stationId:null,p_payment_method:'Bank Transfer',
+        p_package_type:packageType,p_subscription_period:'monthly',p_fulfillment_type:'delivery',
+        p_pickup_station_id:null,p_payment_method:'Bank Transfer',
         p_transaction_reference:reference.trim(),p_receipt_path:path,
         p_receipt_file_name:receipt.fileName??('bank-transfer-receipt.'+extension),p_promo_code:null
       });
@@ -493,24 +487,26 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
     <SectionTitle title="Bank transfer" subtitle="Transfer your subscription amount, then upload the receipt for approval."/>
     <View style={styles.card}>
       <Text style={styles.cardTitle}>1. Choose your subscription</Text>
-      <Text style={styles.fieldLabel}>SUBSCRIPTION PERIOD</Text>
-      <View style={styles.twoFields}>
-        <View style={styles.half}><Button title={period==='weekly'?'✓ Weekly · '+(fulfillment==='delivery'?'22':'20')+' BD':'Weekly · '+(fulfillment==='delivery'?'22':'20')+' BD'} secondary={period!=='weekly'} onPress={()=>setPeriod('weekly')}/></View>
-        <View style={styles.half}><Button title={period==='monthly'?'✓ Monthly · '+(fulfillment==='delivery'?'65':'55')+' BD':'Monthly · '+(fulfillment==='delivery'?'65':'55')+' BD'} secondary={period!=='monthly'} onPress={()=>setPeriod('monthly')}/></View>
-      </View>
-      <Text style={[styles.fieldLabel,{marginTop:16}]}>FULFILMENT</Text>
-      <View style={styles.twoFields}>
-        <View style={styles.half}><Button title={fulfillment==='delivery'?'✓ Delivery':'Delivery'} secondary={fulfillment!=='delivery'} onPress={()=>{setFulfillment('delivery');setStationId('');}}/></View>
-        <View style={styles.half}><Button title={fulfillment==='pickup'?'✓ Pickup':'Pickup'} secondary={fulfillment!=='pickup'} onPress={()=>setFulfillment('pickup')}/></View>
-      </View>
-      {fulfillment==='pickup'&&<View style={{marginTop:14}}>
-        <Text style={styles.fieldLabel}>PICKUP STATION</Text>
-        {stationLoading?<ActivityIndicator color={BLUE}/>:stations.map(s=><Pressable key={s.id} onPress={()=>setStationId(s.id)} style={[styles.choice,stationId===s.id&&styles.choiceSelected]}><View style={{flex:1}}><Text style={styles.infoValue}>{s.station_name}</Text><Text style={styles.note}>{s.address}</Text></View><Text style={styles.choiceMark}>{stationId===s.id?'✓':'○'}</Text></Pressable>)}
-        {!stationLoading&&!stations.length&&<Text style={styles.note}>No active pickup stations are available. Please choose delivery.</Text>}
-      </View>}
-      <View style={styles.infoRow}><Text style={styles.muted}>Plan</Text><Text style={styles.infoValue}>Normal · {period}</Text></View>
-      <View style={styles.infoRow}><Text style={styles.muted}>Service days</Text><Text style={styles.infoValue}>{period==='weekly'?'5':'20'} days</Text></View>
-      <View style={styles.infoRow}><Text style={styles.muted}>Fulfilment</Text><Text style={styles.infoValue}>{fulfillment}</Text></View>
+      <Text style={styles.fieldLabel}>CHOOSE YOUR PLAN</Text>
+      <Pressable onPress={()=>setPackageType('normal')} style={[styles.choice,packageType==='normal'&&styles.choiceSelected]}>
+        <View style={{flex:1}}>
+          <Text style={styles.infoValue}>Weight Loss</Text>
+          <Text style={styles.note}>20 service days · 2 meals per day</Text>
+          <Text style={styles.price}>75 BD / month</Text>
+        </View>
+        <Text style={styles.choiceMark}>{packageType==='normal'?'✓':'○'}</Text>
+      </Pressable>
+      <Pressable onPress={()=>setPackageType('build_strength')} style={[styles.choice,packageType==='build_strength'&&styles.choiceSelected]}>
+        <View style={{flex:1}}>
+          <Text style={styles.infoValue}>Build Strength</Text>
+          <Text style={styles.note}>50g more protein and 100g more carbohydrates per meal, based on weighed portions.</Text>
+          <Text style={styles.price}>99 BD / month</Text>
+        </View>
+        <Text style={styles.choiceMark}>{packageType==='build_strength'?'✓':'○'}</Text>
+      </Pressable>
+      <View style={styles.infoRow}><Text style={styles.muted}>Plan</Text><Text style={styles.infoValue}>{packageType==='build_strength'?'Build Strength':'Weight Loss'}</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Service days</Text><Text style={styles.infoValue}>20 days</Text></View>
+      <View style={styles.infoRow}><Text style={styles.muted}>Fulfilment</Text><Text style={styles.infoValue}>Delivery</Text></View>
       <View style={styles.infoRow}><Text style={styles.muted}>Total to transfer</Text><Text style={styles.price}>{price.toFixed(3)} BD</Text></View>
     </View>
     <View style={styles.card}>
