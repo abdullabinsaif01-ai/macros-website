@@ -25,6 +25,7 @@ type Meal = {
   id: string; meal_name: string; description: string | null; category: string | null;
   ingredients: string | null; allergens: string | null; calories: number | null;
   protein: number | null; carbohydrates: number | null; fat: number | null;
+  portion_size?: string | null; nutrition_verification_status?: string | null;
   image_url: string | null; diet_type: string | null; display_order: number | null; is_vegan?: boolean | null;
 };
 type Profile = {
