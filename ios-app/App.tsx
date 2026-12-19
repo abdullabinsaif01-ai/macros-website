@@ -411,7 +411,7 @@ export default function App() {
         <Text style={styles.eyebrow}>HEALTHY FOOD. REAL CRAVINGS.</Text>
         <Text style={styles.heroTitle}>Eat better.{ '\n' }Feel better.</Text>
         <Text style={styles.heroText}>Your favourite comfort meals, made smarter and delivered in Bahrain.</Text>
-        <Button title="Explore the menu" onPress={() => {}} />
+        <Button title="Browse meals" onPress={() => setMenuFilter('All')} secondary />
       </View>
       <SectionTitle title="Explore the menu" subtitle="A taste of what's cooking at MACROS." />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
@@ -653,35 +653,50 @@ function TabButton({ label, active, onPress }: { label: string; active: boolean;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
-  header: { height: 68, paddingHorizontal: 22, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: LINE, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  logo: { color: BLUE, fontWeight: '900', letterSpacing: 5, fontSize: 21 },
-  tagline: { color: MUTED, letterSpacing: 1.5, fontSize: 8, fontWeight: '800', marginTop: 1 },
+  header: { height: 76, paddingHorizontal: 22, backgroundColor: '#FFFFFF', borderBottomWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+
+  logo: { color: BLUE, fontWeight: '900', letterSpacing: 4, fontSize: 23 },
+
+  tagline: { color: MUTED, letterSpacing: 1.7, fontSize: 8, fontWeight: '900', marginTop: 3 },
+
   headerAction: { color: BLUE, fontWeight: '800', fontSize: 14 },
   avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: BLUE, fontWeight: '900', fontSize: 15 },
-  content: { padding: 18, paddingBottom: 35 },
-  hero: { backgroundColor: '#EEF0FF', padding: 24, borderRadius: 22, marginBottom: 28 },
-  eyebrow: { color: BLUE, fontSize: 10, fontWeight: '900', letterSpacing: 2 },
-  heroTitle: { fontSize: 40, lineHeight: 43, fontWeight: '900', letterSpacing: -1.5, color: INK, marginTop: 12 },
-  heroText: { color: MUTED, fontSize: 14, lineHeight: 21, marginTop: 12, marginBottom: 20, maxWidth: 280 },
-  sectionTitle: { marginTop: 8, marginBottom: 17 },
-  sectionHeading: { color: INK, fontSize: 23, fontWeight: '900', letterSpacing: -0.5, marginBottom: 4 },
+  content: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 42 },
+
+  hero: { backgroundColor: BLUE, paddingHorizontal: 25, paddingVertical: 30, borderRadius: 26, marginBottom: 30, shadowColor: '#3F50C9', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 18, elevation: 6 },
+
+  eyebrow: { color: '#E9ECFF', fontSize: 10, fontWeight: '900', letterSpacing: 2 },
+
+  heroTitle: { fontSize: 42, lineHeight: 45, fontWeight: '900', letterSpacing: -1.7, color: '#FFFFFF', marginTop: 15 },
+
+  heroText: { color: '#F0F2FF', fontSize: 14, lineHeight: 22, marginTop: 13, marginBottom: 18, maxWidth: 290 },
+
+  sectionTitle: { marginTop: 5, marginBottom: 16 },
+
+  sectionHeading: { color: INK, fontSize: 25, fontWeight: '900', letterSpacing: -0.7, marginBottom: 5 },
+
   muted: { color: MUTED, fontSize: 12, lineHeight: 18 },
   filters: { gap: 8, paddingBottom: 15 },
   filter: { borderWidth: 1, borderColor: LINE, backgroundColor: '#FFFFFF', borderRadius: 24, paddingHorizontal: 15, paddingVertical: 9 },
   filterActive: { backgroundColor: BLUE, borderColor: BLUE },
   filterText: { color: MUTED, fontSize: 11, fontWeight: '700' },
   filterTextActive: { color: '#FFFFFF' },
-  mealGrid: { gap: 14 },
-  mealCard: { backgroundColor: '#FFFFFF', borderRadius: 17, overflow: 'hidden', borderWidth: 1, borderColor: LINE },
-  mealImage: { width: '100%', height: 185, backgroundColor: '#F0F1F6' },
+  mealGrid: { gap: 18 },
+
+  mealCard: { backgroundColor: '#FFFFFF', borderRadius: 22, overflow: 'hidden', borderWidth: 0, shadowColor: '#202438', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.07, shadowRadius: 14, elevation: 3 },
+
+  mealImage: { width: '100%', height: 215, backgroundColor: '#E9EBF4' },
+
   imagePlaceholder: { alignItems: 'center', justifyContent: 'center' },
   placeholderMark: { color: '#AEB5E8', fontWeight: '900', letterSpacing: 4, fontSize: 15 },
-  mealBody: { padding: 16 },
+  mealBody: { paddingHorizontal: 18, paddingVertical: 17 },
+
   mealMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
   category: { color: BLUE, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
   dietTag: { color: '#4E8061', backgroundColor: '#EAF5EE', borderRadius: 9, paddingHorizontal: 7, paddingVertical: 3, fontSize: 9, fontWeight: '700' },
-  mealName: { color: INK, fontSize: 17, fontWeight: '900', marginBottom: 5 },
+  mealName: { color: INK, fontSize: 19, fontWeight: '900', letterSpacing: -0.3, marginBottom: 6 },
+
   mealDescription: { color: MUTED, fontSize: 12, lineHeight: 18, marginBottom: 13 },
   macroRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: LINE, paddingTop: 12, justifyContent: 'space-between' },
   macro: { alignItems: 'center', minWidth: 52 },
@@ -690,12 +705,16 @@ const styles = StyleSheet.create({
   callout: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: LINE, padding: 19, marginTop: 25, gap: 10 },
   calloutTitle: { fontSize: 18, color: INK, fontWeight: '900' },
   footer: { textAlign: 'center', color: MUTED, fontSize: 10, marginTop: 25 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: LINE, padding: 18, marginBottom: 14 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 21, borderWidth: 0, padding: 19, marginBottom: 16, shadowColor: '#202438', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.045, shadowRadius: 12, elevation: 2 },
+
   cardTitle: { color: INK, fontSize: 16, fontWeight: '900', marginBottom: 14 },
-  button: { backgroundColor: BLUE, borderRadius: 11, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  button: { backgroundColor: BLUE, borderRadius: 14, paddingVertical: 15, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', marginTop: 13 },
+
   buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
-  buttonSecondary: { backgroundColor: '#F0F1F7' },
-  buttonSecondaryText: { color: INK },
+  buttonSecondary: { backgroundColor: '#F0F1FF' },
+
+  buttonSecondaryText: { color: BLUE },
+
   field: { marginBottom: 13, flex: 1 },
   fieldLabel: { color: INK, fontSize: 11, fontWeight: '800', marginBottom: 6 },
   input: { borderWidth: 1, borderColor: LINE, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: INK, backgroundColor: '#FFFFFF', fontSize: 13 },
@@ -723,10 +742,13 @@ const styles = StyleSheet.create({
   choiceSelected: { borderColor: BLUE, backgroundColor: '#F1F3FF' },
   choiceMark: { color: MUTED, fontSize: 20, fontWeight: '900' },
   choiceMarkSelected: { color: BLUE },
-  tabBar: { height: 65, borderTopWidth: 1, borderTopColor: LINE, backgroundColor: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingBottom: Platform.OS === 'ios' ? 4 : 0 },
+  tabBar: { height: 72, borderTopWidth: 1, borderTopColor: '#EEF0F6', backgroundColor: '#FFFFFF', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingBottom: Platform.OS === 'ios' ? 7 : 0, paddingTop: 5 },
+
   tab: { alignItems: 'center', justifyContent: 'center', flex: 1, height: '100%' },
-  tabLabel: { color: MUTED, fontSize: 11, fontWeight: '700' },
-  tabLabelActive: { color: BLUE, fontWeight: '900' },
+  tabLabel: { color: '#969BAD', fontSize: 11, fontWeight: '700' },
+
+  tabLabelActive: { color: BLUE, fontWeight: '900', fontSize: 11 },
+
   tabDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent', marginTop: 5 },
   tabDotActive: { backgroundColor: BLUE },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
