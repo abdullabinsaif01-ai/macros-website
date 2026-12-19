@@ -25,3 +25,5 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: TypeScript check
         run: npm run typecheck
+      - name: Export iOS JavaScript bundle
+        run: npx expo export --platform ios
