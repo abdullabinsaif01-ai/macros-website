@@ -39,18 +39,18 @@ ON public.menu_items (
 WHERE is_available IS TRUE
   AND lower(coalesce(category,'')) IN ('lunch','dinner','meal','main','additional_meal');
 
+ALTER TABLE public.subscriptions DROP CONSTRAINT IF EXISTS subscriptions_package_type_check;
 ALTER TABLE public.subscriptions
-  DROP CONSTRAINT subscriptions_package_type_check,
   ADD CONSTRAINT subscriptions_package_type_check
   CHECK (package_type = ANY (ARRAY['normal'::text, 'vegan'::text, 'build_strength'::text]));
 
+ALTER TABLE public.menu_items DROP CONSTRAINT IF EXISTS menu_items_diet_type_check;
 ALTER TABLE public.menu_items
-  DROP CONSTRAINT menu_items_diet_type_check,
   ADD CONSTRAINT menu_items_diet_type_check
   CHECK (diet_type = ANY (ARRAY['normal'::text, 'vegan'::text, 'both'::text, 'build_strength'::text]));
 
+ALTER TABLE public.menu_default_assignments DROP CONSTRAINT IF EXISTS menu_default_assignments_plan_type_check;
 ALTER TABLE public.menu_default_assignments
-  DROP CONSTRAINT menu_default_assignments_plan_type_check,
   ADD CONSTRAINT menu_default_assignments_plan_type_check
   CHECK (plan_type = ANY (ARRAY['normal'::text, 'vegan'::text, 'both'::text, 'build_strength'::text]));
 
@@ -60,6 +60,10 @@ ALTER TABLE public.menu_items
   ADD COLUMN IF NOT EXISTS portion_weight_basis text,
   ADD COLUMN IF NOT EXISTS nutrition_verification_status text NOT NULL DEFAULT 'not_applicable';
 
+ALTER TABLE public.menu_items DROP CONSTRAINT IF EXISTS menu_items_protein_portion_grams_check;
+ALTER TABLE public.menu_items DROP CONSTRAINT IF EXISTS menu_items_carbohydrate_portion_grams_check;
+ALTER TABLE public.menu_items DROP CONSTRAINT IF EXISTS menu_items_portion_weight_basis_check;
+ALTER TABLE public.menu_items DROP CONSTRAINT IF EXISTS menu_items_nutrition_verification_status_check;
 ALTER TABLE public.menu_items
   ADD CONSTRAINT menu_items_protein_portion_grams_check
     CHECK (protein_portion_grams IS NULL OR protein_portion_grams BETWEEN 0 AND 1000),
