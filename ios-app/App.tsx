@@ -527,7 +527,7 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
       <View style={styles.twoFields}><View style={styles.half}><Button title="Take photo" secondary onPress={takePhoto}/></View><View style={styles.half}><Button title={receipt?'Choose again':'Photo library'} secondary onPress={chooseReceipt}/></View></View>
       <Text style={styles.note}>JPG, PNG or WEBP · Maximum 5 MB. Please make sure the transfer amount and reference are visible.</Text>
       {!!message&&<Text style={styles.error}>{message}</Text>}
-      <Button title={busy?'Submitting receipt…':'Submit for admin approval'} onPress={submit} disabled={busy||stationLoading}/>
+      <Button title={busy?'Submitting receipt…':'Submit for admin approval'} onPress={submit} disabled={busy}/>
     </View>
     <Text style={styles.note}>No card payment or payment gateway is used. MACROS will review your bank transfer receipt manually.</Text>
   </ScrollView>;
