@@ -466,7 +466,7 @@ export default function App() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Your subscription</Text>
           {activeSubscription ? <>
-            <View style={styles.subscriptionTop}><Text style={styles.subscriptionName}>{activeSubscription.package_type} · {activeSubscription.subscription_period}</Text><Text style={styles.status}>{activeSubscription.status}</Text></View>
+            <View style={styles.subscriptionTop}><Text style={styles.subscriptionName}>{activeSubscription.package_type==='build_strength'?'Build Strength':activeSubscription.package_type==='normal'?'Weight Loss':activeSubscription.package_type} · {activeSubscription.subscription_period}</Text><Text style={styles.status}>{activeSubscription.status}</Text></View>
             <Text style={styles.price}>{money(activeSubscription.price)}</Text>
             <Text style={styles.muted}>{activeSubscription.fulfillment_type} · {activeSubscription.payment_status}</Text>
             <View style={styles.infoRow}><Text style={styles.muted}>Start date</Text><Text style={styles.infoValue}>{dateLabel(activeSubscription.start_date)}</Text></View>
