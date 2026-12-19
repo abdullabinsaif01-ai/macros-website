@@ -845,6 +845,19 @@ body[data-tool-page] .welcome h1{font-size:30px}
  #menuWeekContent .meal-builder-footer{padding-left:17px;padding-right:17px}
 }
 
+ 
+/* Internal account tools: Food Tracker + Coach */
+.account-tool-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:5px 0 16px}
+.account-tool-switch{display:flex;gap:6px;padding:4px;border-radius:12px;background:#eef0ff}
+.account-tool-switch button{border:0;background:transparent;color:#66708f;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800}
+.account-tool-switch button.active{background:#fff;color:#4c5ed0;box-shadow:0 2px 8px rgba(32,36,56,.08)}
+#accountToolContent>#caloriesHistoryCard,#accountToolContent>#fitnessCoachCard{display:block!important;width:100%;margin:0}
+#accountToolContent>#caloriesHistoryCard[hidden],#accountToolContent>#fitnessCoachCard[hidden]{display:none!important}
+#accountToolContent>#fitnessCoachCard{background:#fff;border:1px solid var(--border);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:var(--shadow)}
+#accountToolContent>#caloriesHistoryCard{background:transparent}
+#accountTrackerPanel.active{display:block!important}
+@media(max-width:600px){.account-tool-toolbar{align-items:stretch}.account-tool-switch{width:100%}.account-tool-switch button{flex:1}}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1145,8 +1158,8 @@ footer{color:#8a90a1!important}
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
     <a class="account-tab account-tab-action" href="#mealSelectionCard">Choose meals</a>
-    <a class="account-tab" href="gcc-macro-tracker/">Food Tracker</a>
-    <a class="account-tab" href="gcc-macro-tracker/#/coach">MACROS Coach</a>
+    <button type="button" class="account-tab" data-account-tab="tracker">Food Tracker</button>
+    <button type="button" class="account-tab" data-account-tab="coach">MACROS Coach</button>
   </nav>
 
   <div id="pageMessage"></div>
@@ -1394,11 +1407,12 @@ footer{color:#8a90a1!important}
   </div>
   </div>
 
-  <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS Food Tracker">
-    <div class="tracker-page-intro">
-      <div><span class="tracker-eyebrow">YOUR DAILY NUTRITION</span><h2>Food Tracker</h2><p>Log what you eat. Keep your day simple.</p></div>
-      <span class="tracker-date" id="trackerTodayLabel"></span>
+  <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS tools" hidden>
+    <div class="account-tool-toolbar">
+      <button type="button" class="tool-back" id="accountToolsBack">← Back to My MACROS</button>
+      <div class="account-tool-switch"><button type="button" data-account-tab="tracker">Food Tracker</button><button type="button" data-account-tab="coach">MACROS Coach</button></div>
     </div>
+    <div id="accountToolContent"></div>
   </section>
 </main>
 
@@ -1452,33 +1466,42 @@ let customerServiceRequests = [];
 
 const $ = id => document.getElementById(id);
 const nativeTrackerCard=document.getElementById('caloriesHistoryCard');
+const nativeCoachCard=document.getElementById('fitnessCoachCard');
 const nativeTrackerPanel=document.getElementById('accountTrackerPanel');
-if(nativeTrackerCard&&nativeTrackerPanel)nativeTrackerPanel.appendChild(nativeTrackerCard);
-function switchAccountTab(tab){
+const accountToolContent=document.getElementById('accountToolContent');
+if(nativeTrackerCard&&accountToolContent)accountToolContent.appendChild(nativeTrackerCard);
+if(nativeCoachCard&&accountToolContent)accountToolContent.appendChild(nativeCoachCard);
+function switchAccountTab(tab,writeHistory=true){
   const dashboard=document.getElementById('accountDashboardPanel');
-  const trackerPanel=document.getElementById('accountTrackerPanel');
-  const tracker=tab==='tracker';
-  const coach=tab==='coach';
-  document.body.dataset.toolPage=tracker?'tracker':coach?'coach':'';
-  dashboard.hidden=tracker;
-  trackerPanel.classList.toggle('active',tracker);
-  trackerPanel.hidden=!tracker;
+  const toolPanel=document.getElementById('accountTrackerPanel');
+  const tracker=tab==='tracker',coach=tab==='coach',tools=tracker||coach;
+  document.body.dataset.toolPage=tracker?'food':coach?'coach':'';
+  dashboard.hidden=tools;
+  toolPanel.hidden=!tools;
+  toolPanel.classList.toggle('active',tools);
+  if(nativeTrackerCard)nativeTrackerCard.hidden=!tracker;
+  if(nativeCoachCard)nativeCoachCard.hidden=!coach;
   document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===tab));
-  if(coach)document.getElementById('fitnessCoachCard')?.scrollIntoView({behavior:'instant',block:'start'});
   if(tracker){
     const label=document.getElementById('trackerTodayLabel');
     if(label)label.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
-    trackerPanel.scrollIntoView({behavior:'instant',block:'start'});
   }
-  const url=new URL(location.href);
-  if(tracker||coach)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
-  history.replaceState({},'',url);
+  if(writeHistory){
+    const url=new URL(location.href);
+    if(tools)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
+    history.pushState({accountTab:tab},'',url);
+  }
+  window.scrollTo({top:0,behavior:'instant'});
 }
 document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>switchAccountTab(button.dataset.accountTab)));
+document.getElementById('accountToolsBack')?.addEventListener('click',()=>switchAccountTab('dashboard'));
+window.addEventListener('popstate',()=>{
+  const tab=new URLSearchParams(location.search).get('tab');
+  switchAccountTab(tab==='tracker'||tab==='coach'?tab:'dashboard',false);
+});
 const requestedTab=new URLSearchParams(location.search).get('tab');
-if(requestedTab==='tracker')location.replace('gcc-macro-tracker/');
-if(requestedTab==='coach')location.replace('gcc-macro-tracker/#/coach');
-const accountToolMode=null; // Legacy Coach and Tracker views are retired; the new GCC Macro Tracker is standalone.
+if(requestedTab==='tracker'||requestedTab==='coach')switchAccountTab(requestedTab,false);
+const accountToolMode=null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
