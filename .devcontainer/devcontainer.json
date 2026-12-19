@@ -35,5 +35,6 @@
         "expo.vscode-expo-tools"
       ]
     }
-  }
+  },
+  "postAttachCommand": "bash .devcontainer/start-expo-preview.sh"
 }
