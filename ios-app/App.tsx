@@ -489,12 +489,18 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   const [priceStatus,setPriceStatus]=useState<'loading'|'ready'|'error'>('loading');
   useEffect(()=>{
     let active=true;
-    void supabase.from('profiles').select('student_offer_status').eq('id',user.id).maybeSingle().then(({data,error})=>{
-      if(!active)return;
-      if(error){setPriceStatus('error');return;}
-      setApprovedPriceAdjustment(data?.student_offer_status==='approved');
-      setPriceStatus('ready');
-    }).catch(()=>{if(active)setPriceStatus('error');});
+    const loadPriceStatus=async()=>{
+      try{
+        const {data,error}=await supabase.from('profiles').select('student_offer_status').eq('id',user.id).maybeSingle();
+        if(!active)return;
+        if(error){setPriceStatus('error');return;}
+        setApprovedPriceAdjustment(data?.student_offer_status==='approved');
+        setPriceStatus('ready');
+      }catch{
+        if(active)setPriceStatus('error');
+      }
+    };
+    void loadPriceStatus();
     return ()=>{active=false;};
   },[user.id]);
   const price = packageType==='build_strength' ? 99 : approvedPriceAdjustment ? 63.75 : 75;
