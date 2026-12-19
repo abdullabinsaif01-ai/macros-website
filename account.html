@@ -3563,25 +3563,34 @@ async function loadMenuWeek(weekId) {
 ========================================= */
 
 function getItemsForDate(date,category) {
-  // Resolve the selected service date to its rotation day. Menu items are stored
-  // against rotation_day (or service_date for newer date-specific entries).
+  // Use normalized category labels so "Lunch", "lunch meal", "Main Meal",
+  // and legacy "meal" records all remain selectable. Breakfast is excluded.
   const dateIndex=currentMenuDates.indexOf(date);
   const rotationDays=menuItems.map(item=>Number(item.rotation_day)).filter(day=>Number.isInteger(day)&&day>0);
   const firstRotationDay=rotationDays.length?Math.min(...rotationDays):null;
   const targetRotationDay=firstRotationDay!==null&&dateIndex>=0?firstRotationDay+dateIndex:null;
-
+  const normalized=item=>String(item.category||"").trim().toLowerCase().replace(/[_-]+/g," ");
+  const isSnack=item=>normalized(item).includes("snack");
+  const isBreakfast=item=>normalized(item).includes("breakfast");
+  const isMain=item=>!isSnack(item)&&!isBreakfast(item)&&(
+    /\b(lunch|dinner|meal|main)\b/.test(normalized(item)) ||
+    (!normalized(item) && !!item.meal_name)
+  );
+  const mapped=item=>item.service_date===date ||
+    (item.service_date==null&&targetRotationDay!==null&&Number(item.rotation_day)===targetRotationDay);
   if(category==="main") {
-    const mainCategories=["lunch","dinner","meal","main"];
-    const datedItems=menuItems.filter(item=>mainCategories.includes(item.category)&&(
-      item.service_date===date ||
-      (item.service_date==null&&targetRotationDay!==null&&Number(item.rotation_day)===targetRotationDay)
-    ));
-    // Preserve compatibility with older menus that have no date or rotation mapping.
-    const hasAnyDateMapping=menuItems.some(item=>item.service_date!=null||Number(item.rotation_day)>0);
-    const items=datedItems.length?datedItems:(hasAnyDateMapping?[]:menuItems.filter(item=>mainCategories.includes(item.category)));
+    let items=menuItems.filter(item=>isMain(item)&&mapped(item));
+    // Legacy menus may have no usable date/rotation mapping, or may have
+    // category labels outside the historical enum. Fall back to non-snack,
+    // non-breakfast menu items rather than showing an empty meal selector.
+    if(!items.length) {
+      const hasMapping=menuItems.some(item=>item.service_date!=null||Number(item.rotation_day)>0);
+      if(!hasMapping) items=menuItems.filter(item=>isMain(item));
+      if(!items.length) items=menuItems.filter(item=>!isSnack(item)&&!isBreakfast(item)&&item.meal_name);
+    }
     return items.sort((a,b)=>recommendationScore(b)-recommendationScore(a)).slice(0,3);
   }
-  return menuItems.filter(item=>item.category===category&&(
+  return menuItems.filter(item=>isSnack(item)&&(
     item.service_date===date ||
     (item.service_date==null&&targetRotationDay!==null&&Number(item.rotation_day)===targetRotationDay) ||
     (item.service_date==null&&!Number(item.rotation_day))
