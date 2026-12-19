@@ -195,6 +195,7 @@ function NativeWebTool({tool,user,visible,onBack,webViewRef}:{tool:'tracker'|'co
 export default function App() {
   const [tab, setTab] = useState<Tab>('explore');
   const [toolOpened,setToolOpened]=useState(false);
+  const [activeWebTool,setActiveWebTool]=useState<'tracker'|'coach'>('tracker');
   const trackerWebView=useRef<any>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -369,7 +370,7 @@ export default function App() {
     if (signOutError) Alert.alert('Sign out failed', signOutError.message);
   }
 
-  function openWebTool(tool:'tracker'|'coach') { setToolOpened(true); setTab(tool); }
+  function openWebTool(tool:'tracker'|'coach') { setToolOpened(true); setActiveWebTool(tool); setTab(tool); }
 
   function openCheckout() {
     if (!user) { setAuthMode('login'); setTab('account'); return; }
@@ -491,7 +492,7 @@ export default function App() {
       </>}
     </ScrollView>}
 
-    {toolOpened && <NativeWebTool tool={tab === 'coach' ? 'coach' : 'tracker'} user={user} visible={tab === 'tracker' || tab === 'coach'} onBack={() => setTab('account')} webViewRef={trackerWebView} />}
+    {toolOpened && <NativeWebTool tool={activeWebTool} user={user} visible={tab === 'tracker' || tab === 'coach'} onBack={() => setTab('account')} webViewRef={trackerWebView} />}
     <View style={styles.tabBar}>
       <TabButton label="Explore" active={tab === 'explore'} onPress={() => setTab('explore')} />
       <TabButton label="Meals" active={tab === "meals"} onPress={() => setTab("meals")} />
