@@ -1,56 +1,71 @@
-# MACROS iOS app
+# MACROS iOS customer app
 
-Native iPhone customer app for MACROS Bahrain. The admin dashboard remains on the existing website.
+Native, mobile-first customer app for MACROS Bahrain. The existing website and admin dashboard remain separate and unchanged.
 
-## What's included in this first build
+## Included
 
-- Native iOS app shell using Expo SDK 58 / React Native 0.88.
-- Existing Supabase project connection using the public publishable key (never use a service-role key in the app).
-- Guest menu browsing, showing up to four meals per category.
-- Email/password sign-in and customer registration using the existing `handle_new_user` profile trigger.
-- Customer profile, subscription summary and upcoming meal selections.
-- Nutrition history based on meals customers marked as eaten.
-- Existing hosted checkout opened securely in the system browser for now.
-- No order tracking feature and no admin controls in the customer app.
+- Expo SDK 58 / React Native 0.88 iOS app shell.
+- Guest Explore menu with vegan items excluded.
+- Customer registration and email/password sign-in using the existing Supabase project.
+- Customer profile, subscription summary, upcoming meals and nutrition history.
+- Native monthly bank-transfer checkout with receipt image upload and admin approval.
+- Weight Loss plan at 75 BD/month. The displayed transfer amount follows the account's approved price adjustment when applicable.
+- Build Strength plan definition at 99 BD/month. Checkout is intentionally unavailable until the dedicated Build Strength meals, macros and default assignments are published.
+- Meal selection for approved active subscriptions: Saturday–Wednesday, two main meals chosen from three daily choices, with no breakfast or customer-selected snack.
+- Snacks remain system-assigned. Customers cannot change automatic assignments.
+- Duplicate dish names are blocked within the same service week in both the app and database.
+- MACROS Tracker and MACROS Coach open inside the app, with an option to open the same screen in the external browser.
+- The tracker and coach use the existing web workspace and Supabase account. Coach access remains subject to its existing entitlement checks.
 
-## Configure
+## Configure locally
 
-1. Install Node.js 22.13 or newer and npm.
+1. Install Node.js 22.13 or newer.
 2. Copy `.env.example` to `.env`.
-3. Keep the existing Supabase project URL and publishable key in `.env`. The publishable key is designed for client apps; never put a Supabase secret/service-role key here.
+3. Keep the Supabase URL and public publishable key in `.env`. Never use a Supabase secret or service-role key in the app.
 4. In this folder, run:
 
 ```bash
 npm install
+npm run typecheck
+npx expo export --platform ios
 npx expo start
 ```
 
-Scan the QR code with Expo Go on an iPhone, or run the iOS simulator on a Mac.
+Scan the QR code with Expo Go on an iPhone. A native development build is required for final device testing and release validation.
 
-## Build for iOS
+## EAS iOS builds
 
-You need an Expo account and an Apple Developer Program membership to distribute through the App Store.
+The `eas.json` file contains development, preview and production profiles. An Expo account and Apple Developer Program membership are required.
 
 ```bash
 npx eas-cli login
 npx eas-cli init
+npx eas-cli build --platform ios --profile preview
 npx eas-cli build --platform ios --profile production
 ```
 
-After the first EAS initialization, copy the generated EAS project ID into `app.json` under `expo.extra.eas.projectId`. Configure the two `EXPO_PUBLIC_SUPABASE_*` environment variables in EAS for production builds too.
+After EAS initialization, add the generated project ID under `expo.extra.eas.projectId` in `app.json`. Configure `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as EAS environment variables for the relevant build environments.
 
-Then submit the resulting iOS build:
+Submit after device testing:
 
 ```bash
 npx eas-cli submit --platform ios --profile production
 ```
 
-Apple review, app screenshots, privacy disclosures, support URL and App Store metadata must be completed before public release.
+## Release blockers / manual checks
 
-## Important implementation notes
+- Build Strength has no published plan-specific menu items or default meal assignments in the next rotations. Do not enable checkout until the plan's portions/macros are correct and each service day has three choices and two valid defaults.
+- The latest code must pass both the TypeScript check and iOS bundle export in GitHub Actions.
+- A real authenticated customer meal save has not yet been exercised on a physical iPhone.
+- Install a preview build on a physical iPhone and test registration, sign-in, receipt upload, admin approval, meal selection, duplicate prevention, automatic snacks, tracker/coach login, browser handoff and sign-out.
+- Add the final 1024×1024 app icon, App Store screenshots, privacy policy URL, support URL, privacy disclosures and store metadata.
+- Enable Supabase Auth leaked-password protection in the Supabase Dashboard before public launch.
+
+## Security and separation
 
 - Supabase Row Level Security remains the authority for customer data access.
-- The app uses the same customer-facing database and existing auth/profile trigger as the website.
-- Subscription purchase currently opens the existing website checkout. A fully native checkout and receipt-upload flow is a later milestone.
-- The admin dashboard is deliberately not included in this customer app.
-- This repository folder is separate from the GitHub Pages website root, so it does not change the live website.
+- The app uses the public publishable key only; no service-role key is bundled.
+- Customer meal choices are loaded through the subscription-validated database function.
+- The database validates plan eligibility, selection limits, service dates, menu deadlines and no-repeat dish rules.
+- The existing website and admin dashboard are not modified by this app branch.
+- This work is in draft PR #1 and has not been merged or deployed as a public iOS app.
