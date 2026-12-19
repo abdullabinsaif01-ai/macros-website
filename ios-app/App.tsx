@@ -17,7 +17,7 @@ const LINE = '#E9EAF1';
 const BG = '#F7F8FC';
 const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
 const TRACKER_URL = 'https://macrosbh.com/gcc-macro-tracker/';
-const BUILD_STRENGTH_MENU_READY = false;
+const BUILD_STRENGTH_MENU_READY = true;
 const NativeWebView = WebView as unknown as React.ComponentType<any>;
 
 type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout' | 'tracker' | 'coach';
@@ -84,12 +84,17 @@ function MealCard({ meal }: { meal: Meal }) {
         {meal.diet_type ? <Text style={styles.dietTag}>{meal.diet_type}</Text> : null}</View>
       <Text style={styles.mealName}>{meal.meal_name}</Text>
       {!!meal.description && <Text style={styles.mealDescription} numberOfLines={3}>{meal.description}</Text>}
-      <View style={styles.macroRow}>
-        <Macro value={meal.calories ?? 0} label="KCAL" />
-        <Macro value={meal.protein ?? 0} label="PROTEIN" suffix="g" />
-        <Macro value={meal.carbohydrates ?? 0} label="CARBS" suffix="g" />
-        <Macro value={meal.fat ?? 0} label="FAT" suffix="g" />
-      </View>
+      {!!meal.portion_size && <Text style={styles.note}>WEIGHED PORTIONS · {meal.portion_size}</Text>}
+      {meal.nutrition_verification_status === 'awaiting_kitchen_verification' ? (
+        <Text style={styles.note}>Nutrition values are being verified against the final kitchen portions.</Text>
+      ) : (
+        <View style={styles.macroRow}>
+          <Macro value={meal.calories ?? 0} label="KCAL" />
+          <Macro value={meal.protein ?? 0} label="PROTEIN" suffix="g" />
+          <Macro value={meal.carbohydrates ?? 0} label="CARBS" suffix="g" />
+          <Macro value={meal.fat ?? 0} label="FAT" suffix="g" />
+        </View>
+      )}
     </View>
   </View>;
 }
@@ -150,7 +155,7 @@ function NativeMeals({user,subscription}:{user:User|null;subscription:Subscripti
  if(!week)return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="No published menu" detail="Your weekly menu will appear here once it is published."/></View>;
  if(dates.length&&!dates.some(date=>opts(date).length))return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title={subscription.package_type==="build_strength"?"Build Strength menu is being prepared":"Menu options are not ready"} detail="There are no available meals for this plan in the selected rotation yet. Please contact MACROS."/></View>;
  return <ScrollView contentContainerStyle={styles.content}><SectionTitle title="Choose your meals" subtitle="Choose 2 of the 3 meals offered each service day. No breakfast or snack selection."/><View style={styles.card}><Text style={styles.cardTitle}>{label(week.week_start)} – {label(week.week_end)}</Text><Text style={styles.muted}>{open?"Selection window open":"Selection window closed"}</Text>{week.selection_deadline?<Text style={styles.note}>Deadline: {new Date(week.selection_deadline).toLocaleString("en-GB",{timeZone:"Asia/Bahrain"})} Bahrain time</Text>:null}</View>{!!msg&&<Text style={styles.error}>{msg}</Text>}
- {dates.map(date=>{const ids=draft[date]||[],old=saved.filter(x=>x.service_date===date),locked=old.some(x=>x.is_auto_assigned&&x.category!=="snack"),options=opts(date),snackRow=old.find(x=>x.category==="snack"),snackItem=items.find(x=>x.id===snackRow?.menu_item_id);return <View key={date} style={styles.card}><View style={styles.dayHeader}><Text style={styles.cardTitle}>{label(date)}</Text><Text style={styles.category}>{ids.length}/2 selected</Text></View>{options.map((meal:any)=>{const yes=ids.includes(meal.id),used=Object.entries(draft).some(([day,chosen])=>day!==date&&chosen.some(chosenId=>mealName(chosenId)===String(meal.meal_name||"").trim().toLowerCase()));return <Pressable key={meal.id} disabled={!open||locked||(!yes&&used)} onPress={()=>toggle(date,meal.id)} style={[styles.choice,yes&&styles.choiceSelected,used&&!yes&&{opacity:0.4}]}><View style={{flex:1}}><Text style={styles.infoValue}>{meal.meal_name}</Text><Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text></View><Text style={[styles.choiceMark,yes&&styles.choiceMarkSelected]}>{yes?"✓":used?"USED":"＋"}</Text></Pressable>;})}{snackItem?<View style={[styles.choice,{backgroundColor:"#F5F6FA"}]}><View style={{flex:1}}><Text style={styles.fieldLabel}>MACROS-ASSIGNED · NOT SELECTABLE</Text><Text style={styles.infoValue}>{snackItem.meal_name}</Text></View><Text style={styles.choiceMark}>✓</Text></View>:<Text style={styles.note}>Any included snack is assigned separately by MACROS.</Text>}{locked?<Text style={styles.note}>This day has an automatically assigned main meal and is locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy||ids.length!==2||options.length!==3}/>:null}</View>;})}</ScrollView>;
+ {dates.map(date=>{const ids=draft[date]||[],old=saved.filter(x=>x.service_date===date),locked=old.some(x=>x.is_auto_assigned&&x.category!=="snack"),options=opts(date),snackRow=old.find(x=>x.category==="snack"),snackItem=items.find(x=>x.id===snackRow?.menu_item_id);return <View key={date} style={styles.card}><View style={styles.dayHeader}><Text style={styles.cardTitle}>{label(date)}</Text><Text style={styles.category}>{ids.length}/2 selected</Text></View>{options.map((meal:any)=>{const yes=ids.includes(meal.id),used=Object.entries(draft).some(([day,chosen])=>day!==date&&chosen.some(chosenId=>mealName(chosenId)===String(meal.meal_name||"").trim().toLowerCase()));return <Pressable key={meal.id} disabled={!open||locked||(!yes&&used)} onPress={()=>toggle(date,meal.id)} style={[styles.choice,yes&&styles.choiceSelected,used&&!yes&&{opacity:0.4}]}><View style={{flex:1}}><Text style={styles.infoValue}>{meal.meal_name}</Text>{!!meal.portion_size&&<Text style={styles.note}>WEIGHED PORTIONS · {meal.portion_size}</Text>}{meal.nutrition_verification_status==='awaiting_kitchen_verification'?<Text style={styles.note}>Nutrition values being verified</Text>:<Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text>}</View><Text style={[styles.choiceMark,yes&&styles.choiceMarkSelected]}>{yes?"✓":used?"USED":"＋"}</Text></Pressable>;})}{snackItem?<View style={[styles.choice,{backgroundColor:"#F5F6FA"}]}><View style={{flex:1}}><Text style={styles.fieldLabel}>MACROS-ASSIGNED · NOT SELECTABLE</Text><Text style={styles.infoValue}>{snackItem.meal_name}</Text></View><Text style={styles.choiceMark}>✓</Text></View>:<Text style={styles.note}>Any included snack is assigned separately by MACROS.</Text>}{locked?<Text style={styles.note}>This day has an automatically assigned main meal and is locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy||ids.length!==2||options.length!==3}/>:null}</View>;})}</ScrollView>;
 }
 
 
