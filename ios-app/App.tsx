@@ -485,7 +485,19 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   const [reference,setReference]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
-  const price = packageType==='build_strength' ? 99 : 75;
+  const [approvedPriceAdjustment,setApprovedPriceAdjustment]=useState(false);
+  const [priceStatus,setPriceStatus]=useState<'loading'|'ready'|'error'>('loading');
+  useEffect(()=>{
+    let active=true;
+    void supabase.from('profiles').select('student_offer_status').eq('id',user.id).maybeSingle().then(({data,error})=>{
+      if(!active)return;
+      if(error){setPriceStatus('error');return;}
+      setApprovedPriceAdjustment(data?.student_offer_status==='approved');
+      setPriceStatus('ready');
+    }).catch(()=>{if(active)setPriceStatus('error');});
+    return ()=>{active=false;};
+  },[user.id]);
+  const price = packageType==='build_strength' ? 99 : approvedPriceAdjustment ? 63.75 : 75;
   async function chooseReceipt(){
     const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8,base64:true});
     if(result.canceled||!result.assets?.length)return;
@@ -517,6 +529,7 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   }
   async function submit(){
     setMessage('');
+    if(packageType==='normal'&&priceStatus!=='ready'){setMessage('We could not confirm your final transfer amount. Please try again in a moment.');return;}
     if(!receipt?.base64){setMessage('Please upload a picture of your bank transfer receipt.');return;}
     setBusy(true);
     let path:string|null=null;
