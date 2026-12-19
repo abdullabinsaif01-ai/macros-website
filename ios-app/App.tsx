@@ -17,6 +17,7 @@ const LINE = '#E9EAF1';
 const BG = '#F7F8FC';
 const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
 const TRACKER_URL = 'https://macrosbh.com/gcc-macro-tracker/';
+const BUILD_STRENGTH_MENU_READY = false;
 const NativeWebView = WebView as unknown as React.ComponentType<any>;
 
 type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout' | 'tracker' | 'coach';
@@ -535,6 +536,7 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   }
   async function submit(){
     setMessage('');
+    if(packageType==='build_strength'&&!BUILD_STRENGTH_MENU_READY){setMessage('Build Strength is unavailable until its dedicated meals and default assignments are published.');return;}
     if(packageType==='normal'&&priceStatus!=='ready'){setMessage('We could not confirm your final transfer amount. Please try again in a moment.');return;}
     if(!receipt?.base64){setMessage('Please upload a picture of your bank transfer receipt.');return;}
     setBusy(true);
@@ -574,11 +576,12 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
         </View>
         <Text style={styles.choiceMark}>{packageType==='normal'?'✓':'○'}</Text>
       </Pressable>
-      <Pressable onPress={()=>setPackageType('build_strength')} style={[styles.choice,packageType==='build_strength'&&styles.choiceSelected]}>
+      <Pressable disabled={!BUILD_STRENGTH_MENU_READY} onPress={()=>setPackageType('build_strength')} style={[styles.choice,packageType==='build_strength'&&styles.choiceSelected,!BUILD_STRENGTH_MENU_READY&&{opacity:0.55}]}>
         <View style={{flex:1}}>
           <Text style={styles.infoValue}>Build Strength</Text>
           <Text style={styles.note}>50g more protein and 100g more carbohydrates per meal, based on weighed portions.</Text>
           <Text style={styles.price}>99 BD / month</Text>
+          {!BUILD_STRENGTH_MENU_READY&&<Text style={styles.note}>Temporarily unavailable while its dedicated meals are being prepared.</Text>}
         </View>
         <Text style={styles.choiceMark}>{packageType==='build_strength'?'✓':'○'}</Text>
       </Pressable>
