@@ -858,6 +858,28 @@ body[data-tool-page] .welcome h1{font-size:30px}
 #accountTrackerPanel.active{display:block!important}
 @media(max-width:600px){.account-tool-toolbar{align-items:stretch}.account-tool-switch{width:100%}.account-tool-switch button{flex:1}}
 
+ 
+/* FINAL INTERNAL TOOL ROUTING — keep original DOM and data loaders intact */
+#accountTrackerPanel{display:none!important}
+#accountTrackerPanel.active{display:block!important}
+#accountDashboardPanel{display:block!important}
+#accountDashboardPanel[hidden]{display:block!important}
+body[data-tool-page="food"] .welcome,
+body[data-tool-page="coach"] .welcome,
+body[data-tool-page="food"] #pageMessage,
+body[data-tool-page="coach"] #pageMessage{display:none!important}
+body[data-tool-page="food"] #accountDashboardPanel .grid>section:not(#caloriesHistoryCard),
+body[data-tool-page="coach"] #accountDashboardPanel .grid>section:not(#fitnessCoachCard){display:none!important}
+body[data-tool-page="food"] #accountDashboardPanel .grid,
+body[data-tool-page="coach"] #accountDashboardPanel .grid{display:block!important;max-width:1000px;margin:0 auto}
+body[data-tool-page="food"] #caloriesHistoryCard,
+body[data-tool-page="coach"] #fitnessCoachCard{display:block!important;visibility:visible!important;width:100%;grid-column:1/-1;margin:0!important}
+body:not([data-tool-page]) #caloriesHistoryCard,
+body:not([data-tool-page]) #fitnessCoachCard{display:none!important}
+#accountToolContent{display:none!important}
+.account-tool-toolbar{max-width:1000px;margin:0 auto 14px}
+#accountToolsBack{cursor:pointer}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1467,29 +1489,19 @@ let customerServiceRequests = [];
 const $ = id => document.getElementById(id);
 const nativeTrackerCard=document.getElementById('caloriesHistoryCard');
 const nativeCoachCard=document.getElementById('fitnessCoachCard');
-const nativeTrackerPanel=document.getElementById('accountTrackerPanel');
-const accountToolContent=document.getElementById('accountToolContent');
-if(nativeTrackerCard&&accountToolContent)accountToolContent.appendChild(nativeTrackerCard);
-if(nativeCoachCard&&accountToolContent)accountToolContent.appendChild(nativeCoachCard);
 function switchAccountTab(tab,writeHistory=true){
-  const dashboard=document.getElementById('accountDashboardPanel');
-  const toolPanel=document.getElementById('accountTrackerPanel');
-  const tracker=tab==='tracker',coach=tab==='coach',tools=tracker||coach;
+  const tracker=tab==='tracker',coach=tab==='coach';
+  const activeTab=tracker?'tracker':coach?'coach':'dashboard';
   document.body.dataset.toolPage=tracker?'food':coach?'coach':'';
-  dashboard.hidden=tools;
-  toolPanel.hidden=!tools;
-  toolPanel.classList.toggle('active',tools);
-  if(nativeTrackerCard)nativeTrackerCard.hidden=!tracker;
-  if(nativeCoachCard)nativeCoachCard.hidden=!coach;
-  document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===tab));
-  if(tracker){
-    const label=document.getElementById('trackerTodayLabel');
-    if(label)label.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
-  }
+  document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===activeTab));
+  const toolbar=document.getElementById('accountTrackerPanel');
+  if(toolbar){toolbar.hidden=!(tracker||coach);toolbar.classList.toggle('active',tracker||coach);}
+  const trackerDate=document.getElementById('trackerTodayLabel');
+  if(trackerDate)trackerDate.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
   if(writeHistory){
     const url=new URL(location.href);
-    if(tools)url.searchParams.set('tab',tab);else url.searchParams.delete('tab');
-    history.pushState({accountTab:tab},'',url);
+    if(tracker||coach)url.searchParams.set('tab',activeTab);else url.searchParams.delete('tab');
+    history.pushState({accountTab:activeTab},'',url);
   }
   window.scrollTo({top:0,behavior:'instant'});
 }
