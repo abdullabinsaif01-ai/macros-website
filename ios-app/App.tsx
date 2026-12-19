@@ -17,6 +17,7 @@ const LINE = '#E9EAF1';
 const BG = '#F7F8FC';
 const WEBSITE = 'https://abdullabinsaif01-ai.github.io/macros-website';
 const TRACKER_URL = 'https://macrosbh.com/gcc-macro-tracker/';
+const NativeWebView = WebView as unknown as React.ComponentType<any>;
 
 type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout' | 'tracker' | 'coach';
 type Meal = {
@@ -129,7 +130,7 @@ function NativeMeals({user,subscription}:{user:User|null;subscription:Subscripti
 }
 
 
-function NativeWebTool({tool,user,visible,onBack,webViewRef}:{tool:'tracker'|'coach';user:User|null;visible:boolean;onBack:()=>void;webViewRef:React.RefObject<WebView|null>}) {
+function NativeWebTool({tool,user,visible,onBack,webViewRef}:{tool:'tracker'|'coach';user:User|null;visible:boolean;onBack:()=>void;webViewRef:React.RefObject<any>}) {
   const [injection,setInjection]=useState<string|null>(null);
   const [failed,setFailed]=useState(false);
   const url=TRACKER_URL+'#/'+(tool==='coach'?'coach':'diary');
@@ -163,14 +164,14 @@ function NativeWebTool({tool,user,visible,onBack,webViewRef}:{tool:'tracker'|'co
       <Button title="Open in browser" secondary onPress={()=>{void Linking.openURL(url);}}/>
     </View>
     :injection===null?<View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={BLUE}/><Text style={styles.muted}>Connecting securely…</Text></View>
-    :<WebView key={tool} ref={webViewRef} source={{uri:url}} style={{flex:1}} javaScriptEnabled domStorageEnabled originWhitelist={['https://*']} injectedJavaScriptBeforeContentLoaded={injection||undefined} onError={()=>setFailed(true)} onHttpError={(event)=>{if(event.nativeEvent.statusCode>=500)setFailed(true);}} onOpenWindow={(event)=>{void Linking.openURL(event.nativeEvent.targetUrl);}} startInLoadingState renderLoading={()=><View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={BLUE}/></View>}/>}
+    :<NativeWebView key={tool} ref={webViewRef} source={{uri:url}} style={{flex:1}} javaScriptEnabled domStorageEnabled originWhitelist={['https://*']} injectedJavaScriptBeforeContentLoaded={injection||undefined} onMessage={()=>{}} onError={(event:any)=>setFailed(true)} onHttpError={(event:any)=>{if(event.nativeEvent.statusCode>=500)setFailed(true);}} onOpenWindow={(event:any)=>{void Linking.openURL(event.nativeEvent.targetUrl);}} startInLoadingState renderLoading={()=><View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={BLUE}/></View>}/>}
   </View>;
 }
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('explore');
   const [toolOpened,setToolOpened]=useState(false);
-  const trackerWebView=useRef<WebView|null>(null);
+  const trackerWebView=useRef<any>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [meals, setMeals] = useState<Meal[]>([]);
