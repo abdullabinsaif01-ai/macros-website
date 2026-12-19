@@ -1,6 +1,6 @@
 # MACROS iOS customer app
 
-Native, mobile-first customer app for MACROS Bahrain. The existing website and admin dashboard remain separate and unchanged.
+Native, mobile-first customer app for MACROS Bahrain. The website and admin frontend code remain unchanged; the shared Supabase meal-selection rules and defaults are updated to enforce the same customer rules.
 
 ## Included
 
@@ -67,5 +67,5 @@ npx eas-cli submit --platform ios --profile production
 - The app uses the public publishable key only; no service-role key is bundled.
 - Customer meal choices are loaded through the subscription-validated database function.
 - The database validates plan eligibility, selection limits, service dates, menu deadlines and no-repeat dish rules.
-- The existing website and admin dashboard are not modified by this app branch.
+- Website and admin frontend source files are not changed by this app branch; the shared Supabase migration updates meal-selection validation and upcoming defaults.
 - This work is in draft PR #1 and has not been merged or deployed as a public iOS app.
