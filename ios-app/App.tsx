@@ -120,7 +120,30 @@ function NativeMeals({user,subscription}:{user:User|null;subscription:Subscripti
  const opts=(date:string)=>{const n=(Number(week.rotation_week||1)-1)*5+dayIndex(date)+1;return items.filter(x=>x.category!=="snack"&&(!x.service_date||x.service_date===date)&&Number(x.rotation_day)===n);};
  const mealName=(id:string)=>String(items.find((x:any)=>x.id===id)?.meal_name||"").trim().toLowerCase();
  const toggle=(date:string,id:string)=>{const cur=draft[date]||[];if(cur.includes(id)){Q(p=>({...p,[date]:cur.filter(x=>x!==id)}));M("");return;}if(cur.length>=2){M("Choose exactly 2 meals from the 3 options.");return;}const selectedName=mealName(id);if(cur.some(existingId=>mealName(existingId)===selectedName)){M("Choose two different dishes for this day.");return;}const alreadyUsed=Object.entries(draft).some(([day,ids])=>day!==date&&ids.some(existingId=>mealName(existingId)===selectedName));if(alreadyUsed){M("Choose a different dish. Meals cannot repeat during the same week.");return;}Q(p=>({...p,[date]:[...(p[date]||[]),id]}));M("");};
- const save=async(date:string)=>{if(!user||!subscription||!open)return;const ids=draft[date]||[];if(ids.length!==2){M("Select 2 meals for this day.");return;}const options=opts(date);if(options.length!==3){M("This day's menu is not ready yet. Please contact MACROS.");return;}const old=saved.filter(x=>x.service_date===date);if(old.some(x=>x.is_auto_assigned&&x.category!=="snack")){M("These meals were automatically assigned. Contact MACROS for changes.");return;}B(true);try{const del=old.filter(x=>!x.is_auto_assigned&&x.category!=="snack"&&!ids.includes(x.menu_item_id)).map(x=>x.id);const ins=ids.filter(id=>!old.some(y=>y.menu_item_id===id));if(del.length){const r=await supabase.from("meal_selections").delete().in("id",del).eq("customer_id",user.id).eq("subscription_id",subscription.id);if(r.error)throw r.error;}if(ins.length){const rows=ins.map(id=>({customer_id:user.id,subscription_id:subscription.id,menu_item_id:id,service_date:date,category:items.find(x=>x.id===id)?.category,is_auto_assigned:false}));const r=await supabase.from("meal_selections").insert(rows);if(r.error)throw r.error;}M("Your 2 meals are saved. Your snack is handled separately by MACROS.");await refresh();}catch(e:any){M(e?.message||"Could not save selections.");}finally{B(false);}};
+ const save=async(date:string)=>{
+  if(!user||!subscription||!open)return;
+  const ids=draft[date]||[];
+  if(ids.length!==2){M("Select 2 meals for this day.");return;}
+  const options=opts(date);
+  if(options.length!==3){M("This day's menu is not ready yet. Please contact MACROS.");return;}
+  const old=saved.filter(x=>x.service_date===date);
+  if(old.some(x=>x.is_auto_assigned&&x.category!=="snack")){M("These meals were automatically assigned. Contact MACROS for changes.");return;}
+  B(true);
+  try{
+    const result=await supabase.rpc("save_meal_selections_for_day",{
+      p_subscription_id:subscription.id,
+      p_service_date:date,
+      p_menu_item_ids:ids
+    });
+    if(result.error)throw result.error;
+    M("Your 2 meals are saved. Your snack is handled separately by MACROS.");
+    await refresh();
+  }catch(e:any){
+    M(e?.message||"Could not save selections.");
+  }finally{
+    B(false);
+  }
+ };
  const label=(d:string)=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
  if(!user||!subscription||subscription.status!=="active"||subscription.payment_status!=="approved")return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="Active subscription required" detail="Meal selection opens after your subscription is active and payment is approved."/></View>;
  if(loading)return <View style={styles.loading}><ActivityIndicator color={BLUE}/><Text style={styles.muted}>Loading your menu…</Text></View>;
