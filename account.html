@@ -3894,48 +3894,25 @@ async function saveDaySelections(date,button) {
   const dayCard = document.querySelector(`[data-day="${date}"]`);
   if (!dayCard) return;
 
-  const checked = [...dayCard.querySelectorAll(".meal-choice:checked")];
-
-  const mealChoices = checked.filter(c =>
-    c.dataset.category !== "snack"
-  );
+  const mealChoices = [...dayCard.querySelectorAll(".meal-choice:checked")]
+    .filter(choice => choice.dataset.category !== "snack");
 
   if (mealChoices.length !== 2) {
     showMessage("Please select exactly 2 main meals for " + formatDate(date) + ".");
     return;
   }
 
-  const desired = [...mealChoices];
-  const conflictingChoice=desired.find(choice=>{
-    const item=menuItems.find(menuItem=>menuItem.id===choice.dataset.id);
-    return item && allergyConflict(item).length>0;
+  const conflictingChoice = mealChoices.find(choice => {
+    const item = menuItems.find(menuItem => menuItem.id === choice.dataset.id);
+    return item && allergyConflict(item).length > 0;
   });
-  if(conflictingChoice){
-    const item=menuItems.find(menuItem=>menuItem.id===conflictingChoice.dataset.id);
-    showMessage("Please remove "+(item?.meal_name||"the selected meal")+" from your choices. Its listed ingredients or allergens match an allergy saved in your profile.");
+  if (conflictingChoice) {
+    const item = menuItems.find(menuItem => menuItem.id === conflictingChoice.dataset.id);
+    showMessage("Please remove " + (item?.meal_name || "the selected meal") + " from your choices. Its listed ingredients or allergens match an allergy saved in your profile.");
     return;
   }
 
-  const existing = selectionsFor(date);
-
-  const desiredIds = desired.map(c => c.dataset.id);
-
-  const existingIds = existing.map(s => s.menu_item_id);
-
-  const toDelete = existing.filter(s =>
-    s.category !== "snack" && !desiredIds.includes(s.menu_item_id)
-  );
-
-  const toInsert = desired.filter(c =>
-    !existingIds.includes(c.dataset.id)
-  );
-
-  if (!toDelete.length && !toInsert.length && !dayCard.querySelector(".meal-custom-choice")) {
-    showMessage("Your selections for " + formatDate(date) + " are already saved.","success");
-    return;
-  }
-
-  if (existing.some(s => s.is_auto_assigned)) {
+  if (selectionsFor(date).some(selection => selection.is_auto_assigned && selection.category !== "snack")) {
     showMessage("These meals were automatically assigned. Please contact MACROS for changes.");
     return;
   }
@@ -3944,51 +3921,51 @@ async function saveDaySelections(date,button) {
   button.textContent = "Saving...";
 
   try {
-    // Delete replaced selections first so database limits are respected.
-    if (toDelete.length) {
-      const deleteIds = toDelete.map(s => s.id);
+    const {error:saveError} = await db.rpc("save_meal_selections_for_day", {
+      p_subscription_id: activeSubscription.id,
+      p_service_date: date,
+      p_menu_item_ids: mealChoices.map(choice => choice.dataset.id)
+    });
+    if (saveError) throw saveError;
 
-      const {error:deleteError} = await db
-        .from("meal_selections")
+    // Keep optional ingredient choices attached to the newly saved meal-selection rows.
+    const {data:daySelections,error:daySelectionError} = await db
+      .from("meal_selections")
+      .select("id,menu_item_id")
+      .eq("customer_id",currentUser.id)
+      .eq("subscription_id",activeSubscription.id)
+      .eq("service_date",date);
+    if (daySelectionError) throw daySelectionError;
+
+    const daySelectionIds = (daySelections || []).map(selection => selection.id);
+    if (daySelectionIds.length) {
+      const {error:clearChoicesError} = await db
+        .from("meal_customization_choices")
         .delete()
-        .in("id",deleteIds)
-        .eq("customer_id",currentUser.id)
-        .eq("subscription_id",activeSubscription.id);
+        .in("meal_selection_id",daySelectionIds)
+        .eq("customer_id",currentUser.id);
+      if (clearChoicesError) throw clearChoicesError;
 
-      if (deleteError) throw deleteError;
+      const itemSelectionMap = new Map((daySelections || []).map(selection => [selection.menu_item_id,selection.id]));
+      const choiceRows = [...dayCard.querySelectorAll(".meal-custom-choice:checked")]
+        .map(input => ({
+          meal_selection_id: itemSelectionMap.get(input.dataset.customItem),
+          option_id: input.dataset.optionId,
+          customer_id: currentUser.id
+        }))
+        .filter(choice => choice.meal_selection_id);
+
+      if (choiceRows.length) {
+        const {error:saveChoicesError} = await db
+          .from("meal_customization_choices")
+          .insert(choiceRows);
+        if (saveChoicesError) throw saveChoicesError;
+      }
     }
 
-    if (toInsert.length) {
-      const rows = toInsert.map(choice => ({
-        customer_id:currentUser.id,
-        subscription_id:activeSubscription.id,
-        menu_item_id:choice.dataset.id,
-        service_date:date,
-        category:choice.dataset.category === "snack" ? "snack" : "meal",
-        is_auto_assigned:false
-      }));
-
-      const {error:insertError} = await db
-        .from("meal_selections")
-        .insert(rows);
-
-      if (insertError) throw insertError;
-    }
-    const {data:daySelections,error:daySelectionError}=await db.from("meal_selections").select("id,menu_item_id").eq("customer_id",currentUser.id).eq("subscription_id",activeSubscription.id).eq("service_date",date);
-    if(daySelectionError)throw daySelectionError;
-    const daySelectionIds=(daySelections||[]).map(x=>x.id);
-    if(daySelectionIds.length){
-      const {error:clearChoicesError}=await db.from("meal_customization_choices").delete().in("meal_selection_id",daySelectionIds).eq("customer_id",currentUser.id);
-      if(clearChoicesError)throw clearChoicesError;
-      const itemSelectionMap=new Map((daySelections||[]).map(x=>[x.menu_item_id,x.id]));
-      const choiceRows=[...dayCard.querySelectorAll(".meal-custom-choice:checked")].map(input=>({meal_selection_id:itemSelectionMap.get(input.dataset.customItem),option_id:input.dataset.optionId,customer_id:currentUser.id})).filter(x=>x.meal_selection_id);
-      if(choiceRows.length){const {error:saveChoicesError}=await db.from("meal_customization_choices").insert(choiceRows);if(saveChoicesError)throw saveChoicesError;}
-    }
     showMessage("Meals and customisations saved for " + formatDate(date) + ".","success");
     mealSelectionDrafts.delete(date);
-
     await loadMenuWeek(currentMenuWeek.id);
-
   } catch(error) {
     showMessage("Could not save your meals: " + error.message);
   } finally {
