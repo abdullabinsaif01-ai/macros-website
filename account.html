@@ -3514,7 +3514,24 @@ async function loadMenuWeek(weekId) {
       .eq("is_available",true)
       .eq("additional_price_bhd",0)
       .in("menu_item_id",menuItemIds);
-    if (!optionsError) customizationOptions = options || [];
+    if (!optionsError) {
+      const itemById = new Map(menuItems.map(item => [item.id,item]));
+      const uniqueOptions = new Map();
+      const normalizeIngredient = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g,"");
+      (options || []).forEach(option => {
+        const meal = itemById.get(option.menu_item_id);
+        if (!meal) return;
+        const optionName = normalizeIngredient(option.option_name);
+        const ingredientText = normalizeIngredient(meal.ingredients);
+        const matchesRecipe = optionName && ingredientText.includes(optionName);
+        const garlicYogurtSauceMatch = String(option.option_name || "").trim().toLowerCase() === "garlic yogurt sauce"
+          && /yogurt.{0,40}garlic.{0,25}sauce|garlic.{0,25}yogurt.{0,25}sauce/i.test(meal.ingredients || "");
+        if (!matchesRecipe && !garlicYogurtSauceMatch) return;
+        const key = option.menu_item_id + ":" + String(option.option_group || "").toLowerCase() + ":" + String(option.option_name || "").trim().toLowerCase();
+        if (!uniqueOptions.has(key)) uniqueOptions.set(key,option);
+      });
+      customizationOptions = [...uniqueOptions.values()];
+    }
   }
 
   const {data:selections,error:selectionError} = await db
