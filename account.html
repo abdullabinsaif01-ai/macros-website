@@ -920,6 +920,17 @@ body:not([data-tool-page]) #fitnessCoachCard{display:none!important}
 .fitness-exercise-video{display:inline-flex;align-items:center;margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#eef0ff;color:#4658d6;text-decoration:none;font-size:10px;font-weight:800}
 .fitness-exercise-video:hover{background:#dfe4ff}
 @media(max-width:600px){.my-macros-categories{margin-left:-2px;margin-right:-2px;padding-bottom:12px}.my-macros-category{padding:9px 12px}}
+
+/* MACROS green flash accents — consistent across account pages */
+:root{--macros-flash-green:#B8F34A;--macros-fresh-green:#39C982;--macros-green-ink:#245D3E;--macros-green-soft:#F2FBE4}
+.account-tabs .account-tab.active,.my-macros-category.active{box-shadow:inset 0 -3px 0 var(--macros-fresh-green)}
+.my-macros-category.active{background:linear-gradient(110deg,#F2FBE4,#E8F8D7);border-color:#B8E58A;color:#245D3E}
+#accountDashboardPanel .btn:not(.secondary),#accountDashboardPanel button.btn:not(.secondary){background:linear-gradient(110deg,var(--brand-accent,#6B7FFF) 0%,#6578f5 72%,#39C982 100%);border-color:transparent}
+#accountDashboardPanel .status{border-color:#B8E58A;background:#F2FBE4;color:#245D3E}
+#accountDashboardPanel a:not(.fitness-exercise-video){text-decoration-color:#39C982;text-underline-offset:3px}
+#accountDashboardPanel .fitness-exercise-video{background:#F2FBE4;color:#245D3E;border:1px solid #B8E58A}
+#accountDashboardPanel .fitness-exercise-video:hover{background:#E5F7D1}
+#accountDashboardPanel .card:focus-within{border-color:#B8E58A}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -4301,6 +4312,28 @@ async function saveDeliveryPreference() {
    START
 ========================================= */
 
+// Remove accidentally rendered escaped newline markers from visible account text.
+(function cleanVisibleEscapedNewlines(){
+ const clean=root=>{
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+   if(node.parentElement&&/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(node.parentElement.tagName))return;
+   node.nodeValue=node.nodeValue.replace(/\\\\+n/gi," ").replace(/\\\\r/gi," ");
+  });
+ };
+ const run=()=>clean(document.body);
+ run();
+ const observer=new MutationObserver(records=>{
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node.nodeType===Node.TEXT_NODE){
+    if(node.parentElement&&!/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(node.parentElement.tagName))
+     node.nodeValue=node.nodeValue.replace(/\\\\+n/gi," ").replace(/\\\\r/gi," ");
+   } else if(node.nodeType===Node.ELEMENT_NODE)clean(node);
+  }));
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
 (function setupMyMacrosCategories(){
  const root=document.getElementById("accountDashboardPanel");
  const nav=document.getElementById("myMacrosCategories");
