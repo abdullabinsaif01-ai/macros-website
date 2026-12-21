@@ -17,7 +17,6 @@ const LINE = '#E9EAF1';
 const BG = '#F7F8FC';
 const WEBSITE = 'https://macrosbh.com';
 const TRACKER_URL = 'https://macrosbh.com/gcc-macro-tracker/';
-const BUILD_STRENGTH_MENU_READY = true;
 const NativeWebView = WebView as unknown as React.ComponentType<any>;
 
 type Tab = 'explore' | 'meals' | 'nutrition' | 'account' | 'checkout' | 'tracker' | 'coach';
@@ -528,6 +527,35 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   const [reference,setReference]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
+  const [buildStrengthReady,setBuildStrengthReady]=useState(false);
+  const [buildStrengthStatus,setBuildStrengthStatus]=useState<'checking'|'ready'|'unavailable'>('checking');
+  useEffect(()=>{
+    let active=true;
+    const checkNextRotation=async()=>{
+      try{
+        const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bahrain'}).format(new Date());
+        const {data:weeks,error:weekError}=await supabase.from('menu_weeks')
+          .select('id,week_start,week_end')
+          .eq('status','published')
+          .gte('week_end',today)
+          .order('week_start',{ascending:true})
+          .limit(1);
+        if(weekError)throw weekError;
+        const nextWeek=weeks?.[0];
+        if(!nextWeek){if(active)setBuildStrengthStatus('unavailable');return;}
+        const {data:ready,error:readyError}=await supabase.rpc('check_menu_default_readiness',{p_menu_week_id:nextWeek.id});
+        if(readyError)throw readyError;
+        if(active){
+          setBuildStrengthReady(ready===true);
+          setBuildStrengthStatus(ready===true?'ready':'unavailable');
+        }
+      }catch{
+        if(active){setBuildStrengthReady(false);setBuildStrengthStatus('unavailable');}
+      }
+    };
+    void checkNextRotation();
+    return ()=>{active=false;};
+  },[]);
   const price = packageType==='build_strength' ? 99 : subscriptionPeriod==='weekly' ? 22 : 75;
   async function chooseReceipt(){
     const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.8,base64:true});
@@ -560,7 +588,7 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
   }
   async function submit(){
     setMessage('');
-    if(packageType==='build_strength'&&!BUILD_STRENGTH_MENU_READY){setMessage('Build Strength is unavailable until its dedicated meals and default assignments are published.');return;}
+    if(packageType==='build_strength'&&!buildStrengthReady){setMessage('Build Strength is temporarily unavailable while the next menu rotation is being prepared. Please try again later.');return;}
     if(!receipt?.base64){setMessage('Please upload a picture of your bank transfer receipt.');return;}
     setBusy(true);
     let path:string|null=null;
@@ -603,12 +631,12 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
         <View style={styles.half}><Button title={subscriptionPeriod==='weekly'?'✓ Weekly · 5 days':'Weekly · 5 days'} secondary onPress={()=>setSubscriptionPeriod('weekly')}/></View>
         <View style={styles.half}><Button title={subscriptionPeriod==='monthly'?'✓ Monthly · 20 days':'Monthly · 20 days'} secondary onPress={()=>setSubscriptionPeriod('monthly')}/></View>
       </View>}
-      <Pressable disabled={!BUILD_STRENGTH_MENU_READY} onPress={()=>{setPackageType('build_strength');setSubscriptionPeriod('monthly');}} style={[styles.choice,packageType==='build_strength'&&styles.choiceSelected,!BUILD_STRENGTH_MENU_READY&&{opacity:0.55}]}>
+      <Pressable disabled={buildStrengthStatus!=='ready'} onPress={()=>{setPackageType('build_strength');setSubscriptionPeriod('monthly');}} style={[styles.choice,packageType==='build_strength'&&styles.choiceSelected,buildStrengthStatus!=='ready'&&{opacity:0.55}]}>
         <View style={{flex:1}}>
           <Text style={styles.infoValue}>Build Strength</Text>
           <Text style={styles.note}>200g protein + 200g carbohydrate portion per meal · Monthly plan</Text>
           <Text style={styles.price}>99 BD / month</Text>
-          {!BUILD_STRENGTH_MENU_READY&&<Text style={styles.note}>Temporarily unavailable while its dedicated meals are being prepared.</Text>}
+          {buildStrengthStatus==='checking'?<Text style={styles.note}>Checking the next menu rotation…</Text>:buildStrengthStatus==='unavailable'?<Text style={styles.note}>Temporarily unavailable while the next menu rotation is being prepared.</Text>:null}
         </View>
         <Text style={styles.choiceMark}>{packageType==='build_strength'?'✓':'○'}</Text>
       </Pressable>
