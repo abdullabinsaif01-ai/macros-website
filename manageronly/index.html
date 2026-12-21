@@ -417,7 +417,6 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
       <div class="row" style="margin:5px 0 15px">
         <label><input type="checkbox" id="promoWeekly" checked> Weekly</label>
         <label><input type="checkbox" id="promoMonthly" checked> Monthly</label>
-        <label><input type="checkbox" id="promoThreeDays"> 3-Day Pack</label>
         <label><input type="checkbox" id="promoFirst"> First-time customers only</label>
         <label><input type="checkbox" id="promoActive"> Activate immediately</label>
       </div>
@@ -677,6 +676,7 @@ let profiles = [];
 let payments = [];
 let subscriptions = [];
 let menuWeeks = [];
+let meals = [];
 let menuItems = [];
 let deliveries = [];
 let notifications = [];
@@ -828,7 +828,7 @@ async function loadAll() {
   toast("Refreshing dashboard...");
   const tables = [
     ["profiles","profiles"],["user roles","user_roles"],["payments","payments"],["subscriptions","subscriptions"],
-    ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
+    ["menu weeks","menu_weeks"],["meals","meals"],["menu items","menu_items"],["deliveries","delivery_records"],
 ["notifications","notifications"],
     ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
     ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
@@ -851,6 +851,7 @@ async function loadAll() {
     payments=dataFor("payments");
     subscriptions=dataFor("subscriptions");
     menuWeeks=dataFor("menu weeks");
+    meals=dataFor("meals");
     menuItems=dataFor("menu items");
     deliveries=dataFor("deliveries");
     notifications=dataFor("notifications");
@@ -930,14 +931,14 @@ async function deletePromo(id){
 }
 $("promoForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const periods=[];if($("promoWeekly").checked)periods.push("weekly");if($("promoMonthly").checked)periods.push("monthly");if($("promoThreeDays")?.checked)periods.push("3_days");
+ const periods=[];if($("promoWeekly").checked)periods.push("weekly");if($("promoMonthly").checked)periods.push("monthly");
  if(!periods.length){toast("Select at least one subscription period.");return;}
  const value=Number($("promoValue").value);
  if($("promoType").value==="percentage"&&value>100){toast("Percentage discount cannot exceed 100%.");return;}
  const payload={code:$("promoCode").value.trim().toUpperCase(),discount_type:$("promoType").value,discount_value:value,min_order_amount:Number($("promoMinimum").value||0),applicable_periods:periods,first_time_only:$("promoFirst").checked,max_uses:$("promoLimit").value?Number($("promoLimit").value):null,starts_at:$("promoStart").value?new Date($("promoStart").value+"T00:00:00").toISOString():null,expires_at:$("promoExpiry").value?new Date($("promoExpiry").value+"T23:59:59").toISOString():null,is_active:$("promoActive").checked};
  const {error}=await db.from("promo_codes").insert(payload);
  if(error){toast("Could not create promo code: "+error.message);return;}
- $("promoForm").reset();$("promoWeekly").checked=true;$("promoMonthly").checked=true;$("promoThreeDays").checked=false;$("promoMinimum").value="0";toast("Promo code created.");loadPromos();
+ $("promoForm").reset();$("promoWeekly").checked=true;$("promoMonthly").checked=true;$("promoMinimum").value="0";toast("Promo code created.");loadPromos();
 });
 $("refreshPromos").addEventListener("click",loadPromos);
 
@@ -1376,34 +1377,103 @@ async function publishWeek(id) {
 $("menuWeekFilter").addEventListener("change",renderItems);
 $("addItemBtn").addEventListener("click",async()=>{
   const weekId=$("menuWeekFilter").value;
-  if(!weekId) return toast("Select a menu week first.");
+  if(!weekId)return toast("Select a menu week first.");
+  const week=menuWeeks.find(x=>x.id===weekId);
+  if(!week)return toast("The selected menu week could not be found. Refresh and try again.");
   const meal=prompt("Meal name:");
-  if(!meal) return;
+  if(meal===null)return;
+  const mealName=meal.trim();
+  if(!mealName)return toast("Enter a meal name.");
+  const normalizedName=mealName.toLocaleLowerCase();
+  const existingMeal=meals.find(x=>String(x.normalized_name||"").toLocaleLowerCase()===normalizedName);
+  const {data:duplicate,error:duplicateError}=await db.from("menu_items").select("id")
+    .eq("menu_week_id",weekId).ilike("meal_name",mealName).limit(1);
+  if(duplicateError)return fail(duplicateError);
+  if(duplicate?.length)return toast("This meal is already in the selected menu week.");
   const category=prompt("Category: lunch, dinner or snack","lunch");
-  if(!["lunch","dinner","snack"].includes((category||"").toLowerCase())) return toast("Use lunch, dinner or snack.");
-  const description=prompt("Meal description (optional):","")||"";
-  const caloriesInput=prompt("Calories (optional):","");
-  const calories=caloriesInput===""?null:Number(caloriesInput);
-  if(calories!==null&&!Number.isFinite(calories)) return toast("Calories must be a number.");
+  if(category===null)return;
+  const normalizedCategory=category.trim().toLowerCase();
+  if(!["lunch","dinner","snack"].includes(normalizedCategory))return toast("Use lunch, dinner or snack.");
+  let serviceDate=null,rotationDay=null;
+  if(normalizedCategory!=="snack"){
+    const start=String(week.week_start).slice(0,10);
+    const suggested=start;
+    const entered=prompt("Service date for this meal (YYYY-MM-DD), within "+start+" to "+String(week.week_end).slice(0,10)+":",suggested);
+    if(entered===null)return;
+    const dateValue=entered.trim();
+    const selectedDate=new Date(dateValue+"T12:00:00");
+    const weekStart=new Date(start+"T12:00:00");
+    const offset=Math.round((selectedDate-weekStart)/86400000);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)||Number.isNaN(selectedDate.getTime())||selectedDate.toISOString().slice(0,10)!==dateValue||offset<0||offset>4){
+      return toast("Choose a valid service date inside this Saturday-to-Wednesday menu week.");
+    }
+    serviceDate=dateValue;
+    rotationDay=((Number(week.rotation_week||1)-1)*5)+offset+1;
+  }
+  const description=prompt("Meal description:",existingMeal?.description||"");
+  if(description===null)return;
+  const askMacro=(label,current,minimum=0)=>{
+    const raw=prompt(label+" (estimated; enter a number):",current==null?"":String(current));
+    if(raw===null)return {cancelled:true};
+    const value=Number(raw.trim());
+    if(raw.trim()===""||!Number.isFinite(value)||value<minimum)return {error:label+" must be "+(minimum>0?"greater than zero.":"zero or greater.")};
+    return {value};
+  };
+  const caloriesResult=askMacro("Calories (kcal)",existingMeal?.calories,1);
+  if(caloriesResult.cancelled)return;
+  if(caloriesResult.error)return toast(caloriesResult.error);
+  const proteinResult=askMacro("Protein (g)",existingMeal?.protein);
+  if(proteinResult.cancelled)return;
+  if(proteinResult.error)return toast(proteinResult.error);
+  const carbsResult=askMacro("Carbohydrates (g)",existingMeal?.carbohydrates);
+  if(carbsResult.cancelled)return;
+  if(carbsResult.error)return toast(carbsResult.error);
+  const fatResult=askMacro("Fat (g)",existingMeal?.fat);
+  if(fatResult.cancelled)return;
+  if(fatResult.error)return toast(fatResult.error);
+  const nutrition={
+    calories:caloriesResult.value,
+    protein:proteinResult.value,
+    carbohydrates:carbsResult.value,
+    fat:fatResult.value
+  };
+  const {data:masterMeal,error:masterError}=await db.from("meals").upsert({
+    name:mealName,
+    normalized_name:normalizedName,
+    description:description.trim()||null,
+    ...nutrition
+  },{onConflict:"normalized_name"}).select("id,image_url,ingredients,allergens").single();
+  if(masterError)return fail(masterError);
   const {error}=await db.from("menu_items").insert({
     menu_week_id:weekId,
-    meal_name:meal.trim(),
-    category:category.toLowerCase(),
-    description,
+    meal_id:masterMeal.id,
+    meal_name:mealName,
+    category:normalizedCategory,
+    description:description.trim(),
+    ingredients:existingMeal?.ingredients||null,
+    allergens:existingMeal?.allergens||null,
+    image_url:masterMeal.image_url||null,
+    service_date:serviceDate,
+    rotation_day:rotationDay,
     is_vegan:false,
     diet_type:"normal",
     is_available:true,
-    calories
+    nutrition_verification_status:"awaiting_kitchen_verification",
+    ...nutrition
   });
-  if(error) return fail(error);
-  toast("Meal added. Use Add photo beside it to upload its picture.");
+  if(error)return fail(error);
+  toast("Meal added with its service day and nutrition. Add its photo from the Photo Gallery.");
   await loadAll();
 });
 function renderPhotoGallery() {
   const grouped=new Map();
+  meals.forEach(meal=>{
+    grouped.set(meal.id,{mealId:meal.id,name:meal.name||"Unnamed meal",url:meal.image_url||"",records:0,available:0,ids:[]});
+  });
   menuItems.forEach(item=>{
-    const key=String(item.meal_name||"Unnamed meal").trim().toLocaleLowerCase();
-    if(!grouped.has(key)) grouped.set(key,{name:item.meal_name||"Unnamed meal",url:item.image_url||"",records:0,available:0,ids:[]});
+    const fallbackKey="name:"+String(item.meal_name||"Unnamed meal").trim().toLocaleLowerCase();
+    const key=item.meal_id&&grouped.has(item.meal_id)?item.meal_id:fallbackKey;
+    if(!grouped.has(key)) grouped.set(key,{mealId:null,name:item.meal_name||"Unnamed meal",url:item.image_url||"",records:0,available:0,ids:[]});
     const group=grouped.get(key);
     group.records++;
     if(item.is_available) group.available++;
@@ -1421,7 +1491,8 @@ function renderPhotoGallery() {
   $("photoGallery").innerHTML=list.length?list.map(x=>{
     const firstId=x.ids[0];
     const image=x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" title="Open full-size photo"><img loading="lazy" src="'+esc(x.url)+'" alt="'+esc(x.name)+'"></a>':'<div class="photo-placeholder">No photo uploaded</div>';
-    return '<article class="photo-card">'+image+'<div class="photo-card-body"><div class="photo-card-title">'+esc(x.name)+'</div><div class="photo-card-meta">'+(x.url?'Photo uploaded':'Photo missing')+' · '+x.records+' menu record'+(x.records===1?'':'s')+' · '+x.available+' available</div><button class="btn secondary" data-image-item="'+esc(firstId)+'">'+(x.url?'Change photo':'Add photo')+'</button></div></article>';
+    const uploadTarget=x.mealId?('data-image-meal="'+esc(x.mealId)+'"'):('data-image-item="'+esc(firstId||"")+'"');
+    return '<article class="photo-card">'+image+'<div class="photo-card-body"><div class="photo-card-title">'+esc(x.name)+'</div><div class="photo-card-meta">'+(x.url?'Photo uploaded':'Photo missing')+' · '+x.records+' menu record'+(x.records===1?'':'s')+' · '+x.available+' available</div><button class="btn secondary" '+uploadTarget+' '+(!x.mealId&&!firstId?'disabled':'')+'>'+(x.url?'Change photo':'Add photo')+'</button></div></article>';
   }).join(""):'<div class="empty">No meals match this search or filter.</div>';
 }
 
@@ -1430,6 +1501,7 @@ function renderItems() {
   const list=menuItems.filter(i=>!id||i.menu_week_id===id);
   $("itemsTable").innerHTML=list.length?list.map(i=>`
     <tr><td><b>${esc(i.meal_name)}</b><br><span class="small">${esc(i.description||"")}</span></td>
+    <td>${i.image_url?'<a href="'+esc(i.image_url)+'" target="_blank" rel="noopener noreferrer">View photo</a>':'<span class="badge red">Missing</span>'}</td>
     <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
     <td>${date(i.service_date)}</td><td>${esc(i.calories??"—")}</td>
     <td>${badge(i.is_available?"Available":"Unavailable")}</td>
@@ -1683,7 +1755,7 @@ document.addEventListener("click",async e=>{
       student_offer_verified_at:approved?new Date().toISOString():null
     }).eq("id",p.id);
     if(error)return fail(error);
-    toast(approved?"Uni Offer approved. Monthly price is now BHD 64.":"Uni Offer rejected.");
+    toast(approved?"Uni Offer approved. Monthly price is now BHD 63.750.":"Uni Offer rejected.");
     return loadAll();
   }
   if(b.dataset.customerAction) return handleCustomerAction(b.dataset.customerAction,b.dataset.id);
@@ -1700,26 +1772,42 @@ document.addEventListener("click",async e=>{
     renderItems();
     return;
   }
-  if(b.dataset.imageItem) {
-    const item=menuItems.find(x=>x.id===b.dataset.imageItem);
-    if(!item) return;
+  if(b.dataset.imageItem || b.dataset.imageMeal) {
+    const item=b.dataset.imageItem?menuItems.find(x=>x.id===b.dataset.imageItem):null;
+    const meal=b.dataset.imageMeal?meals.find(x=>x.id===b.dataset.imageMeal):null;
+    const mealName=item?.meal_name||meal?.name;
+    const mealId=item?.meal_id||meal?.id||null;
+    if(!mealName)return toast("This meal could not be found in the catalogue.");
     const picker=document.createElement("input");
     picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
     picker.onchange=async()=>{
       const file=picker.files&&picker.files[0];if(!file)return;
       if(file.size>10*1024*1024)return toast("Choose an image smaller than 10 MB.");
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type))return toast("Choose a JPG, PNG or WebP image.");
       const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-      const safeName=String(item.meal_name||"meal").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"meal";
+      const safeName=String(mealName).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"meal";
       const path="food/"+safeName+"-"+Date.now()+"."+ext;
       toast("Uploading meal photo…");
-      const {error:uploadError}=await db.storage.from("menu-images").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});
-      if(uploadError)return fail(uploadError);
-      const {data}=db.storage.from("menu-images").getPublicUrl(path);
-      const imageUrl=data.publicUrl;
-      const {error:updateError}=await db.from("menu_items").update({image_url:imageUrl}).eq("meal_name",item.meal_name);
-      if(updateError)return fail(updateError);
-      toast("Photo uploaded and assigned to "+item.meal_name+".");
-      await loadAll();
+      try{
+        const {error:uploadError}=await db.storage.from("menu-images").upload(path,file,{upsert:false,contentType:file.type});
+        if(uploadError)throw uploadError;
+        const {data}=db.storage.from("menu-images").getPublicUrl(path);
+        const imageUrl=data.publicUrl;
+        let canonicalId=mealId;
+        if(!canonicalId){
+          const {data:match,error:matchError}=await db.from("meals").select("id").eq("normalized_name",String(mealName).trim().toLocaleLowerCase()).maybeSingle();
+          if(matchError)throw matchError;
+          canonicalId=match?.id||null;
+        }
+        if(canonicalId){
+          const {error:mealUpdateError}=await db.from("meals").update({image_url:imageUrl,updated_at:new Date().toISOString()}).eq("id",canonicalId);
+          if(mealUpdateError)throw mealUpdateError;
+        }
+        const {error:itemUpdateError}=await db.from("menu_items").update({image_url:imageUrl}).eq("meal_name",mealName);
+        if(itemUpdateError)throw itemUpdateError;
+        toast("Photo uploaded and linked to "+mealName+".");
+        await loadAll();
+      }catch(error){fail(error);}
     };
     picker.click();
     return;
