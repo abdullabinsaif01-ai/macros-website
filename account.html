@@ -4317,7 +4317,7 @@ async function saveDeliveryPreference() {
   if(heading.includes("subscription"))return "subscription";
   if(heading.includes("payment"))return "payments";
   if(heading.includes("delivery"))return "delivery";
-  return "profile";
+  return "other";
  };
  cards.forEach(card=>{card.dataset.myCategory=classify(card);card.classList.add("account-category-card");});
  const showCategory=category=>{
