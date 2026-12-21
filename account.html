@@ -1158,35 +1158,7 @@ footer{color:#8a90a1!important}
 @media(max-width:640px){.day-switcher{gap:6px}.day-switch{min-width:50px;padding:9px 4px}.meal-options{grid-template-columns:1fr!important}.meal-photo,.meal-photo-placeholder{height:220px}}
 
 </style>
-  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=3">\n<style id="macros-simple-customer-refresh">
-.macros-profile-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#f7f8ff 100%)!important}
-.profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
-.profile-heading h2{margin:5px 0 3px!important;font-size:21px!important}
-.profile-kicker{font-size:9px;font-weight:900;letter-spacing:1.8px;color:var(--brand-accent-dark)}
-.profile-avatar{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:#6B7FFF;color:#fff;font-weight:900;font-size:18px;box-shadow:0 7px 18px #6b7fff35}
-.profile-primary{border:1px solid #e7eaff;background:#fff;border-radius:14px;padding:16px}
-.profile-name-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.profile-name-line>strong{font-size:17px;color:#202438}
-.profile-reference{font-size:10px;color:#8189a0;background:#f3f5ff;padding:6px 9px;border-radius:99px}
-.profile-reference b{color:#5368e7}
-.profile-contact{display:flex;gap:7px 16px;flex-wrap:wrap;margin-top:8px;color:#747c91;font-size:11px;overflow-wrap:anywhere}
-.profile-allergy{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #eef0f6;margin-top:13px;padding-top:12px;font-size:11px}
-.profile-allergy span{color:#7b8296}.profile-allergy strong{color:#3d4660;text-align:right}
-.profile-more{margin-top:12px;border:1px solid #e9ebf3;border-radius:12px;background:#fff;padding:0 13px}
-.profile-more summary{cursor:pointer;list-style:none;padding:13px 0;font-size:11px;font-weight:800;color:#5368d8}
-.profile-more summary::-webkit-details-marker{display:none}
-.profile-more summary:after{content:"＋";float:right;font-size:15px}.profile-more[open] summary:after{content:"−"}
-.profile-more .info-row{font-size:11px;padding:9px 0}.profile-more p{margin:12px 0}
-.meal-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meal-info-more{width:100%;margin-top:2px;border-top:1px solid #eef0f6;padding-top:7px}
-.meal-info-more summary{cursor:pointer;font-size:10px;font-weight:800;color:#6578f5;list-style:none}
-.meal-info-more summary::-webkit-details-marker{display:none}
-.meal-info-more summary:after{content:"＋";float:right}
-.meal-info-more[open] summary:after{content:"−"}
-.meal-info-more .meal-ingredients,.meal-info-more .error-text{display:block;margin-top:7px!important}
-@media(max-width:600px){.profile-primary{padding:13px}.profile-contact{display:grid;gap:5px}.profile-allergy{align-items:flex-start}}
-</style>
-</head>
+  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=3">\n</head>
 
 <body>
 
@@ -1238,26 +1210,21 @@ footer{color:#8a90a1!important}
     </section>
 
     <!-- CUSTOMER PROFILE -->
-    <section class="card macros-profile-card">
-      <div class="profile-heading">
-        <div><span class="profile-kicker">YOUR MACROS</span><h2>My profile</h2><p class="muted">Your account and delivery details, all in one place.</p></div>
-        <span class="profile-avatar" aria-hidden="true">M</span>
-      </div>
-      <div class="profile-primary">
-        <div class="profile-name-line"><strong id="profileName">—</strong><span class="profile-reference">ID <b id="customerReference">Loading…</b></span></div>
-        <div class="profile-contact"><span id="profileEmail">—</span><span id="profilePhone">—</span></div>
-        <div class="profile-allergy"><span>Food allergies</span><strong id="profileAllergies">Not provided</strong></div>
-      </div>
-      <details class="profile-more"><summary>Personal and delivery details</summary>
-        <div class="info-row"><span>Date of birth</span><strong id="profileDateOfBirth">—</strong></div>
-        <div class="info-row"><span>Area</span><strong id="profileArea">—</strong></div>
-        <div class="info-row"><span>Block</span><strong id="profileBlock">—</strong></div>
-        <div class="info-row"><span>Road</span><strong id="profileRoad">—</strong></div>
-        <div class="info-row"><span>Building</span><strong id="profileBuilding">—</strong></div>
-        <div class="info-row"><span>Apartment</span><strong id="profileApartment">—</strong></div>
-        <div class="info-row"><span>Landmark</span><strong id="profileLandmark">—</strong></div>
-        <p class="muted">Need to update your details? Contact MACROS support.</p>
-      </details>
+    <section class="card">
+      <h2>My details</h2>
+      <div class="info-row"><span>Customer reference</span><strong id="customerReference">Assigning...</strong></div>
+      <div class="info-row"><span>Full name</span><strong id="profileName">—</strong></div>
+      <div class="info-row"><span>Email</span><strong id="profileEmail">—</strong></div>
+      <div class="info-row"><span>Phone</span><strong id="profilePhone">—</strong></div>
+      <div class="info-row"><span>Date of birth</span><strong id="profileDateOfBirth">—</strong></div>
+      <div class="info-row"><span>Food allergies</span><strong id="profileAllergies">—</strong></div>
+      <div class="info-row"><span>Area</span><strong id="profileArea">—</strong></div>
+      <div class="info-row"><span>Block</span><strong id="profileBlock">—</strong></div>
+      <div class="info-row"><span>Road</span><strong id="profileRoad">—</strong></div>
+      <div class="info-row"><span>Building</span><strong id="profileBuilding">—</strong></div>
+      <div class="info-row"><span>Apartment</span><strong id="profileApartment">—</strong></div>
+      <div class="info-row"><span>Landmark</span><strong id="profileLandmark">—</strong></div>
+      <p class="muted">To change your saved details, please contact MACROS support.</p>
     </section>
 
     <!-- TASTE PROFILE -->
@@ -1811,7 +1778,7 @@ async function loadProfile() {
   $("customerName").textContent = name.split(" ")[0];
   $("headerName").textContent = name;
 
-  $("customerReference").textContent = profile.customer_ref || "Pending";
+  $("customerReference").textContent = profile.customer_ref || "Member";
   $("profileName").textContent = name;
   $("profileEmail").textContent = profile.email || currentUser.email || "—";
   $("profilePhone").textContent = profile.phone || "—";
@@ -3907,7 +3874,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       (recommendationScore(item)>0?'<small class="success-text">Matches your taste preferences</small>':"")+
       (hasDislikedIngredient(item)?'<small class="error-text">Contains an ingredient you marked to avoid</small>':"")+
       (allergyBlocked?'<small class="error-text"><b>Allergy conflict:</b> '+escapeHTML(allergyMatches.join(", "))+' appears in the meal details. This meal cannot be newly selected.</small>':"")+
-      (Number(item.calories)<500?'<small class="success-text">LIGHT · UNDER 500 KCAL</small>':"")+mealDescription+'<details class="meal-info-more"><summary>Ingredients &amp; allergens</summary>'+(item.description&&item.description.includes("Full ingredients:")?"":ingredients)+allergens+'</details>'+
+      (Number(item.calories)<500?'<small class="success-text">LIGHT &amp; CALORIE-CONSCIOUS · UNDER 500 KCAL</small>':"")+mealDescription+(item.description&&item.description.includes("Full ingredients:")?"":ingredients)+allergens+
       '<span class="meal-macros">'+(item.calories?'<span class="macro-chip"><b>'+escapeHTML(item.calories)+'</b> kcal</span>':"")+(item.protein?'<span class="macro-chip"><b>'+escapeHTML(item.protein)+'g</b> protein</span>':"")+(item.carbs?'<span class="macro-chip"><b>'+escapeHTML(item.carbs)+'g</b> carbs</span>':"")+(item.fat?'<span class="macro-chip"><b>'+escapeHTML(item.fat)+'g</b> fat</span>':"")+'</span></span></label>'+
       '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥":"♡")+'</button><div class="meal-action-row"><button type="button" class="meal-swap-action" data-meal-swap="'+item.id+'">Swap</button><button type="button" class="meal-customize-action" data-customize="'+item.id+'" '+(!checked?"disabled":"")+'>Customize</button></div>'+extraHtml+'</div>';
   }).join("");
