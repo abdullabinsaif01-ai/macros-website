@@ -1504,6 +1504,7 @@ function renderCustomers() {
     <td>${badge(p.account_status||"active")}</td>
      <td><div class="actions">
       <button class="btn secondary" data-customer-action="edit" data-id="${p.id}">Edit</button>
+      ${!userRoles.some(r=>r.user_id===p.id&&["admin","manager"].includes(r.role))?'<button class="btn secondary" data-customer-action="password" data-id="'+p.id+'">Change password</button>':""}
       ${(p.account_status||"active")==="active"
         ? '<button class="btn danger" data-customer-action="deactivate" data-id="'+p.id+'">Hold account</button>'
         : (p.account_status==="deactivated"
@@ -1594,6 +1595,20 @@ $("customerEditForm").addEventListener("submit",async e=>{
 async function handleCustomerAction(action,id){
   const p=profiles.find(x=>x.id===id);if(!p)return;
   if(action==="edit")return openCustomerEditor(id);
+  if(action==="password"){
+    const password=prompt("Set a new password for "+p.full_name+". Minimum 8 characters:");
+    if(password===null)return;
+    if(password.length<8){alert("Password must be at least 8 characters.");return;}
+    const confirmPassword=prompt("Re-enter the new password to confirm:");
+    if(confirmPassword===null)return;
+    if(password!==confirmPassword){alert("The passwords do not match. Nothing was changed.");return;}
+    if(!confirm("Change the sign-in password for "+p.full_name+"?"))return;
+    try{
+      const result=await callUserManagement({action:"reset_password",user_id:id,password});
+      alert(result.message||"Customer password changed successfully.");
+    }catch(error){console.error("Customer password reset failed:",error);alert("Password was not changed: "+(error.message||String(error)));}
+    return;
+  }
   if(action==="deactivate"&&!confirm("Deactivate "+p.full_name+"? They will lose sign-in access, but all customer history will be kept."))return;
   if(action==="reactivate"&&!confirm("Reactivate "+p.full_name+" and restore sign-in access?"))return;
   if(action==="delete"){
