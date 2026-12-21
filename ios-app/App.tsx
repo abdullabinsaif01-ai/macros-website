@@ -299,10 +299,18 @@ export default function App() {
   useEffect(() => {
     loadMenu();
     if (!isSupabaseConfigured) { setLoading(false); return; }
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
+    let mounted = true;
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (!mounted) return;
+      if (sessionError) setError('Could not restore your MACROS session. Please sign in again.');
+      const restoredUser = data.session?.user ?? null;
+      setUser(restoredUser);
       setLoading(false);
-      if (data.session?.user) loadCustomerData(data.session.user);
+      if (restoredUser) void loadCustomerData(restoredUser);
+    }).catch(() => {
+      if (!mounted) return;
+      setError('Could not connect to your MACROS account. Check your connection and sign in again.');
+      setLoading(false);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const nextUser = session?.user ?? null;
@@ -314,7 +322,7 @@ export default function App() {
         setNutrition({ calories: 0, protein: 0, carbs: 0, fat: 0, days: 0, meals: 0, pendingMeals: 0 });
       }
     });
-    return () => listener.subscription.unsubscribe();
+    return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, [loadMenu, loadCustomerData]);
 
   const categories = useMemo(() => ['All', ...Array.from(new Set(meals.map(m => m.category ?? 'Other')))], [meals]);
@@ -337,12 +345,12 @@ export default function App() {
     setAuthBusy(true);
     try {
       if (authMode === 'login') {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: password.trim() });
         if (authError) throw authError;
         setTab('account');
       } else {
         const { data, error: authError } = await supabase.auth.signUp({
-          email: email.trim(), password,
+          email: email.trim().toLowerCase(), password: password.trim(),
           options: { emailRedirectTo: WEBSITE + '/login.html', data: {
             full_name: fullName.trim(), phone: phone.trim(), delivery_area: area.trim(),
             block: block.trim(), road: road.trim(), building: building.trim(),
