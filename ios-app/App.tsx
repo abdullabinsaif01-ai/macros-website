@@ -345,12 +345,12 @@ export default function App() {
     setAuthBusy(true);
     try {
       if (authMode === 'login') {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: password.trim() });
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: password });
         if (authError) throw authError;
         setTab('account');
       } else {
         const { data, error: authError } = await supabase.auth.signUp({
-          email: email.trim().toLowerCase(), password: password.trim(),
+          email: email.trim().toLowerCase(), password,
           options: { emailRedirectTo: WEBSITE + '/login.html', data: {
             full_name: fullName.trim(), phone: phone.trim(), delivery_area: area.trim(),
             block: block.trim(), road: road.trim(), building: building.trim(),
