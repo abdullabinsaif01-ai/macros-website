@@ -910,6 +910,16 @@ body:not([data-tool-page]) #fitnessCoachCard{display:none!important}
 .account-tool-toolbar{max-width:1000px;margin:0 auto 14px}
 #accountToolsBack{cursor:pointer}
 
+/* MY MACROS: one clean category at a time */
+.my-macros-categories{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 14px;margin:0 0 10px;scrollbar-width:none}
+.my-macros-categories::-webkit-scrollbar{display:none}
+.my-macros-category{flex:0 0 auto;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--muted);padding:10px 14px;font-size:12px;font-weight:800;white-space:nowrap}
+.my-macros-category.active{background:var(--brand-accent-soft);border-color:var(--brand-accent-border);color:var(--brand-accent-dark)}
+#accountDashboardPanel .grid>.account-category-card{grid-column:1/-1}
+#accountDashboardPanel .account-category-card[hidden]{display:none!important}
+.fitness-exercise-video{display:inline-flex;align-items:center;margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#eef0ff;color:#4658d6;text-decoration:none;font-size:10px;font-weight:800}
+.fitness-exercise-video:hover{background:#dfe4ff}
+@media(max-width:600px){.my-macros-categories{margin-left:-2px;margin-right:-2px;padding-bottom:12px}.my-macros-category{padding:9px 12px}}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1297,6 +1307,17 @@ body:has(.account-tabs) .btn{min-height:40px!important;padding:10px 14px!importa
 
   <div id="pageMessage"></div>
   <div id="accountDashboardPanel">
+  <nav class="my-macros-categories" id="myMacrosCategories" aria-label="My MACROS categories">
+    <button type="button" class="my-macros-category active" data-my-category="profile">My information</button>
+    <button type="button" class="my-macros-category" data-my-category="preferences">Food preferences</button>
+    <button type="button" class="my-macros-category" data-my-category="subscription">Subscription</button>
+    <button type="button" class="my-macros-category" data-my-category="payments">Payments</button>
+    <button type="button" class="my-macros-category" data-my-category="delivery">Delivery</button>
+    <button type="button" class="my-macros-category" data-my-category="nutrition">Food tracker</button>
+    <button type="button" class="my-macros-category" data-my-category="coach">MACROS Coach</button>
+    <button type="button" class="my-macros-category" data-my-category="rewards">Rewards</button>
+    <button type="button" class="my-macros-category" data-my-category="reviews">Meal feedback</button>
+  </nav>
   <div class="grid">
 
     <!-- CUSTOMER PROFILE -->
@@ -3263,6 +3284,19 @@ function wireWorkoutInteractions(){
  const storageKey="macros-workout-checks-"+userKey+"-"+weekStart+"-program-"+selectedProgramWeek;
  let completed={};try{completed=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){completed={};}
  const cards=[...document.querySelectorAll(".fitness-exercise")];
+ cards.forEach(card=>{
+  if(card.querySelector(".fitness-exercise-video"))return;
+  const name=card.dataset.exercise||"exercise";
+  const copy=card.querySelector(".fitness-exercise-copy");
+  if(!copy)return;
+  const link=document.createElement("a");
+  link.className="fitness-exercise-video";
+  link.href="https://www.youtube.com/results?search_query="+encodeURIComponent(name+" exercise tutorial proper form");
+  link.target="_blank";link.rel="noopener noreferrer";
+  link.textContent="Watch exercise demonstration ↗";
+  const actions=copy.querySelector(".fitness-exercise-actions");
+  if(actions)actions.insertAdjacentElement("beforebegin",link);else copy.append(link);
+ });
  cards.forEach((card,index)=>{
   const key=card.dataset.exerciseKey||("exercise-"+index);
   const name=card.dataset.exercise||"exercise";
@@ -4267,6 +4301,39 @@ async function saveDeliveryPreference() {
    START
 ========================================= */
 
+(function setupMyMacrosCategories(){
+ const root=document.getElementById("accountDashboardPanel");
+ const nav=document.getElementById("myMacrosCategories");
+ if(!root||!nav)return;
+ const cards=[...root.querySelectorAll(".grid > .card")];
+ const classify=card=>{
+  if(card.id==="caloriesHistoryCard")return "nutrition";
+  if(card.id==="fitnessCoachCard")return "coach";
+  if(card.id==="customerGrowthCard")return "rewards";
+  if(card.id==="mealReviewCard")return "reviews";
+  const heading=(card.querySelector("h2")?.textContent||"").trim().toLowerCase();
+  if(heading==="my details")return "profile";
+  if(heading.includes("food preferences"))return "preferences";
+  if(heading.includes("subscription"))return "subscription";
+  if(heading.includes("payment"))return "payments";
+  if(heading.includes("delivery"))return "delivery";
+  return "profile";
+ };
+ cards.forEach(card=>{card.dataset.myCategory=classify(card);card.classList.add("account-category-card");});
+ const showCategory=category=>{
+  cards.forEach(card=>{card.hidden=card.dataset.myCategory!==category;});
+  nav.querySelectorAll("[data-my-category]").forEach(button=>{
+   const active=button.dataset.myCategory===category;
+   button.classList.toggle("active",active);
+   button.setAttribute("aria-pressed",active?"true":"false");
+  });
+ };
+ nav.addEventListener("click",event=>{
+  const button=event.target.closest("[data-my-category]");
+  if(button)showCategory(button.dataset.myCategory);
+ });
+ showCategory("profile");
+})();
 initialize();
 
 </script>
