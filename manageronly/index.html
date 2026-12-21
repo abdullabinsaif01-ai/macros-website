@@ -677,6 +677,7 @@ let profiles = [];
 let payments = [];
 let subscriptions = [];
 let menuWeeks = [];
+let meals = [];
 let menuItems = [];
 let deliveries = [];
 let notifications = [];
@@ -828,7 +829,7 @@ async function loadAll() {
   toast("Refreshing dashboard...");
   const tables = [
     ["profiles","profiles"],["user roles","user_roles"],["payments","payments"],["subscriptions","subscriptions"],
-    ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
+    ["menu weeks","menu_weeks"],["meals","meals"],["menu items","menu_items"],["deliveries","delivery_records"],
 ["notifications","notifications"],
     ["meal selections","meal_selections"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
     ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
@@ -851,6 +852,7 @@ async function loadAll() {
     payments=dataFor("payments");
     subscriptions=dataFor("subscriptions");
     menuWeeks=dataFor("menu weeks");
+    meals=dataFor("meals");
     menuItems=dataFor("menu items");
     deliveries=dataFor("deliveries");
     notifications=dataFor("notifications");
@@ -1385,9 +1387,19 @@ $("addItemBtn").addEventListener("click",async()=>{
   const caloriesInput=prompt("Calories (optional):","");
   const calories=caloriesInput===""?null:Number(caloriesInput);
   if(calories!==null&&!Number.isFinite(calories)) return toast("Calories must be a number.");
+  const mealName=meal.trim();
+  const normalizedName=mealName.toLocaleLowerCase();
+  const {data:masterMeal,error:masterError}=await db.from("meals").upsert({
+    name:mealName,
+    normalized_name:normalizedName,
+    description:description||null,
+    calories
+  },{onConflict:"normalized_name"}).select("id").single();
+  if(masterError) return fail(masterError);
   const {error}=await db.from("menu_items").insert({
     menu_week_id:weekId,
-    meal_name:meal.trim(),
+    meal_id:masterMeal.id,
+    meal_name:mealName,
     category:category.toLowerCase(),
     description,
     is_vegan:false,
@@ -1396,14 +1408,18 @@ $("addItemBtn").addEventListener("click",async()=>{
     calories
   });
   if(error) return fail(error);
-  toast("Meal added. Use Add photo beside it to upload its picture.");
+  toast("Meal added to the master catalogue and menu. Upload its photo from the Photo Gallery.");
   await loadAll();
 });
 function renderPhotoGallery() {
   const grouped=new Map();
+  meals.forEach(meal=>{
+    grouped.set(meal.id,{mealId:meal.id,name:meal.name||"Unnamed meal",url:meal.image_url||"",records:0,available:0,ids:[]});
+  });
   menuItems.forEach(item=>{
-    const key=String(item.meal_name||"Unnamed meal").trim().toLocaleLowerCase();
-    if(!grouped.has(key)) grouped.set(key,{name:item.meal_name||"Unnamed meal",url:item.image_url||"",records:0,available:0,ids:[]});
+    const fallbackKey="name:"+String(item.meal_name||"Unnamed meal").trim().toLocaleLowerCase();
+    const key=item.meal_id&&grouped.has(item.meal_id)?item.meal_id:fallbackKey;
+    if(!grouped.has(key)) grouped.set(key,{mealId:null,name:item.meal_name||"Unnamed meal",url:item.image_url||"",records:0,available:0,ids:[]});
     const group=grouped.get(key);
     group.records++;
     if(item.is_available) group.available++;
@@ -1421,7 +1437,8 @@ function renderPhotoGallery() {
   $("photoGallery").innerHTML=list.length?list.map(x=>{
     const firstId=x.ids[0];
     const image=x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" title="Open full-size photo"><img loading="lazy" src="'+esc(x.url)+'" alt="'+esc(x.name)+'"></a>':'<div class="photo-placeholder">No photo uploaded</div>';
-    return '<article class="photo-card">'+image+'<div class="photo-card-body"><div class="photo-card-title">'+esc(x.name)+'</div><div class="photo-card-meta">'+(x.url?'Photo uploaded':'Photo missing')+' · '+x.records+' menu record'+(x.records===1?'':'s')+' · '+x.available+' available</div><button class="btn secondary" data-image-item="'+esc(firstId)+'">'+(x.url?'Change photo':'Add photo')+'</button></div></article>';
+    const uploadTarget=x.mealId?('data-image-meal="'+esc(x.mealId)+'"'):('data-image-item="'+esc(firstId||"")+'"');
+    return '<article class="photo-card">'+image+'<div class="photo-card-body"><div class="photo-card-title">'+esc(x.name)+'</div><div class="photo-card-meta">'+(x.url?'Photo uploaded':'Photo missing')+' · '+x.records+' menu record'+(x.records===1?'':'s')+' · '+x.available+' available</div><button class="btn secondary" '+uploadTarget+' '+(!x.mealId&&!firstId?'disabled':'')+'>'+(x.url?'Change photo':'Add photo')+'</button></div></article>';
   }).join(""):'<div class="empty">No meals match this search or filter.</div>';
 }
 
@@ -1430,6 +1447,7 @@ function renderItems() {
   const list=menuItems.filter(i=>!id||i.menu_week_id===id);
   $("itemsTable").innerHTML=list.length?list.map(i=>`
     <tr><td><b>${esc(i.meal_name)}</b><br><span class="small">${esc(i.description||"")}</span></td>
+    <td>${i.image_url?'<a href="'+esc(i.image_url)+'" target="_blank" rel="noopener noreferrer">View photo</a>':'<span class="badge red">Missing</span>'}</td>
     <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
     <td>${date(i.service_date)}</td><td>${esc(i.calories??"—")}</td>
     <td>${badge(i.is_available?"Available":"Unavailable")}</td>
@@ -1700,26 +1718,42 @@ document.addEventListener("click",async e=>{
     renderItems();
     return;
   }
-  if(b.dataset.imageItem) {
-    const item=menuItems.find(x=>x.id===b.dataset.imageItem);
-    if(!item) return;
+  if(b.dataset.imageItem || b.dataset.imageMeal) {
+    const item=b.dataset.imageItem?menuItems.find(x=>x.id===b.dataset.imageItem):null;
+    const meal=b.dataset.imageMeal?meals.find(x=>x.id===b.dataset.imageMeal):null;
+    const mealName=item?.meal_name||meal?.name;
+    const mealId=item?.meal_id||meal?.id||null;
+    if(!mealName)return toast("This meal could not be found in the catalogue.");
     const picker=document.createElement("input");
     picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
     picker.onchange=async()=>{
       const file=picker.files&&picker.files[0];if(!file)return;
       if(file.size>10*1024*1024)return toast("Choose an image smaller than 10 MB.");
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type))return toast("Choose a JPG, PNG or WebP image.");
       const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-      const safeName=String(item.meal_name||"meal").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"meal";
+      const safeName=String(mealName).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"meal";
       const path="food/"+safeName+"-"+Date.now()+"."+ext;
       toast("Uploading meal photo…");
-      const {error:uploadError}=await db.storage.from("menu-images").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});
-      if(uploadError)return fail(uploadError);
-      const {data}=db.storage.from("menu-images").getPublicUrl(path);
-      const imageUrl=data.publicUrl;
-      const {error:updateError}=await db.from("menu_items").update({image_url:imageUrl}).eq("meal_name",item.meal_name);
-      if(updateError)return fail(updateError);
-      toast("Photo uploaded and assigned to "+item.meal_name+".");
-      await loadAll();
+      try{
+        const {error:uploadError}=await db.storage.from("menu-images").upload(path,file,{upsert:false,contentType:file.type});
+        if(uploadError)throw uploadError;
+        const {data}=db.storage.from("menu-images").getPublicUrl(path);
+        const imageUrl=data.publicUrl;
+        let canonicalId=mealId;
+        if(!canonicalId){
+          const {data:match,error:matchError}=await db.from("meals").select("id").eq("normalized_name",String(mealName).trim().toLocaleLowerCase()).maybeSingle();
+          if(matchError)throw matchError;
+          canonicalId=match?.id||null;
+        }
+        if(canonicalId){
+          const {error:mealUpdateError}=await db.from("meals").update({image_url:imageUrl,updated_at:new Date().toISOString()}).eq("id",canonicalId);
+          if(mealUpdateError)throw mealUpdateError;
+        }
+        const {error:itemUpdateError}=await db.from("menu_items").update({image_url:imageUrl}).eq("meal_name",mealName);
+        if(itemUpdateError)throw itemUpdateError;
+        toast("Photo uploaded and linked to "+mealName+".");
+        await loadAll();
+      }catch(error){fail(error);}
     };
     picker.click();
     return;
