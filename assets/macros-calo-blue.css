@@ -7,11 +7,6 @@
   --blue:#6B7FFF!important;--brand:#6B7FFF!important;--ink:#20243A;--dark:#20243A;--muted:#73798D;--line:#E6EAF3;
   color-scheme:light;
 }
-html[data-macros-gender="female"]{
-  --brand-accent:#6B7FFF!important;--brand-accent-mid:#5B70F2!important;--brand-accent-dark:#465CE0!important;
-  --brand-accent-soft:#EEF0FF!important;--brand-accent-border:#DCE1FF!important;
-  --macros-accent:#6B7FFF!important;--macros-accent-strong:#465CE0!important;--macros-accent-soft:#EEF0FF!important;--macros-accent-line:#DCE1FF!important;
-}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:#F5F7FC!important;color:#20243A!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased}
@@ -129,7 +124,6 @@ body:has(#adminApp) .page h1{font-size:30px!important}
 
 /* 2026-12-18 refinement: consistent blue-first customer and admin experience */
 :root{--brand-accent:#6B7FFF!important;--brand-accent-mid:#6075f2!important;--brand-accent-dark:#4c60df!important;--brand-accent-soft:#eef1ff!important;--brand-accent-border:#dce2ff!important;--blue:#6B7FFF!important;--macros-accent:#6B7FFF!important}
-html[data-macros-gender="female"]{--brand-accent:#6B7FFF!important;--brand-accent-mid:#6075f2!important;--brand-accent-dark:#4c60df!important;--brand-accent-soft:#eef1ff!important;--brand-accent-border:#dce2ff!important;--macros-accent:#6B7FFF!important;--macros-accent-strong:#4c60df!important;--macros-accent-soft:#eef1ff!important;--macros-accent-line:#dce2ff!important;--macros-ink:#20243a!important;--macros-muted:#73798d!important;--macros-canvas:#f5f7fc!important;--macros-surface:#fff!important;--macros-line:#e6eaf3!important}
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important}
 input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:44px!important;border-radius:12px!important}
 .btn,.primary,.nav-account,.header-link,[type=submit]{border-radius:13px!important;box-shadow:0 7px 18px rgba(107,127,255,.16)!important}
@@ -186,4 +180,25 @@ body:has(.container) .container>.card{border-radius:22px!important}
  body:has(#loginScreen) .container{padding-top:10px!important}
  body:has(.account-tabs) .welcome{padding:20px!important}
  body:has(#mealGrid) .intro{padding:28px 20px!important}
+}
+
+
+/* FINAL UNIFIED MACROS THEME */
+:root{
+ --brand-accent:#6B7FFF!important;--brand-accent-mid:#5B70F2!important;--brand-accent-dark:#465CE0!important;
+ --brand-accent-soft:#EEF0FF!important;--brand-accent-border:#DCE1FF!important;
+ --blue:#6B7FFF!important;--brand:#6B7FFF!important;--macros-accent:#6B7FFF!important;
+ --macros-accent-strong:#465CE0!important;--macros-accent-soft:#EEF0FF!important;
+ --ink:#20243A!important;--dark:#20243A!important;--muted:#73798D!important;
+ --line:#E6EAF3!important;--canvas:#F5F7FC!important;color-scheme:light;
+}
+html[data-macros-gender="female"]{--brand-accent:#6B7FFF!important;--brand-accent-mid:#5B70F2!important;--brand-accent-dark:#465CE0!important;--brand-accent-soft:#EEF0FF!important;--brand-accent-border:#DCE1FF!important}
+body{background:#F5F7FC!important;color:#20243A!important}
+button,.btn,.primary,.header-link,.nav-account{border-radius:12px!important;font-weight:750}
+input,select,textarea{border-radius:11px!important}
+.card,.panel,.stat,.tool-card,.login-card{border-radius:18px!important}
+@media(max-width:760px){
+ html,body{max-width:100%;overflow-x:hidden}
+ .table-wrap{max-width:100%;overflow-x:auto}
+ input,select,textarea{max-width:100%}
 }
