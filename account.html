@@ -1158,7 +1158,14 @@ footer{color:#8a90a1!important}
 @media(max-width:640px){.day-switcher{gap:6px}.day-switch{min-width:50px;padding:9px 4px}.meal-options{grid-template-columns:1fr!important}.meal-photo,.meal-photo-placeholder{height:220px}}
 
 </style>
-  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=3">\n</head>
+  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=3">\n<style id="macros-two-meal-pick-cta">
+#menuWeekContent .meal-action-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 16px!important}
+#menuWeekContent .meal-action-row .meal-pick-action{border:0!important;border-radius:10px!important;background:#6B7FFF!important;color:#fff!important;padding:10px 14px!important;min-height:40px!important;font-size:12px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(107,127,255,.18)!important}
+#menuWeekContent .meal-action-row .meal-pick-action:disabled{background:#eef0f6!important;color:#969bad!important;box-shadow:none!important}
+#menuWeekContent .meal-action-row .meal-pick-action:not(:disabled):hover{background:#5268ed!important}
+#menuWeekContent .meal-action-row .meal-swap-action,#menuWeekContent .meal-action-row .meal-customize-action{font-size:12px!important}
+</style>
+</head>
 
 <body>
 
@@ -3766,6 +3773,16 @@ function renderMealDays() {
     const row=button.closest(".meal-builder-option");
     row?.classList.toggle("detail-open");
   }));
+  document.querySelectorAll("[data-pick-meal]").forEach(button=>button.addEventListener("click",()=>{
+    const wrap=button.closest(".meal-option-wrap");
+    const choice=wrap?.querySelector(".meal-choice");
+    if(!choice||choice.disabled)return;
+    choice.checked=!choice.checked;
+    choice.dispatchEvent(new Event("change",{bubbles:true}));
+    button.textContent=choice.checked?"Selected ✓":"Choose this meal";
+    const customize=wrap?.querySelector("[data-customize]");
+    if(customize)customize.disabled=!choice.checked;
+  }));
   document.querySelectorAll("[data-meal-swap]").forEach(button=>button.addEventListener("click",()=>{
     const wrap=button.closest(".meal-option-wrap");
     const choice=wrap?.querySelector(".meal-choice");
@@ -3794,6 +3811,10 @@ function renderMealDays() {
     }
     if(input.classList.contains("meal-choice")){
       const wrap=input.closest(".meal-option-wrap");
+      const pickButton=wrap?.querySelector("[data-pick-meal]");
+      if(pickButton)pickButton.textContent=input.checked?"Selected ✓":"Choose this meal";
+      const customizeButton=wrap?.querySelector("[data-customize]");
+      if(customizeButton)customizeButton.disabled=!input.checked;
       const custom=wrap?.querySelector(".meal-builder-panel");
       if(custom){
         custom.classList.toggle("hidden",!input.checked);
@@ -3911,7 +3932,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
       (allergyBlocked?'<small class="error-text"><b>Allergy conflict:</b> '+escapeHTML(allergyMatches.join(", "))+' appears in the meal details. This meal cannot be newly selected.</small>':"")+
       (Number(item.calories)<500?'<small class="success-text">LIGHT &amp; CALORIE-CONSCIOUS · UNDER 500 KCAL</small>':"")+mealDescription+(item.description&&item.description.includes("Full ingredients:")?"":ingredients)+allergens+
       '<span class="meal-macros">'+(item.calories?'<span class="macro-chip"><b>'+escapeHTML(item.calories)+'</b> kcal</span>':"")+(item.protein?'<span class="macro-chip"><b>'+escapeHTML(item.protein)+'g</b> protein</span>':"")+(item.carbs?'<span class="macro-chip"><b>'+escapeHTML(item.carbs)+'g</b> carbs</span>':"")+(item.fat?'<span class="macro-chip"><b>'+escapeHTML(item.fat)+'g</b> fat</span>':"")+'</span></span></label>'+
-      '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥":"♡")+'</button><div class="meal-action-row"><button type="button" class="meal-swap-action" data-meal-swap="'+item.id+'">Swap</button><button type="button" class="meal-customize-action" data-customize="'+item.id+'" '+(!checked?"disabled":"")+'>Customize</button></div>'+extraHtml+'</div>';
+      '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥":"♡")+'</button><div class="meal-action-row"><button type="button" class="meal-pick-action" data-pick-meal="'+item.id+'" '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+(checked?"Selected ✓":"Choose this meal")+'</button><button type="button" class="meal-swap-action" data-meal-swap="'+item.id+'">Swap</button><button type="button" class="meal-customize-action" data-customize="'+item.id+'" '+(!checked?"disabled":"")+'>Customize</button></div>'+extraHtml+'</div>';
   }).join("");
   return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+' · '+title+'</div><div class="meal-options">'+options+'</div></div>';
 }
