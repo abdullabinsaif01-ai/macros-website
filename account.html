@@ -1180,8 +1180,8 @@ footer{color:#8a90a1!important}
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
     <a class="account-tab account-tab-action" href="#mealSelectionCard">Choose meals</a>
-    <button type="button" class="account-tab" data-account-tab="tracker">Food Tracker</button>
-    <button type="button" class="account-tab" data-account-tab="coach">MACROS Coach</button>
+    <button type="button" class="account-tab" data-account-tab="tracker" hidden>Food Tracker</button>
+    <button type="button" class="account-tab" data-account-tab="coach" hidden>MACROS Coach</button>
   </nav>
 
   <div id="pageMessage"></div>
@@ -1629,7 +1629,9 @@ async function loadDashboard() {
   document.querySelectorAll('[data-account-tab="tracker"],[data-account-tab="coach"]').forEach(tab => {
     tab.hidden = !toolsAllowed;
   });
-  if (!toolsAllowed && ["tracker","coach"].includes(new URLSearchParams(location.search).get("tab"))) {
+  if (toolsAllowed && ["tracker","coach"].includes(requestedTab)) {
+    switchAccountTab(requestedTab,false);
+  } else {
     switchAccountTab("dashboard",false);
   }
 
