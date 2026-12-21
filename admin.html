@@ -325,6 +325,15 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 @media(max-width:600px){#page-preparation #exportOperationCsv{width:100%}#page-preparation .prep-toolbar>.row{width:100%;display:grid;grid-template-columns:1fr 1fr}}
 @media print{body *{visibility:hidden}#page-preparation,#page-preparation *{visibility:visible}#page-preparation{position:absolute;left:0;top:0;width:100%}#page-preparation .prep-save,#page-preparation #refreshPrepBtn,#page-preparation #exportOperationCsv{display:none!important}}
 </style>
+
+<style id="macros-menu-week-items-fix-v1">
+#menuItemsPanel{scroll-margin-top:90px}
+#menuItemsWeekLabel{display:block;margin-top:5px;color:#737b8e;font-size:12px}
+#menuItemsPanel .panel-head{align-items:flex-end;gap:14px}
+#menuItemsPanel .panel-head>.row{display:flex;align-items:center;gap:8px;min-width:min(100%,380px)}
+#menuItemsPanel #menuWeekFilter{min-width:220px;max-width:100%}
+@media(max-width:600px){#menuItemsPanel .panel-head{align-items:stretch;flex-direction:column}#menuItemsPanel .panel-head>.row{width:100%;min-width:0}#menuItemsPanel #menuWeekFilter{flex:1;min-width:0}}
+</style>
 </head>
 
 <body>
@@ -572,8 +581,8 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     <div class="panel-head"><h2>Menu weeks</h2><button class="btn" id="addWeekBtn">+ Create menu week</button></div>
     <div class="table-wrap"><table><thead><tr><th>Week starts</th><th>Week ends</th><th>Status</th><th>Selection deadline</th><th>Actions</th></tr></thead><tbody id="weeksTable"></tbody></table></div>
   </div>
-  <div class="panel">
-    <div class="panel-head"><h2>Menu items</h2><div class="row"><select class="search" id="menuWeekFilter"><option value="">Select a menu week</option></select><button class="btn" id="addItemBtn">+ Add meal</button></div></div>
+  <div class="panel" id="menuItemsPanel">
+    <div class="panel-head"><div><h2>Menu items</h2><span class="small" id="menuItemsWeekLabel">Choose “View items” on a menu week to see its meals.</span></div><div class="row"><select class="search" id="menuWeekFilter"><option value="">Select a menu week</option></select><button class="btn" id="addItemBtn">+ Add meal</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Meal</th><th>Photo</th><th>Category</th><th>Diet</th><th>Service date</th><th>Calories</th><th>Available</th><th>Actions</th></tr></thead><tbody id="itemsTable"></tbody></table></div>
   </div>
 </section>
@@ -1659,7 +1668,10 @@ function renderPhotoGallery() {
 
 function renderItems() {
   const id=$("menuWeekFilter").value;
-  const list=menuItems.filter(i=>!id||i.menu_week_id===id);
+  const week=menuWeeks.find(w=>w.id===id);
+  const list=id?menuItems.filter(i=>String(i.menu_week_id)===String(id)):menuItems;
+  const label=$("menuItemsWeekLabel");
+  if(label) label.textContent=week?date(week.week_start)+" – "+date(week.week_end)+" · "+list.length+" menu items":(id?"Selected week · "+list.length+" menu items":"All menu items · "+list.length+" total");
   $("itemsTable").innerHTML=list.length?list.map(i=>`
     <tr><td><b>${esc(i.meal_name)}</b><br><span class="small">${esc(i.description||"")}</span></td>
     <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
@@ -1929,9 +1941,12 @@ document.addEventListener("click",async e=>{
   if(b.dataset.paymentAction) return paymentAction(b.dataset.id,b.dataset.paymentAction);
   if(b.dataset.publishWeek) return publishWeek(b.dataset.publishWeek);
   if(b.dataset.selectWeek) {
-    $("menuWeekFilter").value=b.dataset.selectWeek;
+    const week=menuWeeks.find(w=>String(w.id)===String(b.dataset.selectWeek));
+    if(!week){toast("That menu week could not be found. Refresh the dashboard and try again.");return;}
+    $("menuWeekFilter").value=week.id;
     openPage("menus");
     renderItems();
+    $("menuItemsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
   if(b.dataset.imageItem) {
