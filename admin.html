@@ -550,7 +550,29 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 
 <section class="page" id="page-customers">
   <h1>Customers</h1>
-  <p class="sub">Search, edit, deactivate, reactivate or permanently delete customer accounts.</p>
+  <p class="sub">Add customers manually, manage existing accounts and review their meal selections.</p>
+  <div class="panel">
+    <div class="panel-head"><h2>Add customer manually</h2><span class="badge blue">New account</span></div>
+    <form id="addCustomerForm">
+      <div class="form-grid">
+        <div class="field"><label for="newCustomerName">FULL NAME</label><input id="newCustomerName" required maxlength="150" autocomplete="name"></div>
+        <div class="field"><label for="newCustomerEmail">EMAIL / LOGIN</label><input id="newCustomerEmail" type="email" required maxlength="254" autocomplete="email"></div>
+        <div class="field"><label for="newCustomerPassword">INITIAL PASSWORD</label><input id="newCustomerPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+        <div class="field"><label for="newCustomerPhone">PHONE</label><input id="newCustomerPhone" maxlength="40" autocomplete="tel"></div>
+        <div class="field"><label for="newCustomerDob">DATE OF BIRTH</label><input id="newCustomerDob" type="date"></div>
+        <div class="field"><label for="newCustomerAllergies">FOOD ALLERGIES</label><input id="newCustomerAllergies" maxlength="500"></div>
+        <div class="field"><label for="newCustomerArea">AREA</label><input id="newCustomerArea" maxlength="120"></div>
+        <div class="field"><label for="newCustomerBlock">BLOCK</label><input id="newCustomerBlock" maxlength="40"></div>
+        <div class="field"><label for="newCustomerRoad">ROAD</label><input id="newCustomerRoad" maxlength="60"></div>
+        <div class="field"><label for="newCustomerBuilding">BUILDING</label><input id="newCustomerBuilding" maxlength="60"></div>
+        <div class="field"><label for="newCustomerApartment">APARTMENT / FLAT</label><input id="newCustomerApartment" maxlength="60"></div>
+        <div class="field"><label for="newCustomerLandmark">LANDMARK</label><input id="newCustomerLandmark" maxlength="180"></div>
+        <div class="field"><label for="newCustomerNotes">DELIVERY NOTES</label><input id="newCustomerNotes" maxlength="500"></div>
+      </div>
+      <div class="notice">The account is created as a customer with pending payment status. No subscription or payment is created automatically.</div>
+      <div class="row" style="justify-content:flex-end"><button class="btn" id="addCustomerButton" type="submit">Create customer account</button></div>
+    </form>
+  </div>
   <div class="panel">
     <div class="panel-head"><h2>Customer directory</h2><div class="row"><input class="search" id="customerSearch" placeholder="Search reference, name, phone, email or area"><button class="btn secondary" id="refreshCustomersBtn" type="button">Refresh customers</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Food allergies</th><th>Area</th><th>Address</th><th>Joined</th><th>Account</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
@@ -1437,6 +1459,34 @@ function renderCustomers() {
   `).join(""):emptyRow(12);
 }
 $("customerSearch").addEventListener("input",renderCustomers);
+
+$("addCustomerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button=$("addCustomerButton");
+  button.disabled=true;button.textContent="Creating account…";
+  const value=id=>$(id).value.trim();
+  try{
+    const result=await callUserManagement({action:"create",profile:{
+      full_name:value("newCustomerName"),
+      email:value("newCustomerEmail").toLowerCase(),
+      password:$("newCustomerPassword").value,
+      phone:value("newCustomerPhone"),
+      date_of_birth:$("newCustomerDob").value||null,
+      allergies:value("newCustomerAllergies"),
+      delivery_area:value("newCustomerArea"),
+      block:value("newCustomerBlock"),
+      road:value("newCustomerRoad"),
+      building:value("newCustomerBuilding"),
+      apartment:value("newCustomerApartment"),
+      landmark:value("newCustomerLandmark"),
+      delivery_notes:value("newCustomerNotes")
+    }});
+    $("addCustomerForm").reset();
+    toast(result.message||"Customer account created.");
+    await loadAll();
+  }catch(error){fail(error);}
+  finally{button.disabled=false;button.textContent="Create customer account";}
+});
 
 async function callUserManagement(payload) {
   const {data,error}=await db.auth.getSession();
