@@ -1906,7 +1906,7 @@ document.addEventListener("click",async e=>{
         }else{
           const sub=subscriptions.find(item=>item.id===request.subscription_id);
           if(!sub)throw new Error("The related subscription could not be found.");
-          const {error}=await db.from("delivery_records").insert({customer_id:request.customer_id,subscription_id:request.subscription_id,service_date:request.service_date,fulfillment_type:sub.fulfillment_type,pickup_station_id:sub.pickup_station_id||null,status:"skipped",notes:"Customer delivery skip approved"});
+          const {error}=await db.from("delivery_records").insert({customer_id:request.customer_id,subscription_id:request.subscription_id,service_date:request.service_date,fulfillment_type:"delivery",pickup_station_id:null,status:"skipped",notes:"Customer delivery skip approved"});
           if(error)throw error;
         }
       }
