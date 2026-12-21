@@ -541,7 +541,8 @@ footer{padding:28px}
 #fitnessCoachCard .fitness-training-block{border-color:#e3e7ff;background:#fbfcff}
 #fitnessCoachCard .fitness-training-block h4:before{background:#6b7fff}
 #fitnessCoachCard .fitness-exercise-help{background:#eef0ff;color:#4658d6;border-color:#dfe3ff}
-.coach-week-select-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin:12px 0;border:1px solid #dfe4ff;border-radius:14px;background:#f7f8ff}
+.coach-session-toggle{display:inline-flex;align-items:center;justify-content:center;margin:10px 0 2px;padding:10px 14px;border:1px solid #dfe4ff;border-radius:999px;background:#eef0ff;color:#4658d6;font-size:11px;font-weight:850;cursor:pointer}.coach-session-toggle[aria-expanded="true"]{background:#eaf8df;border-color:#cce9a9;color:#245D3E}.coach-session-details{padding-top:4px}.coach-session-details[hidden]{display:none}
+ .coach-week-select-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin:12px 0;border:1px solid #dfe4ff;border-radius:14px;background:#f7f8ff}
 .coach-week-select-wrap label{font-size:12px;font-weight:800;color:#29356f}
 .coach-week-select-wrap select{max-width:190px;border-color:#cfd6ff;background:#fff;color:#27336d;font-weight:800}
 .coach-week-track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:10px 0}
@@ -3552,7 +3553,7 @@ function buildWorkoutSchedule(p){
   if(!template)return;
   const blocks=(template.blocks||[]).map((block,blockIndex)=>blockHtml(block,index,blockIndex)).join("");
   const emoji={gym:"💪",combat:"🥊",racket:"🎾",endurance:"🏃",team:"⚡",general:"🧭"}[disciplineKey]||"🏃";
-  sessionHtml.push('<article class="fitness-day"><div class="fitness-session-heading"><span class="fitness-session-emoji">'+emoji+'</span><div><div class="fitness-session-kicker">WEEK '+week+' · SESSION '+(index+1)+' · '+escapeHTML(wave.phase)+'</div><strong>'+escapeHTML(days[index]+' · '+template.name)+'</strong></div></div><p><b>Session focus:</b> '+escapeHTML(discipline.rules.philosophy)+'</p>'+warmupHtml+blocks+'<section class="fitness-training-block fitness-cooldown"><h4>Cool-down · 4–6 minutes</h4><p>Walk or march easily, breathe slowly, and use gentle calf, hip, chest and upper-back mobility. Do not force a stretch.</p></section><section class="coach-session-checkin"><b>How did this session feel?</b><div><button type="button" class="coach-feedback-button" data-coach-feedback="too_easy">Too easy</button><button type="button" class="coach-feedback-button" data-coach-feedback="right">Just right</button><button type="button" class="coach-feedback-button" data-coach-feedback="too_hard">Too hard</button><button type="button" class="coach-feedback-button" data-coach-feedback="pain">Pain / discomfort</button></div><small class="coach-feedback-status" aria-live="polite">Your feedback helps adjust the following training week.</small></section></article>');
+  sessionHtml.push('<article class="fitness-day"><div class="fitness-session-heading"><span class="fitness-session-emoji">'+emoji+'</span><div><div class="fitness-session-kicker">WEEK '+week+' · SESSION '+(index+1)+' · '+escapeHTML(wave.phase)+'</div><strong>'+escapeHTML(days[index]+' · '+template.name)+'</strong></div></div><button type="button" class="coach-session-toggle" aria-expanded="false">View workout details</button><div class="coach-session-details" hidden><p><b>Session focus:</b> '+escapeHTML(discipline.rules.philosophy)+'</p>'+warmupHtml+blocks+'<section class="fitness-training-block fitness-cooldown"><h4>Cool-down · 4–6 minutes</h4><p>Walk or march easily, breathe slowly, and use gentle calf, hip, chest and upper-back mobility. Do not force a stretch.</p></section><section class="coach-session-checkin"><b>How did this session feel?</b><div><button type="button" class="coach-feedback-button" data-coach-feedback="too_easy">Too easy</button><button type="button" class="coach-feedback-button" data-coach-feedback="right">Just right</button><button type="button" class="coach-feedback-button" data-coach-feedback="too_hard">Too hard</button><button type="button" class="coach-feedback-button" data-coach-feedback="pain">Pain / discomfort</button></div><small class="coach-feedback-status" aria-live="polite">Your feedback helps adjust the following training week.</small></section></div></article>');
  });
  const progress=(discipline.rules.progression||[]).map(rule=>'<li>'+escapeHTML(rule)+'</li>').join("");
  const y3tNote=isGym?'<div class="coach-wave-note"><b>'+escapeHTML(wave.wave)+'</b> · '+escapeHTML(wave.sets)+' working sets · '+escapeHTML(wave.reps)+' · Tempo '+escapeHTML(wave.tempo)+' · Rest '+escapeHTML(wave.rest)+' · '+escapeHTML(wave.rir)+'.<p>Y3T rotates tension, volume and high-intensity work with a deload in week 4 and week 8. Week 12 is a clean-rep peak assessment.</p></div>':'<div class="coach-wave-note"><b>'+escapeHTML(discipline.rules.philosophy)+'</b><p>This discipline uses its own performance-specific session structure and progression rules. Y3T and FST-7 remain specific to bodybuilding work where they fit the goal.</p></div>';
@@ -3578,6 +3579,18 @@ function renderFitnessPlan(){
 }
 
 function wireWorkoutInteractions(){
+ document.querySelectorAll(".fitness-day .coach-session-toggle").forEach(button=>{
+  if(button.dataset.wired==="true")return;
+  button.dataset.wired="true";
+  button.addEventListener("click",()=>{
+   const details=button.parentElement.querySelector(".coach-session-details");
+   if(!details)return;
+   const open=details.hidden;
+   details.hidden=!open;
+   button.setAttribute("aria-expanded",String(open));
+   button.textContent=open?"Hide workout details":"View workout details";
+  });
+ });
  const today=bahrainToday();
  const dateParts=today.split("-").map(Number);
  const date=dateParts.length===3?new Date(Date.UTC(dateParts[0],dateParts[1]-1,dateParts[2])):new Date();
