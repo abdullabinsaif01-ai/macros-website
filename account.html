@@ -1740,6 +1740,7 @@ async function initialize() {
     const savedGender=currentUser.user_metadata?.macros_gender||"male";
     if(savedGender==="male"||savedGender==="female"){localStorage.setItem("macros_gender",savedGender);document.documentElement.setAttribute("data-macros-gender",savedGender);}
     if(accountToolMode==="coach"||accountToolMode==="food"){
+      switchAccountTab(accountToolMode==="coach"?"coach":"tracker",false);
       const profileResult=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
       if(!profileResult.error)profile=profileResult.data||null;
       await loadFitnessProfile();
