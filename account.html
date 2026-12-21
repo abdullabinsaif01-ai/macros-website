@@ -1212,7 +1212,7 @@ footer{color:#8a90a1!important}
     <!-- CUSTOMER PROFILE -->
     <section class="card">
       <h2>My details</h2>
-      <div class="info-row"><span>Customer reference</span><strong id="customerReference">Assigning...</strong></div>
+      <div class="info-row"><span>Customer reference</span><strong id="customerReference">Loading…</strong></div>
       <div class="info-row"><span>Full name</span><strong id="profileName">—</strong></div>
       <div class="info-row"><span>Email</span><strong id="profileEmail">—</strong></div>
       <div class="info-row"><span>Phone</span><strong id="profilePhone">—</strong></div>
@@ -1765,6 +1765,7 @@ async function loadProfile() {
     .maybeSingle();
 
   if (error) {
+    $("customerReference").textContent = "Unavailable";
     showMessage("Unable to load your profile: " + error.message);
     return;
   }
