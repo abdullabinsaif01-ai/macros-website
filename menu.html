@@ -139,7 +139,7 @@ function render(){
   const key=String(m.meal_name||"").trim().toLocaleLowerCase();
   if(key&&m.image_url&&/^https?:\/\//i.test(m.image_url)&&!unique.has(key))unique.set(key,m);
  });
- const rows=[...unique.values()].slice(0,4);
+ const rows=[...unique.values()];
  count.textContent=rows.length+" featured meals";
  if(!rows.length){grid.innerHTML='<div class="empty">Featured meal photos are being prepared. Please check back soon.</div>';return;}
  grid.innerHTML=rows.map(m=>{

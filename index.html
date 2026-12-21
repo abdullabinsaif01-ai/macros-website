@@ -9,289 +9,82 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light;
-      --blue: #6B7FFF;
-      --blue-dark: #5268ED;
-      --navy: #171A4A;
-      --lime: #BFC9FF;
-      --soft: #EEF0FF;
-      --ink-muted: #626889;
-      --line: #DDE0F4;
-      --white: #fff;
-      --radius-lg: 28px;
-      --shadow: 0 18px 55px rgba(23, 26, 74, .12);
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-    body {
-      margin: 0;
-      font-family: 'DM Sans', sans-serif;
-      color: var(--navy);
-      background: #F7F8FF;
-      -webkit-font-smoothing: antialiased;
-    }
-    img { display: block; max-width: 100%; }
-    a { color: var(--blue-dark); text-underline-offset: 4px; }
-    a:hover { color: var(--navy); }
-    a:focus-visible, summary:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
-    h1, h2, h3, p { margin: 0; }
-    h1, h2, h3, .logo { font-family: 'Bricolage Grotesque', sans-serif; }
-    h1, h2, h3 { line-height: 1.04; letter-spacing: -.035em; }
-    p { line-height: 1.65; }
-    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
-    .section { padding-block: clamp(64px, 8vw, 104px); }
-    .section-title { font-size: clamp(2.2rem, 5vw, 3.35rem); margin-bottom: 30px; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px;
-      margin-bottom: 17px; font-size: .72rem; font-weight: 700;
-      letter-spacing: .14em; text-transform: uppercase;
-    }
-    .eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-      min-height: 50px; padding: 0 24px; border: 0; border-radius: 999px;
-      font: 700 .94rem 'DM Sans', sans-serif; text-decoration: none;
-      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(23,26,74,.15); }
-    .btn-lime { color: var(--navy); background: var(--lime); }
-    .btn-white { color: var(--navy); background: var(--white); }
-    .btn-navy { color: var(--white); background: var(--navy); }
-    .btn-navy:hover, .btn-white:hover { color: var(--navy); }
-    .hero { overflow: hidden; color: var(--white); background: var(--blue); }
-    .nav {
-      min-height: 86px; display: flex; align-items: center; justify-content: space-between;
-      gap: 22px; padding-block: 17px;
-    }
-    .logo { flex: 0 0 auto; color: var(--white); font-size: 1.9rem; font-weight: 800; letter-spacing: -.07em; text-decoration: none; }
-    .logo span { color: var(--lime); }
-    .nav-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: clamp(15px, 2.5vw, 30px); }
-    .nav-links > a:not(.btn) { color: var(--white); font-size: .9rem; font-weight: 600; text-decoration: none; opacity: .94; }
-    .nav-links > a:not(.btn):hover { opacity: .72; }
-    .hero-main {
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
-      align-items: center; gap: clamp(34px, 6vw, 76px); padding-block: clamp(48px, 7vw, 86px) clamp(76px, 10vw, 124px);
-    }
-    .hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 25px; }
-    .hero-copy h1 { max-width: 660px; font-size: clamp(3.25rem, 8vw, 6.2rem); letter-spacing: -.065em; }
-    .hero-copy > p { max-width: 500px; color: rgba(255,255,255,.9); font-size: clamp(1.05rem, 2vw, 1.22rem); }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .hero-photo {
-      position: relative; width: min(100%, 470px); justify-self: end; aspect-ratio: 1 / 1;
-      border: 10px solid rgba(255,255,255,.18); border-radius: 50%;
-      background: #C9CFFF; box-shadow: 0 25px 65px rgba(18,24,105,.25);
-    }
-    .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-    .hero-sticker {
-      position: absolute; right: -13px; bottom: 8%; display: grid; place-items: center;
-      width: 116px; height: 116px; border: 7px solid var(--blue); border-radius: 50%;
-      background: var(--lime); color: var(--navy); text-align: center;
-      font: 800 .78rem/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: .04em;
-      transform: rotate(9deg);
-    }
-    .food-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-    .food-card { min-width: 0; color: inherit; text-decoration: none; }
-    .food-image {
-      overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: 18px;
-      border-radius: 23px; background: var(--soft);
-    }
-    .food-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
-    .food-card:hover .food-image img { transform: scale(1.045); }
-    .food-card h3 { margin-bottom: 9px; font-size: clamp(1.35rem, 2.5vw, 1.7rem); }
-    .food-card p { font-size: .92rem; font-weight: 600; }
-    .food-card p span { display: inline-block; margin-left: 4px; transition: transform .2s ease; }
-    .food-card:hover p span { transform: translateX(4px); }
-    .week-section { background: var(--soft); }
-    .week-intro { max-width: 610px; margin-bottom: 28px; color: var(--ink-muted); }
-    .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-    .day {
-      min-height: 168px; padding: 21px 17px; border: 1px solid rgba(64,80,216,.08);
-      border-radius: 19px; background: var(--white); box-shadow: 0 8px 24px rgba(23,26,74,.035);
-    }
-    .day h3 { margin-bottom: 15px; font-size: 1.35rem; }
-    .day p { color: var(--ink-muted); font-size: .92rem; line-height: 1.8; }
-    .week-note { margin-top: 22px; color: var(--ink-muted); font-size: .95rem; }
-    .plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    .plan {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 15px;
-      min-width: 0; padding: clamp(25px, 4vw, 38px); border: 2px solid var(--navy);
-      border-radius: var(--radius-lg); background: var(--white);
-    }
-    .plan.best { border-color: var(--lime); background: var(--lime); }
-    .plan h3 { font-size: clamp(1.55rem, 3vw, 2rem); }
-    .plan .price { font-size: clamp(3.3rem, 7vw, 4.5rem); letter-spacing: -.07em; }
-    .plan p { min-height: 52px; color: var(--ink-muted); }
-    .plan.best p { color: rgba(23,26,74,.78); }
-    .plan .btn { margin-top: 5px; }
-    .faq-wrap { max-width: 780px; }
-    .faq-wrap .section-title { margin-bottom: 15px; }
-    .faq-lead { margin-bottom: 22px; color: var(--ink-muted); }
-    details { border-bottom: 1px solid var(--line); }
-    summary {
-      position: relative; padding: 21px 38px 21px 0; cursor: pointer; list-style: none;
-      font-size: 1rem; font-weight: 700;
-    }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: '+'; position: absolute; top: 50%; right: 4px; color: var(--blue); font-size: 1.5rem; transform: translateY(-50%); }
-    details[open] summary::after { content: '−'; }
-    details p { padding: 0 0 21px; color: var(--ink-muted); }
-    .footer { color: var(--white); background: var(--navy); }
-    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 35px; }
-    .footer-inner p { color: rgba(255,255,255,.75); font-size: .88rem; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 12px 22px; }
-    .footer-links a { color: var(--white); font-size: .88rem; text-decoration: none; opacity: .88; }
-    .footer-links a:hover { opacity: 1; text-decoration: underline; }
-    @media (max-width: 760px) {
-      .wrap { width: min(100% - 32px, 560px); }
-      .nav { align-items: flex-start; flex-direction: column; gap: 14px; padding-block: 19px; }
-      .nav-links { width: 100%; justify-content: flex-start; gap: 13px 19px; }
-      .nav-links > a:not(.btn) { font-size: .86rem; }
-      .nav-links .btn { min-height: 43px; padding-inline: 17px; }
-      .hero-main { grid-template-columns: 1fr; gap: 42px; padding-block: 45px 72px; }
-      .hero-copy { gap: 21px; }
-      .hero-copy h1 { max-width: 570px; font-size: clamp(3.25rem, 14vw, 5.2rem); }
-      .hero-photo { width: min(82%, 390px); justify-self: center; }
-      .hero-sticker { width: 98px; height: 98px; right: -10px; font-size: .68rem; }
-      .food-grid { grid-template-columns: 1fr; gap: 30px; }
-      .food-card { display: grid; grid-template-columns: minmax(112px, .8fr) 1.2fr; align-items: center; gap: 15px; }
-      .food-image { margin: 0; border-radius: 17px; }
-      .food-card h3 { font-size: 1.25rem; }
-      .food-card p { font-size: .82rem; }
-      .days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .day:last-child { grid-column: 1 / -1; }
-      .plan-grid { grid-template-columns: 1fr; }
-      .plan p { min-height: 0; }
-      .footer-inner { align-items: flex-start; flex-direction: column; }
-    }
-    @media (max-width: 380px) {
-      .wrap { width: calc(100% - 28px); }
-      .nav-links { gap: 11px 14px; }
-      .nav-links > a:not(.btn) { font-size: .8rem; }
-      .food-card { grid-template-columns: 104px 1fr; gap: 12px; }
-      .food-card h3 { font-size: 1.1rem; }
-      .days { gap: 9px; }
-      .day { padding: 17px 14px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
-  </style>
+  <style id="macros-simple-home-v2">
+:root{--m-blue:#6B7FFF;--m-blue-dark:#5268ED;--m-ink:#20243A;--m-muted:#747B91;--m-soft:#F3F5FF;--m-line:#E8EAF3;--m-white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#fff;color:var(--m-ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}img{display:block;width:100%;height:100%;object-fit:cover}.m-wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+.m-nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.m-logo{font:800 30px 'Bricolage Grotesque';letter-spacing:-2px;color:var(--m-blue-dark)}.m-links{display:flex;align-items:center;gap:26px;font-size:14px;font-weight:700}.m-links a:hover{color:var(--m-blue-dark)}.m-pill{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:0 20px;border-radius:12px;background:var(--m-blue);color:#fff;font-weight:800}.m-pill:hover{background:var(--m-blue-dark);color:#fff}
+.m-hero{background:var(--m-blue);color:#fff;overflow:hidden}.m-hero-inner{min-height:460px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:45px;padding-top:45px;padding-bottom:55px}.m-kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#E8EBFF;margin-bottom:18px}.m-hero h1{font:800 clamp(44px,6.5vw,76px)/.98 'Bricolage Grotesque';letter-spacing:-4px;margin:0 0 20px;max-width:650px;color:#fff}.m-hero p{max-width:470px;color:#F0F2FF;font-size:17px;line-height:1.65;margin:0 0 26px}.m-hero-actions{display:flex;flex-wrap:wrap;gap:12px}.m-pill-white{background:#fff;color:var(--m-ink)}.m-pill-white:hover{background:#F2F3FF;color:var(--m-ink)}.m-hero-art{height:360px;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;transform:rotate(2deg)}.m-hero-art img{border-radius:25px;box-shadow:0 18px 42px #2534A555}.m-hero-art img:first-child{height:270px;margin-top:36px}.m-hero-art img:last-child{height:270px;margin-top:70px}
+.m-section{padding:76px 0}.m-section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}.m-overline{font-size:11px;letter-spacing:1.7px;font-weight:800;text-transform:uppercase;color:var(--m-blue-dark);margin-bottom:9px}.m-section h2{font:800 clamp(30px,4vw,44px)/1.05 'Bricolage Grotesque';letter-spacing:-1.8px;margin:0;color:var(--m-ink)}.m-sub{color:var(--m-muted);font-size:14px;line-height:1.6;margin:10px 0 0}
+.m-food-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.m-food{min-width:0;border:1px solid var(--m-line);border-radius:19px;overflow:hidden;background:#fff;transition:transform .2s,box-shadow .2s}.m-food:hover{transform:translateY(-4px);box-shadow:0 14px 32px #20243A12}.m-food-photo{height:190px;background:var(--m-soft)}.m-food-copy{padding:16px}.m-food h3{font:700 18px/1.2 'Bricolage Grotesque';margin:0 0 8px;color:var(--m-ink)}.m-food p{font-size:12px;line-height:1.55;color:var(--m-muted);margin:0}
+.m-menu-cta{text-align:center;margin-top:30px}
+.m-plans{background:#F5F6FF}.m-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.m-plan{background:#fff;border:1px solid var(--m-line);border-radius:20px;padding:25px;display:flex;flex-direction:column;align-items:flex-start;min-height:285px}.m-plan.featured{background:var(--m-blue);border-color:var(--m-blue);color:#fff}.m-plan-tag{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--m-blue-dark);background:var(--m-soft);padding:7px 10px;border-radius:30px;margin-bottom:16px}.m-plan.featured .m-plan-tag{background:#FFFFFF26;color:#fff}.m-plan h3{font:700 22px 'Bricolage Grotesque';margin:0 0 10px}.m-price{font:800 43px 'Bricolage Grotesque';letter-spacing:-2px;margin:0 0 8px}.m-price small{font:700 13px 'DM Sans';letter-spacing:0}.m-plan p{font-size:13px;line-height:1.6;color:var(--m-muted);margin:0 0 18px}.m-plan.featured p{color:#EFF1FF}.m-plan .m-pill{margin-top:auto}.m-plan.featured .m-pill{background:#fff;color:var(--m-ink)}.m-includes{font-size:12px;color:var(--m-muted);line-height:1.8;margin-bottom:20px}.m-plan.featured .m-includes{color:#EFF1FF}
+.m-how{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:26px}.m-step{padding:19px;border:1px solid var(--m-line);border-radius:16px}.m-step b{display:block;font:700 17px 'Bricolage Grotesque';margin-bottom:6px}.m-step span{font-size:12px;color:var(--m-muted);line-height:1.55}
+.m-footer{background:var(--m-ink);color:#fff;padding:26px 0}.m-footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px}.m-footer p{margin:0;color:#C6C9D7;font-size:12px}.m-footer-links{display:flex;flex-wrap:wrap;gap:18px}.m-footer-links a{font-size:12px;color:#fff}
+@media(max-width:900px){.m-food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.m-hero-inner{gap:25px}.m-hero-art{height:300px}.m-hero-art img:first-child,.m-hero-art img:last-child{height:225px}.m-plan-grid{grid-template-columns:1fr 1fr}.m-plan:last-child{grid-column:1/-1;min-height:230px}}
+@media(max-width:650px){.m-wrap{width:calc(100% - 32px)}.m-nav{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}.m-logo{font-size:26px}.m-links{gap:13px;font-size:12px}.m-links>a:nth-child(2){display:none}.m-links .m-pill{min-height:38px;padding:0 12px}.m-hero-inner{grid-template-columns:1fr;padding-top:48px;padding-bottom:48px;gap:20px}.m-hero h1{font-size:52px;letter-spacing:-2.8px}.m-hero p{font-size:15px}.m-hero-art{height:220px;width:min(100%,410px);margin:auto}.m-hero-art img:first-child,.m-hero-art img:last-child{height:190px;margin-top:12px}.m-section{padding:54px 0}.m-section-head{align-items:flex-start;flex-direction:column;margin-bottom:20px}.m-food-grid{gap:11px}.m-food-photo{height:135px}.m-food-copy{padding:12px}.m-food h3{font-size:15px}.m-food p{font-size:11px}.m-plan-grid{grid-template-columns:1fr}.m-plan:last-child{grid-column:auto}.m-plan{min-height:0;padding:22px}.m-how{grid-template-columns:1fr;gap:10px}.m-footer-inner{align-items:flex-start;flex-direction:column}.m-footer-links{gap:12px 16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <header class="hero">
-    <nav class="wrap nav" aria-label="Main navigation">
-      <a class="logo" href="index.html" aria-label="MACROS homepage">MACROS<span>.</span></a>
-      <div class="nav-links">
-        <a href="menu.html">Menu</a>
-        <a href="#plans">Plans</a>
-        <a href="#faq">FAQ</a>
-        <a class="btn btn-white" href="login.html#signup">Join MACROS</a>
-      </div>
-    </nav>
-    <div class="wrap hero-main">
-      <div class="hero-copy">
-        <span class="eyebrow">MACROS Bahrain</span>
-        <h1>Crave more.<br>Regret less.</h1>
-        <p>Two main meals and a snack, Saturday to Wednesday, from 3.75 BHD a day on the monthly plan.</p>
-        <div class="hero-actions">
-          <a class="btn btn-lime" href="#plans">Choose your plan <span aria-hidden="true">→</span></a>
-          <a class="btn btn-white" href="menu.html">Explore the menu</a>
-        </div>
-      </div>
-      <div class="hero-photo">
-        <img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/BOLOGNESE%20NEW.webp" alt="MACROS Beef Bolognese">
-        <div class="hero-sticker" aria-hidden="true">CRAVE MORE<br>REGRET LESS</div>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="wrap section" aria-labelledby="cooking-title">
-      <span class="eyebrow" style="color:#4050D8">From the MACROS menu</span>
-      <h2 class="section-title" id="cooking-title">What’s cooking</h2>
-      <div class="food-grid">
-        <a class="food-card" href="menu.html">
-          <div class="food-image"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/BOLOGNESE%20NEW.webp" alt="Beef Bolognese" loading="lazy"></div>
-          <div><h3>Beef Bolognese</h3><p>See ingredients and nutrition <span aria-hidden="true">→</span></p></div>
-        </a>
-        <a class="food-card" href="menu.html">
-          <div class="food-image"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/healthy-chicken-twister.webp" alt="Healthy Chicken Twister" loading="lazy"></div>
-          <div><h3>Healthy Chicken Twister</h3><p>See ingredients and nutrition <span aria-hidden="true">→</span></p></div>
-        </a>
-        <a class="food-card" href="menu.html">
-          <div class="food-image"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Gourmet%20Cheeseburger%20on%20Striped%20Plate.webp" alt="American Beef Burger" loading="lazy"></div>
-          <div><h3>American Beef Burger</h3><p>See ingredients and nutrition <span aria-hidden="true">→</span></p></div>
-        </a>
-      </div>
-    </section>
-
-    <section class="week-section">
-      <div class="wrap section">
-        <span class="eyebrow" style="color:#4050D8">A simple weekly rhythm</span>
-        <h2 class="section-title">Your week, sorted</h2>
-        <p class="week-intro">Two main meals and a snack across five service days.</p>
-        <div class="days">
-          <article class="day"><h3>Saturday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
-          <article class="day"><h3>Sunday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
-          <article class="day"><h3>Monday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
-          <article class="day"><h3>Tuesday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
-          <article class="day"><h3>Wednesday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
-        </div>
-        <p class="week-note">You pick your main meals day by day. MACROS assigns the snack.</p>
-      </div>
-    </section>
-
-    <section class="wrap section" id="plans" aria-labelledby="plans-title">
-      <span class="eyebrow" style="color:#4050D8">Find your routine</span>
-      <h2 class="section-title" id="plans-title">Pick your plan</h2>
-      <div class="plan-grid">
-        <article class="plan">
-          <h3>Weekly</h3>
-          <div class="price">22 <span style="font-size:1.1rem;letter-spacing:0">BHD</span></div>
-          <p>5 service days, 4.40 BHD a day</p>
-          <a class="btn btn-navy" href="login.html?plan=normal&amp;period=weekly&amp;fulfillment=delivery">Choose weekly <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="plan best">
-          <h3>Monthly, save about 15%</h3>
-          <div class="price">75 <span style="font-size:1.1rem;letter-spacing:0">BHD</span></div>
-          <p>20 service days, 3.75 BHD a day. Approved students pay 63.750 BHD.</p>
-          <a class="btn btn-navy" href="login.html?plan=normal&amp;period=monthly&amp;fulfillment=delivery">Choose monthly <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
-    </section>
-
-    <section class="wrap section faq-wrap" id="faq" aria-labelledby="faq-title">
-      <span class="eyebrow" style="color:#4050D8">A few helpful details</span>
-      <h2 class="section-title" id="faq-title">Questions</h2>
-      <details>
-        <summary>When and how do you deliver?</summary>
-        <p>Home delivery is included in the subscription price. Service days are Saturday through Wednesday, with delivery windows of 8:00 AM–1:00 PM or 4:00 PM–9:00 PM, as confirmed in your account. Enter your full Bahrain address and access notes when creating your account. If you are unsure whether your area is covered, contact MACROS before subscribing.</p>
-      </details>
-      <details>
-        <summary>Can I choose meals or pause my plan?</summary>
-        <p>Choose exactly two main meals from the published menu for each service day. MACROS assigns your daily snack automatically. Submit meal choices by Friday at 3:00 PM Bahrain time for the upcoming week. Late or missing choices may receive the default menu allocation. Pause requests must be submitted before the weekly menu and delivery schedule are finalised, and take effect only after MACROS confirms the dates.</p>
-      </details>
-      <details>
-        <summary>How do you handle food allergies?</summary>
-        <p>Add all known allergies to your customer profile. Meal cards show listed allergens where that information is available. If allergen information is missing or marked unconfirmed, contact MACROS before ordering. Please do not assume a meal is allergen-free based on incomplete menu information.</p>
-      </details>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <p>© 2026 MACROS Bahrain</p>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="gcc-macro-tracker/">Nutrition tracker</a>
-        <a href="terms.html">Terms</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="refunds.html">Refunds</a>
-        <a href="subscription.html">Subscription</a>
-        <a href="delivery.html">Delivery</a>
-      </nav>
-    </div>
-  </footer>
+<header class="m-wrap m-nav">
+ <a class="m-logo" href="index.html">MACROS.</a>
+ <nav class="m-links" aria-label="Main navigation">
+  <a href="#explore">Explore menu</a><a href="#packages">Packages</a><a href="login.html">Log in</a><a class="m-pill" href="login.html#signup">Join MACROS</a>
+ </nav>
+</header>
+<main>
+ <section class="m-hero">
+  <div class="m-wrap m-hero-inner">
+   <div>
+    <div class="m-kicker">Good food. Made simple.</div>
+    <h1>Crave more.<br>Regret less.</h1>
+    <p>Meals you look forward to, with the convenience of a plan that keeps your week sorted.</p>
+    <div class="m-hero-actions"><a class="m-pill m-pill-white" href="#explore">Explore the menu&nbsp; →</a><a class="m-pill" href="#packages" style="background:#20243A">View packages</a></div>
+   </div>
+   <div class="m-hero-art" aria-label="MACROS meals">
+    <img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Creamy%20BBQ%20Chicken%20Mac%20and%20Cheese.webp" alt="Mac and cheese with honey BBQ chicken">
+    <img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/chicken-rose-pasta.webp" alt="Chicken rose pasta">
+   </div>
+  </div>
+ </section>
+ <section class="m-wrap m-section" id="explore">
+  <div class="m-section-head"><div><div class="m-overline">Made to satisfy</div><h2>Explore the menu</h2><p class="m-sub">Comfort-food favourites, made with a smarter twist.</p></div><a class="m-pill" href="menu.html">View full menu&nbsp; →</a></div>
+  <div class="m-food-grid">
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Creamy%20BBQ%20Chicken%20Mac%20and%20Cheese.webp" alt="Mac and cheese with honey BBQ chicken" loading="lazy"></div><div class="m-food-copy"><h3>Mac &amp; Cheese with Honey BBQ Chicken</h3><p>Creamy macaroni topped with tender chicken in a sweet, smoky honey BBQ glaze.</p></div></article>
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/chicken-rose-pasta.webp" alt="Chicken rose pasta" loading="lazy"></div><div class="m-food-copy"><h3>Chicken Rosé Pasta</h3><p>Tender chicken and wholewheat pasta in a silky tomato-cream sauce with parmesan and herbs.</p></div></article>
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Grilled%20Chicken%20Wraps%20with%20Pickles.webp" alt="Healthy chicken shawarma" loading="lazy"></div><div class="m-food-copy"><h3>Healthy Shawarma</h3><p>Shawarma-spiced grilled chicken with fresh salad, pickles and garlic-yogurt sauce.</p></div></article>
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/butter-chicken-with-rice.webp" alt="Butter chicken with rice" loading="lazy"></div><div class="m-food-copy"><h3>Butter Chicken with Rice</h3><p>Gently spiced chicken in a creamy tomato sauce, paired with fluffy basmati rice.</p></div></article>
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Cream%20and%20White%20Curry%20Rice%20Tray.webp" alt="Beef bamiya with rice" loading="lazy"></div><div class="m-food-copy"><h3>Beef Bamiya with Rice</h3><p>Tender beef and okra simmered in a rich tomato and onion stew, served with rice.</p></div></article>
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/burrito-bowl.webp" alt="Chicken burrito bowl" loading="lazy"></div><div class="m-food-copy"><h3>Chicken Burrito Bowl</h3><p>Grilled chicken, rice, black beans, sweetcorn, salsa and fresh vegetables with lime.</p></div></article>
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/tuna%20toast.webp" alt="Spicy tuna toastie" loading="lazy"></div><div class="m-food-copy"><h3>Spicy Tuna Toastie</h3><p>Tuna, sweetcorn, cheese and a little chilli, toasted in wholegrain bread.</p></div></article>
+   <article class="m-food"><div class="m-food-photo"><img src="https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Golden%20Chicken%20Rice%20with%20Carrots%20and%20Almonds.webp" alt="Chicken Bukhari" loading="lazy"></div><div class="m-food-copy"><h3>Chicken Bukhari</h3><p>Fragrant spiced basmati rice with tender chicken, tomato and carrot.</p></div></article>
+  </div>
+  <div class="m-menu-cta"><a class="m-pill" href="menu.html">Explore all meals&nbsp; →</a></div>
+ </section>
+ <section class="m-plans" id="packages">
+  <div class="m-wrap m-section">
+   <div class="m-section-head"><div><div class="m-overline">Simple plans. No fuss.</div><h2>Choose your package</h2><p class="m-sub">Every service day includes 2 main meals and 1 snack. Home delivery included.</p></div></div>
+   <div class="m-plan-grid">
+    <article class="m-plan">
+     <span class="m-plan-tag">Flexible start</span><h3>Eat Healthy · Weekly</h3><div class="m-price">22 <small>BHD / week</small></div>
+     <div class="m-includes">5 service days<br>2 main meals + 1 snack each day<br>Choose your meals daily</div>
+     <a class="m-pill" href="login.html?plan=normal&amp;period=weekly&amp;fulfillment=delivery">Choose weekly&nbsp; →</a>
+    </article>
+    <article class="m-plan featured">
+     <span class="m-plan-tag">Best value</span><h3>Eat Healthy · Monthly</h3><div class="m-price">75 <small>BHD / month</small></div>
+     <div class="m-includes">20 service days<br>2 main meals + 1 snack each day<br>Choose your meals daily</div>
+     <a class="m-pill" href="login.html?plan=normal&amp;period=monthly&amp;fulfillment=delivery">Choose monthly&nbsp; →</a>
+    </article>
+    <article class="m-plan">
+     <span class="m-plan-tag">Monthly package</span><h3>Build Strength</h3><div class="m-price">99 <small>BHD / month</small></div>
+     <div class="m-includes">20 service days<br>2 main meals + 1 snack each day<br>Choose your meals daily</div>
+     <a class="m-pill" href="login.html?plan=build_strength&amp;period=monthly&amp;fulfillment=delivery">Choose Build Strength&nbsp; →</a>
+    </article>
+   </div>
+   <div class="m-how"><div class="m-step"><b>1. Explore</b><span>Browse the meals and find your favourites.</span></div><div class="m-step"><b>2. Subscribe</b><span>Choose weekly or monthly and complete your account.</span></div><div class="m-step"><b>3. Enjoy</b><span>Choose two main meals for each service day. Your snack is included.</span></div></div>
+  </div>
+ </section>
+</main>
+<footer class="m-footer"><div class="m-wrap m-footer-inner"><p>© 2026 MACROS Bahrain · Crave More, Regret Less.</p><nav class="m-footer-links"><a href="gcc-macro-tracker/">Nutrition tracker</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="subscription.html">Subscription</a><a href="delivery.html">Delivery</a></nav></div></footer>
 </body>
 </html>
