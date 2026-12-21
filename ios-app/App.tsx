@@ -107,6 +107,7 @@ function Empty({ title, detail }: { title: string; detail: string }) {
 
 function NativeMeals({user,subscription}:{user:User|null;subscription:Subscription|undefined}) {
  const [week,W]=useState<any>(null),[items,I]=useState<any[]>([]),[dates,D]=useState<string[]>([]),[saved,S]=useState<any[]>([]),[draft,Q]=useState<Record<string,string[]>>({}),[busy,B]=useState(false),[loading,L]=useState(true),[msg,M]=useState("");
+ const [selectedDate,setSelectedDate]=useState<string|null>(null);
  const refresh=useCallback(async()=>{
   if(!user||!subscription||subscription.status!=="active"||subscription.payment_status!=="approved"||!subscription.start_date||!subscription.end_date){L(false);return;}
   L(true);const a=await supabase.from("menu_weeks").select("*").eq("status","published").gte("week_end",subscription.start_date).lte("week_start",subscription.end_date).order("week_start");
@@ -154,8 +155,71 @@ function NativeMeals({user,subscription}:{user:User|null;subscription:Subscripti
  if(loading)return <View style={styles.loading}><ActivityIndicator color={BLUE}/><Text style={styles.muted}>Loading your menu…</Text></View>;
  if(!week)return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title="No published menu" detail="Your weekly menu will appear here once it is published."/></View>;
  if(dates.length&&!dates.some(date=>opts(date).length))return <View style={styles.content}><SectionTitle title="Choose your meals"/><Empty title={subscription.package_type==="build_strength"?"Build Strength menu is being prepared":"Menu options are not ready"} detail="There are no available meals for this plan in the selected rotation yet. Please contact MACROS."/></View>;
- return <ScrollView contentContainerStyle={styles.content}><SectionTitle title="Choose your meals" subtitle="Choose 2 of the 3 meals offered each service day. No breakfast or snack selection."/><View style={styles.card}><Text style={styles.cardTitle}>{label(week.week_start)} – {label(week.week_end)}</Text><Text style={styles.muted}>{open?"Selection window open":"Selection window closed"}</Text>{week.selection_deadline?<Text style={styles.note}>Deadline: {new Date(week.selection_deadline).toLocaleString("en-GB",{timeZone:"Asia/Bahrain"})} Bahrain time</Text>:null}</View>{!!msg&&<Text style={styles.error}>{msg}</Text>}
- {dates.map(date=>{const ids=draft[date]||[],old=saved.filter(x=>x.service_date===date),locked=old.some(x=>x.is_auto_assigned&&x.category!=="snack"),options=opts(date),snackRow=old.find(x=>x.category==="snack"),snackItem=items.find(x=>x.id===snackRow?.menu_item_id);return <View key={date} style={styles.card}><View style={styles.dayHeader}><Text style={styles.cardTitle}>{label(date)}</Text><Text style={styles.category}>{ids.length}/2 selected</Text></View>{options.map((meal:any)=>{const yes=ids.includes(meal.id),used=Object.entries(draft).some(([day,chosen])=>day!==date&&chosen.some(chosenId=>mealName(chosenId)===String(meal.meal_name||"").trim().toLowerCase()));return <Pressable key={meal.id} disabled={!open||locked||(!yes&&used)} onPress={()=>toggle(date,meal.id)} style={[styles.choice,yes&&styles.choiceSelected,used&&!yes&&{opacity:0.4}]}><View style={{flex:1}}><Text style={styles.infoValue}>{meal.meal_name}</Text>{!!meal.portion_size&&<Text style={styles.note}>WEIGHED PORTIONS · {meal.portion_size}</Text>}{meal.nutrition_verification_status==='awaiting_kitchen_verification'?<Text style={styles.note}>Nutrition values being verified</Text>:<Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text>}</View><Text style={[styles.choiceMark,yes&&styles.choiceMarkSelected]}>{yes?"✓":used?"USED":"＋"}</Text></Pressable>;})}{snackItem?<View style={[styles.choice,{backgroundColor:"#F5F6FA"}]}><View style={{flex:1}}><Text style={styles.fieldLabel}>MACROS-ASSIGNED · NOT SELECTABLE</Text><Text style={styles.infoValue}>{snackItem.meal_name}</Text></View><Text style={styles.choiceMark}>✓</Text></View>:<Text style={styles.note}>Any included snack is assigned separately by MACROS.</Text>}{locked?<Text style={styles.note}>This day has an automatically assigned main meal and is locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy||ids.length!==2||options.length!==3}/>:null}</View>;})}</ScrollView>;
+ return <ScrollView contentContainerStyle={styles.content}>
+  <SectionTitle title="Choose your meals" subtitle="Select a day first, then choose your 2 meals from picture cards."/>
+  <View style={styles.card}>
+    <Text style={styles.cardTitle}>{label(week.week_start)} – {label(week.week_end)}</Text>
+    <Text style={styles.muted}>{open?"Selection window open":"Selection window closed"}</Text>
+    {week.selection_deadline?<Text style={styles.note}>Deadline: {new Date(week.selection_deadline).toLocaleString("en-GB",{timeZone:"Asia/Bahrain"})} Bahrain time</Text>:null}
+  </View>
+  {!!msg&&<Text style={styles.error}>{msg}</Text>}
+  {!selectedDate ? dates.map(date=>{
+    const ids=draft[date]||[];
+    const old=saved.filter(x=>x.service_date===date);
+    const locked=old.some(x=>x.is_auto_assigned&&x.category!=="snack");
+    return <Pressable key={date} onPress={()=>setSelectedDate(date)} style={[styles.card,styles.dayCard]}>
+      <View style={styles.dayHeader}>
+        <View style={{flex:1}}>
+          <Text style={styles.cardTitle}>{label(date)}</Text>
+          <Text style={styles.muted}>{locked?"Assigned by MACROS":ids.length===2?"Your meals are selected":"Choose your meals"}</Text>
+        </View>
+        <View style={styles.dayCount}><Text style={styles.dayCountText}>{ids.length}/2</Text></View>
+        <Text style={styles.choiceMark}>›</Text>
+      </View>
+    </Pressable>;
+  }) : (() => {
+    const date=selectedDate;
+    const ids=draft[date]||[];
+    const old=saved.filter(x=>x.service_date===date);
+    const locked=old.some(x=>x.is_auto_assigned&&x.category!=="snack");
+    const options=opts(date);
+    const snackRow=old.find(x=>x.category==="snack");
+    const snackItem=items.find(x=>x.id===snackRow?.menu_item_id);
+    return <View>
+      <Pressable onPress={()=>setSelectedDate(null)} style={styles.backLink}><Text style={styles.headerAction}>‹ All service days</Text></Pressable>
+      <View style={styles.dayDetailHeader}>
+        <View style={{flex:1}}>
+          <Text style={styles.cardTitle}>{label(date)}</Text>
+          <Text style={styles.muted}>Choose 2 different meals · {ids.length} of 2 selected</Text>
+        </View>
+        <View style={styles.dayCount}><Text style={styles.dayCountText}>{ids.length}/2</Text></View>
+      </View>
+      {options.map((meal:any)=>{
+        const yes=ids.includes(meal.id);
+        const used=Object.entries(draft).some(([day,chosen])=>day!==date&&chosen.some(chosenId=>mealName(chosenId)===String(meal.meal_name||"").trim().toLowerCase()));
+        const disabled=!open||locked||(!yes&&used);
+        return <Pressable key={meal.id} disabled={disabled} onPress={()=>toggle(date,meal.id)} style={[styles.selectionMealCard,yes&&styles.selectionMealCardSelected,disabled&&used&&!yes&&{opacity:0.45}]}>
+          {meal.image_url
+            ? <Image source={{uri:meal.image_url}} style={styles.selectionMealImage} resizeMode="cover"/>
+            : <View style={[styles.selectionMealImage,styles.imagePlaceholder]}><Text style={styles.placeholderMark}>MACROS</Text></View>}
+          <View style={styles.selectionMealBody}>
+            <View style={styles.selectionMealTop}>
+              <Text style={styles.infoValue} numberOfLines={2}>{meal.meal_name}</Text>
+              <View style={[styles.selectionCheck,yes&&styles.selectionCheckActive]}><Text style={[styles.selectionCheckText,yes&&styles.selectionCheckTextActive]}>{yes?"✓":used?"USED":"＋"}</Text></View>
+            </View>
+            {!!meal.description&&<Text style={styles.mealDescription} numberOfLines={2}>{meal.description}</Text>}
+            {!!meal.portion_size&&<Text style={styles.note}>WEIGHED PORTIONS · {meal.portion_size}</Text>}
+            {meal.nutrition_verification_status==="awaiting_kitchen_verification"
+              ? <Text style={styles.note}>Nutrition values being verified</Text>
+              : <Text style={styles.note}>{Math.round(Number(meal.calories||0))} kcal · {Math.round(Number(meal.protein||0))}g protein</Text>}
+          </View>
+        </Pressable>;
+      })}
+      {snackItem?<View style={[styles.choice,{backgroundColor:"#F5F6FA"}]}><View style={{flex:1}}><Text style={styles.fieldLabel}>MACROS-ASSIGNED · NOT SELECTABLE</Text><Text style={styles.infoValue}>{snackItem.meal_name}</Text></View><Text style={styles.choiceMark}>✓</Text></View>:<Text style={styles.note}>Any included snack is assigned separately by MACROS.</Text>}
+      {locked?<Text style={styles.note}>This day has automatically assigned meals and is locked. Contact MACROS for changes.</Text>:open?<Button title={busy?"Saving…":"Save this day"} onPress={()=>save(date)} disabled={busy||ids.length!==2||options.length!==3}/>:null}
+    </View>;
+  })()}
+ </ScrollView>;
 }
 
 
@@ -762,6 +826,20 @@ const styles = StyleSheet.create({
   infoRow: { borderTopWidth: 1, borderTopColor: LINE, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   infoValue: { color: INK, fontSize: 12, fontWeight: '800' },
   dayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  dayCard: { paddingVertical: 17 },
+  dayCount: { minWidth: 48, height: 40, borderRadius: 13, backgroundColor: '#EEF0FF', alignItems: 'center', justifyContent: 'center' },
+  dayCountText: { color: BLUE, fontSize: 13, fontWeight: '900' },
+  backLink: { paddingVertical: 8, marginBottom: 10 },
+  dayDetailHeader: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 17, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  selectionMealCard: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 18, overflow: 'hidden', marginBottom: 13, borderWidth: 1.5, borderColor: LINE, minHeight: 126 },
+  selectionMealCardSelected: { borderColor: BLUE, backgroundColor: '#F5F6FF' },
+  selectionMealImage: { width: 118, minHeight: 126, backgroundColor: '#ECEEF5' },
+  selectionMealBody: { flex: 1, padding: 12, justifyContent: 'center' },
+  selectionMealTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, justifyContent: 'space-between' },
+  selectionCheck: { width: 27, height: 27, borderRadius: 14, borderWidth: 1.5, borderColor: LINE, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  selectionCheckActive: { borderColor: BLUE, backgroundColor: BLUE },
+  selectionCheckText: { color: MUTED, fontSize: 13, fontWeight: '900' },
+  selectionCheckTextActive: { color: '#FFFFFF' },
   choice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 12, borderWidth: 1, borderColor: LINE, marginTop: 8, backgroundColor: '#FFFFFF' },
   choiceSelected: { borderColor: BLUE, backgroundColor: '#F1F3FF' },
   choiceMark: { color: MUTED, fontSize: 20, fontWeight: '900' },
