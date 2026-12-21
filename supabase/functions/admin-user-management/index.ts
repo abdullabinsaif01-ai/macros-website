@@ -48,6 +48,39 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const body = await req.json();
     const action = String(body.action || "");
+
+    if (action === "create") {
+      const profile = body.profile || {};
+      const fullName = String(profile.full_name || "").trim();
+      const email = String(profile.email || "").trim().toLowerCase();
+      const password = String(profile.password || "");
+      if (!fullName) throw new Error("Customer name is required");
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error("Enter a valid email address");
+      if (password.length < 8) throw new Error("Initial password must be at least 8 characters");
+      const metadata = {
+        full_name: fullName,
+        phone: String(profile.phone || "").trim(),
+        date_of_birth: profile.date_of_birth || "",
+        allergies: String(profile.allergies || "").trim(),
+        delivery_area: String(profile.delivery_area || "").trim(),
+        block: String(profile.block || "").trim(),
+        road: String(profile.road || "").trim(),
+        building: String(profile.building || "").trim(),
+        apartment: String(profile.apartment || "").trim(),
+        landmark: String(profile.landmark || "").trim(),
+        delivery_notes: String(profile.delivery_notes || "").trim()
+      };
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
+        email, password, email_confirm: true, user_metadata: metadata
+      });
+      if (createError) throw createError;
+      if (!created.user) throw new Error("The customer account could not be created");
+      return new Response(JSON.stringify({
+        success: true, user_id: created.user.id,
+        message: "Customer account created. It is awaiting payment approval."
+      }), { status: 200, headers: cors });
+    }
+
     const userId = String(body.user_id || "");
     if (!userId) return new Response(JSON.stringify({ error: "User ID is required" }), { status: 400, headers: cors });
 
