@@ -584,9 +584,9 @@ function nextPage() {
       fulfillment
     });
 
-    location.href = "checkout.html?" + checkoutParams.toString();
+    window.top.location.href = "checkout.html?" + checkoutParams.toString();
   } else {
-    location.href = "account.html";
+    window.top.location.href = "account.html";
   }
 }
 

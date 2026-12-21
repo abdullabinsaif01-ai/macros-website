@@ -48,7 +48,7 @@ footer{border-top:3px solid var(--flash-green)}
 </style>
 </head>
 <body>
-<header class="wrap"><a class="logo" href="index.html">MACROS.</a><nav class="header-actions" aria-label="Account navigation"><a class="header-login" href="login.html">Log in</a><a class="header-signup" href="login.html#signup">Sign up</a></nav></header>
+<header class="wrap"><a class="logo" href="index.html">MACROS.</a><nav class="header-actions" aria-label="Account navigation"><a class="header-login" href="#account" data-account-mode="login">Log in</a><a class="header-signup" href="#account" data-account-mode="signup">Sign up</a></nav></header>
 <main>
 <div class="wrap">
 <section class="intro">
@@ -64,19 +64,19 @@ footer{border-top:3px solid var(--flash-green)}
 <span class="tag">Flexible start</span><h3>Eat Healthy · Weekly</h3><div class="price">22 <small>BHD / week</small></div>
 <p>A balanced everyday routine with the flexibility of a one-week commitment.</p>
 <div class="includes">5 service days<br>2 main meals + 1 snack each day<br><strong>Per meal: 100g protein portion + 150g carbohydrate portion</strong></div>
-<a class="btn" href="login.html?plan=normal&amp;period=weekly&amp;fulfillment=delivery">Choose weekly&nbsp; →</a>
+<a class="btn" href="#account" data-account-mode="signup" data-plan="normal" data-period="weekly" data-fulfillment="delivery">Choose weekly&nbsp; →</a>
 </article>
 <article class="plan featured">
 <span class="tag">Best value</span><h3>Eat Healthy · Monthly</h3><div class="price">75 <small>BHD / month</small></div>
 <p>Keep a consistent, balanced routine throughout the month.</p>
 <div class="includes">20 service days<br>2 main meals + 1 snack each day<br><strong>Per meal: 100g protein portion + 150g carbohydrate portion</strong></div>
-<a class="btn" href="login.html?plan=normal&amp;period=monthly&amp;fulfillment=delivery">Choose monthly&nbsp; →</a>
+<a class="btn" href="#account" data-account-mode="signup" data-plan="normal" data-period="monthly" data-fulfillment="delivery">Choose monthly&nbsp; →</a>
 </article>
 <article class="plan">
 <span class="tag">Performance focus</span><h3>Build Strength · Monthly</h3><div class="price">99 <small>BHD / month</small></div>
 <p>For those who want larger meal portions as part of a more substantial eating routine.</p>
 <div class="includes">20 service days<br>2 main meals + 1 snack each day<br><strong>Per meal: 200g protein portion + 200g carbohydrate portion</strong></div>
-<a class="btn" href="login.html?plan=build_strength&amp;period=monthly&amp;fulfillment=delivery">Choose Build Strength&nbsp; →</a>
+<a class="btn" href="#account" data-account-mode="signup" data-plan="build_strength" data-period="monthly" data-fulfillment="delivery">Choose Build Strength&nbsp; →</a>
 </article>
 </div>
 </section>
@@ -97,5 +97,53 @@ footer{border-top:3px solid var(--flash-green)}
 </section>
 </main>
 <footer><div class="wrap">© 2026 MACROS Bahrain · Crave More, Regret Less.</div></footer>
-</body>
+
+<style>
+.account-overlay{position:fixed;inset:0;z-index:1000;background:rgba(24,29,52,.62);display:none;align-items:center;justify-content:center;padding:18px}
+.account-overlay.open{display:flex}
+.account-dialog{position:relative;width:min(720px,100%);height:min(900px,94vh);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.account-dialog iframe{width:100%;height:100%;border:0;background:#f7f8fc}
+.account-close{position:absolute;z-index:2;right:12px;top:10px;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#20243A;font-size:24px;box-shadow:0 2px 12px #0002;cursor:pointer}
+@media(max-width:600px){.account-overlay{padding:0}.account-dialog{height:100%;width:100%;border-radius:0}.account-close{right:10px;top:8px}}
+</style>
+<div class="account-overlay" id="accountOverlay" aria-hidden="true">
+ <div class="account-dialog" role="dialog" aria-modal="true" aria-label="MACROS account">
+  <button class="account-close" id="accountClose" type="button" aria-label="Close">×</button>
+  <iframe id="accountFrame" title="MACROS login and sign up"></iframe>
+ </div>
+</div>
+<script>
+(function(){
+ const overlay=document.getElementById('accountOverlay');
+ const frame=document.getElementById('accountFrame');
+ const close=document.getElementById('accountClose');
+ function openAccount(mode,params){
+   const q=new URLSearchParams(params||{});
+   const query=q.toString();
+   frame.src='login.html'+(query?'?'+query:'')+(mode==='signup'?'#signup':'');
+   overlay.classList.add('open');
+   overlay.setAttribute('aria-hidden','false');
+   document.body.style.overflow='hidden';
+ }
+ function closeAccount(){
+   overlay.classList.remove('open');
+   overlay.setAttribute('aria-hidden','true');
+   document.body.style.overflow='';
+   frame.src='about:blank';
+   if(location.hash==='#account') history.replaceState(null,'',location.pathname+location.search);
+ }
+ document.querySelectorAll('[data-account-mode]').forEach(link=>{
+   link.addEventListener('click',event=>{
+     event.preventDefault();
+     const params={};
+     ['plan','period','fulfillment'].forEach(key=>{if(link.dataset[key])params[key]=link.dataset[key]});
+     openAccount(link.dataset.accountMode,params);
+     history.replaceState(null,'', '#account');
+   });
+ });
+ close.addEventListener('click',closeAccount);
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeAccount()});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay.classList.contains('open'))closeAccount()});
+})();
+</script></body>
 </html>
