@@ -1396,7 +1396,7 @@ $("addItemBtn").addEventListener("click",async()=>{
     calories
   });
   if(error) return fail(error);
-  toast("Menu item added.");
+  toast("Meal added. Use Add photo beside it to upload its picture.");
   await loadAll();
 });
 function renderPhotoGallery() {
@@ -1703,14 +1703,26 @@ document.addEventListener("click",async e=>{
   if(b.dataset.imageItem) {
     const item=menuItems.find(x=>x.id===b.dataset.imageItem);
     if(!item) return;
-    const entered=prompt("Paste a public HTTPS image URL for "+item.meal_name+". Leave blank to remove the photo:",item.image_url||"");
-    if(entered===null) return;
-    const imageUrl=entered.trim();
-    if(imageUrl && !(imageUrl.startsWith("https://") || imageUrl.startsWith("http://"))) return toast("Please use a valid HTTPS or HTTP image URL.");
-    const {error}=await db.from("menu_items").update({image_url:imageUrl||null}).eq("id",item.id);
-    if(error) return fail(error);
-    toast(imageUrl?"Meal photo saved.":"Meal photo removed.");
-    return loadAll();
+    const picker=document.createElement("input");
+    picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
+    picker.onchange=async()=>{
+      const file=picker.files&&picker.files[0];if(!file)return;
+      if(file.size>10*1024*1024)return toast("Choose an image smaller than 10 MB.");
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const safeName=String(item.meal_name||"meal").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"meal";
+      const path="food/"+safeName+"-"+Date.now()+"."+ext;
+      toast("Uploading meal photo…");
+      const {error:uploadError}=await db.storage.from("menu-images").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});
+      if(uploadError)return fail(uploadError);
+      const {data}=db.storage.from("menu-images").getPublicUrl(path);
+      const imageUrl=data.publicUrl;
+      const {error:updateError}=await db.from("menu_items").update({image_url:imageUrl}).eq("meal_name",item.meal_name);
+      if(updateError)return fail(updateError);
+      toast("Photo uploaded and assigned to "+item.meal_name+".");
+      await loadAll();
+    };
+    picker.click();
+    return;
   }
   if(b.dataset.toggleItem) {
     const available=b.dataset.available==="true";
