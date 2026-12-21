@@ -4074,7 +4074,7 @@ function renderMealGroup(date,category,selectedIds,editable) {
     const rawImageUrl=String(item.image_url||"");
     const imageUrl=(rawImageUrl.startsWith("https://")||rawImageUrl.startsWith("http://")||/^data:image\/(?:webp|png|jpeg);base64,/i.test(rawImageUrl))?rawImageUrl:"";
     const photo=imageUrl
-      ? '<img class="meal-photo" src="'+escapeHTML(imageUrl)+'" alt="'+escapeHTML(item.meal_name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="meal-photo-placeholder" style="display:none"><span>🍽️</span>Photo unavailable</div>'
+      ? '<img class="meal-photo" src="'+escapeHTML(imageUrl)+'" alt="'+escapeHTML(item.meal_name)+'" loading="eager" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="meal-photo-placeholder" style="display:none"><span>🍽️</span>Photo unavailable</div>'
       : '<div class="meal-photo-placeholder"><span>🍽️</span>Photo coming soon</div>';
     const ingredients=item.ingredients?'<small class="meal-ingredients"><b>Ingredients:</b> '+escapeHTML(item.ingredients)+'</small>':"";
     const mealDescription=item.description?'<small class="meal-description">'+escapeHTML(item.description)+'</small>':"";
