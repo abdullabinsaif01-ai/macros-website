@@ -3469,40 +3469,6 @@ async function loadMenuWeek(weekId) {
 
   const week = currentMenuWeek;
 
-  const {data:items,error:itemsError} = await db
-    .from("menu_items")
-    .select("*")
-    .eq("menu_week_id",weekId)
-    .eq("is_available",true)
-    .order("display_order",{ascending:true});
-
-  if (itemsError) {
-    $("menuWeekContent").innerHTML =
-      '<div class="empty">Unable to load menu items.</div>';
-    return;
-  }
-
-  menuItems = items || [];
-
-  if (activeSubscription.package_type === "vegan") {
-    // Vegan subscribers see vegan main meals and the shared vegan snack menu.
-    menuItems = menuItems.filter(item =>
-      item.category === "snack" ||
-      item.is_vegan === true ||
-      String(item.diet_type || "").toLowerCase() === "vegan"
-    );
-  } else {
-    // Normal subscribers see normal main meals and the shared snack menu only.
-    menuItems = menuItems.filter(item =>
-      item.category === "snack" ||
-      (item.is_vegan !== true &&
-       String(item.diet_type || "").toLowerCase() !== "vegan")
-    );
-  }
-  const menuItemIds=menuItems.map(item=>item.id);
-  customizationOptions=[];
-  if(menuItemIds.length){const {data:options,error:optionsError}=await db.from("meal_customization_options").select("*").eq("is_available",true).eq("additional_price_bhd",0).in("menu_item_id",menuItemIds);if(!optionsError)customizationOptions=options||[];}
-
   const dates = dateRange(
     week.week_start,
     week.week_end
@@ -3519,6 +3485,36 @@ async function loadMenuWeek(weekId) {
     $("menuWeekContent").innerHTML =
       '<div class="empty">No service dates fall within this subscription period.</div>';
     return;
+  }
+
+  // Ask the database for the exact options allowed for this paid plan and each service date.
+  const optionResults = await Promise.all(dates.map(serviceDate =>
+    db.rpc("get_customer_menu_options", {
+      p_subscription_id: activeSubscription.id,
+      p_service_date: serviceDate
+    })
+  ));
+  const failedOptions = optionResults.find(result => result.error);
+  if (failedOptions) {
+    $("menuWeekContent").innerHTML =
+      '<div class="empty">Unable to load your plan menu: ' + escapeHTML(failedOptions.error.message) + '</div>';
+    return;
+  }
+
+  const uniqueMenuItems = new Map();
+  optionResults.forEach(result => (result.data || []).forEach(item => uniqueMenuItems.set(item.id,item)));
+  menuItems = [...uniqueMenuItems.values()];
+
+  const menuItemIds = menuItems.map(item => item.id);
+  customizationOptions = [];
+  if (menuItemIds.length) {
+    const {data:options,error:optionsError} = await db
+      .from("meal_customization_options")
+      .select("*")
+      .eq("is_available",true)
+      .eq("additional_price_bhd",0)
+      .in("menu_item_id",menuItemIds);
+    if (!optionsError) customizationOptions = options || [];
   }
 
   const {data:selections,error:selectionError} = await db
