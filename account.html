@@ -1778,7 +1778,7 @@ async function loadProfile() {
   $("customerName").textContent = name.split(" ")[0];
   $("headerName").textContent = name;
 
-  $("customerReference").textContent = profile.customer_ref || "Pending";
+  $("customerReference").textContent = profile.customer_ref || "Member";
   $("profileName").textContent = name;
   $("profileEmail").textContent = profile.email || currentUser.email || "—";
   $("profilePhone").textContent = profile.phone || "—";
