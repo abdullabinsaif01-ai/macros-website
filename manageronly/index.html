@@ -1377,37 +1377,92 @@ async function publishWeek(id) {
 $("menuWeekFilter").addEventListener("change",renderItems);
 $("addItemBtn").addEventListener("click",async()=>{
   const weekId=$("menuWeekFilter").value;
-  if(!weekId) return toast("Select a menu week first.");
+  if(!weekId)return toast("Select a menu week first.");
+  const week=menuWeeks.find(x=>x.id===weekId);
+  if(!week)return toast("The selected menu week could not be found. Refresh and try again.");
   const meal=prompt("Meal name:");
-  if(!meal) return;
-  const category=prompt("Category: lunch, dinner or snack","lunch");
-  if(!["lunch","dinner","snack"].includes((category||"").toLowerCase())) return toast("Use lunch, dinner or snack.");
-  const description=prompt("Meal description (optional):","")||"";
-  const caloriesInput=prompt("Calories (optional):","");
-  const calories=caloriesInput===""?null:Number(caloriesInput);
-  if(calories!==null&&!Number.isFinite(calories)) return toast("Calories must be a number.");
+  if(meal===null)return;
   const mealName=meal.trim();
+  if(!mealName)return toast("Enter a meal name.");
   const normalizedName=mealName.toLocaleLowerCase();
+  const existingMeal=meals.find(x=>String(x.normalized_name||"").toLocaleLowerCase()===normalizedName);
+  const {data:duplicate,error:duplicateError}=await db.from("menu_items").select("id")
+    .eq("menu_week_id",weekId).ilike("meal_name",mealName).limit(1);
+  if(duplicateError)return fail(duplicateError);
+  if(duplicate?.length)return toast("This meal is already in the selected menu week.");
+  const category=prompt("Category: lunch, dinner or snack","lunch");
+  if(category===null)return;
+  const normalizedCategory=category.trim().toLowerCase();
+  if(!["lunch","dinner","snack"].includes(normalizedCategory))return toast("Use lunch, dinner or snack.");
+  let serviceDate=null,rotationDay=null;
+  if(normalizedCategory!=="snack"){
+    const start=String(week.week_start).slice(0,10);
+    const suggested=start;
+    const entered=prompt("Service date for this meal (YYYY-MM-DD), within "+start+" to "+String(week.week_end).slice(0,10)+":",suggested);
+    if(entered===null)return;
+    const dateValue=entered.trim();
+    const selectedDate=new Date(dateValue+"T12:00:00");
+    const weekStart=new Date(start+"T12:00:00");
+    const offset=Math.round((selectedDate-weekStart)/86400000);
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue)||Number.isNaN(selectedDate.getTime())||offset<0||offset>4){
+      return toast("Choose a valid service date inside this Saturday-to-Wednesday menu week.");
+    }
+    serviceDate=dateValue;
+    rotationDay=((Number(week.rotation_week||1)-1)*5)+offset+1;
+  }
+  const description=prompt("Meal description:",existingMeal?.description||"");
+  if(description===null)return;
+  const askMacro=(label,current,minimum=0)=>{
+    const raw=prompt(label+" (estimated; enter a number):",current==null?"":String(current));
+    if(raw===null)return {cancelled:true};
+    const value=Number(raw.trim());
+    if(raw.trim()===""||!Number.isFinite(value)||value<minimum)return {error:label+" must be "+(minimum>0?"greater than zero.":"zero or greater.")};
+    return {value};
+  };
+  const caloriesResult=askMacro("Calories (kcal)",existingMeal?.calories,1);
+  if(caloriesResult.cancelled)return;
+  if(caloriesResult.error)return toast(caloriesResult.error);
+  const proteinResult=askMacro("Protein (g)",existingMeal?.protein);
+  if(proteinResult.cancelled)return;
+  if(proteinResult.error)return toast(proteinResult.error);
+  const carbsResult=askMacro("Carbohydrates (g)",existingMeal?.carbohydrates);
+  if(carbsResult.cancelled)return;
+  if(carbsResult.error)return toast(carbsResult.error);
+  const fatResult=askMacro("Fat (g)",existingMeal?.fat);
+  if(fatResult.cancelled)return;
+  if(fatResult.error)return toast(fatResult.error);
+  const nutrition={
+    calories:caloriesResult.value,
+    protein:proteinResult.value,
+    carbohydrates:carbsResult.value,
+    fat:fatResult.value
+  };
   const {data:masterMeal,error:masterError}=await db.from("meals").upsert({
     name:mealName,
     normalized_name:normalizedName,
-    description:description||null,
-    calories
-  },{onConflict:"normalized_name"}).select("id").single();
-  if(masterError) return fail(masterError);
+    description:description.trim()||null,
+    ...nutrition
+  },{onConflict:"normalized_name"}).select("id,image_url,ingredients,allergens").single();
+  if(masterError)return fail(masterError);
   const {error}=await db.from("menu_items").insert({
     menu_week_id:weekId,
     meal_id:masterMeal.id,
     meal_name:mealName,
-    category:category.toLowerCase(),
-    description,
+    category:normalizedCategory,
+    description:description.trim(),
+    ingredients:existingMeal?.ingredients||null,
+    allergens:existingMeal?.allergens||null,
+    image_url:masterMeal.image_url||null,
+    service_date:serviceDate,
+    rotation_day:rotationDay,
     is_vegan:false,
     diet_type:"normal",
     is_available:true,
-    calories
+    nutrition_verification_status:"awaiting_kitchen_verification",
+    ...nutrition
   });
-  if(error) return fail(error);
-  toast("Meal added to the master catalogue and menu. Upload its photo from the Photo Gallery.");
+  if(error)return fail(error);
+  toast("Meal added with its service day and nutrition. Add its photo from the Photo Gallery.");
   await loadAll();
 });
 function renderPhotoGallery() {
