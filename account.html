@@ -2773,7 +2773,7 @@ async function hasCoachAccess(){
   ]);
   if(roleError)console.warn("MACROS Coach role check:",roleError);
   if(planError)console.warn("MACROS Coach payment check:",planError);
-  fitnessManagerAccess=!roleError&&(roles||[]).some(row=>["admin","manager","super_admin"].includes(row.role));
+  fitnessManagerAccess=!roleError&&(roles||[]).some(row=>["admin","manager","super_admin"].includes(String(row.role||"").toLowerCase()));
   if(fitnessManagerAccess){macrosToolAccessCache=true;return true;}
   if(planError){macrosToolAccessCache=false;return false;}
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
