@@ -10,7 +10,7 @@ Native, mobile-first customer app for MACROS Bahrain. The website and admin fron
 - Customer profile, subscription summary, upcoming meals and nutrition history.
 - Native weekly/monthly bank-transfer checkout with receipt image upload and admin approval.
 - Eat Healthy plan at 22 BD/week or 75 BD/month.
-- Build Strength plan at 99 BD/month, with 200g protein and 200g carbohydrate portions per meal.
+- Build Strength plan at 99 BD/month, with 200g protein and 200g carbohydrate portions per meal. Checkout is enabled only when the next published rotation passes the Supabase default-readiness check.
 - Meal selection for approved active subscriptions: Saturday–Wednesday, two main meals chosen from three daily choices, with no breakfast or customer-selected snack.
 - Snacks remain system-assigned. Customers cannot change automatic assignments.
 - Duplicate dish names are blocked within the same service week in both the app and database.
@@ -54,7 +54,7 @@ npx eas-cli submit --platform ios --profile production
 
 ## Release blockers / manual checks
 
-- Confirm that each published Build Strength rotation continues to provide three choices and two valid defaults per service day, with the correct 200g protein and 200g carbohydrate portions.
+- The current next published rotation does not yet pass `check_menu_default_readiness`; Build Strength checkout stays disabled in the app until the required defaults are complete.
 - The latest code must pass both the TypeScript check and iOS bundle export in GitHub Actions.
 - A real authenticated customer meal save has not yet been exercised on a physical iPhone.
 - Install a preview build on a physical iPhone and test registration, sign-in, receipt upload, admin approval, meal selection, duplicate prevention, automatic snacks, tracker/coach login, browser handoff and sign-out.
