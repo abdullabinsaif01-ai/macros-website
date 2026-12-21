@@ -342,7 +342,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
         </select>
       </div>
 
-      <div class="field"><label for="fulfillment">Meal delivery</label><select id="fulfillment" aria-label="Meal delivery"><option value="delivery">Home delivery</option></select><p class="help">Your meals are delivered to your registered address on your scheduled service days.</p></div>
+      <div class="field"><span class="field-label">Delivery</span><p class="help">Home delivery to your registered address on your scheduled service days.</p></div>
 
       <div class="summary">
         <div class="summary-row">
@@ -502,7 +502,6 @@ function renderPaymentInstructions(method) {
 
 const packageSelect = document.getElementById("package");
 const periodSelect = document.getElementById("period");
-const fulfillmentSelect = document.getElementById("fulfillment");
 const receiptInput = document.getElementById("receipt");
 const submitButton = document.getElementById("submitOrder");
 const message = document.getElementById("message");
@@ -519,7 +518,7 @@ const prices = {
 };
 
 function getPrice() {
-  const basePrice = prices[packageSelect.value][periodSelect.value][fulfillmentSelect.value];
+  const basePrice = prices[packageSelect.value][periodSelect.value].delivery;
   return packageSelect.value === "normal" && periodSelect.value === "monthly" && studentOfferApproved
     ? Number((basePrice * 0.85).toFixed(3))
     : basePrice;
@@ -542,11 +541,9 @@ const urlParams = new URLSearchParams(location.search);
 
 const allowedPlans = ["normal","build_strength"];
 const allowedPeriods = ["weekly","monthly"];
-const allowedFulfillment = ["delivery"];
 
 const urlPlan = urlParams.get("plan");
 const urlPeriod = urlParams.get("period");
-const urlFulfillment = urlParams.get("fulfillment");
 
 if (allowedPlans.includes(urlPlan)) {
   packageSelect.value = urlPlan;
@@ -556,9 +553,6 @@ if (allowedPeriods.includes(urlPeriod)) {
   periodSelect.value = urlPeriod;
 }
 
-if (allowedFulfillment.includes(urlFulfillment)) {
-  fulfillmentSelect.value = urlFulfillment;
-}
 periodSelect.querySelector('option[value="weekly"]').disabled = packageSelect.value === "build_strength";
 
 // =====================================
@@ -601,12 +595,10 @@ function updateSummary() {
       "− " + formatPrice(appliedPromoDiscount);
   }
 
-  fulfillmentSelect.value = "delivery";
 }
 
 packageSelect.addEventListener("change",()=>{if(packageSelect.value==="build_strength")periodSelect.value="monthly";periodSelect.querySelector('option[value="weekly"]').disabled=packageSelect.value==="build_strength";clearAppliedPromo();updateSummary();});
 periodSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
-fulfillmentSelect.addEventListener("change",()=>{clearAppliedPromo();updateSummary();});
 
 document.getElementById("applyPromoBtn").addEventListener("click",async()=>{
   const code=document.getElementById("promoCodeInput").value.trim().toUpperCase();
@@ -617,7 +609,7 @@ document.getElementById("applyPromoBtn").addEventListener("click",async()=>{
   try {
     const {data,error}=await db.rpc("validate_promo_code",{
       p_code:code,p_subscription_period:periodSelect.value,
-      p_fulfillment_type:fulfillmentSelect.value,p_package_type:packageSelect.value
+      p_fulfillment_type:"delivery",p_package_type:packageSelect.value
     });
     if(error) throw error;
     if(!data || !data.valid) throw new Error(data?.message || "This promo code cannot be applied.");
@@ -661,7 +653,7 @@ async function initializeCheckout() {
     const query = new URLSearchParams({
       plan:packageSelect.value,
       period:periodSelect.value,
-      fulfillment:fulfillmentSelect.value
+      fulfillment:"delivery"
     });
 
     location.href = "login.html?" + query.toString();
