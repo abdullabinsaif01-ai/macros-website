@@ -1404,7 +1404,7 @@ $("addItemBtn").addEventListener("click",async()=>{
     const selectedDate=new Date(dateValue+"T12:00:00");
     const weekStart=new Date(start+"T12:00:00");
     const offset=Math.round((selectedDate-weekStart)/86400000);
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue)||Number.isNaN(selectedDate.getTime())||offset<0||offset>4){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)||Number.isNaN(selectedDate.getTime())||selectedDate.toISOString().slice(0,10)!==dateValue||offset<0||offset>4){
       return toast("Choose a valid service date inside this Saturday-to-Wednesday menu week.");
     }
     serviceDate=dateValue;
