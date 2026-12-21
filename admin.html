@@ -346,24 +346,31 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 </header>
 
 <div class="layout">
-<aside class="sidebar">
-  <div class="nav-label">MAIN MENU</div>
-  <button class="nav-btn active" data-page="overview"><span>▦</span> Overview</button>
-  <button class="nav-btn" data-page="payments"><span>◈</span> Payments</button>
-  <button class="nav-btn" data-page="customers"><span>♙</span> Customers</button>
-  <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
-  <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
-  <button class="nav-btn" data-page="recipes"><span>✓</span> Recipe quality</button>
-  <button class="nav-btn" data-page="ingredients"><span>▤</span> Ingredient costs</button>
-  <a class="nav-btn" href="./menu-assets.html"><span>▧</span> Menu photo uploader</a>
-  <button class="nav-btn" data-page="photos"><span>▧</span> Photo gallery</button>
-  <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
-  <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
-  <button class="nav-btn" data-page="promos"><span>%</span> Promo codes</button>
-  <button class="nav-btn" data-page="deliveries"><span>➜</span> Deliveries</button>
-  <button class="nav-btn" data-page="requests"><span>↻</span> Requests</button>
-  <button class="nav-btn" data-page="notifications"><span>♧</span> Notifications</button>
-  <button class="nav-btn" data-page="growth"><span>↗</span> Finance & growth</button>
+<aside class="sidebar" aria-label="Admin navigation">
+  <div class="nav-group"><div class="nav-label">WORKSPACE</div>
+    <button class="nav-btn active" data-page="overview"><span>▦</span> Overview</button>
+  </div>
+  <div class="nav-group"><div class="nav-label">CUSTOMERS & ORDERS</div>
+    <button class="nav-btn" data-page="payments"><span>◈</span> Payments</button>
+    <button class="nav-btn" data-page="customers"><span>♙</span> Customers</button>
+    <button class="nav-btn" data-page="subscriptions"><span>▣</span> Subscriptions</button>
+    <button class="nav-btn" data-page="deliveries"><span>➜</span> Deliveries</button>
+    <button class="nav-btn" data-page="requests"><span>↻</span> Customer requests</button>
+  </div>
+  <div class="nav-group"><div class="nav-label">MENU & KITCHEN</div>
+    <button class="nav-btn" data-page="menus"><span>☷</span> Menu management</button>
+    <button class="nav-btn" data-page="recipes"><span>✓</span> Recipe quality</button>
+    <button class="nav-btn" data-page="ingredients"><span>▤</span> Ingredient costs</button>
+    <button class="nav-btn" data-page="photos"><span>▧</span> Photo gallery</button>
+    <a class="nav-btn" href="./menu-assets.html"><span>↥</span> Photo uploader</a>
+    <button class="nav-btn" data-page="preparation"><span>▤</span> Kitchen preparation</button>
+    <button class="nav-btn" data-page="reports"><span>★</span> Meal popularity</button>
+  </div>
+  <div class="nav-group"><div class="nav-label">BUSINESS TOOLS</div>
+    <button class="nav-btn" data-page="growth"><span>↗</span> Finance & growth</button>
+    <button class="nav-btn" data-page="promos"><span>%</span> Promo codes</button>
+    <button class="nav-btn" data-page="notifications"><span>♧</span> Notifications</button>
+  </div>
 </aside>
 
 <main>
@@ -1941,5 +1948,60 @@ checkSession().catch(error=>{
   showLogin(error.message||"Unable to verify administrator access.");
 });
 </script>
+
+<style id="macros-admin-layout-cleanup-v1">
+/* Clear, consistent admin workspace layout */
+html,body{min-height:100%;overflow-x:hidden}
+header{height:68px;min-height:68px;padding:0 clamp(14px,2.2vw,30px);gap:14px}
+.header-right{display:flex;align-items:center;gap:10px;min-width:0}
+.layout{align-items:stretch;min-height:calc(100vh - 68px)}
+.sidebar{width:250px;flex:0 0 250px;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;overscroll-behavior:contain;padding:18px 13px 24px;scrollbar-width:thin}
+.nav-group{margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid #f0f1f6}
+.nav-group:last-child{border-bottom:0}
+.nav-label{font-size:9px;letter-spacing:1.15px;padding:9px 12px 7px;color:#9298aa}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;margin:2px 0;padding:10px 12px;font-size:12px;line-height:1.25;border-radius:10px}
+.nav-btn span{width:19px;flex:0 0 19px;text-align:center;font-size:14px}
+main{flex:1;width:calc(100% - 250px);max-width:1600px;min-width:0;margin:0 auto;padding:clamp(18px,2.4vw,34px)}
+.page{width:100%;max-width:1500px;margin:0 auto}
+.page>h1{margin:0 0 7px}
+.page>.sub{margin:0 0 22px;max-width:850px;line-height:1.55}
+.page>.stats{margin:0 0 18px}
+.page>.panel{margin:0 0 18px}
+.panel-head{align-items:center}
+.table-wrap{max-width:100%}
+.form-grid,.growth-grid{align-items:start}
+@media(min-width:851px){
+ .sidebar{display:block}
+ .stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+}
+@media(max-width:850px){
+ .layout{display:flex;flex-direction:column}
+ .sidebar{position:sticky;top:68px;height:auto;width:100%;flex:0 0 auto;display:flex;align-items:stretch;gap:8px;overflow-x:auto;overflow-y:hidden;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);z-index:9;background:rgba(255,255,255,.97)}
+ .nav-group{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin:0;padding:0;border:0}
+ .nav-label{display:none!important}
+ .nav-btn{width:auto;flex:0 0 auto;white-space:nowrap;min-height:40px;padding:9px 11px;font-size:11px;margin:0}
+ main{width:100%;max-width:none;padding:20px 14px 36px}
+}
+@media(max-width:600px){
+ header{height:auto;min-height:62px;padding:8px 12px}
+ .layout{min-height:calc(100vh - 62px)}
+ .sidebar{top:62px;padding:7px 9px;gap:6px}
+ .nav-group{gap:5px}
+ .nav-btn{min-height:39px;padding:8px 10px;font-size:10.5px}
+ main{padding:16px 10px 30px}
+ .page>h1{font-size:22px}
+ .page>.sub{font-size:12px;margin-bottom:15px}
+ .stats{gap:8px}
+ .stat,.panel{padding:13px}
+ .panel-head{gap:8px}
+ .panel-head>.row{width:100%}
+ .panel-head>.row>*{min-width:0;flex:1}
+ .table-wrap{border-radius:10px}
+ .table-wrap table{min-width:640px}
+ .actions{gap:5px}
+ .actions .btn{padding:9px 10px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.nav-btn,button{transition:none!important}}
+</style>
 </body>
 </html>
