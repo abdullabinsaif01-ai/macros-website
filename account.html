@@ -4319,7 +4319,7 @@ async function saveDeliveryPreference() {
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(node=>{
    if(node.parentElement&&/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(node.parentElement.tagName))return;
-   node.nodeValue=node.nodeValue.replace(/\\\\+n/gi," ").replace(/\\\\r/gi," ");
+   node.nodeValue=node.nodeValue.replace(/\\+n/gi," ").replace(/\\r/gi," ");
   });
  };
  const run=()=>clean(document.body);
@@ -4328,7 +4328,7 @@ async function saveDeliveryPreference() {
   records.forEach(record=>record.addedNodes.forEach(node=>{
    if(node.nodeType===Node.TEXT_NODE){
     if(node.parentElement&&!/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(node.parentElement.tagName))
-     node.nodeValue=node.nodeValue.replace(/\\\\+n/gi," ").replace(/\\\\r/gi," ");
+     node.nodeValue=node.nodeValue.replace(/\\+n/gi," ").replace(/\\r/gi," ");
    } else if(node.nodeType===Node.ELEMENT_NODE)clean(node);
   }));
  });
