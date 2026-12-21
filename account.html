@@ -1457,6 +1457,7 @@ const db = window.supabase.createClient(
 
 let currentUser = null;
 let fitnessManagerAccess = false;
+let macrosToolAccessCache = null;
 let profile = null;
 let currentTastePreferences = null;
 let subscriptions = [];
@@ -1624,10 +1625,20 @@ async function loadDashboard() {
   ]);
   renderSubscription();
 
-  await loadCaloriesHistory();
-  await loadFitnessProfile();
-  await loadFoodDiary();
-  renderCaloriesHistory();
+  const toolsAllowed = await hasCoachAccess();
+  document.querySelectorAll('[data-account-tab="tracker"],[data-account-tab="coach"]').forEach(tab => {
+    tab.hidden = !toolsAllowed;
+  });
+  if (!toolsAllowed && ["tracker","coach"].includes(new URLSearchParams(location.search).get("tab"))) {
+    switchAccountTab("dashboard",false);
+  }
+
+  if (toolsAllowed) {
+    await loadCaloriesHistory();
+    await loadFitnessProfile();
+    await loadFoodDiary();
+    renderCaloriesHistory();
+  }
 
   if (!activeSubscription && subscriptions.length) {
     activeSubscription = subscriptions[0];
@@ -2187,6 +2198,11 @@ function bahrainToday() {
 async function loadCaloriesHistory() {
   const target = $("caloriesHistoryContent");
   if (!target || !currentUser) return;
+  if (!(await hasCoachAccess())) {
+    calorieHistoryRows = [];
+    target.innerHTML = '<div class="calorie-empty">An active, payment-approved MACROS subscription is required to use Food Tracker.</div>';
+    return;
+  }
 
   target.innerHTML = '<div class="loading">Loading your calories history...</div>';
 
@@ -2442,6 +2458,7 @@ $("diaryMenuMeal").addEventListener("change",()=>{externalFoodSelected=null;appl
 $("diaryBaseGrams").addEventListener("input",scaleDiaryNutrition);
 async function loadFoodDiary(){
  const target=$("foodDiaryContent");if(!target||!currentUser)return;
+ if(!(await hasCoachAccess())){foodDiaryRows=[];target.innerHTML='<div class="calorie-empty">An active, payment-approved MACROS subscription is required to use Food Tracker.</div>';return;}
  if(!$("diaryEatenAt").value)$("diaryEatenAt").value=bahrainDateTimeInput();
  await loadDiaryMenuItems();
  const {data,error}=await db.from("customer_food_diary").select("*").eq("customer_id",currentUser.id).order("eaten_at",{ascending:false}).limit(300);
@@ -2745,7 +2762,8 @@ Object.assign(FITNESS_SPORTS,{
 function fitnessChecked(id){return [...$(id).querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);}
 function ageFromDate(value){if(!value)return null;const dob=new Date(value+"T12:00:00");if(Number.isNaN(dob.getTime()))return null;const now=new Date();let age=now.getFullYear()-dob.getFullYear();const m=now.getMonth()-dob.getMonth();if(m<0||(m===0&&now.getDate()<dob.getDate()))age--;return age;}
 async function hasCoachAccess(){
-  if(!currentUser){fitnessManagerAccess=false;return false;}
+  if(!currentUser){fitnessManagerAccess=false;macrosToolAccessCache=false;return false;}
+  if(macrosToolAccessCache!==null)return macrosToolAccessCache;
   const [{data:roles,error:roleError},{data:paidPlans,error:planError}]=await Promise.all([
     db.from("user_roles").select("role").eq("user_id",currentUser.id),
     db.from("subscriptions").select("id,status,payment_status,start_date,end_date")
@@ -2754,10 +2772,11 @@ async function hasCoachAccess(){
   if(roleError)console.warn("MACROS Coach role check:",roleError);
   if(planError)console.warn("MACROS Coach payment check:",planError);
   fitnessManagerAccess=!roleError&&(roles||[]).some(row=>["admin","manager","super_admin"].includes(row.role));
-  if(fitnessManagerAccess)return true;
-  if(planError)return false;
+  if(fitnessManagerAccess){macrosToolAccessCache=true;return true;}
+  if(planError){macrosToolAccessCache=false;return false;}
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bahrain"});
-  return (paidPlans||[]).some(plan=>(!plan.start_date||plan.start_date<=today)&&(!plan.end_date||plan.end_date>=today));
+  macrosToolAccessCache=(paidPlans||[]).some(plan=>(!plan.start_date||plan.start_date<=today)&&(!plan.end_date||plan.end_date>=today));
+  return macrosToolAccessCache;
 }
 function setCoachAccessUI(allowed,manager=false){
  $("fitnessLocked").hidden=allowed;$("fitnessLocked").style.display=allowed?"none":"";
