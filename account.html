@@ -1743,8 +1743,14 @@ async function initialize() {
       switchAccountTab(accountToolMode==="coach"?"coach":"tracker",false);
       const profileResult=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
       if(!profileResult.error)profile=profileResult.data||null;
-      await loadFitnessProfile();
-      if(accountToolMode==="food"){await loadFoodDiary();await loadPopularFoodCatalogue();}
+      if(accountToolMode==="coach"){
+        await loadFitnessProfile();
+      } else {
+        await loadCaloriesHistory();
+        await loadFoodDiary();
+        await loadPopularFoodCatalogue();
+        renderCaloriesHistory();
+      }
       return;
     }
     await loadDashboard();
