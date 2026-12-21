@@ -669,7 +669,7 @@ loginForm.addEventListener("submit",async e => {
 
   try {
     const email =
-      document.getElementById("loginEmail").value.trim();
+      document.getElementById("loginEmail").value.trim().toLowerCase();
 
     const password =
       document.getElementById("loginPassword").value;
@@ -977,7 +977,7 @@ signupForm.addEventListener("submit",async e => {
       document.getElementById("signupPhone").value.trim();
 
     const email =
-      document.getElementById("signupEmail").value.trim();
+      document.getElementById("signupEmail").value.trim().toLowerCase();
 
     const password =
       document.getElementById("signupPassword").value;
@@ -1080,6 +1080,10 @@ signupForm.addEventListener("submit",async e => {
     );
 
     showLogin();
+    showMessage(
+      "Your account has been created. Please check your email and confirm your email address. Then log in to continue.",
+      "success"
+    );
 
   } catch(error) {
     showMessage(error.message || "Unable to create your account.");
