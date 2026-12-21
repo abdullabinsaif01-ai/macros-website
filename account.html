@@ -1311,7 +1311,7 @@ body:has(.account-tabs) .btn{min-height:40px!important;padding:10px 14px!importa
   </div>
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
-    <a class="account-tab account-tab-action" href="#mealSelectionCard">Choose meals</a>
+    <button type="button" class="account-tab" data-account-tab="meals">Choose meals</button>
     <button type="button" class="account-tab" data-account-tab="tracker" hidden>Food Tracker</button>
     <button type="button" class="account-tab" data-account-tab="coach" hidden>MACROS Coach</button>
   </nav>
@@ -1642,17 +1642,25 @@ document.addEventListener("DOMContentLoaded",()=>{
 const nativeTrackerCard=document.getElementById('caloriesHistoryCard');
 const nativeCoachCard=document.getElementById('fitnessCoachCard');
 function switchAccountTab(tab,writeHistory=true){
-  const tracker=tab==='tracker',coach=tab==='coach';
-  const activeTab=tracker?'tracker':coach?'coach':'dashboard';
+  const tracker=tab==='tracker',coach=tab==='coach',meals=tab==='meals';
+  const activeTab=tracker?'tracker':coach?'coach':meals?'meals':'dashboard';
   document.body.dataset.toolPage=tracker?'food':coach?'coach':'';
   document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===activeTab));
   const toolbar=document.getElementById('accountTrackerPanel');
   if(toolbar){toolbar.hidden=!(tracker||coach);toolbar.classList.toggle('active',tracker||coach);}
+  const trackerCard=document.getElementById('caloriesHistoryCard');
+  const coachCard=document.getElementById('fitnessCoachCard');
+  const mealsCard=document.getElementById('mealSelectionCard');
+  if(trackerCard)trackerCard.hidden=!tracker;
+  if(coachCard)coachCard.hidden=!coach;
+  if(mealsCard)mealsCard.hidden=!meals;
+  if(meals){closeMealSelectionWorkspace();openMealSelectionWorkspace();}
+  else{closeMealSelectionWorkspace();}
   const trackerDate=document.getElementById('trackerTodayLabel');
   if(trackerDate)trackerDate.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
   if(writeHistory){
     const url=new URL(location.href);
-    if(tracker||coach)url.searchParams.set('tab',activeTab);else url.searchParams.delete('tab');
+    if(tracker||coach||meals)url.searchParams.set('tab',activeTab);else url.searchParams.delete('tab');
     history.pushState({accountTab:activeTab},'',url);
   }
   window.scrollTo({top:0,behavior:'instant'});
@@ -1664,8 +1672,8 @@ window.addEventListener('popstate',()=>{
   switchAccountTab(tab==='tracker'||tab==='coach'?tab:'dashboard',false);
 });
 const requestedTab=new URLSearchParams(location.search).get('tab');
-if(requestedTab==='tracker'||requestedTab==='coach')switchAccountTab(requestedTab,false);
-const accountToolMode=null;
+if(requestedTab==='tracker'||requestedTab==='coach'||requestedTab==='meals')switchAccountTab(requestedTab,false);
+const accountToolMode=requestedTab==='coach'?'coach':requestedTab==='tracker'?'food':null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
