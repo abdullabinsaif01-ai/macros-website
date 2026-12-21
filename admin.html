@@ -361,6 +361,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
   <div class="logo">MACROS</div>
   <div class="header-right">
     <span id="adminEmail">Administrator</span>
+    <button class="btn secondary" id="changePasswordBtn" type="button">Change password</button>
     <button class="btn secondary" id="refreshBtn">Refresh</button>
     <button class="btn danger" id="logoutBtn">Log out</button>
   </div>
@@ -795,6 +796,19 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
     </form>
   </div>
 </div>
+<div id="changePasswordModal" class="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,22,42,.58);z-index:10000;align-items:center;justify-content:center;padding:16px">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle" style="width:min(100%,460px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+    <div class="panel-head"><h2 id="changePasswordTitle">Change admin password</h2><button type="button" class="btn secondary" id="closeChangePassword">Close</button></div>
+    <p class="small">Confirm your current password before setting a new one.</p>
+    <form id="changePasswordForm">
+      <div class="field"><label for="adminCurrentPassword">Current password</label><input id="adminCurrentPassword" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="adminNewPassword">New password</label><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="adminConfirmPassword">Confirm new password</label><input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div id="changePasswordMessage" class="notice" role="status" style="margin:10px 0"></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn secondary" id="cancelChangePassword">Cancel</button><button type="submit" class="btn">Update password</button></div>
+    </form>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -893,6 +907,47 @@ $("loginForm").addEventListener("submit",async e=>{
     await verifyAdmin(data.user);
   } catch(error) {
     $("loginMessage").textContent = error.message || "Login failed.";
+  }
+});
+
+function closeAdminPasswordModal(){
+  $("changePasswordModal").style.display="none";
+  $("changePasswordForm").reset();
+  $("changePasswordMessage").textContent="";
+}
+$("changePasswordBtn").addEventListener("click",()=>{
+  $("changePasswordModal").style.display="flex";
+  $("adminCurrentPassword").focus();
+});
+$("closeChangePassword").addEventListener("click",closeAdminPasswordModal);
+$("cancelChangePassword").addEventListener("click",closeAdminPasswordModal);
+$("changePasswordModal").addEventListener("click",e=>{
+  if(e.target===$("changePasswordModal"))closeAdminPasswordModal();
+});
+$("changePasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button=e.submitter;
+  const currentPassword=$("adminCurrentPassword").value;
+  const newPassword=$("adminNewPassword").value;
+  const confirmPassword=$("adminConfirmPassword").value;
+  const message=$("changePasswordMessage");
+  if(!currentUser?.email){message.textContent="Your admin session is unavailable. Sign in again.";return;}
+  if(newPassword.length<8){message.textContent="Use at least 8 characters for the new password.";return;}
+  if(newPassword!==confirmPassword){message.textContent="The new passwords do not match.";return;}
+  if(newPassword===currentPassword){message.textContent="Choose a password different from your current one.";return;}
+  button.disabled=true;button.textContent="Updating…";message.textContent="Verifying your current password…";
+  try{
+    const {error:reauthError}=await db.auth.signInWithPassword({email:currentUser.email,password:currentPassword});
+    if(reauthError)throw new Error("Current password is incorrect. "+reauthError.message);
+    const {error:updateError}=await db.auth.updateUser({password:newPassword});
+    if(updateError)throw updateError;
+    message.textContent="Password updated successfully.";
+    $("changePasswordForm").reset();
+    setTimeout(closeAdminPasswordModal,1100);
+  }catch(error){
+    message.textContent=error.message||"Unable to update password.";
+  }finally{
+    button.disabled=false;button.textContent="Update password";
   }
 });
 
