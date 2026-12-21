@@ -1289,6 +1289,31 @@ body:has(.account-tabs) .btn{min-height:40px!important;padding:10px 14px!importa
  body:has(.account-tabs) .account-tab{flex:0 0 auto!important}
  body:has(.account-tabs) .card{padding:16px!important}
 }
+
+/* FINAL FIX: meal selector photos are real IMG elements; never apply flex display to them. */
+#menuWeekContent .meal-option img.meal-photo{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:190px!important;
+  min-height:190px!important;
+  max-height:240px!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:none!important;
+  grid-column:auto;
+  background:#eef1f8!important;
+}
+#menuWeekContent .meal-option .meal-photo-placeholder{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#menuWeekContent .meal-option img.meal-photo[style*="display: none"] + .meal-photo-placeholder{display:flex!important}
+@media(max-width:600px){#menuWeekContent .meal-option img.meal-photo{height:158px!important;min-height:158px!important}}
 </style>
 </head>
 
