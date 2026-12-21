@@ -20,6 +20,31 @@ section{padding:34px 0 70px}.section-head{text-align:center;margin-bottom:28px}.
 footer{padding:24px 0;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:850px){.plans{grid-template-columns:1fr 1fr}.plan:last-child{grid-column:1/-1}}
 @media(max-width:600px){.wrap{width:calc(100% - 32px)}header{height:68px}.intro{padding:42px 0 28px}.intro p{font-size:14px}.section-head h2{font-size:30px}.plans{grid-template-columns:1fr}.plan:last-child{grid-column:auto}.plan{min-height:0;padding:22px}section{padding:26px 0 52px}summary{font-size:13px}}
+
+/* MACROS green flash accents — blue remains the primary brand colour */
+:root{--flash-green:#B8F34A;--fresh-green:#39C982;--green-ink:#245D3E}
+.logo{position:relative}
+.logo:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--flash-green);margin:0 0 14px 3px;box-shadow:0 0 0 4px rgba(184,243,74,.18)}
+.intro .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#F2FBE4;color:#477A23;padding:8px 12px;border-radius:30px}
+.intro .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--fresh-green);box-shadow:0 0 10px rgba(57,201,130,.65)}
+.intro h1{position:relative}
+.intro h1:after{content:"";display:block;width:62px;height:5px;border-radius:8px;background:var(--flash-green);margin:13px auto 0}
+.btn{box-shadow:0 5px 15px rgba(107,127,255,.14)}
+.btn:hover{background:var(--deep);box-shadow:0 0 0 3px rgba(184,243,74,.42),0 8px 22px rgba(57,201,130,.2)}
+.plan{position:relative;overflow:hidden}
+.plan:not(.featured) .tag{background:#F2FBE4;color:#477A23}
+.plan:not(.featured) .price{position:relative;display:inline-block}
+.plan:not(.featured) .price:after{content:"";display:block;width:38px;height:4px;border-radius:8px;background:var(--flash-green);margin-top:2px}
+.plan.featured{box-shadow:0 14px 34px rgba(82,104,237,.2),inset 0 0 0 1px rgba(255,255,255,.16)}
+.plan.featured:after{content:"";position:absolute;top:0;right:0;width:76px;height:76px;background:var(--flash-green);opacity:.95;clip-path:polygon(100% 0,100% 100%,0 0);pointer-events:none}
+.plan.featured .tag{background:var(--flash-green);color:#263B20}
+.plan.featured .btn:hover{background:var(--flash-green);color:#263B20}
+.faq-section{background:linear-gradient(135deg,#F7F8FF 0%,#F5FBEA 100%)}
+details[open]{border-color:#B8E88B;box-shadow:0 5px 18px rgba(57,201,130,.09)}
+summary:after{color:#39A96D}
+footer{border-top:3px solid var(--flash-green)}
+@media(prefers-reduced-motion:no-preference){.logo:after{animation:greenPulse 2.8s ease-in-out infinite}@keyframes greenPulse{0%,100%{box-shadow:0 0 0 3px rgba(184,243,74,.16)}50%{box-shadow:0 0 0 7px rgba(184,243,74,.04),0 0 12px rgba(184,243,74,.7)}}}
+
 </style>
 </head>
 <body>
