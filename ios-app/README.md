@@ -9,8 +9,8 @@ Native, mobile-first customer app for MACROS Bahrain. The website and admin fron
 - Customer registration and email/password sign-in using the existing Supabase project.
 - Customer profile, subscription summary, upcoming meals and nutrition history.
 - Native weekly/monthly bank-transfer checkout with receipt image upload and admin approval.
-- Eat Healthy plan at 22 BD/week or 75 BD/month. The displayed transfer amount follows the account's approved price adjustment when applicable.
-- Build Strength plan at 99 BD/month. Checkout is intentionally unavailable until the dedicated Build Strength meals, macros and default assignments are published.
+- Eat Healthy plan at 22 BD/week or 75 BD/month.
+- Build Strength plan at 99 BD/month, with 200g protein and 200g carbohydrate portions per meal.
 - Meal selection for approved active subscriptions: Saturday–Wednesday, two main meals chosen from three daily choices, with no breakfast or customer-selected snack.
 - Snacks remain system-assigned. Customers cannot change automatic assignments.
 - Duplicate dish names are blocked within the same service week in both the app and database.
@@ -58,7 +58,7 @@ npx eas-cli submit --platform ios --profile production
 - The latest code must pass both the TypeScript check and iOS bundle export in GitHub Actions.
 - A real authenticated customer meal save has not yet been exercised on a physical iPhone.
 - Install a preview build on a physical iPhone and test registration, sign-in, receipt upload, admin approval, meal selection, duplicate prevention, automatic snacks, tracker/coach login, browser handoff and sign-out.
-- Add the final 1024×1024 app icon, App Store screenshots, privacy policy URL, support URL, privacy disclosures and store metadata.
+- App icon is included. Add App Store screenshots, privacy policy URL, support URL, privacy disclosures and store metadata.
 - Enable Supabase Auth leaked-password protection in the Supabase Dashboard before public launch.
 
 ## Security and separation
@@ -67,5 +67,5 @@ npx eas-cli submit --platform ios --profile production
 - The app uses the public publishable key only; no service-role key is bundled.
 - Customer meal choices are loaded through the subscription-validated database function.
 - The database validates plan eligibility, selection limits, service dates, menu deadlines and no-repeat dish rules.
-- Website and admin frontend source files are not changed by this app branch; the shared Supabase migration updates meal-selection validation and upcoming defaults.
-- This work is in draft PR #1 and has not been merged or deployed as a public iOS app.
+- Website and admin frontend source files are not changed by this app branch. The app uses the existing Supabase tables, RPCs, storage bucket and RLS policies; no database migration is included in this app PR.
+- This app is under development and has not been released publicly. Physical-device testing and Apple/TestFlight setup are still required.
