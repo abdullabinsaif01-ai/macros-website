@@ -1357,7 +1357,8 @@ footer{color:#8a90a1!important}
           <div class="fitness-field coach-wide"><label>Available equipment</label>
             <p class="fitness-note">Choose everything you can use. MACROS will build the programme around your selection. Bodyweight is always available as an alternative.</p>
             <div class="fitness-options" id="fitnessEquipment">
-              <label class="fitness-chip"><input type="checkbox" value="bodyweight"> Bodyweight</label>
+              <label class="fitness-chip"><input type="checkbox" value="bodyweight"> Bodyweight only</label>
+              <label class="fitness-chip"><input type="checkbox" value="free_weights"> Free weights</label>
               <label class="fitness-chip"><input type="checkbox" value="dumbbells"> Dumbbells</label>
               <label class="fitness-chip"><input type="checkbox" value="kettlebells"> Kettlebells</label>
               <label class="fitness-chip"><input type="checkbox" value="barbells"> Barbells & plates</label>
@@ -2817,7 +2818,7 @@ async function loadFitnessProfile(){
  const savedEquipment=saved.equipment;
  const equipmentValues=Array.isArray(savedEquipment)?savedEquipment:(typeof savedEquipment==="string"?savedEquipment.split(/[,;+|/]+/):(savedEquipment&&typeof savedEquipment==="object"?Object.entries(savedEquipment).filter(([,enabled])=>enabled===true).map(([key])=>key):[]));
  const normalizedEquipment=[...new Set(equipmentValues.map(value=>coachNormalizeEquipment(value)).filter(Boolean))];
- const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:normalizeCoachSessions(saved.sessions_per_week),session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:normalizedEquipment.length?(normalizedEquipment.length===1&&normalizedEquipment[0]==="bodyweight"?["all_equipment"]:normalizedEquipment):["all_equipment"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||"",selected_week:Math.max(1,Math.min(12,selectedCoachWeek))};
+ const p={sports:normalizeFitnessSports(saved.sports||[]),primary_sport:normalizeFitnessSport(saved.primary_sport||saved.sports?.[0]||""),fitness_goal:saved.fitness_goal||"improve_performance",experience_level:saved.experience_level==="advanced"?"advanced":"beginner",sessions_per_week:normalizeCoachSessions(saved.sessions_per_week),session_minutes:Number(saved.session_minutes)||45,available_days:Array.isArray(saved.available_days)?saved.available_days:["Monday","Wednesday","Friday"],equipment:normalizedEquipment.length?normalizedEquipment:["all_equipment"],cardio_sessions_per_week:Number(saved.cardio_sessions_per_week)||2,cardio_minutes:Number(saved.cardio_minutes)||20,cardio_type:saved.cardio_type||"mixed",limitations:saved.limitations||"",selected_week:Math.max(1,Math.min(12,selectedCoachWeek))};
  fitnessProfile=p;
  $("fitnessGoal").value=p.fitness_goal;$("fitnessExperience").value=p.experience_level;$("fitnessSessions").value=String(p.sessions_per_week);$("fitnessMinutes").value=String(p.session_minutes);
  [["fitnessSports",p.sports],["fitnessDays",p.available_days],["fitnessEquipment",p.equipment]].forEach(([id,values])=>$(id).querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=values.includes(input.value)));
@@ -2944,6 +2945,7 @@ function coachWeekInfo(week){
 function coachNormalizeEquipment(value){
  const text=String(value||"").toLowerCase().replace(/[_-]+/g," ").trim();
  if(/body ?weight|no equipment|none/.test(text))return "bodyweight";
+ if(/^(free )?weights?$|free weights?|weight training/.test(text))return "free_weights";
  if(/dumbbell/.test(text))return "dumbbells";
  if(/kettlebell/.test(text))return "kettlebells";
  if(/barbell|plate|power rack|squat rack/.test(text))return "barbells";
@@ -2961,6 +2963,7 @@ function coachExerciseMatchesEquipment(ex,selected){
  const chosen=new Set((selected||["bodyweight"]).map(coachNormalizeEquipment));
  if(chosen.has("all_equipment"))return true;
  const needed=coachExerciseEquipment(ex);
+ if(chosen.has("free_weights")&&needed.some(item=>["dumbbells","kettlebells","barbells"].includes(item)))return true;
  if(needed.includes("bodyweight"))return chosen.has("bodyweight");
  return needed.some(item=>chosen.has(item));
 }
@@ -2969,7 +2972,7 @@ function coachChooseExercise(slot,exerciseMap,beginner,selectedEquipment,blockTy
  if(!original.length)return null;
  const strengthTypes=["hyp","str","uni","core","circ","cond","fst7","drop"];
  const selected=(selectedEquipment||["bodyweight"]).map(coachNormalizeEquipment);
- const wantsResistance=selected.some(x=>["dumbbells","kettlebells","barbells","resistance_bands","cables","machines","all_equipment"].includes(x));
+ const wantsResistance=selected.some(x=>["free_weights","dumbbells","kettlebells","barbells","resistance_bands","cables","machines","all_equipment"].includes(x));
  const preferResistance= strengthTypes.includes(blockType)&&wantsResistance;
  const matches=(list)=>list.filter(ex=>coachExerciseMatchesEquipment(ex,selected));
  let usable=matches(original);
