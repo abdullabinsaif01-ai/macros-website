@@ -533,7 +533,9 @@ function NativeCheckout({user,onBack,onSubmitted}:{user:User;onBack:()=>void;onS
     let active=true;
     const checkNextRotation=async()=>{
       try{
-        const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bahrain'}).format(new Date());
+        const dateParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bahrain',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+        const datePart=(type:string)=>dateParts.find(part=>part.type===type)?.value??'';
+        const today=datePart('year')+'-'+datePart('month')+'-'+datePart('day');
         const {data:weeks,error:weekError}=await supabase.from('menu_weeks')
           .select('id,week_start,week_end')
           .eq('status','published')
