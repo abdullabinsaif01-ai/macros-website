@@ -1318,7 +1318,7 @@ body:has(.account-tabs) .btn{min-height:40px!important;padding:10px 14px!importa
 
   <div id="pageMessage"></div>
   <div id="accountDashboardPanel">
-  <nav class="my-macros-categories" id="myMacrosCategories" aria-label="My MACROS categories">
+  <nav class="my-macros-categories" id="myMacrosCategories" aria-label="My MACROS categories" hidden>
     <button type="button" class="my-macros-category active" data-my-category="profile">My information</button>
     <button type="button" class="my-macros-category" data-my-category="preferences">Food preferences</button>
     <button type="button" class="my-macros-category" data-my-category="subscription">Subscription</button>
@@ -1537,7 +1537,7 @@ body:has(.account-tabs) .btn{min-height:40px!important;padding:10px 14px!importa
 
     <!-- DELIVERY PREFERENCE -->
     <section class="card full" id="deliveryPreferenceCard">
-      <h2>Weekly delivery preference</h2>
+      <h2>Preferred delivery time</h2>
       <div id="preferenceContent">
         <p class="muted">Delivery preferences will appear here when a published menu is available.</p>
       </div>
@@ -4344,7 +4344,9 @@ async function saveDeliveryPreference() {
   if(card.id==="fitnessCoachCard")return "coach";
   if(card.id==="customerGrowthCard")return "rewards";
   if(card.id==="mealReviewCard")return "reviews";
+  if(card.id==="deliveryPreferenceCard")return "delivery";
   const heading=(card.querySelector("h2")?.textContent||"").trim().toLowerCase();
+  if(heading==="home delivery details")return "delivery";
   if(heading==="my details")return "profile";
   if(heading.includes("food preferences"))return "preferences";
   if(heading.includes("subscription"))return "subscription";
@@ -4365,7 +4367,7 @@ async function saveDeliveryPreference() {
   const button=event.target.closest("[data-my-category]");
   if(button)showCategory(button.dataset.myCategory);
  });
- showCategory("profile");
+ showCategory("delivery");
 })();
 initialize();
 
