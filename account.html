@@ -902,6 +902,26 @@ body[data-tool-page="coach"] .account-tool-toolbar{
   }
 }
 
+
+/* Remove every dashboard-level navigation duplicate in the focused tracker/coach view.
+   The only navigation left in these views is the compact Food Tracker / Coach switch. */
+body[data-tool-page="food"] #accountDashboardPanel nav,
+body[data-tool-page="coach"] #accountDashboardPanel nav,
+body[data-tool-page="food"] #accountDashboardPanel [role="tablist"],
+body[data-tool-page="coach"] #accountDashboardPanel [role="tablist"],
+body[data-tool-page="food"] #accountDashboardPanel [class*="subnav"],
+body[data-tool-page="coach"] #accountDashboardPanel [class*="subnav"],
+body[data-tool-page="food"] #accountDashboardPanel [class*="section-tabs"],
+body[data-tool-page="coach"] #accountDashboardPanel [class*="section-tabs"],
+body[data-tool-page="food"] #accountDashboardPanel [class*="profile-tabs"],
+body[data-tool-page="coach"] #accountDashboardPanel [class*="profile-tabs"]{
+  display:none!important;
+}
+body[data-tool-page="food"] #accountDashboardPanel,
+body[data-tool-page="coach"] #accountDashboardPanel{
+  padding-top:0!important;
+}
+
 /* FINAL INTERNAL TOOL ROUTING — keep original DOM and data loaders intact */
 #accountTrackerPanel{display:none!important}
 #accountTrackerPanel.active{display:block!important}
