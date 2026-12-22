@@ -184,6 +184,133 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
+
+    /* Homepage visual polish — preserve the existing MACROS design system */
+    :root {
+      --blue: #6B7FFF;
+      --blue-dark: #4E60E8;
+      --navy: #171A4A;
+      --lime: #D9F55C;
+      --soft: #F3F5FF;
+      --line: #E3E6F8;
+      --shadow: 0 22px 60px rgba(23,26,74,.10);
+    }
+    body { background: #FBFCFF; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(217,245,92,.17), transparent 27%),
+        radial-gradient(ellipse at 8% 88%, rgba(255,255,255,.12), transparent 32%),
+        linear-gradient(135deg, #6578FF 0%, #5368F0 48%, #4050D8 100%);
+    }
+    .hero::before, .hero::after {
+      content: ''; position: absolute; z-index: -1; pointer-events: none;
+      border: 1px solid rgba(255,255,255,.13); border-radius: 50%;
+    }
+    .hero::before { width: 420px; height: 420px; top: 105px; right: -210px; }
+    .hero::after { width: 260px; height: 260px; bottom: -150px; left: 34%; }
+    .nav { min-height: 92px; }
+    .logo { font-size: 2.15rem; }
+    .nav-links > a:not(.btn) { transition: opacity .2s ease, transform .2s ease; }
+    .nav-links > a:not(.btn):hover { opacity: 1; transform: translateY(-2px); }
+    .hero-main { padding-top: clamp(58px, 8vw, 100px); }
+    .hero-copy { gap: 27px; }
+    .hero-copy h1 { max-width: 700px; font-size: clamp(3.6rem, 8.6vw, 6.7rem); line-height: .96; }
+    .hero-copy > p { max-width: 510px; font-size: clamp(1.05rem, 1.8vw, 1.2rem); }
+    .hero-copy .eyebrow {
+      padding: 9px 14px; border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px; background: rgba(255,255,255,.09);
+    }
+    .hero-photo {
+      border: 11px solid rgba(255,255,255,.25);
+      box-shadow: 0 30px 80px rgba(18,24,105,.32);
+      transform: rotate(2deg);
+      transition: transform .35s ease;
+    }
+    .hero-photo:hover { transform: rotate(0deg) translateY(-5px); }
+    .hero-sticker { box-shadow: 0 12px 30px rgba(23,26,74,.18); }
+    .section { padding-block: clamp(72px, 9vw, 112px); }
+    .section-title { max-width: 760px; font-size: clamp(2.45rem, 5.4vw, 3.7rem); }
+    .food-grid { gap: 25px; }
+    .food-card {
+      padding: 12px 12px 19px; border: 1px solid #EAECF8;
+      border-radius: 27px; background: #fff;
+      box-shadow: 0 8px 28px rgba(23,26,74,.045);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .food-card:hover {
+      transform: translateY(-5px); border-color: rgba(107,127,255,.4);
+      box-shadow: 0 18px 38px rgba(23,26,74,.10);
+    }
+    .food-image { margin-bottom: 16px; border-radius: 19px; }
+    .food-card h3, .food-card p { margin-inline: 8px; }
+    .food-card p { color: var(--blue-dark); }
+    .week-section {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #F1F3FF, #F8F9FF);
+    }
+    .week-section::after {
+      content: ''; position: absolute; width: 300px; height: 300px;
+      right: -170px; top: -150px; border: 1px solid rgba(107,127,255,.15);
+      border-radius: 50%; pointer-events: none;
+    }
+    .days { gap: 14px; }
+    .day {
+      position: relative; overflow: hidden; min-height: 176px;
+      border: 1px solid #E5E8FA; border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(23,26,74,.045);
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .day::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 5px; background: var(--blue);
+    }
+    .day:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(23,26,74,.09); }
+    .day h3 { margin-top: 5px; }
+    .day p { font-weight: 600; }
+    .plan-grid { gap: 24px; }
+    .plan {
+      position: relative; overflow: hidden; gap: 17px;
+      border: 1px solid #E5E8FA; border-radius: 30px;
+      box-shadow: 0 12px 34px rgba(23,26,74,.055);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .plan:hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(23,26,74,.11); }
+    .plan.best { border: 2px solid var(--lime); background: linear-gradient(145deg, #E5F98A, #D9F55C); }
+    .plan.best::after {
+      content: 'BEST VALUE'; position: absolute; top: 23px; right: -34px;
+      padding: 7px 40px; transform: rotate(35deg);
+      background: var(--navy); color: white; font-size: .62rem;
+      font-weight: 800; letter-spacing: .12em;
+    }
+    .plan .price { line-height: 1; }
+    .plan p { font-size: .98rem; }
+    .plan .btn { min-height: 54px; }
+    .faq-wrap { padding-bottom: clamp(78px, 9vw, 112px); }
+    details { transition: border-color .2s ease; }
+    details[open] { border-color: var(--blue); }
+    summary { transition: color .2s ease; }
+    summary:hover { color: var(--blue-dark); }
+    .footer { background: linear-gradient(120deg, #171A4A, #22275F); }
+    .footer-inner { padding-block: 42px; }
+    .footer-links a { transition: opacity .2s ease, color .2s ease; }
+    .footer-links a:hover { color: var(--lime); }
+    @media (max-width: 760px) {
+      .hero-main { padding-top: 48px; }
+      .hero-copy h1 { font-size: clamp(3.35rem, 14vw, 5.25rem); }
+      .hero-photo { transform: none; }
+      .food-card { padding: 9px; border-radius: 20px; }
+      .food-card:hover { transform: none; }
+      .days { gap: 10px; }
+      .day { min-height: 150px; padding: 19px 15px; border-radius: 18px; }
+      .plan { border-radius: 24px; }
+      .plan.best::after { top: 17px; right: -39px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .food-card, .day, .plan, .hero-photo { transition: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -302,6 +429,6 @@
     </div>
   </footer>
 
-<script src="./macros-language.js"></script>>
+<script src="./macros-language.js"></script>
 </body>
 </html>
