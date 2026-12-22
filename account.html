@@ -942,6 +942,8 @@ body[data-tool-page="coach"] #fitnessCoachCard{display:block!important;visibilit
 body:not([data-tool-page]) #caloriesHistoryCard,
 body:not([data-tool-page]) #fitnessCoachCard{display:none!important}
 #accountToolContent{display:none!important}
+#accountTrackerPanel{display:none!important}
+#accountTrackerPanel .account-tool-switch{display:none!important}
 .account-tool-toolbar{max-width:1000px;margin:0 auto 14px}
 #accountToolsBack{cursor:pointer}
 
@@ -1503,7 +1505,7 @@ footer{color:#8a90a1!important}
     <div class="account-tool-toolbar">
       <button type="button" class="tool-back" id="accountToolsBack">← Back to My MACROS</button>
     </div>
-    <div id="accountToolContent"></div>
+    <div id="accountToolContent" hidden></div>
   </section>
 </main>
 
@@ -1552,6 +1554,7 @@ let customerLoyaltyAccount = null;
 let customerLoyaltyTransactions = [];
 let customerGrowthSelections = [];
 let customerGrowthReviews = [];
+let customerSubscriptionRewardBalance = 0;
 let customizationOptions = [];
 let savedCustomizationChoiceKeys = new Set();
 let customerServiceRequests = [];
@@ -3274,9 +3277,12 @@ async function loadCustomerGrowthTools(){
     db.from("referral_redemptions").select("status,created_at").eq("referrer_customer_id",currentUser.id).order("created_at",{ascending:false}),
     db.from("meal_selections").select("id,service_date,menu_item_id,subscription_id").eq("customer_id",currentUser.id).lte("service_date",bahrainToday()).order("service_date",{ascending:false}).limit(60),
     db.from("reviews").select("id,meal_selection_id,rating,feedback,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}),
-    db.from("loyalty_transactions").select("points,transaction_type,description,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(8)
+    db.from("loyalty_transactions").select("points,transaction_type,description,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(8),
+    db.rpc("refresh_customer_subscription_rewards")
   ]);
-  const fav=results[0],loyalty=results[1],code=results[2],referrals=results[3],selectionRows=results[4],reviews=results[5],transactions=results[6];
+  const fav=results[0],loyalty=results[1],code=results[2],referrals=results[3],selectionRows=results[4],reviews=results[5],transactions=results[6],subscriptionRewards=results[7];
+  customerSubscriptionRewardBalance=subscriptionRewards?.error?0:Number(subscriptionRewards?.data||0);
+  if(subscriptionRewards?.error)console.warn("Subscription rewards:",subscriptionRewards.error);
   if(fav.error)console.error("Favourites:",fav.error);
   favoriteMealIds=new Set((fav.data||[]).map(x=>x.menu_item_id));
   if(favoriteMealIds.size){
@@ -3301,7 +3307,8 @@ function renderCustomerGrowthTools(){
   const favs=favoriteMealItems.length?favoriteMealItems.map(x=>'<div class="growth-list-item"><span><b>'+escapeHTML(x.meal_name)+'</b><br><small>'+Number(x.calories||0)+' kcal · '+Number(x.protein||0)+'g protein</small></span><button type="button" class="btn secondary" data-remove-favorite="'+x.id+'">Remove</button></div>').join(""):'<p class="muted">Save meals you love using the heart button on a meal card.</p>';
   const referrals=customerReferralRows.length?customerReferralRows.map(x=>'<div class="growth-list-item"><span>Referral joined '+formatDate(x.created_at)+'</span><strong>'+escapeHTML(x.status)+'</strong></div>').join(""):'<p class="muted">Share your code with friends. Qualified referrals can earn rewards.</p>';
   $("customerGrowthContent").innerHTML=
-    '<div class="growth-customer-grid"><div class="growth-customer-stat"><strong>'+points.toLocaleString("en-US")+'</strong><span>Available reward points</span></div><div class="growth-customer-stat"><strong>'+customerReferralRows.length+'</strong><span>Friends referred</span></div></div>'+
+    '<div class="growth-customer-grid"><div class="growth-customer-stat"><strong>BD '+customerSubscriptionRewardBalance.toFixed(3)+'</strong><span>Subscription reward balance</span></div><div class="growth-customer-stat"><strong>'+customerReferralRows.length+'</strong><span>Friends referred</span></div></div>'+
+    '<p class="muted">Earn BD 10 for every completed three months on an approved paid subscription. Rewards are credited automatically.</p>'+
     '<h3 style="font-size:13px;margin:16px 0 6px">Your referral code</h3><div class="referral-code-box"><strong>'+escapeHTML(customerReferralCode||"Preparing code…")+'</strong><button type="button" class="btn secondary" id="copyReferralCode">Copy code</button></div>'+
     '<form id="applyReferralForm" class="growth-action-row"><input id="applyReferralInput" maxlength="30" placeholder="Have a friend\'s referral code?"><button class="btn secondary" type="submit">Apply code</button></form>'+
     '<h3 style="font-size:13px;margin:16px 0 6px">Your referral activity</h3><div class="growth-list">'+referrals+'</div>'+
