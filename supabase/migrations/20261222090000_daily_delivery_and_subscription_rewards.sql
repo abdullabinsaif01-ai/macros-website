@@ -65,12 +65,32 @@ alter table public.customer_subscription_rewards enable row level security;
 drop policy if exists "Customers read own subscription rewards" on public.customer_subscription_rewards;
 create policy "Customers read own subscription rewards"
 on public.customer_subscription_rewards for select to authenticated
-using (customer_id = auth.uid());
+using (customer_id = (select auth.uid()));
+
+drop policy if exists "Customers insert earned subscription rewards" on public.customer_subscription_rewards;
+create policy "Customers insert earned subscription rewards"
+on public.customer_subscription_rewards for insert to authenticated
+with check (
+  customer_id = (select auth.uid())
+  and amount_bhd = 10.000
+  and exists (
+    select 1 from public.subscriptions s
+    where s.id = subscription_id
+      and s.customer_id = (select auth.uid())
+      and s.payment_status = 'approved'
+      and s.status in ('active','expired')
+      and earned_at = (s.start_date + (milestone_number * interval '3 months'))::date
+      and earned_at <= least(coalesce(s.end_date, current_date), current_date)
+  )
+);
+
+grant select, insert on public.customer_subscription_rewards to authenticated;
+grant select, insert, update on public.daily_delivery_preferences to authenticated;
 
 create or replace function public.refresh_customer_subscription_rewards()
 returns numeric
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 declare
