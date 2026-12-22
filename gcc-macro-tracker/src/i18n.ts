@@ -32,5 +32,17 @@ const resources = {
   }}
 };
 
-i18n.use(initReactI18next).init({ resources, lng: localStorage.getItem('gcc-language') || 'en', fallbackLng: 'en', interpolation: { escapeValue: false } });
+i18n.use(initReactI18next).init({ resources, lng: localStorage.getItem('macros-language') || 'en', fallbackLng: 'en', interpolation: { escapeValue: false } });
+const applyDirection = (language: string) => {
+  const arabic = language.startsWith('ar');
+  document.documentElement.lang = arabic ? 'ar' : 'en';
+  document.documentElement.dir = arabic ? 'rtl' : 'ltr';
+  document.body.classList.toggle('macros-arabic', arabic);
+  try { localStorage.setItem('macros-language', arabic ? 'ar' : 'en'); } catch (_) {}
+};
+i18n.on('initialized', () => applyDirection(i18n.language));
+i18n.on('languageChanged', applyDirection);
+window.addEventListener('storage', event => {
+  if (event.key === 'macros-language' && event.newValue && event.newValue !== i18n.language) i18n.changeLanguage(event.newValue);
+});
 export default i18n;
