@@ -13,7 +13,7 @@
       if (!clean) return;
       if (ar && words[clean]) node.nodeValue = original.replace(clean, words[clean]);
       else if (!ar) node.nodeValue = original;
-    } else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','NOSCRIPT','TEXTAREA'].includes(node.tagName)) {
+    } else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','NOSCRIPT','TEXTAREA'].includes(node.tagName) && !['macrosLanguageToggle','languageToggle'].includes(node.id)) {
       for (const attr of ['placeholder','title','aria-label','value']) {
         if (node.hasAttribute(attr)) {
           const k = 'data-macros-en-' + attr;
