@@ -518,6 +518,56 @@ Object.assign(coachArabic, {
   "Exercise minutes":"مدة التمرين بالدقائق"
 });
 
+
+Object.assign(coachArabic, {
+  "MACROS COACH":"مدرب MACROS",
+  "Sport":"الرياضة",
+  "Strength & physique":"القوة وبنية الجسم",
+  "General fitness":"اللياقة العامة",
+  "Women's fitness":"لياقة المرأة",
+  "Full gym":"صالة رياضية متكاملة",
+  "Training type":"نوع التدريب",
+  "Training equipment":"معدات التدريب",
+  "Choose your sport":"اختر رياضتك",
+  "Choose your goal":"اختر هدفك",
+  "Level":"المستوى",
+  "Days per week":"أيام في الأسبوع",
+  "Build your programme":"أنشئ برنامجك التدريبي",
+  "Build my programme":"أنشئ برنامجي التدريبي",
+  "Building…":"جارٍ الإنشاء…",
+  "Balanced programme":"برنامج متوازن",
+  "Select":"اختيار",
+  "Your current programme":"برنامجك الحالي",
+  "Coach response":"رد المدرب",
+  "Saved to your account":"تم الحفظ في حسابك",
+  "Saved programme":"برنامج محفوظ",
+  "Latest response":"أحدث رد",
+  "View Details":"عرض التفاصيل",
+  "View your MACROS account":"عرض حساب MACROS",
+  "MACROS Coach sections":"أقسام مدرب MACROS",
+  "Muscle groups":"مجموعات العضلات",
+  "Training terminology":"مصطلحات التدريب",
+  "Search term, definition or Arabic translation…":"ابحث عن مصطلح أو تعريف أو ترجمة عربية…",
+  "No match. Try ROM, RIR, RPE, hypertrophy, eccentric or isometric.":"لا توجد نتائج. جرّب ROM أو RIR أو RPE أو التضخم العضلي أو الانقباض اللامركزي أو الثابت.",
+  "25+ muscle groups · 30+ terms":"أكثر من 25 مجموعة عضلية · أكثر من 30 مصطلحاً",
+  "Example:":"مثال:",
+  "Women's fitness":"لياقة المرأة",
+  "All equipment · full gym":"جميع المعدات · صالة رياضية متكاملة",
+  "Bodyweight only · no equipment":"وزن الجسم فقط · دون معدات",
+  "Weights only · free weights":"الأوزان فقط · أوزان حرة",
+  "Bodyweight + weights":"وزن الجسم والأوزان",
+  "Home basics · dumbbells and bench":"معدات منزلية أساسية · دمبل ومقعد",
+  "Resistance bands":"أشرطة المقاومة",
+  "Outdoors · no gym":"في الخارج · دون صالة رياضية",
+  "Choose bodyweight, weights, or the full equipment range. Your programme adapts to what you have.":"اختر وزن الجسم أو الأوزان أو جميع المعدات. سيتكيف برنامجك مع المعدات المتاحة لديك.",
+  "Your coaching space":"مساحة التدريب الخاصة بك",
+  "MACROS Coach is included with an active MACROS subscription once payment has been approved. Managers also retain access.":"خدمة مدرب MACROS متاحة مع الاشتراك النشط بعد اعتماد الدفع. ويحتفظ المديرون أيضاً بإمكانية الوصول.",
+  "We could not load your coaching access. Refresh and try again.":"تعذر تحميل صلاحية الوصول إلى المدرب. حدّث الصفحة وحاول مرة أخرى.",
+  "Choose an option first.":"اختر أحد الخيارات أولاً.",
+  "Add your sport or main goal so the coach can build the right plan.":"أضف رياضتك أو هدفك الرئيسي ليتمكن المدرب من إعداد البرنامج المناسب.",
+  "Something went wrong. Please try again.":"حدث خطأ ما. يرجى المحاولة مرة أخرى."
+});
+
 const coachOriginals = new WeakMap<Text,string>();
 const applyCoachArabic = () => {
   const arabic = i18n.language.startsWith('ar');
