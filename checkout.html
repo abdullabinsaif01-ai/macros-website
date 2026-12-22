@@ -508,7 +508,6 @@ const submitButton = document.getElementById("submitOrder");
 const message = document.getElementById("message");
 
 let currentUser = null;
-let studentOfferApproved = false;
 // Prices in BHD
 const prices = {
   normal: {
@@ -519,10 +518,7 @@ const prices = {
 };
 
 function getPrice() {
-  const basePrice = prices[packageSelect.value][periodSelect.value][fulfillmentSelect.value];
-  return packageSelect.value === "normal" && periodSelect.value === "monthly" && studentOfferApproved
-    ? Number((basePrice * 0.85).toFixed(3))
-    : basePrice;
+  return prices[packageSelect.value][periodSelect.value][fulfillmentSelect.value];
 }
 
 function showMessage(text,success=false) {
@@ -667,9 +663,6 @@ async function initializeCheckout() {
     location.href = "login.html?" + query.toString();
     return;
   }
-
-  const {data:profileData,error:profileError}=await db.from("profiles").select("student_offer_status").eq("id",currentUser.id).maybeSingle();
-  if(!profileError) studentOfferApproved=profileData?.student_offer_status==="approved";
 
   updateSummary();
 }
