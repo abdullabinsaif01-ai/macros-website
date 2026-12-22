@@ -498,7 +498,7 @@ footer{padding:28px}
 
 
 /* INTERACTIVE WORKOUT CHECKLIST */
-.fitness-exercise{align-items:flex-start}.fitness-exercise-copy{min-width:0;flex:1}.fitness-exercise-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fitness-exercise-actions button{border:1px solid var(--brand-accent-border);background:#f5f6ff;color:var(--brand-accent-dark);border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}.fitness-exercise-actions .fitness-exercise-done{background:#fff;border-color:var(--brand-accent-border);color:#596078}.fitness-exercise.is-complete{background:#f0faf4;border-radius:10px;padding:7px}.fitness-exercise.is-complete .fitness-exercise-done{background:#e4f6eb;border-color:#bde5cc;color:#176b40}.fitness-exercise-cue{display:block;margin-top:8px;color:#596078;font-size:11px;line-height:1.55}.fitness-session-progress{font-size:11px;font-weight:800;color:var(--brand-accent-dark);background:var(--brand-accent-soft);border-radius:8px;padding:7px 10px;margin:8px 0 12px}
+.fitness-exercise{align-items:flex-start}.fitness-exercise-copy{min-width:0;flex:1}.fitness-exercise-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fitness-exercise-video{display:inline-flex;align-items:center;gap:5px;text-decoration:none;border:1px solid var(--brand-accent-border);background:#f5f6ff;color:var(--brand-accent-dark);border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800}.fitness-exercise-actions button{border:1px solid var(--brand-accent-border);background:#f5f6ff;color:var(--brand-accent-dark);border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}.fitness-exercise-actions .fitness-exercise-done{background:#fff;border-color:var(--brand-accent-border);color:#596078}.fitness-exercise.is-complete{background:#f0faf4;border-radius:10px;padding:7px}.fitness-exercise.is-complete .fitness-exercise-done{background:#e4f6eb;border-color:#bde5cc;color:#176b40}.fitness-exercise-cue{display:block;margin-top:8px;color:#596078;font-size:11px;line-height:1.55}.fitness-session-progress{font-size:11px;font-weight:800;color:var(--brand-accent-dark);background:var(--brand-accent-soft);border-radius:8px;padding:7px 10px;margin:8px 0 12px}
 .fitness-training-block{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff}.fitness-training-block h4{margin:0 0 8px;font-size:13px;color:var(--dark)}.fitness-training-block p{font-size:12px;line-height:1.55;margin:6px 0}.fitness-warmup{border-left:4px solid var(--brand-accent);background:var(--brand-accent-soft)}.fitness-warmup ol{margin:8px 0 10px;padding-left:22px;display:grid;gap:8px}.fitness-warmup li{padding-left:3px;font-size:12px;line-height:1.45}.fitness-warmup li small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:2px}.fitness-warmup li b{color:var(--dark)}.fitness-exercise-copy>small:not(.fitness-exercise-cue){display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:4px}.fitness-exercise-copy>span{display:block;font-size:12px;line-height:1.45;margin-top:3px}.fitness-day .fitness-exercise-list{margin-top:8px}
 
 /* MACROS COACH — FRIENDLY TRAINING EXPERIENCE */
@@ -847,7 +847,8 @@ body[data-tool-page] .welcome h1{font-size:30px}
 
  
 /* Internal account tools: Food Tracker + Coach */
-.account-tabs{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 12px;margin:0 0 18px;scrollbar-width:thin;position:sticky;top:70px;z-index:8;background:var(--bg)}
+.daily-delivery-preferences{display:grid;gap:9px;margin-top:14px}.daily-delivery-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px) auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff}.daily-delivery-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.daily-delivery-row select{width:100%;min-height:40px;border:1px solid var(--border);border-radius:9px;padding:8px;background:#fff}.daily-delivery-save{min-height:40px;padding:8px 14px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:600px){.daily-delivery-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.daily-delivery-row>div:first-child{grid-column:1/-1}.daily-delivery-save{width:100%}}
+.account-tabs{display:flex;gap:7px;flex-wrap:nowrap;padding:4px 2px 12px;margin:0 0 18px;scrollbar-width:thin;position:sticky;top:70px;z-index:8;background:var(--bg)}
 .account-tab{flex:0 0 auto;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:10px;padding:10px 13px;font-size:12px;font-weight:800;white-space:nowrap}
 .account-tab.active{background:var(--blue-light);color:var(--blue-dark);border-color:var(--brand-accent-border)}
 #profileCard,#tastePreferencesCard,#subscriptionCard,#paymentsCard,#deliveryInfoCard,#customerGrowthCard,#mealReviewCard{scroll-margin-top:145px}
@@ -1327,13 +1328,13 @@ footer{color:#8a90a1!important}
 
     <!-- PAYMENTS -->
     <section class="card" id="paymentsCard">
-      <h2>Payment history</h2>
+      <h2>Payments history</h2>
       <div id="paymentsContent" class="loading">Loading payments...</div>
     </section>
 
     <!-- HOME DELIVERY INFORMATION -->
     <section class="card" id="deliveryInfoCard">
-      <h2>Home delivery details</h2>
+      <h2>Delivery address</h2>
       <div id="fulfillmentContent" class="loading">Loading details...</div>
     </section>
 
@@ -1443,7 +1444,7 @@ footer{color:#8a90a1!important}
     </section>
     <section class="card full" id="mealReviewCard">
       <div class="section-title"><h2>Rate your daily meals</h2><span class="status">Your food, your feedback</span></div>
-      <p class="muted">Choose a meal from your own daily meal plan and react with an emoji. Every review is linked to the meal and date you received.</p>
+      <p class="muted">Choose a meal you received, select an emoji and send your feedback. You can review each delivered meal once.</p>
       <form id="mealReviewForm" class="review-form" style="margin-top:14px">
         <select id="reviewMealSelection" required><option value="">Choose one of your delivered meals</option></select>
         <label for="reviewRating" class="muted" style="display:block;margin:10px 0 6px">How was it?</label>
@@ -1480,7 +1481,7 @@ footer{color:#8a90a1!important}
 
     <!-- DELIVERY PREFERENCE -->
     <section class="card full" id="deliveryPreferenceCard">
-      <h2>Weekly delivery preference</h2>
+      <h2>Daily delivery time</h2>
       <div id="preferenceContent">
         <p class="muted">Delivery preferences will appear here when a published menu is available.</p>
       </div>
@@ -1540,6 +1541,7 @@ let currentMenuDates = [];
 let currentSelectedMenuDate = null;
 const mealSelectionDrafts = new Map();
 let currentPreference = null;
+let currentDailyPreferences = [];
 let selectionAllowed = false;
 let menuItemsLoaded = false;
 let favoriteMealIds = new Set();
@@ -3118,8 +3120,9 @@ function buildWorkoutSchedule(p){
  };
  const blockTitles={hyp:"Strength & hypertrophy",fst7:"FST-7 finisher",drop:"Mechanical drop set",power:"Explosive power",rounds:"Combat rounds",foot:"Footwork & movement",str:"Strength",iso:"Isometric stability",burst:"Speed bursts",uni:"Unilateral strength",mob:"Mobility",drill:"Movement skill",steady:"Aerobic base",interval:"Conditioning intervals",circ:"Muscular-endurance circuit",core:"Core stability",breath:"Breathing control",sprint:"Acceleration",plyo:"Plyometric skill",cod:"Change of direction",repeat:"Repeat-effort conditioning",cond:"Conditioning circuit",bal:"Balance & coordination"};
  const exerciseHtml=(ex,id,rx)=>{
+  const videoLink='<a class="fitness-exercise-video" href="https://www.youtube.com/results?search_query='+encodeURIComponent(ex.name+' exercise demonstration proper form')+'" target="_blank" rel="noopener noreferrer">Watch exercise demo ↗</a>';
   const details='<div class="coach-exercise-detail"><p><b>Primary muscles:</b> '+escapeHTML(ex.primary)+'.</p><p><b>Supporting muscles:</b> '+escapeHTML(ex.secondary)+'.</p><p><b>Anatomy:</b> '+escapeHTML(ex.anatomical)+'.</p><p><b>Starting position:</b> '+escapeHTML(ex.start)+'.</p><p><b>Execution:</b> '+escapeHTML(ex.execution)+'.</p><p><b>Breathing:</b> '+escapeHTML(ex.breathing)+'.</p><p><b>Common mistakes:</b> '+escapeHTML(ex.mistakes)+'.</p><p><b>Make it easier:</b> '+escapeHTML(ex.regression)+'.</p><p><b>Progression:</b> '+escapeHTML(ex.progression)+'.</p></div>';
-  return '<li class="fitness-exercise" data-exercise="'+escapeHTML(ex.name)+'" data-exercise-key="'+id+'"><div class="fitness-exercise-symbol" aria-hidden="true">✦</div><div class="fitness-exercise-copy"><b>'+escapeHTML(ex.name)+'</b><span>'+rx.sets+' sets × '+escapeHTML(rx.reps)+' · '+escapeHTML(rx.tempo)+' · Rest '+escapeHTML(rx.rest)+'</span><small><b>Primary:</b> '+escapeHTML(ex.primary)+' · <b>Secondary:</b> '+escapeHTML(ex.secondary)+'</small><small><b>Equipment:</b> '+escapeHTML(coachExerciseEquipment(ex).join(", "))+'</small><div class="fitness-exercise-actions"><button type="button" class="fitness-exercise-help">Exercise coaching</button><button type="button" class="fitness-exercise-done">Mark done</button></div><div class="fitness-exercise-cue" hidden>'+details+'</div><small class="coach-exercise-effort">'+escapeHTML(rx.effort)+'</small></div></li>';
+  return '<li class="fitness-exercise" data-exercise="'+escapeHTML(ex.name)+'" data-exercise-key="'+id+'"><div class="fitness-exercise-symbol" aria-hidden="true">✦</div><div class="fitness-exercise-copy"><b>'+escapeHTML(ex.name)+'</b><span>'+rx.sets+' sets × '+escapeHTML(rx.reps)+' · '+escapeHTML(rx.tempo)+' · Rest '+escapeHTML(rx.rest)+'</span><small><b>Primary:</b> '+escapeHTML(ex.primary)+' · <b>Secondary:</b> '+escapeHTML(ex.secondary)+'</small><small><b>Equipment:</b> '+escapeHTML(coachExerciseEquipment(ex).join(", "))+'</small><div class="fitness-exercise-actions"><button type="button" class="fitness-exercise-help">Exercise coaching</button><button type="button" class="fitness-exercise-done">Mark done</button>'+videoLink+'</div><div class="fitness-exercise-cue" hidden>'+details+'</div><small class="coach-exercise-effort">'+escapeHTML(rx.effort)+'</small></div></li>';
  };
  const blockHtml=(block,sessionIndex,blockIndex)=>{
   const type=block.type||"str";
@@ -3619,16 +3622,18 @@ async function loadMenuWeek(weekId) {
     const {data:choices,error:choiceError}=await db.from("meal_customization_choices").select("meal_selection_id,option_id").eq("customer_id",currentUser.id).in("meal_selection_id",selectionIds);
     if(!choiceError)(choices||[]).forEach(x=>savedCustomizationChoiceKeys.add(x.meal_selection_id+":"+x.option_id));
   }
-  const {data:preference,error:preferenceError} = await db
-    .from("weekly_delivery_preferences")
-    .select("*")
+  const {data:dailyPreferences,error:dailyPreferenceError} = await db
+    .from("daily_delivery_preferences")
+    .select("id,service_date,delivery_slot")
     .eq("customer_id",currentUser.id)
     .eq("subscription_id",activeSubscription.id)
-    .eq("menu_week_id",weekId)
-    .maybeSingle();
-
-  if (!preferenceError) {
-    currentPreference = preference;
+    .eq("menu_week_id",weekId);
+  if (dailyPreferenceError) {
+    console.error("Daily delivery preferences:",dailyPreferenceError);
+    currentDailyPreferences = [];
+    $("preferenceContent").innerHTML = '<div class="empty">Daily delivery choices need the latest MACROS database update. Please contact MACROS if this message remains.</div>';
+  } else {
+    currentDailyPreferences = dailyPreferences || [];
   }
 
   renderMealDays();
@@ -4080,45 +4085,22 @@ async function saveDaySelections(date,button) {
 
 function renderDeliveryPreference() {
   $("deliveryPreferenceCard").classList.remove("hidden");
-
   const week = currentMenuWeek;
-  const deadlineOpen = getPreferenceDeadline(week);
-
-  const editable = activeSubscription.status === "active" &&
-    activeSubscription.payment_status === "approved" &&
-    deadlineOpen;
-
-  const selected = currentPreference?.delivery_slot || "";
-
-  $("preferenceContent").innerHTML = `
-    <p class="muted">
-      Choose your delivery window for the week beginning ${formatDate(week.week_start)}.
-      Changes close Friday at 3 PM Bahrain time.
-    </p>
-
-    ${currentPreference
-      ? `<p>Current preference: <strong>${selected === "morning" ? "Morning · 8 AM – 1 PM" : "Evening · 4 PM – 9 PM"}</strong></p>`
-      : '<p class="muted">You have not selected a delivery window for this week.</p>'}
-
-    <div class="field">
-      <label for="deliverySlot">Delivery window</label>
-      <select id="deliverySlot" ${editable ? "" : "disabled"}>
-        <option value="">Choose a window</option>
-        <option value="morning" ${selected === "morning" ? "selected" : ""}>Morning · 8 AM – 1 PM</option>
-        <option value="evening" ${selected === "evening" ? "selected" : ""}>Evening · 4 PM – 9 PM</option>
-      </select>
-    </div>
-
-    ${editable
-      ? '<button class="btn" id="savePreferenceButton">Save delivery preference</button>'
-      : '<p class="muted">The delivery preference window is currently closed.</p>'}
-  `;
-
-  const saveButton = $("savePreferenceButton");
-
-  if (saveButton) {
-    saveButton.addEventListener("click",saveDeliveryPreference);
+  if (!week || !activeSubscription) {
+    $("preferenceContent").innerHTML = '<p class="muted">Choose a published menu week to set your delivery time for each day.</p>';
+    return;
   }
+  const deadlineOpen = getPreferenceDeadline(week);
+  const editable = activeSubscription.status === "active" &&
+    activeSubscription.payment_status === "approved" && deadlineOpen;
+  const savedByDate = new Map(currentDailyPreferences.map(x=>[x.service_date,x.delivery_slot]));
+  $("preferenceContent").innerHTML = '<p class="muted">Choose a delivery time separately for each service day. Morning: 8 AM–1 PM · Evening: 4 PM–9 PM. Changes close Friday at 3 PM Bahrain time.</p>' +
+    '<div class="daily-delivery-preferences">' + currentMenuDates.map(date => {
+      const selected = savedByDate.get(date) || "";
+      return '<div class="daily-delivery-row"><div><strong>'+formatDate(date)+'</strong><small>'+(selected ? 'Saved: '+(selected==="morning"?"Morning · 8 AM–1 PM":"Evening · 4 PM–9 PM") : 'No time selected yet')+'</small></div><label class="daily-delivery-choice" for="deliverySlot-'+date+'"><span class="sr-only">Delivery time for '+formatDate(date)+'</span><select id="deliverySlot-'+date+'" data-delivery-date="'+date+'" '+(editable?'':'disabled')+'><option value="">Choose time</option><option value="morning" '+(selected==="morning"?"selected":"")+'>Morning · 8 AM–1 PM</option><option value="evening" '+(selected==="evening"?"selected":"")+'>Evening · 4 PM–9 PM</option></select></label><button type="button" class="btn daily-delivery-save" data-save-delivery-date="'+date+'" '+(editable?'':'disabled')+'>Save</button></div>';
+    }).join("") + '</div>' +
+    (editable ? '' : '<p class="muted">Daily delivery choices are locked because the subscription is not approved and active, or the weekly deadline has passed.</p>');
+  $("preferenceContent").querySelectorAll("[data-save-delivery-date]").forEach(button=>button.addEventListener("click",()=>saveDeliveryPreference(button.dataset.saveDeliveryDate,button)));
 }
 
 function getPreferenceDeadline(week) {
@@ -4141,55 +4123,28 @@ function getPreferenceDeadline(week) {
   return Date.now() <= deadlineUTC.getTime();
 }
 
-async function saveDeliveryPreference() {
-  const slot = $("deliverySlot").value;
-
-  if (!slot) {
-    showMessage("Please select a delivery window.");
-    return;
-  }
-
-  const button = $("savePreferenceButton");
+async function saveDeliveryPreference(serviceDate,button) {
+  const select = $("deliverySlot-"+serviceDate);
+  const slot = select?.value;
+  if (!slot) { showMessage("Choose a delivery time for "+formatDate(serviceDate)+"."); return; }
   button.disabled = true;
-  button.textContent = "Saving...";
-
+  button.textContent = "Saving…";
   try {
-    if (currentPreference) {
-      const {error} = await db
-        .from("weekly_delivery_preferences")
-        .update({delivery_slot:slot})
-        .eq("id",currentPreference.id)
-        .eq("customer_id",currentUser.id);
-
-      if (error) throw error;
-
-    } else {
-      const {error} = await db
-        .from("weekly_delivery_preferences")
-        .insert({
-          customer_id:currentUser.id,
-          subscription_id:activeSubscription.id,
-          menu_week_id:currentMenuWeek.id,
-          delivery_slot:slot
-        });
-
-      if (error) throw error;
-    }
-
-    showMessage("Your weekly delivery preference has been saved.","success");
-
-    await loadMenuWeek(currentMenuWeek.id);
-
-    await loadDeliveries();
-
+    const {data,error} = await db.from("daily_delivery_preferences").upsert({
+      customer_id:currentUser.id,
+      subscription_id:activeSubscription.id,
+      menu_week_id:currentMenuWeek.id,
+      service_date:serviceDate,
+      delivery_slot:slot
+    },{onConflict:"customer_id,subscription_id,menu_week_id,service_date"}).select("id,service_date,delivery_slot").single();
+    if(error) throw error;
+    currentDailyPreferences = [...currentDailyPreferences.filter(x=>x.service_date!==serviceDate),data];
+    showMessage("Delivery time saved for "+formatDate(serviceDate)+".","success");
+    renderDeliveryPreference();
   } catch(error) {
-    showMessage("Could not save delivery preference: " + error.message);
-  } finally {
-    const updatedButton = $("savePreferenceButton");
-    if (updatedButton) {
-      updatedButton.disabled = false;
-      updatedButton.textContent = "Save delivery preference";
-    }
+    showMessage("Could not save delivery time: "+error.message);
+    button.disabled = false;
+    button.textContent = "Save";
   }
 }
 
