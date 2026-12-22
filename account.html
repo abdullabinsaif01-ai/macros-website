@@ -1239,7 +1239,99 @@ footer{color:#8a90a1!important}
 @media(max-width:640px){.day-switcher{gap:6px}.day-switch{min-width:50px;padding:9px 4px}.meal-options{grid-template-columns:1fr!important}.meal-photo,.meal-photo-placeholder{height:220px}}
 
 </style>
-  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=3">\n</head>
+  <link rel="stylesheet" href="./assets/macros-calo-blue.css?v=3">
+<style id="macros-mobile-layout-fix">
+/* MACROS mobile layout: prevent horizontal overflow and make every account area usable on phones. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+main,.page,.wrap,.container,.panel,.card,.grid,#accountDashboardPanel,#accountTrackerPanel,#accountToolContent{min-width:0;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+button,input,select,textarea{max-width:100%;font:inherit}
+button{touch-action:manipulation}
+.account-primary-tabs{width:100%;max-width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;padding:7px;margin:8px 0 12px}
+.account-primary-tabs::-webkit-scrollbar{display:none}
+.account-primary-tab{flex:0 0 auto;min-height:42px;padding:10px 13px;white-space:nowrap}
+.account-tabs{width:100%;max-width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px}
+.account-tabs::-webkit-scrollbar{display:none}
+.account-tab{flex:0 0 auto;white-space:nowrap}
+#accountDashboardPanel>.grid,.grid{min-width:0}
+.table-wrap,.table-responsive{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+input,select,textarea{min-width:0}
+.daily-delivery-row{grid-template-columns:minmax(0,1fr)!important}
+.daily-delivery-row>*{min-width:0;width:100%}
+.food-search-row{grid-template-columns:minmax(0,1fr)!important}
+.food-search-button{width:100%}
+.fitness-grid,.coach-setup-grid{grid-template-columns:minmax(0,1fr)!important}
+.fitness-metrics,.fitness-week-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.tracker-form-row,.tracker-form-row:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.tracker-summary{grid-template-columns:minmax(0,1fr)!important}
+.week-nutrition{min-width:0;flex-direction:column;align-items:stretch}
+.week-nutrition-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.day-switcher{display:flex!important;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.day-switch{flex:0 0 54px!important}
+#menuWeekContent .meal-options,.meal-options{grid-template-columns:minmax(0,1fr)!important}
+#menuWeekContent .meal-option-wrap{grid-template-columns: minmax(0,1fr)!important}
+#menuWeekContent .meal-photo,#menuWeekContent .meal-photo-placeholder,.meal-photo,.meal-photo-placeholder{height:190px;max-width:100%}
+.meal-option-body,.meal-option-body>*{min-width:0;overflow-wrap:anywhere}
+.meal-builder-options{grid-template-columns:minmax(0,1fr)!important}
+.meal-builder-option{min-width:0}
+.daily-order-preview-items{grid-template-columns:minmax(0,1fr)!important}
+.meal-reaction-picker{grid-template-columns:repeat(5,minmax(0,1fr))}
+#externalFoodResults{grid-template-columns:minmax(0,1fr)!important}
+header{width:100%;max-width:100%;height:auto!important;min-height:62px;padding:9px 12px!important;gap:8px;flex-wrap:wrap}
+header .logo{font-size:19px!important;letter-spacing:3px!important}
+header .header-right{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px!important;min-width:0}
+header .header-right .btn{min-height:38px;padding:8px 10px!important;font-size:11px!important}
+footer{padding-left:12px;padding-right:12px;text-align:center}
+@media(max-width:760px){
+ main{width:100%!important;max-width:100%!important;padding:14px 10px 48px!important}
+ .welcome{padding:20px 16px!important;margin-bottom:12px!important}
+ .welcome h1{font-size:clamp(22px,6vw,28px)!important}
+ .account-primary-tabs{position:sticky;top:0;z-index:12;background:rgba(245,247,252,.97);backdrop-filter:blur(12px)}
+ .account-tabs{position:sticky;top:56px;z-index:10;background:rgba(245,247,252,.97);backdrop-filter:blur(12px);padding:8px 2px!important;margin:0 0 13px!important}
+ #accountDashboardPanel>.grid{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ #accountDashboardPanel .card,#accountDashboardPanel .card.full{grid-column:1/-1!important;padding:15px!important}
+ .card,.panel{padding:14px!important}
+ .section-title,.panel-head,.day-heading{gap:8px;flex-wrap:wrap}
+ .section-title>*{min-width:0}
+ .btn,.primary,.secondary{min-height:42px}
+ .week-nutrition-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ main{padding:10px 8px 40px!important}
+ header{padding:8px 10px!important}
+ header .header-right span{max-width:72px}
+ .account-primary-tab{font-size:11px;padding:9px 11px;min-height:40px}
+ .account-tab{font-size:11px!important;padding:9px 12px!important}
+ .welcome{border-radius:15px!important;padding:17px 14px!important}
+ .welcome h1{font-size:22px!important}
+ #accountDashboardPanel .card,#accountDashboardPanel .card.full{padding:13px!important}
+ .stats,.calorie-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .week-nutrition-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .meal-photo,.meal-photo-placeholder,#menuWeekContent .meal-photo,#menuWeekContent .meal-photo-placeholder{height:174px}
+ .meal-reaction-picker button{padding:8px 2px}
+ .meal-reaction-picker button span{font-size:21px}
+ .tracker-form-row,.tracker-form-row:first-of-type{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:360px){
+ header .logo{font-size:17px!important;letter-spacing:2px!important}
+ header .header-right .btn{font-size:10px!important;padding:7px 8px!important}
+ .account-primary-tab{padding:8px 9px;font-size:10px}
+ .account-tab{padding:8px 10px!important}
+ .week-nutrition-stats{grid-template-columns:1fr 1fr}
+}
+.mobile-preview{overflow-x:hidden}
+.mobile-preview header{width:100%;max-width:430px!important;min-height:58px;height:auto!important;margin:0 auto;padding:8px 10px!important;border-radius:16px 16px 0 0;flex-wrap:wrap}
+.mobile-preview main{width:100%!important;max-width:430px!important;min-width:0!important;margin:0 auto!important;padding:12px!important;border-radius:0 0 20px 20px;box-shadow:0 0 0 6px #e7eaf2;background:#fff!important}
+.mobile-preview .account-primary-tabs{position:sticky;top:0}
+.mobile-preview .account-tabs{top:54px}
+.mobile-preview #accountDashboardPanel>.grid{grid-template-columns:minmax(0,1fr)!important}
+.mobile-preview #accountDashboardPanel .card{min-width:0!important}
+.mobile-preview .meal-options,.mobile-preview #menuWeekContent .meal-options{grid-template-columns:minmax(0,1fr)!important}
+.mobile-preview .meal-photo,.mobile-preview .meal-photo-placeholder{height:190px}
+.mobile-preview .table-wrap{overflow-x:auto;max-width:100%}
+@media(max-width:760px){.mobile-preview main{padding:12px!important}}
+</style>\n</head>
 
 <body>
 
