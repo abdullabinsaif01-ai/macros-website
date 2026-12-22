@@ -1827,6 +1827,7 @@ function renderItems() {
   if(label) label.textContent=week?date(week.week_start)+" – "+date(week.week_end)+" · "+list.length+" menu items":(id?"Selected week · "+list.length+" menu items":"All menu items · "+list.length+" total");
   $("itemsTable").innerHTML=list.length?list.map(i=>`
     <tr><td><b>${esc(i.meal_name)}</b><br><span class="small">${esc(i.description||"")}</span></td>
+    <td>${i.image_url?`<img src="${esc(i.image_url)}" alt="${esc(i.meal_name)}" loading="lazy" style="width:58px;height:48px;object-fit:cover;border-radius:8px">`:"—"}</td>
     <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
     <td>${date(i.service_date)}</td><td>${esc(i.calories??"—")}</td>
     <td>${badge(i.is_available?"Available":"Unavailable")}</td>
