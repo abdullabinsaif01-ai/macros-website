@@ -1,0 +1,5 @@
+/* Official MACROS logo treatment — sourced from the supplied brand artwork. */
+.logo{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:0!important;letter-spacing:0!important;font-size:0!important;font-weight:400!important;color:transparent!important;text-decoration:none!important;min-width:0}
+.logo::before,.logo::after{content:none!important;display:none!important}
+.logo .brand-logo{display:block;width:clamp(142px,16vw,178px);height:auto;max-height:46px;object-fit:contain;flex:none}
+@media(max-width:600px){.logo .brand-logo{width:145px;max-height:40px}}
