@@ -245,6 +245,8 @@ h1{letter-spacing:-.7px}
 .back{padding:8px}
 @media(max-width:500px){.container{margin:22px auto}.card{border-radius:16px}}
 
+  .google-auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px;margin:18px 0}.google-auth-divider:before,.google-auth-divider:after{content:"";height:1px;background:var(--border);flex:1}
+  .google-auth-button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #dfe3eb;border-radius:12px;background:#fff;color:#252a36;font-size:14px;font-weight:750;box-shadow:0 2px 7px rgba(25,35,65,.04)}.google-auth-button:hover{background:#f9faff;border-color:#cbd2e2}.google-auth-button:disabled{opacity:.6;cursor:wait}.google-auth-button svg{width:19px;height:19px;flex:none}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -326,6 +328,11 @@ h1{letter-spacing:-.7px}
 
       <button class="primary" id="loginButton" type="submit">
         Log in to my account
+      </button>
+      <div class="google-auth-divider">OR</div>
+      <button class="google-auth-button" id="googleLoginButton" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.47-4.73 7.16l7.64 5.93c4.46-4.12 7.17-10.2 7.17-17.56z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.87-5.89l-7.64-5.93c-2.12 1.42-4.84 2.27-8.23 2.27-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
       </button>
 
       <p class="small" style="text-align:center;margin-top:17px">
@@ -524,6 +531,11 @@ h1{letter-spacing:-.7px}
         style="margin-top:20px">
         Create my MACROS account
       </button>
+      <div class="google-auth-divider">OR</div>
+      <button class="google-auth-button" id="googleSignupButton" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.47-4.73 7.16l7.64 5.93c4.46-4.12 7.17-10.2 7.17-17.56z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.87-5.89l-7.64-5.93c-2.12 1.42-4.84 2.27-8.23 2.27-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign up with Google
+      </button>
 
       <p class="small" style="text-align:center;margin-top:15px">
         Already have an account?
@@ -591,6 +603,135 @@ function nextPage() {
 }
 
 /* =========================================
+   GOOGLE OAUTH + PROFILE COMPLETION
+========================================= */
+const GOOGLE_SIGNUP_DRAFT_KEY = "macros_google_signup_draft";
+let googleSignupCompletionInProgress = false;
+
+function readGoogleSignupDraft() {
+  try {
+    const raw = sessionStorage.getItem(GOOGLE_SIGNUP_DRAFT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function startGoogleAuth(mode) {
+  clearMessage();
+  const button = document.getElementById(mode === "signup" ? "googleSignupButton" : "googleLoginButton");
+  if (!button) return;
+
+  let draft = null;
+  if (mode === "signup") {
+    if (!signupForm.reportValidity()) return;
+    if (selectedLatitude === null || selectedLongitude === null) {
+      showMessage("Please select your actual delivery location on the map before continuing with Google.");
+      return;
+    }
+    draft = {
+      full_name: document.getElementById("fullName").value.trim(),
+      macros_gender: document.getElementById("signupGender").value,
+      date_of_birth: document.getElementById("dateOfBirth").value,
+      phone: document.getElementById("signupPhone").value.trim(),
+      allergies: document.getElementById("signupAllergies").value.trim(),
+      delivery_area: document.getElementById("area").value.trim(),
+      block: document.getElementById("block").value.trim(),
+      road: document.getElementById("road").value.trim(),
+      building: document.getElementById("building").value.trim(),
+      apartment: document.getElementById("apartment").value.trim(),
+      landmark: document.getElementById("landmark").value.trim(),
+      delivery_notes: document.getElementById("deliveryNotes").value.trim(),
+      latitude: selectedLatitude,
+      longitude: selectedLongitude
+    };
+    sessionStorage.setItem(GOOGLE_SIGNUP_DRAFT_KEY, JSON.stringify(draft));
+  }
+
+  button.disabled = true;
+  const originalText = button.textContent.trim();
+  button.textContent = "Connecting to Google...";
+
+  try {
+    const redirectUrl = new URL("login.html", location.href);
+    if (hasCheckoutSelection) {
+      redirectUrl.search = new URLSearchParams({plan,period,fulfillment}).toString();
+    }
+    const {error} = await db.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: redirectUrl.toString(),
+        queryParams: {prompt: "select_account"}
+      }
+    });
+    if (error) throw error;
+  } catch (error) {
+    if (mode === "signup") sessionStorage.removeItem(GOOGLE_SIGNUP_DRAFT_KEY);
+    showMessage(error.message || "Unable to connect to Google. Please try again.");
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+async function completeGoogleSignupIfNeeded(session) {
+  const draft = readGoogleSignupDraft();
+  if (!draft || !session?.user) return true;
+  if (googleSignupCompletionInProgress) return false;
+  googleSignupCompletionInProgress = true;
+
+  try {
+    const user = session.user;
+    const {data:existingProfile,error:profileReadError} = await db
+      .from("profiles").select("full_name,phone,date_of_birth,allergies,delivery_area,block,road,building,latitude,longitude")
+      .eq("id",user.id).maybeSingle();
+    if (profileReadError) throw profileReadError;
+
+    const profileIsComplete = !!(
+      existingProfile?.full_name &&
+      existingProfile?.phone &&
+      existingProfile?.date_of_birth &&
+      existingProfile?.allergies &&
+      existingProfile?.delivery_area &&
+      existingProfile?.block &&
+      existingProfile?.road &&
+      existingProfile?.building &&
+      existingProfile?.latitude !== null &&
+      existingProfile?.longitude !== null
+    );
+
+    if (!profileIsComplete) {
+      const {error:metadataError} = await db.auth.updateUser({data:draft});
+      if (metadataError) throw metadataError;
+
+      const {error:updateError} = await db.from("profiles").update({
+        full_name:draft.full_name,
+        phone:draft.phone,
+        date_of_birth:draft.date_of_birth,
+        allergies:draft.allergies,
+        delivery_area:draft.delivery_area,
+        block:draft.block,
+        road:draft.road,
+        building:draft.building,
+        apartment:draft.apartment || null,
+        landmark:draft.landmark || null,
+        delivery_notes:draft.delivery_notes || null,
+        latitude:draft.latitude,
+        longitude:draft.longitude
+      }).eq("id",user.id);
+      if (updateError) throw updateError;
+    }
+
+    sessionStorage.removeItem(GOOGLE_SIGNUP_DRAFT_KEY);
+    return true;
+  } catch (error) {
+    showMessage("Google sign-in succeeded, but we couldn't finish your MACROS profile: " + (error.message || "Please contact support."));
+    return false;
+  } finally {
+    googleSignupCompletionInProgress = false;
+  }
+}
+
+/* =========================================
    MESSAGE HANDLING
 ========================================= */
 
@@ -637,6 +778,8 @@ function showSignup() {
   },100);
 }
 
+document.getElementById("googleLoginButton").addEventListener("click",() => startGoogleAuth("login"));
+document.getElementById("googleSignupButton").addEventListener("click",() => startGoogleAuth("signup"));
 document.getElementById("loginTab").addEventListener("click",showLogin);
 document.getElementById("signupTab").addEventListener("click",showSignup);
 
@@ -1104,7 +1247,9 @@ db.auth.onAuthStateChange((event,session) => {
     !location.pathname.endsWith("checkout.html") &&
     !location.pathname.endsWith("account.html")
   ) {
-    nextPage();
+    completeGoogleSignupIfNeeded(session).then(ready => {
+      if (ready) nextPage();
+    });
   }
 });
 
@@ -1121,7 +1266,8 @@ async function checkExistingSession() {
   }
 
   if (data.session) {
-    nextPage();
+    const ready = await completeGoogleSignupIfNeeded(data.session);
+    if (ready) nextPage();
   }
 }
 
