@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#4050D8">
-  <meta name="description" content="MACROS Bahrain. Crave More, Regret Less. Two main meals and a snack, Saturday to Wednesday.">
+  <meta name="description" content="MACROS Bahrain. Crave More, Regret Less. Healthy meals delivered Saturday to Wednesday.">
   <title>MACROS | Crave More, Regret Less</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -195,13 +195,14 @@
         <a href="#plans">Plans</a>
         <a href="#faq">FAQ</a>
         <a class="btn btn-white" href="login.html#signup">Join MACROS</a>
+        <button id="macrosLanguageToggle" class="language-toggle" type="button" aria-label="Switch language">العربية</button>
       </div>
     </nav>
     <div class="wrap hero-main">
       <div class="hero-copy">
         <span class="eyebrow">MACROS Bahrain</span>
         <h1>Crave more.<br>Regret less.</h1>
-        <p>Two main meals and a snack, Saturday to Wednesday, from 3.75 BHD a day on the monthly plan.</p>
+        <p>Two meals each delivery day, Saturday to Wednesday, from 3.75 BHD a day on the monthly plan.</p>
         <div class="hero-actions">
           <a class="btn btn-lime" href="#plans">Choose your plan <span aria-hidden="true">→</span></a>
           <a class="btn btn-white" href="menu.html">Explore the menu</a>
@@ -238,15 +239,15 @@
       <div class="wrap section">
         <span class="eyebrow" style="color:#4050D8">A simple weekly rhythm</span>
         <h2 class="section-title">Your week, sorted</h2>
-        <p class="week-intro">Two main meals and a snack across five service days.</p>
+        <p class="week-intro">Two meals each day across five delivery days.</p>
         <div class="days">
-          <article class="day"><h3>Saturday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
+          <article class="day"><h3>Saturday</h3><p>Meal 1<br>Meal 2</p></article>
           <article class="day"><h3>Sunday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
           <article class="day"><h3>Monday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
           <article class="day"><h3>Tuesday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
           <article class="day"><h3>Wednesday</h3><p>Meal 1<br>Meal 2<br>Snack</p></article>
         </div>
-        <p class="week-note">You pick your main meals day by day. MACROS assigns the snack.</p>
+        <p class="week-note">Choose your two meals for each delivery day.</p>
       </div>
     </section>
 
@@ -263,7 +264,7 @@
         <article class="plan best">
           <h3>Monthly, save about 15%</h3>
           <div class="price">75 <span style="font-size:1.1rem;letter-spacing:0">BHD</span></div>
-          <p>20 service days, 3.75 BHD a day. Approved students pay 63.750 BHD.</p>
+          <p>20 service days, 3.75 BHD a day.</p>
           <a class="btn btn-navy" href="login.html?plan=normal&amp;period=monthly&amp;fulfillment=delivery">Choose monthly <span aria-hidden="true">→</span></a>
         </article>
       </div>
@@ -274,15 +275,15 @@
       <h2 class="section-title" id="faq-title">Questions</h2>
       <details>
         <summary>Where do you deliver?</summary>
-        <p>[YOUR DELIVERY AREAS AND TIMES]</p>
+        <p>Enter your delivery address during checkout to confirm whether your location is currently covered. Delivery runs Saturday to Wednesday.</p>
       </details>
       <details>
         <summary>Can I pause or change meals?</summary>
-        <p>[YOUR PAUSE POLICY AND CUT-OFF TIME]</p>
+        <p>For changes to an active subscription or upcoming meal selections, contact the MACROS team before the next delivery cycle. Changes are subject to confirmation.</p>
       </details>
       <details>
         <summary>What about allergies?</summary>
-        <p>[YOUR ALLERGEN INFORMATION]</p>
+        <p>If you have a food allergy, contact MACROS before ordering so we can confirm the ingredients in the meals you are considering.</p>
       </details>
     </section>
   </main>
@@ -301,50 +302,6 @@
     </div>
   </footer>
 
-<script>
-(() => {
-  const translations = {
-    "Main navigation":"التنقل الرئيسي","Menu":"القائمة","Plans":"الباقات","FAQ":"الأسئلة الشائعة","Join MACROS":"انضم إلى ماكروز",
-    "MACROS Bahrain":"ماكروز البحرين","Crave more.":"استمتع أكثر.","Regret less.":"دون ندم.",
-    "Two main meals and a snack, Saturday to Wednesday, from 3.75 BHD a day on the monthly plan.":"وجبتان رئيسيتان ووجبة خفيفة، من السبت إلى الأربعاء، ابتداءً من 3.75 د.ب يومياً مع الاشتراك الشهري.",
-    "Choose your plan":"اختر باقتك","Explore the menu":"استكشف القائمة","From the MACROS menu":"من قائمة ماكروز","What’s cooking":"ماذا لدينا اليوم",
-    "Beef Bolognese":"بولونيز اللحم البقري","Healthy Chicken Twister":"راب الدجاج الصحي","American Beef Burger":"برغر اللحم الأمريكي",
-    "See ingredients and nutrition →":"اكتشف المكونات والقيم الغذائية →","A simple weekly rhythm":"جدول أسبوعي بسيط","Your week, sorted":"أسبوعك أصبح أسهل",
-    "Two main meals and a snack across five service days.":"وجبتان رئيسيتان ووجبة خفيفة خلال خمسة أيام من التوصيل.",
-    "Saturday":"السبت","Sunday":"الأحد","Monday":"الاثنين","Tuesday":"الثلاثاء","Wednesday":"الأربعاء",
-    "Meal 1":"الوجبة الأولى","Meal 2":"الوجبة الثانية","Snack":"وجبة خفيفة",
-    "You pick your main meals day by day. MACROS assigns the snack.":"اختر وجبتيك الرئيسيتين لكل يوم، وسنحدد لك الوجبة الخفيفة.",
-    "Find your routine":"اختر نظامك","Pick your plan":"اختر باقتك","Weekly":"أسبوعية","Monthly, save about 15%":"شهرية، وفّر حوالي 15%",
-    "5 service days, 4.40 BHD a day":"5 أيام توصيل، 4.40 د.ب يومياً","20 service days, 3.75 BHD a day. Approved students pay 63.750 BHD.":"20 يوم توصيل، 3.75 د.ب يومياً.",
-    "Choose weekly →":"اختر الاشتراك الأسبوعي →","Choose monthly →":"اختر الاشتراك الشهري →",
-    "A few helpful details":"معلومات تهمك","Questions":"الأسئلة الشائعة","Where do you deliver?":"ما مناطق التوصيل؟",
-    "Can I pause or change meals?":"هل يمكنني إيقاف الاشتراك مؤقتاً أو تغيير الوجبات؟","What about allergies?":"ماذا عن الحساسية الغذائية؟",
-    "[YOUR DELIVERY AREAS AND TIMES]":"أضف مناطق التوصيل ومواعيده هنا.","[YOUR PAUSE POLICY AND CUT-OFF TIME]":"أضف سياسة الإيقاف المؤقت وآخر موعد لتعديل الوجبات هنا.",
-    "[YOUR ALLERGEN INFORMATION]":"يرجى التواصل معنا بشأن مسببات الحساسية قبل الطلب.",
-    "Nutrition tracker":"متتبع التغذية","Terms":"الشروط والأحكام","Privacy":"الخصوصية","Refunds":"الاسترداد","Subscription":"الاشتراك","Delivery":"التوصيل",
-    "© 2026 MACROS Bahrain":"© 2026 ماكروز البحرين"
-  };
-  const originals = new WeakMap();
-  function setLanguage(lang) {
-    const arabic = lang === "ar";
-    document.documentElement.lang = arabic ? "ar" : "en";
-    document.documentElement.dir = arabic ? "rtl" : "ltr";
-    document.title = arabic ? "ماكروز | استمتع أكثر، دون ندم" : "MACROS | Crave More, Regret Less";
-    document.querySelectorAll("body *").forEach(el => {
-      if (el.children.length) return;
-      if (!originals.has(el)) originals.set(el, el.textContent);
-      const original = originals.get(el).trim();
-      el.textContent = arabic ? (translations[original] || original) : originals.get(el);
-    });
-    const btn = document.getElementById("languageToggle");
-    btn.textContent = arabic ? "English" : "العربية";
-    localStorage.setItem("macros-language", lang);
-  }
-  document.getElementById("languageToggle").addEventListener("click", () => {
-    setLanguage(document.documentElement.lang === "ar" ? "en" : "ar");
-  });
-  setLanguage(localStorage.getItem("macros-language") || "en");
-})();
-</script>
+<script src="./macros-language.js"></script>>
 </body>
 </html>
