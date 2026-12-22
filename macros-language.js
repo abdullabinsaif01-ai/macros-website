@@ -50,6 +50,7 @@
   }
   const css = document.createElement('style');
   css.textContent = 'html[dir="rtl"] body,body.macros-arabic{direction:rtl;text-align:right}body.macros-arabic input,body.macros-arabic textarea,body.macros-arabic select{direction:rtl;text-align:right}body.macros-arabic header,body.macros-arabic nav{direction:rtl}';
+  css.textContent += "html[dir=\"rtl\"] body.macros-arabic table,body.macros-arabic .table-wrap{direction:rtl}body.macros-arabic th,body.macros-arabic td{text-align:right}body.macros-arabic .actions{justify-content:flex-start}body.macros-arabic input[type=\"email\"],body.macros-arabic input[type=\"password\"],body.macros-arabic input[type=\"tel\"]{direction:ltr;text-align:left}@media(max-width:700px){body.macros-arabic .sidebar{border-right:0;border-left:1px solid var(--border,#e7e9f1)}body.macros-arabic header{direction:rtl}}";
   document.head.appendChild(css);
   const start = () => { addToggle(); setLanguage(localStorage.getItem(key) || 'en'); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
