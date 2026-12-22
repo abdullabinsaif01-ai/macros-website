@@ -961,6 +961,7 @@ body[data-tool-page="food"] #caloriesHistoryCard,
 body[data-tool-page="coach"] #fitnessCoachCard{display:block!important}
 @media(max-width:600px){.account-primary-tab{padding:11px 14px;font-size:12px}}
 
+<style id="macros-progress-styles">.progress-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.progress-trend{display:flex;flex-direction:column;gap:4px;padding:14px;margin:14px 0;border-radius:13px;background:var(--blue-light,#f0f2ff)}.progress-trend strong{font-size:24px;color:var(--brand-accent-dark)}.progress-trend small,.progress-log-row small{color:var(--muted);font-size:12px}.progress-log-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}.progress-log-row>div{min-width:0;display:grid;gap:4px}.progress-log-row p{margin:4px 0;overflow-wrap:anywhere}@media(max-width:620px){.progress-entry-grid{grid-template-columns:1fr}.progress-log-row{align-items:flex-start}}</style>
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1810,6 +1811,34 @@ $("signOutButton").addEventListener("click",async () => {
    LOAD DASHBOARD
 ========================================= */
 
+async function loadCustomerProgress(){
+ const host=$("customerProgressHistory"); if(!host||!currentUser)return;
+ const dateInput=$("progressRecordedOn"); if(dateInput&&!dateInput.value)dateInput.value=bahrainToday();
+ const result=await db.from("customer_progress_logs").select("id,recorded_on,weight_kg,waist_cm,note").eq("customer_id",currentUser.id).order("recorded_on",{ascending:false}).limit(20);
+ if(result.error){host.textContent="Progress history is temporarily unavailable.";console.warn(result.error);return;}
+ const rows=result.data||[]; host.replaceChildren();
+ if(!rows.length){host.textContent="No entries yet. Add your first check-in above.";return;}
+ const weights=rows.filter(x=>x.weight_kg!==null&&x.weight_kg!==undefined);
+ const trend=document.createElement("div");trend.className="progress-trend";
+ const latest=weights.length?Number(weights[0].weight_kg):null; const first=weights.length?Number(weights[weights.length-1].weight_kg):null;
+ const headline=document.createElement("strong");headline.textContent=latest===null?"—":latest.toFixed(1)+" kg";
+ const caption=document.createElement("small");caption.textContent=first===null?"Add weight entries to see your trend.":"Latest recorded weight";
+ trend.append(headline,caption);host.append(trend);
+ rows.forEach(x=>{const row=document.createElement("div");row.className="progress-log-row";const details=document.createElement("div");
+ const date=document.createElement("strong");date.textContent=formatDate(x.recorded_on);details.append(date);
+ const measurements=document.createElement("small");measurements.textContent=(x.weight_kg!==null?"Weight "+Number(x.weight_kg).toFixed(1)+" kg":"")+(x.weight_kg!==null&&x.waist_cm!==null?" · ":"")+(x.waist_cm!==null?"Waist "+Number(x.waist_cm).toFixed(1)+" cm":"");details.append(measurements);
+ if(x.note){const note=document.createElement("p");note.textContent=x.note;details.append(note);}
+ const del=document.createElement("button");del.type="button";del.className="btn secondary";del.textContent="Delete";del.addEventListener("click",async()=>{if(!confirm("Delete this progress entry?"))return;const d=await db.from("customer_progress_logs").delete().eq("id",x.id).eq("customer_id",currentUser.id);if(d.error){showMessage(d.error.message);return;}await loadCustomerProgress();});
+ row.append(details,del);host.append(row);});
+}
+$("customerProgressForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const weight=$("progressWeight").value.trim(),waist=$("progressWaist").value.trim(),note=$("progressNote").value.trim();
+ if(!weight&&!waist&&!note){$("progressSaveStatus").textContent="Add at least one measurement or note.";return;}
+ const button=$("saveProgressButton");button.disabled=true;button.textContent="Saving…";
+ try{const result=await db.from("customer_progress_logs").insert({customer_id:currentUser.id,recorded_on:$("progressRecordedOn").value||bahrainToday(),weight_kg:weight?Number(weight):null,waist_cm:waist?Number(waist):null,note:note||null});if(result.error)throw result.error;
+ $("progressWeight").value="";$("progressWaist").value="";$("progressNote").value="";$("progressSaveStatus").textContent="Progress saved.";await loadCustomerProgress();
+ }catch(error){$("progressSaveStatus").textContent="Could not save: "+error.message;}finally{button.disabled=false;button.textContent="Save progress";}
+});
 async function loadDashboard() {
   clearMessage();
 
@@ -1819,6 +1848,7 @@ async function loadDashboard() {
     loadNotifications(),
     loadTastePreferences(),
     loadCustomerGrowthTools(),
+    loadCustomerProgress(),
     loadCustomerServiceRequests(),
     loadCustomPlanBalance()
   ]);
