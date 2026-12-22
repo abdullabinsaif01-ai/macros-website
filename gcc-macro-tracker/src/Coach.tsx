@@ -118,6 +118,9 @@ export default function Coach() {
   const update = (key:keyof CoachProfile,value:string|number) => setProfile(p=>({...p,[key]:value}));
 
   const termResults = searchTrainingTerms(anatomyQuery);
+  const answerLines = answer.split('\\n').map(line=>line.trim()).filter(Boolean);
+  const answerPreview = answerLines.slice(0,2).join('\\n');
+  const answerDetails = answerLines.slice(2).join('\\n');
 
   const persistProfile = async () => {
     if (!userId) return;
@@ -235,7 +238,13 @@ export default function Coach() {
       </section>
         {(answer||messages.length>0)&&<section className="coach-result">
       <div className="coach-result-head"><div><span className="coach-kicker">YOUR COACHING NOTES</span><h3>{savedPlan?'Your current programme':'Coach response'}</h3></div><div className="coach-result-status">{saved?<><CheckCircle2 size={15}/> Saved to your account</>:savedPlan?'Saved programme':'Latest response'}</div></div>
-      <div className="coach-answer">{linkify(answer)}</div>
+      <div className="coach-answer">
+        {answerPreview && <p className="coach-answer-preview">{linkify(answerPreview)}</p>}
+        {answerDetails && <details className="coach-answer-details">
+          <summary>View Details <span lang="ar">| عرض التفاصيل</span></summary>
+          <div className="coach-answer-full">{linkify(answerDetails)}</div>
+        </details>}
+      </div>
       
     </section>}
     </>}
