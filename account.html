@@ -946,6 +946,21 @@ body:not([data-tool-page]) #fitnessCoachCard{display:none!important}
 .account-tool-toolbar{max-width:1000px;margin:0 auto 14px}
 #accountToolsBack{cursor:pointer}
 
+
+/* Primary account navigation: one clear entry point for dashboard, tracker and coach. */
+.account-primary-tabs{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 4px;margin:8px 0 14px;border:1px solid var(--border);border-radius:14px;background:var(--blue-light,#eef0ff);scrollbar-width:thin}
+.account-primary-tab{flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+.account-primary-tab.active{background:#fff;color:var(--brand-accent-dark);border-color:var(--brand-accent-border);box-shadow:0 2px 8px rgba(32,36,56,.08)}
+body[data-tool-page="food"] #accountSectionNavigation,
+body[data-tool-page="coach"] #accountSectionNavigation{display:none!important}
+body[data-tool-page="food"] #accountDashboardPanel,
+body[data-tool-page="coach"] #accountDashboardPanel{display:block!important}
+body[data-tool-page="food"] .grid>section:not(#caloriesHistoryCard),
+body[data-tool-page="coach"] .grid>section:not(#fitnessCoachCard){display:none!important}
+body[data-tool-page="food"] #caloriesHistoryCard,
+body[data-tool-page="coach"] #fitnessCoachCard{display:block!important}
+@media(max-width:600px){.account-primary-tab{padding:11px 14px;font-size:12px}}
+
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1243,6 +1258,11 @@ footer{color:#8a90a1!important}
     <h1>Welcome back, <span id="customerName">Customer</span></h1>
     <p>Manage your subscription, meals and personal progress.</p>
   </div>
+  <nav class="account-primary-tabs" id="accountPrimaryNavigation" aria-label="Main account navigation">
+    <button type="button" class="account-primary-tab active" data-primary-tab="dashboard">My MACROS</button>
+    <button type="button" class="account-primary-tab" data-primary-tab="tracker">Food Tracker</button>
+    <button type="button" class="account-primary-tab" data-primary-tab="coach">MACROS Coach</button>
+  </nav>
   <nav class="account-tabs" id="accountSectionNavigation" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-section="profileCard">My information</button>
     <button type="button" class="account-tab" data-account-section="tastePreferencesCard">Food preferences</button>
@@ -1563,9 +1583,11 @@ function switchAccountTab(tab,writeHistory=true){
   const tracker=tab==='tracker',coach=tab==='coach';
   const activeTab=tracker?'tracker':coach?'coach':'dashboard';
   document.body.dataset.toolPage=tracker?'food':coach?'coach':'';
-  document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===activeTab));
-  const toolbar=document.getElementById('accountTrackerPanel');
-  if(toolbar){toolbar.hidden=!(tracker||coach);toolbar.classList.toggle('active',tracker||coach);}
+  document.querySelectorAll('[data-primary-tab]').forEach(button=>{
+    const active=button.dataset.primaryTab===activeTab;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-current',active?'page':'false');
+  });
   const trackerDate=document.getElementById('trackerTodayLabel');
   if(trackerDate)trackerDate.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
   if(writeHistory){
@@ -1575,6 +1597,9 @@ function switchAccountTab(tab,writeHistory=true){
   }
   window.scrollTo({top:0,behavior:'instant'});
 }
+document.querySelectorAll('[data-primary-tab]').forEach(button=>button.addEventListener('click',()=>{
+  switchAccountTab(button.dataset.primaryTab);
+}));
 document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventListener('click',()=>{
   switchAccountTab(button.dataset.accountTab);
   document.querySelectorAll('#accountSectionNavigation .account-tab').forEach(item=>item.classList.toggle('active',item===button));
