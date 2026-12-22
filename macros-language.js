@@ -39,12 +39,12 @@
     try { localStorage.setItem(key, lang); } catch (_) {}
   }
   function addToggle() {
-    if (!document.body || document.getElementById('macrosLanguageToggle')) return;
+    if (!document.body || document.getElementById('macrosLanguageToggle') || document.getElementById('languageToggle')) return;
     const b = document.createElement('button');
     b.id = 'macrosLanguageToggle'; b.type = 'button';
     b.textContent = 'العربية';
     b.setAttribute('aria-label','Switch language');
-    b.style.cssText = 'position:fixed;z-index:99999;bottom:18px;right:18px;border:0;border-radius:999px;padding:11px 17px;background:#4050D8;color:#fff;font:700 14px Arial;box-shadow:0 5px 18px #20243830;cursor:pointer';
+    b.style.cssText = 'position:fixed;z-index:99999;bottom:18px;inset-inline-end:18px;border:0;border-radius:999px;padding:11px 17px;background:#4050D8;color:#fff;font:700 14px Arial;box-shadow:0 5px 18px #20243830;cursor:pointer';
     b.addEventListener('click', () => setLanguage(document.documentElement.lang === 'ar' ? 'en' : 'ar'));
     document.body.appendChild(b);
   }
