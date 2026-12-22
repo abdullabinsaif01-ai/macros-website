@@ -118,9 +118,15 @@ export default function Coach() {
   const update = (key:keyof CoachProfile,value:string|number) => setProfile(p=>({...p,[key]:value}));
 
   const termResults = searchTrainingTerms(anatomyQuery);
-  const answerLines = answer.split('\\n').map(line=>line.trim()).filter(Boolean);
-  const answerPreview = answerLines.slice(0,2).join('\\n');
-  const answerDetails = answerLines.slice(2).join('\\n');
+  const answerClean = answer.trim();
+  const previewLimit = 220;
+  const previewCut = answerClean.lastIndexOf(' ', previewLimit);
+  const answerPreview = answerClean.length > previewLimit
+    ? answerClean.slice(0, previewCut > 120 ? previewCut : previewLimit).trim() + '…'
+    : answerClean;
+  const answerDetails = answerClean.length > answerPreview.replace(/…$/,'').length
+    ? answerClean.slice(answerPreview.replace(/…$/,'').length).trim()
+    : '';
 
   const persistProfile = async () => {
     if (!userId) return;
