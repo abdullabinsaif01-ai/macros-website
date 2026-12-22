@@ -31,10 +31,8 @@
     document.documentElement.lang = ar ? 'ar' : 'en';
     document.documentElement.dir = ar ? 'rtl' : 'ltr';
     document.body.classList.toggle('macros-arabic', ar);
-    document.querySelectorAll('body *').forEach(el => {
-      if (el.id !== 'macrosLanguageToggle' && !el.closest('#macrosLanguageToggle')) translateNode(el, ar);
-    });
-    const toggle = document.getElementById('macrosLanguageToggle');
+    translateNode(document.body, ar);
+    const toggle = document.getElementById('macrosLanguageToggle') || document.getElementById('languageToggle');
     if (toggle) toggle.textContent = ar ? 'English' : 'العربية';
     try { localStorage.setItem(key, lang); } catch (_) {}
   }
