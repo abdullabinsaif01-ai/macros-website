@@ -976,7 +976,7 @@ async function loadAll() {
   toast("Refreshing dashboard...");
   const tables = [
     ["profiles","profiles"],["user roles","user_roles"],["payments","payments"],["subscriptions","subscriptions"],
-    ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
+    ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],["daily delivery preferences","daily_delivery_preferences"],
 ["notifications","notifications"],
     ["meal selections","meal_selections"],["meal customisation choices","meal_customization_choices"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
     ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
@@ -1000,7 +1000,9 @@ async function loadAll() {
     subscriptions=dataFor("subscriptions");
     menuWeeks=dataFor("menu weeks");
     menuItems=dataFor("menu items");
-    deliveries=dataFor("deliveries");
+    const dailyDeliveryPreferences=dataFor("daily delivery preferences");
+    const deliverySlots=new Map(dailyDeliveryPreferences.map(x=>[x.subscription_id+"|"+x.service_date,x.delivery_slot==="morning"?"Morning · 8 AM–1 PM":"Evening · 4 PM–9 PM"]));
+    deliveries=dataFor("deliveries").map(d=>({...d,delivery_window:d.delivery_window||deliverySlots.get(d.subscription_id+"|"+d.service_date)||null}));
     notifications=dataFor("notifications");
     mealSelections=dataFor("meal selections");
     mealCustomizationChoices=dataFor("meal customisation choices");
