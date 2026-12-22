@@ -905,8 +905,7 @@ body[data-tool-page="coach"] .account-tool-toolbar{
 }
 
 
-/* Remove every dashboard-level navigation duplicate in the focused tracker/coach view.
-   The only navigation left in these views is the compact Food Tracker / Coach switch. */
+/* Keep tracker and coach navigation only in the primary account navigation. */
 body[data-tool-page="food"] #accountDashboardPanel nav,
 body[data-tool-page="coach"] #accountDashboardPanel nav,
 body[data-tool-page="food"] #accountDashboardPanel [role="tablist"],
@@ -1250,8 +1249,6 @@ footer{color:#8a90a1!important}
     <button type="button" class="account-tab" data-account-section="subscriptionCard">Subscription</button>
     <button type="button" class="account-tab" data-account-section="paymentsCard">Payments</button>
     <button type="button" class="account-tab" data-account-section="deliveryPreferenceCard">Delivery</button>
-    <button type="button" class="account-tab" data-account-tab="tracker">Food tracker</button>
-    <button type="button" class="account-tab" data-account-tab="coach">MACROS Coach</button>
     <button type="button" class="account-tab" data-account-section="customerGrowthCard">Rewards</button>
     <button type="button" class="account-tab" data-account-section="mealReviewCard">Meal feedback</button>
   </nav>
@@ -4180,3 +4177,6 @@ if ("serviceWorker" in navigator) {
 <script src="./macros-language.js"></script>
 </body>
 </html>
+
+/* Remove duplicate Food Tracker / MACROS Coach switches from the account sub-navigation. */
+.account-tool-switch{display:none!important}
