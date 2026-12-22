@@ -568,6 +568,30 @@ Object.assign(coachArabic, {
   "Something went wrong. Please try again.":"حدث خطأ ما. يرجى المحاولة مرة أخرى."
 });
 
+
+Object.assign(coachArabic, {
+  "items ·":"عناصر ·",
+  "Meal nutrition is estimated from standard recipes. Your diary is private to your MACROS account.":"القيم الغذائية للوجبات تقديرية وتعتمد على الوصفات القياسية. يومياتك خاصة ومرتبطة بحساب MACROS الخاص بك.",
+  "Choose layout":"اختر طريقة العرض",
+  "MACROS workspace":"مساحة عمل MACROS",
+  "Calorie balance":"توازن السعرات الحرارية",
+  "Your daily macros":"مغذياتك اليومية",
+  "Meals & snacks":"الوجبات والوجبات الخفيفة",
+  "Pick a meal and we’ll add its nutrition straight to your diary.":"اختر وجبة وسنضيف قيمتها الغذائية مباشرة إلى يومياتك.",
+  "Copy previous day":"نسخ بيانات اليوم السابق",
+  "No MACROS meals match that search.":"لا توجد وجبات من MACROS تطابق هذا البحث.",
+  "No foods match that search.":"لا توجد أطعمة تطابق هذا البحث.",
+  "No diary history yet":"لا يوجد سجل يوميات بعد",
+  "Log meals to build your calorie trend.":"سجّل وجباتك لإنشاء مخطط السعرات.",
+  "Your macro trend will appear after logging meals.":"سيظهر مخطط المغذيات بعد تسجيل الوجبات.",
+  "Your progress starts here":"يبدأ تقدمك من هنا",
+  "Record your weight below to see your trend.":"سجّل وزنك أدناه لمتابعة التغير.",
+  "Water history appears as you track hydration.":"سيظهر سجل الماء عند متابعة الترطيب.",
+  "Estimated using MET values and your saved body weight; enter calories manually to override.":"تقدير باستخدام قيم MET ووزن جسمك المحفوظ؛ أدخل السعرات يدوياً لتجاوز التقدير.",
+  "This estimate is below the general safety threshold. Please consult a qualified dietitian.":"هذا التقدير أقل من الحد العام الآمن. يرجى استشارة اختصاصي تغذية مؤهل.",
+  "For users under 18, a calorie deficit is not suggested. Speak with a doctor or dietitian.":"لا يُنصح بعجز السعرات لمن هم دون 18 عاماً. استشر طبيباً أو اختصاصي تغذية."
+});
+
 const coachOriginals = new WeakMap<Text,string>();
 const applyCoachArabic = () => {
   const arabic = i18n.language.startsWith('ar');
