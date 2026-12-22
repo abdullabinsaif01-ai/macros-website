@@ -1691,7 +1691,7 @@ function renderWeeks() {
     return `
     <tr><td>${date(w.week_start)}</td><td>${date(w.week_end)}</td>
     <td>${badge(statusLabel)}</td>
-    <td><strong>${mainCount}/10 main meals</strong><br><span class="small">${snackCount}/1 assigned snack</span></td>
+    <td><strong>${mainCount}/15 meal options</strong><br><span class="small">${snackCount}/1 assigned snack</span></td>
     <td><div class="actions">
       ${w.status==="draft"?`<button class="btn success" data-publish-week="${w.id}">Approve &amp; Publish</button>`:""}
       <button class="btn secondary" data-select-week="${w.id}">Review meals</button>
@@ -1724,8 +1724,8 @@ async function publishWeek(id) {
   if(itemError) return fail(itemError);
   const mainItems=(items||[]).filter(item=>item.category!=="snack"&&item.is_available);
   const snackItems=(items||[]).filter(item=>item.category==="snack"&&item.is_available);
-  if(mainItems.length!==10||snackItems.length!==1) {
-    return toast("Approval blocked: this week needs exactly 10 available main meals and 1 assigned snack.");
+  if(mainItems.length!==15||snackItems.length!==1) {
+    return toast("Approval blocked: this week needs exactly 15 available meal options and 1 assigned snack.");
   }
   const {data:assignments,error:assignmentError}=await db.from("menu_default_assignments")
     .select("rotation_day,selection_group,slot_number,plan_type").eq("menu_week_id",id);
@@ -1733,11 +1733,11 @@ async function publishWeek(id) {
   for(const planType of ["normal","build_strength"]) {
     const rows=(assignments||[]).filter(a=>a.selection_group==="meal"&&a.plan_type===planType);
     const days=[...new Set(rows.map(a=>a.rotation_day))];
-    const complete=rows.length===10&&days.length===5&&days.every(day=>{
+    const complete=rows.length===15&&days.length===5&&days.every(day=>{
       const slots=rows.filter(a=>a.rotation_day===day).map(a=>a.slot_number).sort();
-      return slots.length===2&&slots[0]===1&&slots[1]===2;
+      return slots.length===3&&slots[0]===1&&slots[1]===2&&slots[2]===3;
     });
-    if(!complete) return toast("Approval blocked: each day needs two assigned meals for both package types.");
+    if(!complete) return toast("Approval blocked: each day needs three assigned meal options for both package types.");
   }
   const snacks=(assignments||[]).filter(a=>a.selection_group==="snack"&&a.plan_type==="both");
   if(snacks.length!==1) return toast("Approval blocked: assign the included snack before publishing.");
