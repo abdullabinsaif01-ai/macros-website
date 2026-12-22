@@ -2634,17 +2634,13 @@ function renderCaloriesHistory() {
     ${renderWeeklyNutritionChart(today)}
     <div class="calorie-tools">
       <strong style="font-size:13px">Your meal history</strong>
-      <select id="calorieHistoryPeriod" aria-label="Calories history period">
-        <option value="7" ${period==="7"?"selected":""}>Past 7 days</option>
-        <option value="30" ${period==="30"?"selected":""}>Past 30 days</option>
-        <option value="all" ${period==="all"?"selected":""}>All time</option>
-      </select>
+
     </div>
     <p class="muted" style="margin-bottom:10px">Consumed macros: Protein ${Math.round(protein*10)/10}g · Carbs ${Math.round(carbs*10)/10}g · Fat ${Math.round(fat*10)/10}g</p>
     ${groupsHTML || '<div class="calorie-empty">No meals to show for this period yet. Once you have meals scheduled and mark them as eaten, your nutrition progress will appear here.</div>'}
   `;
 
-  $("calorieHistoryPeriod").addEventListener("change",renderCaloriesHistory);
+  $("calorieHistoryPeriod").onchange = renderCaloriesHistory;
   target.querySelectorAll("[data-calorie-selection]").forEach(button=>{
     button.addEventListener("click",()=>toggleConsumedMeal(button));
   });
