@@ -859,6 +859,49 @@ body[data-tool-page] .welcome h1{font-size:30px}
 @media(max-width:600px){.account-tool-toolbar{align-items:stretch}.account-tool-switch{width:100%}.account-tool-switch button{flex:1}}
 
  
+
+/* Tool view cleanup: one navigation only while Food Tracker or Coach is open. */
+body[data-tool-page="food"] .account-tabs,
+body[data-tool-page="coach"] .account-tabs{
+  display:none!important;
+}
+body[data-tool-page="food"] #accountTrackerPanel,
+body[data-tool-page="coach"] #accountTrackerPanel{
+  display:block!important;
+}
+body[data-tool-page="food"] .account-tool-toolbar,
+body[data-tool-page="coach"] .account-tool-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  max-width:1000px;
+  margin:0 auto 18px;
+  padding:0 2px;
+}
+.account-tool-switch button[aria-current="page"],
+.account-tool-switch button.active{
+  background:#fff;
+  color:var(--brand-accent-dark);
+  box-shadow:0 2px 8px rgba(32,36,56,.08);
+}
+@media(max-width:600px){
+  body[data-tool-page="food"] .account-tool-toolbar,
+  body[data-tool-page="coach"] .account-tool-toolbar{
+    align-items:stretch;
+    flex-direction:column;
+  }
+  body[data-tool-page="food"] .account-tool-switch,
+  body[data-tool-page="coach"] .account-tool-switch{
+    width:100%;
+  }
+  body[data-tool-page="food"] .account-tool-switch button,
+  body[data-tool-page="coach"] .account-tool-switch button{
+    flex:1;
+    min-height:42px;
+  }
+}
+
 /* FINAL INTERNAL TOOL ROUTING — keep original DOM and data loaders intact */
 #accountTrackerPanel{display:none!important}
 #accountTrackerPanel.active{display:block!important}
