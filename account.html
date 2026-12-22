@@ -2162,6 +2162,7 @@ function renderPayments() {
         ${statusBadge(payment.status)}
       </div>
       <div class="item-detail">
+        Reference: ${escapeHTML(payment.id || "—")}<br>
         Method: ${escapeHTML(payment.payment_method || "—")}<br>
         Submitted: ${formatDateTime(payment.submitted_at)}
         ${payment.admin_notes ? `<br>Admin note: ${escapeHTML(payment.admin_notes)}` : ""}
@@ -2210,7 +2211,10 @@ async function loadDeliveries() {
     return;
   }
 
-  deliveries = data || [];
+  const {data:dailySlots,error:slotError}=await db.from("daily_delivery_preferences").select("service_date,delivery_slot").eq("customer_id",currentUser.id).eq("subscription_id",activeSubscription.id);
+  if(slotError)console.warn("Daily delivery window lookup:",slotError);
+  const slotByDate=new Map((dailySlots||[]).map(x=>[x.service_date,x.delivery_slot==="morning"?"Morning · 8 AM–1 PM":"Evening · 4 PM–9 PM"]));
+  deliveries = (data || []).map(record=>({...record,delivery_window:record.delivery_window||slotByDate.get(record.service_date)||null}));
   renderDeliveries();
 }
 
@@ -3347,10 +3351,14 @@ $("mealReviewForm").addEventListener("submit",async e=>{
   const selection=customerGrowthSelections.find(x=>x.id===$("reviewMealSelection").value);
   if(!selection)return showMessage("Choose a meal before submitting your review.");
   const button=$("submitMealReview");button.disabled=true;button.textContent="Submitting…";
-  const {error}=await db.from("reviews").insert({customer_id:currentUser.id,subscription_id:selection.subscription_id,meal_selection_id:selection.id,menu_item_id:selection.menu_item_id,rating:Number($("reviewRating").value),feedback:$("reviewFeedback").value.trim()||null,status:"pending"});
-  if(error)showMessage("Could not submit your review: "+error.message);
-  else{showMessage("Thank you! Your review has been sent for approval.","success");$("reviewFeedback").value="";await loadCustomerGrowthTools();}
-  button.disabled=false;button.textContent="Send reaction";
+  try{
+    const {error}=await db.from("reviews").insert({customer_id:currentUser.id,subscription_id:selection.subscription_id,meal_selection_id:selection.id,menu_item_id:selection.menu_item_id,rating:Number($("reviewRating").value),feedback:$("reviewFeedback").value.trim()||null,status:"pending"});
+    if(error)throw error;
+    showMessage("Thank you! Your review has been sent for approval.","success");
+    $("reviewFeedback").value="";
+    await loadCustomerGrowthTools();
+  }catch(error){showMessage("Could not submit your review: "+error.message);}
+  finally{button.disabled=false;button.textContent="Send reaction";}
 });
 async function toggleMealFavorite(menuItemId){
   const saved=favoriteMealIds.has(menuItemId);
