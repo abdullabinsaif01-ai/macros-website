@@ -2163,8 +2163,14 @@ function switchAccountTab(tab,writeHistory=true){
   if(trackerCard)trackerCard.hidden=!tracker;
   if(coachCard)coachCard.hidden=!coach;
   if(mealsCard)mealsCard.hidden=!meals;
-  if(meals){openMealSelectionWorkspace();}
-  else{closeMealSelectionWorkspace();}
+  if(meals){
+    // Keep Choose Your Meals as its own My MACROS category, separate from My Details.
+    document.querySelector('#myMacrosCategories [data-my-category="meals"]')?.click();
+    openMealSelectionWorkspace();
+  }else{
+    closeMealSelectionWorkspace();
+    if(!tracker&&!coach)document.querySelector('#myMacrosCategories [data-my-category="profile"]')?.click();
+  }
   const trackerDate=document.getElementById('trackerTodayLabel');
   if(trackerDate)trackerDate.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
   if(writeHistory){
