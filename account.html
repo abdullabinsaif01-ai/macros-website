@@ -2059,11 +2059,11 @@ body:has(.account-tabs) .welcome:after{
         <select id="reviewMealSelection" required><option value="">Choose one of your delivered meals</option></select>
         <label for="reviewRating" class="muted" style="display:block;margin:10px 0 6px">How was it?</label>
         <div class="meal-reaction-picker" role="group" aria-label="Choose your meal reaction">
-          <button type="button" data-review-rating="5" aria-pressed="true"><span>😍</span><small>Loved it</small></button>
-          <button type="button" data-review-rating="4" aria-pressed="false"><span>😋</span><small>Really good</small></button>
-          <button type="button" data-review-rating="3" aria-pressed="false"><span>🙂</span><small>Okay</small></button>
-          <button type="button" data-review-rating="2" aria-pressed="false"><span>😕</span><small>Not for me</small></button>
-          <button type="button" data-review-rating="1" aria-pressed="false"><span>🤢</span><small>Didn't enjoy</small></button>
+          <button type="button" data-review-rating="5" aria-pressed="true"><span class="macros-apple-emoji"><img src="https://em-content.zobj.net/source/apple/391/smiling-face-with-heart-eyes_1f60d.png" alt="Loved it" loading="lazy"></span><small>Loved it</small></button>
+          <button type="button" data-review-rating="4" aria-pressed="false"><span class="macros-apple-emoji"><img src="https://em-content.zobj.net/source/apple/391/face-savoring-food_1f60b.png" alt="Really good" loading="lazy"></span><small>Really good</small></button>
+          <button type="button" data-review-rating="3" aria-pressed="false"><span class="macros-apple-emoji"><img src="https://em-content.zobj.net/source/apple/391/slightly-smiling-face_1f642.png" alt="Okay" loading="lazy"></span><small>Okay</small></button>
+          <button type="button" data-review-rating="2" aria-pressed="false"><span class="macros-apple-emoji"><img src="https://em-content.zobj.net/source/apple/391/confused-face_1f615.png" alt="Not for me" loading="lazy"></span><small>Not for me</small></button>
+          <button type="button" data-review-rating="1" aria-pressed="false"><span class="macros-apple-emoji"><img src="https://em-content.zobj.net/source/apple/391/nauseated-face_1f922.png" alt="Didn’t enjoy" loading="lazy"></span><small>Didn't enjoy</small></button>
         </div>
         <select id="reviewRating" required aria-label="Meal reaction" class="review-rating-native">
           <option value="5" selected>😍 Loved it!</option><option value="4">😋 Really good</option><option value="3">🙂 It was okay</option><option value="2">😕 Not for me</option><option value="1">🤢 Didn't enjoy it</option>
@@ -4984,6 +4984,21 @@ if ("serviceWorker" in navigator) {
   #mealReviewCard .meal-reaction-picker button{min-height:80px;padding:8px 1px}
   #mealReviewCard .meal-reaction-picker button span{font-size:25px}
   #mealReviewCard .meal-reaction-picker button small{font-size:8px}
+}
+</style>
+
+<style id="macros-apple-emoji-fix">
+#mealReviewCard .meal-reaction-picker button .macros-apple-emoji{
+ display:grid!important;place-items:center;width:48px;height:48px;
+ font-size:0!important;line-height:1!important;flex:0 0 48px;
+}
+#mealReviewCard .meal-reaction-picker button .macros-apple-emoji img{
+ display:block!important;width:42px!important;height:42px!important;
+ max-width:100%;object-fit:contain;image-rendering:auto;
+}
+@media(max-width:600px){
+ #mealReviewCard .meal-reaction-picker button .macros-apple-emoji{width:40px;height:40px;flex-basis:40px}
+ #mealReviewCard .meal-reaction-picker button .macros-apple-emoji img{width:36px!important;height:36px!important}
 }
 </style>
 </body>
