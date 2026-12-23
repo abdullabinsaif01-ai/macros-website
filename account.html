@@ -1670,6 +1670,7 @@ button:disabled{opacity:.58;cursor:not-allowed}
   <div id="accountDashboardPanel">
   <nav class="my-macros-categories" id="myMacrosCategories" aria-label="My MACROS sections">
     <button type="button" class="my-macros-category active" data-my-category="profile">👤 My details</button>
+    <button type="button" class="my-macros-category" data-my-category="meals">🍽️ Meals</button>
     <button type="button" class="my-macros-category" data-my-category="preferences">🥗 Food preferences</button>
     <button type="button" class="my-macros-category" data-my-category="subscription">📦 Subscription</button>
     <button type="button" class="my-macros-category" data-my-category="payments">💳 Payments</button>
@@ -1678,6 +1679,7 @@ button:disabled{opacity:.58;cursor:not-allowed}
     <button type="button" class="my-macros-category" data-my-category="coach">🏋️ MACROS Coach</button>
     <button type="button" class="my-macros-category" data-my-category="rewards">🎁 Rewards</button>
     <button type="button" class="my-macros-category" data-my-category="reviews">⭐ Meal feedback</button>
+    <button type="button" class="my-macros-category" data-my-category="notifications">🔔 Notifications</button>
   </nav>
   <div class="grid">
 
@@ -1949,6 +1951,7 @@ let currentMenuDates = [];
 let currentSelectedMenuDate = null;
 const mealSelectionDrafts = new Map();
 let currentPreference = null;
+let customerSubscriptionRewards=[];
 let dailyDeliveryPreferences=[];
 let selectionAllowed = false;
 let menuItemsLoaded = false;
@@ -3751,6 +3754,8 @@ $("fitnessProfileForm").addEventListener("submit",async event=>{
    CUSTOMER FAVOURITES, LOYALTY & REFERRALS
 ===================================== */
 async function loadCustomerGrowthTools(){
+  const rewardRefresh=await db.rpc("refresh_customer_subscription_rewards");
+  if(rewardRefresh.error)console.warn("Subscription reward refresh:",rewardRefresh.error);
   const results=await Promise.all([
     db.from("meal_favorites").select("menu_item_id").eq("customer_id",currentUser.id),
     db.from("loyalty_accounts").select("*").eq("customer_id",currentUser.id).maybeSingle(),
@@ -3758,9 +3763,11 @@ async function loadCustomerGrowthTools(){
     db.from("referral_redemptions").select("status,created_at").eq("referrer_customer_id",currentUser.id).order("created_at",{ascending:false}),
     db.from("meal_selections").select("id,service_date,menu_item_id,subscription_id").eq("customer_id",currentUser.id).lte("service_date",bahrainToday()).order("service_date",{ascending:false}).limit(60),
     db.from("reviews").select("id,meal_selection_id,rating,feedback,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}),
-    db.from("loyalty_transactions").select("points,transaction_type,description,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(8)
+    db.from("loyalty_transactions").select("points,transaction_type,description,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(8),
+    db.from("customer_subscription_rewards").select("id,subscription_id,milestone_number,amount_bhd,earned_at").eq("customer_id",currentUser.id).order("earned_at",{ascending:false})
   ]);
-  const fav=results[0],loyalty=results[1],code=results[2],referrals=results[3],selectionRows=results[4],reviews=results[5],transactions=results[6];
+  const fav=results[0],loyalty=results[1],code=results[2],referrals=results[3],selectionRows=results[4],reviews=results[5],transactions=results[6],subscriptionRewards=results[7];
+  customerSubscriptionRewards=subscriptionRewards.data||[];
   if(fav.error)console.error("Favourites:",fav.error);
   favoriteMealIds=new Set((fav.data||[]).map(x=>x.menu_item_id));
   if(favoriteMealIds.size){
@@ -3791,7 +3798,10 @@ function renderCustomerGrowthTools(){
     '<h3 style="font-size:13px;margin:16px 0 6px">Your referral activity</h3><div class="growth-list">'+referrals+'</div>'+
     '<h3 style="font-size:13px;margin:16px 0 6px">Points activity</h3><div class="growth-list">'+history+'</div>'+
     '<h3 style="font-size:13px;margin:16px 0 6px">Saved meals</h3><div class="growth-list">'+favs+'</div>';
-  $("copyReferralCode")?.addEventListener("click",async()=>{
+  const subscriptionRewardTotal=customerSubscriptionRewards.reduce((sum,reward)=>sum+Number(reward.amount_bhd||0),0);
+  const subscriptionRewardHistory=customerSubscriptionRewards.length?customerSubscriptionRewards.map(reward=>`<div class='growth-list-item'><span>🎉 ${Number(reward.milestone_number)*3}-month subscription milestone · ${formatDate(reward.earned_at)}</span><strong>+${money(reward.amount_bhd)}</strong></div>`).join(''):'<p class="muted">Earn BD 10 after each completed 3 months of continuous, payment-approved subscription.</p>';
+  $('customerGrowthContent').insertAdjacentHTML('afterbegin',`<div class='subscription-reward-wallet'><span>💰 Subscription rewards balance</span><strong>${money(subscriptionRewardTotal)}</strong><small>BD 10 for every completed 3-month milestone</small></div><h3 style='font-size:13px;margin:14px 0 6px'>Subscription reward history</h3><div class='growth-list'>${subscriptionRewardHistory}</div>`);
+  $('copyReferralCode')?.addEventListener('click',async()=>{
     if(!customerReferralCode)return;
     try{await navigator.clipboard.writeText(customerReferralCode);showMessage("Referral code copied.","success");}
     catch(e){showMessage("Your referral code is "+customerReferralCode,"success");}
