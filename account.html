@@ -1878,8 +1878,7 @@ body:has(.account-tabs) .welcome:after{
     <button type="button" class="my-macros-category active" data-my-category="profile">👤 My details</button>
     <button type="button" class="my-macros-category" data-my-category="meals">🍽️ Meals</button>
     <button type="button" class="my-macros-category" data-my-category="preferences">🥗 Food preferences</button>
-    <button type="button" class="my-macros-category" data-my-category="subscription">📦 Subscription</button>
-    <button type="button" class="my-macros-category" data-my-category="payments">💳 Payments</button>
+    <button type="button" class="my-macros-category" data-my-category="subscription-payments">💳 Subscription &amp; Payments</button>
     <button type="button" class="my-macros-category" data-my-category="delivery">🚚 Delivery</button>
     <button type="button" class="my-macros-category" data-my-category="nutrition">📊 Food tracker</button>
     <button type="button" class="my-macros-category" data-my-category="coach">🏋️ MACROS Coach</button>
@@ -4913,8 +4912,7 @@ async function saveDeliveryPreference(serviceDate,button) {
   if(heading==="home delivery details")return "delivery";
   if(heading==="my details")return "profile";
   if(heading.includes("food preferences"))return "preferences";
-  if(heading.includes("subscription"))return "subscription";
-  if(heading.includes("payment"))return "payments";
+  if(heading.includes("subscription")||heading.includes("payment"))return "subscription-payments";
   if(heading.includes("delivery"))return "delivery";
   return "other";
  };
