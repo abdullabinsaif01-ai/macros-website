@@ -1636,6 +1636,10 @@ button:disabled{opacity:.58;cursor:not-allowed}
 
 </style>
 <link rel="stylesheet" href="./assets/macros-homepage-design.css?v=1">
+<style id="macros-account-restructure-iphone">
+.my-macros-categories{display:flex!important;gap:8px;overflow-x:auto;padding:8px 2px 13px;margin:0 0 18px;scrollbar-width:none}.my-macros-categories::-webkit-scrollbar{display:none}.my-macros-category{flex:0 0 auto;border:1px solid #e5e8f3;background:#fff;color:#68708a;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:800;white-space:nowrap}.my-macros-category.active{background:#6b7fff;color:#fff;border-color:#6b7fff}.daily-delivery-row{border:1px solid #e7eaf3;background:#fff;border-radius:15px;padding:14px;margin:10px 0}.daily-delivery-heading,.daily-delivery-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}.subscription-reward-wallet{border:1px solid #e6e9f6;border-radius:17px;padding:17px;background:linear-gradient(125deg,#f4f5ff,#fff 72%,#f2fbe4);margin:4px 0 14px}.subscription-reward-wallet strong{display:block;font-size:30px;color:#5268ed;margin:5px 0}
+@media(max-width:600px){.my-macros-categories{margin:0 -2px 14px;padding:6px 2px 12px}.my-macros-category{padding:10px 12px;font-size:11px}.daily-delivery-row{padding:12px}.daily-delivery-controls{align-items:stretch;flex-direction:column}.daily-delivery-controls select,.daily-delivery-controls button{width:100%;min-height:46px}.daily-delivery-heading{align-items:flex-start;flex-direction:column}.meal-reaction-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.meal-reaction-picker button{min-width:0;padding:8px 3px}.meal-reaction-picker button span{font-size:22px}.meal-reaction-picker button small{font-size:9px}}
+</style>
 </head>
 
 <body>
@@ -1664,16 +1668,16 @@ button:disabled{opacity:.58;cursor:not-allowed}
 
   <div id="pageMessage"></div>
   <div id="accountDashboardPanel">
-  <nav class="my-macros-categories" id="myMacrosCategories" aria-label="My MACROS categories" hidden>
-    <button type="button" class="my-macros-category active" data-my-category="profile">My information</button>
-    <button type="button" class="my-macros-category" data-my-category="preferences">Food preferences</button>
-    <button type="button" class="my-macros-category" data-my-category="subscription">Subscription</button>
-    <button type="button" class="my-macros-category" data-my-category="payments">Payments</button>
-    <button type="button" class="my-macros-category" data-my-category="delivery">Delivery</button>
-    <button type="button" class="my-macros-category" data-my-category="nutrition">Food tracker</button>
-    <button type="button" class="my-macros-category" data-my-category="coach">MACROS Coach</button>
-    <button type="button" class="my-macros-category" data-my-category="rewards">Rewards</button>
-    <button type="button" class="my-macros-category" data-my-category="reviews">Meal feedback</button>
+  <nav class="my-macros-categories" id="myMacrosCategories" aria-label="My MACROS sections">
+    <button type="button" class="my-macros-category active" data-my-category="profile">👤 My details</button>
+    <button type="button" class="my-macros-category" data-my-category="preferences">🥗 Food preferences</button>
+    <button type="button" class="my-macros-category" data-my-category="subscription">📦 Subscription</button>
+    <button type="button" class="my-macros-category" data-my-category="payments">💳 Payments</button>
+    <button type="button" class="my-macros-category" data-my-category="delivery">🚚 Delivery</button>
+    <button type="button" class="my-macros-category" data-my-category="nutrition">📊 Food tracker</button>
+    <button type="button" class="my-macros-category" data-my-category="coach">🏋️ MACROS Coach</button>
+    <button type="button" class="my-macros-category" data-my-category="rewards">🎁 Rewards</button>
+    <button type="button" class="my-macros-category" data-my-category="reviews">⭐ Meal feedback</button>
   </nav>
   <div class="grid">
 
@@ -1890,7 +1894,7 @@ button:disabled{opacity:.58;cursor:not-allowed}
     </section>
 
     <!-- NOTIFICATIONS -->
-    <section class="card full">
+    <section class="card full" id="notificationsCard">
       <div class="section-title">
         <h2>Notifications</h2>
         <button class="btn secondary" id="markReadButton">Mark all as read</button>
@@ -2576,7 +2580,6 @@ async function loadPayments() {
     .from("payments")
     .select("*")
     .eq("customer_id",currentUser.id)
-    .eq("subscription_id",activeSubscription.id)
     .order("submitted_at",{ascending:false});
 
   if (error) {
@@ -2602,8 +2605,7 @@ function renderPayments() {
         ${statusBadge(payment.status)}
       </div>
       <div class="item-detail">
-        Method: ${escapeHTML(payment.payment_method || "—")}<br>
-        Submitted: ${formatDateTime(payment.submitted_at)}
+        Method: ${escapeHTML(payment.payment_method || "—")}<br>Reference: ${escapeHTML(payment.transaction_reference || "—")}<br>Submitted: ${formatDateTime(payment.submitted_at)}
         ${payment.admin_notes ? `<br>Admin note: ${escapeHTML(payment.admin_notes)}` : ""}
         ${payment.rejection_reason ? `<br>Rejection reason: ${escapeHTML(payment.rejection_reason)}` : ""}
       </div>
@@ -4713,6 +4715,8 @@ async function saveDeliveryPreference() {
  if(!root||!nav)return;
  const cards=[...root.querySelectorAll(".grid > .card")];
  const classify=card=>{
+  if(card.id==="mealSelectionCard")return "meals";
+  if(card.id==="notificationsCard")return "notifications";
   if(card.id==="caloriesHistoryCard")return "nutrition";
   if(card.id==="fitnessCoachCard")return "coach";
   if(card.id==="customerGrowthCard")return "rewards";
@@ -4736,11 +4740,12 @@ async function saveDeliveryPreference() {
    button.setAttribute("aria-pressed",active?"true":"false");
   });
  };
+ nav.hidden=false;
  nav.addEventListener("click",event=>{
   const button=event.target.closest("[data-my-category]");
   if(button)showCategory(button.dataset.myCategory);
  });
- showCategory("delivery");
+ showCategory("profile");
 })();
 initialize();
 
