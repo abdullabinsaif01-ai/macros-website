@@ -1949,6 +1949,7 @@ let currentMenuDates = [];
 let currentSelectedMenuDate = null;
 const mealSelectionDrafts = new Map();
 let currentPreference = null;
+let dailyDeliveryPreferences=[];
 let selectionAllowed = false;
 let menuItemsLoaded = false;
 let favoriteMealIds = new Set();
@@ -4118,17 +4119,18 @@ async function loadMenuWeek(weekId) {
     const {data:choices,error:choiceError}=await db.from("meal_customization_choices").select("meal_selection_id,option_id").eq("customer_id",currentUser.id).in("meal_selection_id",selectionIds);
     if(!choiceError)(choices||[]).forEach(x=>savedCustomizationChoiceKeys.add(x.meal_selection_id+":"+x.option_id));
   }
-  const {data:preference,error:preferenceError} = await db
-    .from("weekly_delivery_preferences")
-    .select("*")
+  const {data:dailyPreferences,error:dailyPreferenceError} = await db
+    .from("daily_delivery_preferences")
+    .select("id,customer_id,subscription_id,menu_week_id,service_date,delivery_slot")
     .eq("customer_id",currentUser.id)
     .eq("subscription_id",activeSubscription.id)
     .eq("menu_week_id",weekId)
-    .maybeSingle();
-
-  if (!preferenceError) {
-    currentPreference = preference;
-  }
+    .gte("service_date",dates[0])
+    .lte("service_date",dates[dates.length-1]);
+  if (dailyPreferenceError) {
+    console.warn("Daily delivery preferences:",dailyPreferenceError);
+    dailyDeliveryPreferences=[];
+  } else dailyDeliveryPreferences=dailyPreferences||[];
 
   renderMealDays();
   renderDeliveryPreference();
@@ -4570,119 +4572,42 @@ async function saveDaySelections(date,button) {
 
 function renderDeliveryPreference() {
   $("deliveryPreferenceCard").classList.remove("hidden");
-
-  const week = currentMenuWeek;
-  const deadlineOpen = getPreferenceDeadline(week);
-
-  const editable = activeSubscription.status === "active" &&
-    activeSubscription.payment_status === "approved" &&
-    deadlineOpen;
-
-  const selected = currentPreference?.delivery_slot || "";
-
-  $("preferenceContent").innerHTML = `
-    <p class="muted">
-      Choose your delivery window for the week beginning ${formatDate(week.week_start)}.
-      Changes close Friday at 3 PM Bahrain time.
-    </p>
-
-    ${currentPreference
-      ? `<p>Current preference: <strong>${selected === "morning" ? "Morning · 8 AM – 1 PM" : "Evening · 4 PM – 9 PM"}</strong></p>`
-      : '<p class="muted">You have not selected a delivery window for this week.</p>'}
-
-    <div class="field">
-      <label for="deliverySlot">Delivery window</label>
-      <select id="deliverySlot" ${editable ? "" : "disabled"}>
-        <option value="">Choose a window</option>
-        <option value="morning" ${selected === "morning" ? "selected" : ""}>Morning · 8 AM – 1 PM</option>
-        <option value="evening" ${selected === "evening" ? "selected" : ""}>Evening · 4 PM – 9 PM</option>
-      </select>
-    </div>
-
-    ${editable
-      ? '<button class="btn" id="savePreferenceButton">Save delivery preference</button>'
-      : '<p class="muted">The delivery preference window is currently closed.</p>'}
-  `;
-
-  const saveButton = $("savePreferenceButton");
-
-  if (saveButton) {
-    saveButton.addEventListener("click",saveDeliveryPreference);
-  }
+  const week=currentMenuWeek;
+  const editable=activeSubscription?.status==="active"&&activeSubscription?.payment_status==="approved"&&getPreferenceDeadline(week);
+  const dates=(currentMenuDates||[]).filter(date=>[0,1,2,3,6].includes(new Date(date+"T12:00:00").getDay()));
+  if(!dates.length){$("preferenceContent").innerHTML='<div class="empty">Daily delivery windows appear when a published delivery week is available.</div>';return;}
+  const byDate=new Map((dailyDeliveryPreferences||[]).map(item=>[item.service_date,item]));
+  $("preferenceContent").innerHTML='<p class="muted">Choose a delivery window separately for every delivery day. MACROS delivers Saturday through Wednesday. Changes close Friday at 3 PM Bahrain time.</p>'+dates.map(date=>{
+    const slot=byDate.get(date)?.delivery_slot||"";
+    const label=new Date(date+"T12:00:00").toLocaleDateString("en-BH",{weekday:"long",day:"numeric",month:"short",timeZone:"Asia/Bahrain"});
+    return '<div class="daily-delivery-row" data-delivery-date="'+date+'"><div class="daily-delivery-heading"><strong>'+escapeHTML(label)+'</strong><span class="status '+(slot?"active":"pending")+'">'+(slot?(slot==="morning"?"Saved · Morning":"Saved · Evening"):"Choose a window")+'</span></div><div class="daily-delivery-controls"><select data-delivery-slot aria-label="Delivery window for '+escapeHTML(label)+'" '+(editable?"":"disabled")+'><option value="">Choose a window</option><option value="morning" '+(slot==="morning"?"selected":"")+'">🌅 Morning · 8 AM – 1 PM</option><option value="evening" '+(slot==="evening"?"selected":"")+'">🌙 Evening · 4 PM – 9 PM</option></select><button type="button" class="btn" data-save-delivery-date="'+date+'" '+(editable?"":"disabled")+'">'+(slot?"Update":"Save")+'</button></div></div>';
+  }).join("")+(editable?"":'<p class="muted">The editing period for this week is closed.</p>');
+  $("preferenceContent").querySelectorAll("[data-save-delivery-date]").forEach(button=>button.addEventListener("click",()=>saveDeliveryPreference(button.dataset.saveDeliveryDate,button)));
 }
 
 function getPreferenceDeadline(week) {
-  const start = new Date(week.week_start + "T12:00:00");
-  start.setDate(start.getDate() - (start.getDay() === 6 ? 1 : 2));
+  if(!week?.week_start)return false;
+  const start=new Date(week.week_start+"T12:00:00");
+  start.setDate(start.getDate()-(start.getDay()===6?1:2));
   start.setHours(15,0,0,0);
-
-  // Convert Bahrain Friday 3 PM to UTC.
-  const deadlineUTC = new Date(
-    Date.UTC(
-      start.getFullYear(),
-      start.getMonth(),
-      start.getDate(),
-      12,
-      0,
-      0
-    )
-  );
-
-  return Date.now() <= deadlineUTC.getTime();
+  return Date.now()<=Date.UTC(start.getFullYear(),start.getMonth(),start.getDate(),12,0,0);
 }
 
-async function saveDeliveryPreference() {
-  const slot = $("deliverySlot").value;
-
-  if (!slot) {
-    showMessage("Please select a delivery window.");
-    return;
-  }
-
-  const button = $("savePreferenceButton");
-  button.disabled = true;
-  button.textContent = "Saving...";
-
-  try {
-    if (currentPreference) {
-      const {error} = await db
-        .from("weekly_delivery_preferences")
-        .update({delivery_slot:slot})
-        .eq("id",currentPreference.id)
-        .eq("customer_id",currentUser.id);
-
-      if (error) throw error;
-
-    } else {
-      const {error} = await db
-        .from("weekly_delivery_preferences")
-        .insert({
-          customer_id:currentUser.id,
-          subscription_id:activeSubscription.id,
-          menu_week_id:currentMenuWeek.id,
-          delivery_slot:slot
-        });
-
-      if (error) throw error;
-    }
-
-    showMessage("Your weekly delivery preference has been saved.","success");
-
-    await loadMenuWeek(currentMenuWeek.id);
-
-    await loadDeliveries();
-
-  } catch(error) {
-    showMessage("Could not save delivery preference: " + error.message);
-  } finally {
-    const updatedButton = $("savePreferenceButton");
-    if (updatedButton) {
-      updatedButton.disabled = false;
-      updatedButton.textContent = "Save delivery preference";
-    }
-  }
+async function saveDeliveryPreference(serviceDate,button) {
+  const row=button?.closest("[data-delivery-date]");
+  const slot=row?.querySelector("[data-delivery-slot]")?.value;
+  if(!serviceDate||!slot){showMessage("Please choose a delivery window for this day.");return;}
+  if(!activeSubscription||!currentMenuWeek){showMessage("An approved subscription and published menu are required.");return;}
+  const original=button.textContent;button.disabled=true;button.textContent="Saving…";
+  try{
+    const {error}=await db.from("daily_delivery_preferences").upsert({customer_id:currentUser.id,subscription_id:activeSubscription.id,menu_week_id:currentMenuWeek.id,service_date:serviceDate,delivery_slot:slot},{onConflict:"customer_id,subscription_id,service_date"});
+    if(error)throw error;
+    showMessage("Your delivery window for "+formatDate(serviceDate)+" has been saved.","success");
+    const {data,error:reloadError}=await db.from("daily_delivery_preferences").select("id,customer_id,subscription_id,menu_week_id,service_date,delivery_slot").eq("customer_id",currentUser.id).eq("subscription_id",activeSubscription.id).eq("menu_week_id",currentMenuWeek.id).order("service_date",{ascending:true});
+    if(reloadError)throw reloadError;
+    dailyDeliveryPreferences=data||[];renderDeliveryPreference();await loadDeliveries();
+  }catch(error){showMessage("Could not save this delivery window: "+(error?.message||"Please try again."));button.disabled=false;button.textContent=original;}
 }
-
 /* =========================================
    START
 ========================================= */
