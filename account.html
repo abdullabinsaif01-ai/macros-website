@@ -1779,6 +1779,25 @@ body:has(.account-tabs) .welcome:after{
 @media(max-width:430px){.demo-menu-banner{align-items:flex-start;padding:14px}.demo-day-card{padding:13px;border-radius:15px}.demo-day-heading h3{font-size:18px}.demo-meal-grid{gap:8px}.demo-meal-card{border-radius:11px}.demo-meal-copy small{font-size:10px}.demo-day-foot{align-items:flex-start;flex-direction:column;gap:5px}}
 </style>
 
+<style id="macros-meal-card-reference-style">
+/* Compact MACROS meal card — shared name, description and macro hierarchy */
+#menuWeekContent .meal-option{display:block!important;position:relative!important;padding:15px 17px!important;border:1px solid #ececf1!important;border-radius:11px!important;background:#fff!important;box-shadow:none!important;min-height:0!important}
+#menuWeekContent .meal-option .meal-photo,#menuWeekContent .meal-option .meal-photo-placeholder{display:none!important}
+#menuWeekContent .meal-option .meal-option-body{display:block!important;padding:0!important}
+#menuWeekContent .meal-option .meal-new-label{display:block!important;color:#d76a61!important;font-size:12px!important;font-weight:700!important;line-height:1.2!important;margin:0 0 4px!important}
+#menuWeekContent .meal-option-body>strong{display:block!important;color:#303342!important;font-size:17px!important;font-weight:750!important;line-height:1.3!important;margin:0 0 4px!important}
+#menuWeekContent .meal-option-body .meal-description{display:block!important;color:#737783!important;font-size:14px!important;line-height:1.4!important;margin:0!important}
+#menuWeekContent .meal-option-body .meal-ingredients,#menuWeekContent .meal-option-body .meal-allergens,#menuWeekContent .meal-option-body .success-text,#menuWeekContent .meal-option-body .error-text{display:none!important}
+#menuWeekContent .meal-option .meal-macros{display:flex!important;align-items:center!important;gap:18px!important;flex-wrap:wrap!important;margin-top:17px!important;color:#303342!important;font-size:13px!important;font-weight:500!important}
+#menuWeekContent .meal-option .macro-item{display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap}
+#menuWeekContent .meal-option .macro-item i{width:10px;height:10px;border-radius:50%;display:inline-block;background:#9b83d8}
+#menuWeekContent .meal-option .macro-item.carbs i{background:#f1b84b}
+#menuWeekContent .meal-option .macro-item.fat i{background:#69aee0}
+#menuWeekContent .meal-option .meal-choice{top:14px!important;right:14px!important;left:auto!important}
+#menuWeekContent .meal-option-wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;row-gap:0!important;border:0!important;padding:0!important}
+#menuWeekContent .meal-option:has(input:checked){border:2px solid var(--brand-accent-mid)!important;padding:14px 16px!important;background:#fff!important;box-shadow:0 3px 12px rgba(32,36,56,.06)!important}
+@media(max-width:600px){#menuWeekContent .meal-option{padding:13px!important}#menuWeekContent .meal-option-body>strong{font-size:15px!important}#menuWeekContent .meal-option .meal-macros{gap:12px!important;font-size:12px!important;margin-top:13px!important}}
+</style>
 </head>
 
 <body>
@@ -4650,12 +4669,12 @@ function renderMealGroup(date,category,selectedIds,editable) {
     const extraHtml='<div class="meal-builder-panel hidden" data-custom-menu="'+item.id+'"><div class="meal-builder-dialog"><div class="meal-builder-top"><h3>Customize Meal</h3><button type="button" class="meal-builder-close" aria-label="Close">×</button></div><div class="meal-builder-scroll"><div class="meal-builder-base"><b>Meal Components</b><p>'+escapeHTML(item.ingredients||"Recipe ingredients are not listed yet. Please contact MACROS for details.")+'</p></div>'+(safeExtras.length?builderGroups:'<p class="meal-builder-empty">No optional changes are configured for this meal yet. Your standard recipe will remain unchanged.</p>')+'<div class="meal-builder-summary" data-custom-summary><strong>Your changes:</strong> No changes selected.</div><p class="meal-builder-note">Your main protein and defining ingredients cannot be removed. Only optional ingredients and sides configured for this specific meal can be changed.</p></div><div class="meal-builder-footer"><div class="meal-builder-nutrition"><span>kcal<strong data-custom-kcal>'+Number(item.calories||0)+'</strong></span><span>Protein<strong data-custom-protein>'+Number(item.protein||0)+' g</strong></span><span>Carbs<strong data-custom-carbs>'+Number(item.carbs||0)+' g</strong></span><span>Fat<strong data-custom-fat>'+Number(item.fat||0)+' g</strong></span></div><button type="button" class="meal-builder-save">Done</button><small style="display:block;text-align:center;color:#777;margin-top:8px">Save your daily selections to keep these changes.</small></div></div></div>';
     return '<div class="meal-option-wrap"><label class="meal-option">'+
       '<input type="checkbox" class="meal-choice" data-date="'+date+'" data-category="'+category+'" data-id="'+escapeHTML(item.id)+'" '+(checked?"checked":"")+' '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+
-      photo+'<span class="meal-option-body"><strong>'+escapeHTML(item.meal_name)+'</strong>'+
+      photo+'<span class="meal-option-body"><span class="meal-new-label">New</span><strong>'+escapeHTML(item.meal_name)+'</strong>'+
       (recommendationScore(item)>0?'<small class="success-text">Matches your taste preferences</small>':"")+
       (hasDislikedIngredient(item)?'<small class="error-text">Contains an ingredient you marked to avoid</small>':"")+
       (allergyBlocked?'<small class="error-text"><b>Allergy conflict:</b> '+escapeHTML(allergyMatches.join(", "))+' appears in the meal details. This meal cannot be newly selected.</small>':"")+
       (Number(item.calories)<500?'<small class="success-text">LIGHT &amp; CALORIE-CONSCIOUS · UNDER 500 KCAL</small>':"")+mealDescription+(item.description&&item.description.includes("Full ingredients:")?"":ingredients)+allergens+
-      '<span class="meal-macros">'+(item.calories?'<span class="macro-chip"><b>'+escapeHTML(item.calories)+'</b> kcal</span>':"")+(item.protein?'<span class="macro-chip"><b>'+escapeHTML(item.protein)+'g</b> protein</span>':"")+(item.carbs?'<span class="macro-chip"><b>'+escapeHTML(item.carbs)+'g</b> carbs</span>':"")+(item.fat?'<span class="macro-chip"><b>'+escapeHTML(item.fat)+'g</b> fat</span>':"")+'</span></span></label>'+
+      '<span class="meal-macros">'+(item.protein?'<span class="macro-item protein"><i></i>'+escapeHTML(item.protein)+'g Pro</span>':"")+(item.carbs?'<span class="macro-item carbs"><i></i>'+escapeHTML(item.carbs)+'g Carbs</span>':"")+(item.fat?'<span class="macro-item fat"><i></i>'+escapeHTML(item.fat)+'g Fat</span>':"")+'</span></span></label>'+
       '<button type="button" class="meal-favorite-btn '+(favoriteMealIds.has(item.id)?"saved":"")+'" data-favorite-id="'+item.id+'">'+(favoriteMealIds.has(item.id)?"♥":"♡")+'</button><div class="meal-action-row"><button type="button" class="meal-pick-action" data-pick-meal="'+item.id+'" '+((!editable||(allergyBlocked&&!checked))?"disabled":"")+'>'+(checked?"Selected ✓":"Choose this meal")+'</button><button type="button" class="meal-swap-action" data-meal-swap="'+item.id+'">Swap</button><button type="button" class="meal-customize-action" data-customize="'+item.id+'" '+(!checked?"disabled":"")+'>Customize</button></div>'+extraHtml+'</div>';
   }).join("");
   return '<div class="meal-group"><div class="meal-group-title">'+category.toUpperCase()+' · '+title+'</div><p class="swipe-hint">Swipe left or right to see the meals →</p><div class="meal-options">'+options+'</div></div>';
