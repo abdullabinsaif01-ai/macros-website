@@ -1332,7 +1332,37 @@ footer{padding-left:12px;padding-right:12px;text-align:center}
 .mobile-preview .meal-photo,.mobile-preview .meal-photo-placeholder{height:190px}
 .mobile-preview .table-wrap{overflow-x:auto;max-width:100%}
 @media(max-width:760px){.mobile-preview main{padding:12px!important}}
-</style>\n</head>
+</style>\n<style id="macros-demo-meal-cards">
+.demo-menu-banner{display:flex;align-items:center;gap:14px;padding:17px 19px;margin:0 0 18px;border:1px solid #dfe4ff;border-radius:16px;background:linear-gradient(110deg,#f0f2ff,#fff);color:#252b4b}
+.demo-menu-badge{flex:0 0 auto;padding:7px 10px;border-radius:9px;background:#6b7fff;color:#fff;font-size:10px;font-weight:900;letter-spacing:.1em}
+.demo-menu-banner strong{display:block;font-size:15px}.demo-menu-banner p{margin:4px 0 0;color:#68708b;font-size:12px;line-height:1.5}
+.demo-day-grid{display:grid;gap:17px}.demo-day-card{padding:18px;border:1px solid #e6e9f4;border-radius:19px;background:#fff;box-shadow:0 8px 25px rgba(31,43,92,.045)}
+.demo-day-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.demo-day-kicker{display:block;margin-bottom:4px;color:#7b83a0;font-size:9px;font-weight:850;letter-spacing:.13em}
+.demo-day-heading h3{margin:0;color:#202544;font-size:20px;letter-spacing:-.03em}
+.demo-count{padding:7px 10px;border-radius:999px;background:#f1f3ff;color:#5367e7;font-size:11px;font-weight:800;white-space:nowrap}
+.demo-meal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.demo-meal-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #e7eaf3;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.demo-meal-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(31,43,92,.08)}
+.demo-meal-card:has(input:checked){border:2px solid #6b7fff;background:#f7f8ff;box-shadow:0 6px 17px rgba(107,127,255,.13)}
+.demo-meal-card input{position:absolute;z-index:2;top:11px;left:11px;width:20px;height:20px;min-height:20px;margin:0;accent-color:#6578f5}
+.demo-meal-image{display:block;aspect-ratio:16/10;overflow:hidden;background:#eef0f8}
+.demo-meal-image img{width:100%;height:100%;object-fit:cover}
+.demo-meal-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:6px;padding:12px}
+.demo-meal-copy strong{font-size:13px;line-height:1.35;color:#242942}
+.demo-meal-copy small{font-size:11px;line-height:1.5;color:#727990}
+.demo-select-label{margin-top:auto;padding-top:5px;color:#5c6fe8;font-size:10px;font-weight:850}
+.demo-meal-card:has(input:checked) .demo-select-label{color:#334bcf}
+.demo-day-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #eff1f6;color:#6d758c;font-size:11px}
+.demo-day-state{font-weight:800;color:#5367e7}
+.demo-day-card.demo-complete{border-color:#aab6ff}
+.demo-day-card.demo-complete .demo-count{background:#eaf7ef;color:#218653}
+.demo-menu-disclaimer{margin:16px 2px 0;color:#8990a3;font-size:10px;line-height:1.6;text-align:center}
+@media(max-width:760px){.demo-meal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-meal-copy{padding:10px}.demo-meal-copy strong{font-size:12px}.demo-meal-image{aspect-ratio:4/3}}
+@media(max-width:430px){.demo-menu-banner{align-items:flex-start;padding:14px}.demo-day-card{padding:13px;border-radius:15px}.demo-day-heading h3{font-size:18px}.demo-meal-grid{gap:8px}.demo-meal-card{border-radius:11px}.demo-meal-copy small{font-size:10px}.demo-day-foot{align-items:flex-start;flex-direction:column;gap:5px}}
+</style>
+
+</head>
 
 <body>
 
@@ -3624,10 +3654,9 @@ async function loadMenu() {
   menuWeeks = data || [];
 
   if (!menuWeeks.length) {
-    $("menuStatus").textContent = "No published menu";
-    showEmpty("menuContent","There is currently no published menu for your subscription period.");
+    renderDemoMenuPreview();
     $("preferenceContent").innerHTML =
-      '<p class="muted">A delivery preference can be selected when a menu week is published.</p>';
+      '<p class="muted">Delivery preferences will appear when a live menu week is published. This demo does not change delivery settings.</p>';
     return;
   }
 
@@ -3643,6 +3672,47 @@ async function loadMenu() {
 
   renderMenuWeekTabs();
   await loadMenuWeek(currentMenuWeek.id);
+}
+
+
+/* Read-only interactive sample for demonstrating the customer meal-card experience.
+   Demo selections stay in the browser and are never written to Supabase. */
+function renderDemoMenuPreview() {
+  const demoMeals = [
+    {name:"Beef Bolognese",description:"Slow-cooked beef with tomato sauce and pasta.",image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/BOLOGNESE%20NEW.webp",alt:"Beef Bolognese"},
+    {name:"Healthy Chicken Twister",description:"Air-baked chicken with fresh vegetables and avocado mayo.",image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/healthy-chicken-twister.webp",alt:"Healthy Chicken Twister"},
+    {name:"American Beef Burger",description:"A MACROS-style beef burger with a satisfying side.",image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Gourmet%20Cheeseburger%20on%20Striped%20Plate.webp",alt:"American Beef Burger"}
+  ];
+  const days=["Saturday","Sunday","Monday","Tuesday","Wednesday"];
+  $("menuStatus").textContent="Demo preview";
+  $("menuContent").innerHTML = `
+    <div class="demo-menu-banner"><span class="demo-menu-badge">DEMO</span><div><strong>Preview the new meal selection</strong><p>Choose up to 2 meals per day. These sample choices are for display only and will not be saved to your account.</p></div></div>
+    <div class="demo-day-grid">${days.map((day,index)=>`
+      <section class="demo-day-card" data-demo-day="${index}">
+        <div class="demo-day-heading"><div><span class="demo-day-kicker">DELIVERY DAY ${index+1}</span><h3>${day}</h3></div><span class="demo-count" data-demo-count>0 / 2 selected</span></div>
+        <div class="demo-meal-grid">${demoMeals.map((meal,mealIndex)=>`
+          <label class="demo-meal-card">
+            <input type="checkbox" data-demo-choice>
+            <span class="demo-meal-image"><img src="${meal.image}" alt="${meal.alt}" loading="lazy"></span>
+            <span class="demo-meal-copy"><strong>${meal.name}</strong><small>${meal.description}</small><span class="demo-select-label">＋ Select meal</span></span>
+          </label>`).join("")}
+        </div>
+        <div class="demo-day-foot"><span>🍏 Daily snack included automatically</span><span class="demo-day-state" data-demo-state>Choose 2 meals</span></div>
+      </section>`).join("")}</div>
+    <p class="demo-menu-disclaimer">Sample menu preview · Demo selections are temporary and are not connected to checkout or meal records.</p>
+  `;
+  $("menuContent").querySelectorAll("[data-demo-day]").forEach(dayCard=>{
+    dayCard.querySelectorAll("[data-demo-choice]").forEach(choice=>{
+      choice.addEventListener("change",()=>{
+        const checked=[...dayCard.querySelectorAll("[data-demo-choice]:checked")];
+        if(checked.length>2){choice.checked=false;return;}
+        const count=checked.length;
+        dayCard.querySelector("[data-demo-count]").textContent=count+" / 2 selected";
+        dayCard.querySelector("[data-demo-state]").textContent=count===2?"Day complete":"Choose "+(2-count)+" more";
+        dayCard.classList.toggle("demo-complete",count===2);
+      });
+    });
+  });
 }
 
 function renderMenuWeekTabs() {
