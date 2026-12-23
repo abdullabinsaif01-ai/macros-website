@@ -1671,6 +1671,76 @@ body:has(.account-tabs) .welcome:after{
 }
 </style>
 
+
+<style id="macros-mobile-polish-dec-2026">
+/* Mobile-first account layout: prevent cramped header controls and improve tap targets. */
+@media(max-width:650px){
+  body:has(.account-tabs) header{
+    position:sticky;top:0;min-height:58px;height:auto;padding:9px 12px!important;
+    display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
+  }
+  body:has(.account-tabs) .logo{font-size:18px!important;letter-spacing:3px!important;flex:0 0 auto}
+  body:has(.account-tabs) .header-right{min-width:0;gap:6px!important;flex:1;flex-wrap:nowrap;justify-content:flex-end}
+  body:has(.account-tabs) .header-right span{display:none!important}
+  body:has(.account-tabs) .header-right .btn{min-height:38px!important;padding:8px 10px!important;font-size:11px!important;white-space:nowrap}
+  body:has(.account-tabs) main{padding:16px 12px 38px!important}
+  body:has(.account-tabs) .welcome{
+    min-height:132px!important;padding:23px 19px!important;margin:0 0 14px!important;
+    border-radius:18px!important;
+  }
+  body:has(.account-tabs) .welcome h1{font-size:clamp(24px,6.4vw,30px)!important;line-height:1.12!important;max-width:100%;overflow-wrap:anywhere}
+  body:has(.account-tabs) .welcome p{font-size:12px!important;line-height:1.55!important;max-width:34ch}
+  body:has(.account-tabs) .account-tabs{
+    position:sticky!important;top:58px!important;z-index:9;display:flex!important;
+    flex-wrap:nowrap!important;overflow-x:auto!important;overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    margin:0 -12px 13px!important;padding:8px 12px!important;width:calc(100% + 24px)!important;
+    border-radius:0!important;border-left:0!important;border-right:0!important;
+    background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);
+  }
+  body:has(.account-tabs) .account-tabs::-webkit-scrollbar,
+  body:has(.account-tabs) .my-macros-categories::-webkit-scrollbar{display:none}
+  body:has(.account-tabs) .account-tab{flex:0 0 auto!important;min-height:40px!important;white-space:nowrap}
+  body:has(.account-tabs) .my-macros-categories{
+    gap:7px!important;margin:0 -2px 13px!important;padding:5px 2px 10px!important;
+    overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  }
+  body:has(.account-tabs) .my-macros-category{min-height:40px!important;padding:9px 12px!important;font-size:11px!important}
+  body:has(.account-tabs) #accountDashboardPanel>.grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  body:has(.account-tabs) #accountDashboardPanel .card,
+  body:has(.account-tabs) #accountDashboardPanel .card.full{
+    min-width:0!important;width:100%!important;grid-column:1!important;
+    padding:16px!important;border-radius:15px!important;
+  }
+  body:has(.account-tabs) #accountDashboardPanel .card h2{font-size:17px!important;line-height:1.3!important}
+  body:has(.account-tabs) .info-row{align-items:flex-start!important;gap:10px!important;padding:11px 0!important;font-size:12px!important}
+  body:has(.account-tabs) .info-row span:first-child{flex:0 0 38%;line-height:1.5}
+  body:has(.account-tabs) .info-row strong{flex:1;max-width:62%;min-width:0;text-align:right;overflow-wrap:anywhere}
+  body:has(.account-tabs) .daily-delivery-row{padding:13px!important;border-radius:13px!important}
+  body:has(.account-tabs) .daily-delivery-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  body:has(.account-tabs) .daily-delivery-controls select,
+  body:has(.account-tabs) .daily-delivery-controls button{width:100%!important;min-height:46px!important}
+  body:has(.account-tabs) .payment-item,
+  body:has(.account-tabs) .delivery-item,
+  body:has(.account-tabs) .notification-item{padding:13px!important;overflow-wrap:anywhere}
+  body:has(.account-tabs) .section-title{gap:9px!important}
+  body:has(.account-tabs) .section-title .btn{width:100%;max-width:100%}
+  body:has(.account-tabs) .field{min-width:0}
+  body:has(.account-tabs) .field input,
+  body:has(.account-tabs) .field select{width:100%;min-height:46px}
+  body:has(.account-tabs) button,
+  body:has(.account-tabs) .btn{touch-action:manipulation}
+}
+@media(max-width:390px){
+  body:has(.account-tabs) .header-right .btn{padding:8px!important;font-size:10px!important}
+  body:has(.account-tabs) .welcome{padding:20px 16px!important}
+  body:has(.account-tabs) .welcome h1{font-size:24px!important}
+  body:has(.account-tabs) #accountDashboardPanel .card{padding:14px!important}
+  body:has(.account-tabs) .info-row span:first-child{flex-basis:35%}
+  body:has(.account-tabs) .info-row strong{max-width:65%}
+}
+</style>
+
 <style id="macros-account-restructure-iphone">
 .my-macros-categories{display:flex!important;gap:8px;overflow-x:auto;padding:8px 2px 13px;margin:0 0 18px;scrollbar-width:none}.my-macros-categories::-webkit-scrollbar{display:none}.my-macros-category{flex:0 0 auto;border:1px solid #e5e8f3;background:#fff;color:#68708a;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:800;white-space:nowrap}.my-macros-category.active{background:#6b7fff;color:#fff;border-color:#6b7fff}.daily-delivery-row{border:1px solid #e7eaf3;background:#fff;border-radius:15px;padding:14px;margin:10px 0}.daily-delivery-heading,.daily-delivery-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}.subscription-reward-wallet{border:1px solid #e6e9f6;border-radius:17px;padding:17px;background:linear-gradient(125deg,#f4f5ff,#fff 72%,#f2fbe4);margin:4px 0 14px}.subscription-reward-wallet strong{display:block;font-size:30px;color:#5268ed;margin:5px 0}
 @media(max-width:600px){.my-macros-categories{margin:0 -2px 14px;padding:6px 2px 12px}.my-macros-category{padding:10px 12px;font-size:11px}.daily-delivery-row{padding:12px}.daily-delivery-controls{align-items:stretch;flex-direction:column}.daily-delivery-controls select,.daily-delivery-controls button{width:100%;min-height:46px}.daily-delivery-heading{align-items:flex-start;flex-direction:column}.meal-reaction-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.meal-reaction-picker button{min-width:0;padding:8px 3px}.meal-reaction-picker button span{font-size:22px}.meal-reaction-picker button small{font-size:9px}}
