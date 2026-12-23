@@ -932,6 +932,12 @@ body:not([data-tool-page]) #fitnessCoachCard{display:none!important}
 #accountDashboardPanel .fitness-exercise-video{background:#F2FBE4;color:#245D3E;border:1px solid #B8E58A}
 #accountDashboardPanel .fitness-exercise-video:hover{background:#E5F7D1}
 #accountDashboardPanel .card:focus-within{border-color:#B8E58A}
+
+.menu-tabs-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.menu-tabs-toolbar .tabs{margin-bottom:8px}
+.demo-open-button,.demo-back-button{flex:0 0 auto;border:1px solid #dfe4ff;border-radius:10px;padding:9px 12px;background:#f4f5ff;color:#4e61dc;font-size:11px;font-weight:800;cursor:pointer}
+.demo-back-button{align-self:center;background:#fff}
+@media(max-width:520px){.menu-tabs-toolbar{align-items:flex-start}.demo-open-button{margin-bottom:8px}.demo-menu-banner{flex-wrap:wrap}.demo-back-button{margin-left:0}}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -4069,7 +4075,7 @@ function renderDemoMenuPreview() {
   const days=["Saturday","Sunday","Monday","Tuesday","Wednesday"];
   $("menuStatus").textContent="Demo preview";
   $("menuContent").innerHTML = `
-    <div class="demo-menu-banner"><span class="demo-menu-badge">DEMO</span><div><strong>Try the MACROS meal selection</strong><p>Choose any 2 meals for each delivery day. Tap a card to select it. This preview is temporary and does not place an order.</p></div></div>
+    <div class="demo-menu-banner"><span class="demo-menu-badge">DEMO</span><div><strong>Try the MACROS meal selection</strong><p>Choose any 2 meals for each delivery day. Tap a card to select it. This preview is temporary and does not place an order.</p></div>${menuWeeks.length ? '<button type="button" class="demo-back-button" id="backToLiveMenu">Back to live menu</button>' : ""}</div>
     <div class="demo-day-grid">${days.map((day,index)=>`
       <section class="demo-day-card" data-demo-day="${index}">
         <div class="demo-day-heading"><div><span class="demo-day-kicker">DELIVERY DAY ${index+1}</span><h3>${day}</h3></div><span class="demo-count" data-demo-count>0 / 2 selected</span></div>
@@ -4084,6 +4090,7 @@ function renderDemoMenuPreview() {
       </section>`).join("")}</div>
     <p class="demo-menu-disclaimer">Demo only · Your choices are not saved, charged or sent to the kitchen.</p>
   `;
+  $("backToLiveMenu")?.addEventListener("click",()=>loadMenuWeek(currentMenuWeek.id));
   $("menuContent").querySelectorAll("[data-demo-day]").forEach(dayCard=>{
     dayCard.querySelectorAll("[data-demo-choice]").forEach(choice=>{
       choice.addEventListener("change",()=>{
@@ -4160,9 +4167,10 @@ function renderMenuWeekTabs() {
   `).join("");
 
   $("menuContent").innerHTML = `
-    <div class="tabs">${tabs}</div>
+    <div class="menu-tabs-toolbar"><div class="tabs">${tabs}</div><button type="button" class="demo-open-button" id="openMealDemo">Preview demo</button></div>
     <div id="menuWeekContent" class="loading">Loading meals...</div>
   `;
+  $("openMealDemo").addEventListener("click",renderDemoMenuPreview);
 
   document.querySelectorAll("[data-week]").forEach(button => {
     button.addEventListener("click",async () => {
