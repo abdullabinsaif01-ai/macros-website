@@ -1636,6 +1636,41 @@ button:disabled{opacity:.58;cursor:not-allowed}
 
 </style>
 <link rel="stylesheet" href="./assets/macros-homepage-design.css?v=1">
+
+<style id="macros-account-welcome-contrast">
+/* Keep the My MACROS welcome banner readable above the shared theme. */
+body:has(.account-tabs) .welcome{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  min-height:168px!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;padding:34px 38px!important;margin:0 0 20px!important;
+  border:1px solid #dce3ff!important;border-left:5px solid #6b7fff!important;
+  border-radius:22px!important;
+  background:linear-gradient(112deg,#edf1ff 0%,#f7f8ff 58%,#fff 100%)!important;
+  box-shadow:0 12px 30px rgba(43,58,125,.07)!important;
+}
+body:has(.account-tabs) .welcome h1{
+  position:relative!important;z-index:1!important;margin:0 0 10px!important;
+  color:#20243a!important;font-size:clamp(27px,3.4vw,40px)!important;
+  line-height:1.12!important;letter-spacing:-1.2px!important;font-weight:800!important;
+  text-shadow:none!important;opacity:1!important;
+}
+body:has(.account-tabs) .welcome h1 span{color:#5268ed!important}
+body:has(.account-tabs) .welcome p{
+  position:relative!important;z-index:1!important;margin:0!important;
+  color:#626b84!important;font-size:14px!important;line-height:1.6!important;
+  opacity:1!important;text-shadow:none!important;
+}
+body:has(.account-tabs) .welcome:after{
+  content:"";position:absolute;z-index:0;width:220px;height:220px;right:-58px;top:-112px;
+  border:24px solid rgba(107,127,255,.09);border-radius:50%;pointer-events:none;
+}
+@media(max-width:640px){
+ body:has(.account-tabs) .welcome{min-height:140px!important;padding:25px 20px!important;border-radius:18px!important}
+ body:has(.account-tabs) .welcome h1{font-size:27px!important}
+ body:has(.account-tabs) .welcome p{font-size:12px!important}
+}
+</style>
+
 <style id="macros-account-restructure-iphone">
 .my-macros-categories{display:flex!important;gap:8px;overflow-x:auto;padding:8px 2px 13px;margin:0 0 18px;scrollbar-width:none}.my-macros-categories::-webkit-scrollbar{display:none}.my-macros-category{flex:0 0 auto;border:1px solid #e5e8f3;background:#fff;color:#68708a;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:800;white-space:nowrap}.my-macros-category.active{background:#6b7fff;color:#fff;border-color:#6b7fff}.daily-delivery-row{border:1px solid #e7eaf3;background:#fff;border-radius:15px;padding:14px;margin:10px 0}.daily-delivery-heading,.daily-delivery-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}.subscription-reward-wallet{border:1px solid #e6e9f6;border-radius:17px;padding:17px;background:linear-gradient(125deg,#f4f5ff,#fff 72%,#f2fbe4);margin:4px 0 14px}.subscription-reward-wallet strong{display:block;font-size:30px;color:#5268ed;margin:5px 0}
 @media(max-width:600px){.my-macros-categories{margin:0 -2px 14px;padding:6px 2px 12px}.my-macros-category{padding:10px 12px;font-size:11px}.daily-delivery-row{padding:12px}.daily-delivery-controls{align-items:stretch;flex-direction:column}.daily-delivery-controls select,.daily-delivery-controls button{width:100%;min-height:46px}.daily-delivery-heading{align-items:flex-start;flex-direction:column}.meal-reaction-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.meal-reaction-picker button{min-width:0;padding:8px 3px}.meal-reaction-picker button span{font-size:22px}.meal-reaction-picker button small{font-size:9px}}
