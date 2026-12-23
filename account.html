@@ -1797,6 +1797,21 @@ body:has(.account-tabs) .welcome:after{
 #menuWeekContent .meal-option-wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;row-gap:0!important;border:0!important;padding:0!important}
 #menuWeekContent .meal-option:has(input:checked){border:2px solid var(--brand-accent-mid)!important;padding:14px 16px!important;background:#fff!important;box-shadow:0 3px 12px rgba(32,36,56,.06)!important}
 @media(max-width:600px){#menuWeekContent .meal-option{padding:13px!important}#menuWeekContent .meal-option-body>strong{font-size:15px!important}#menuWeekContent .meal-option .meal-macros{gap:12px!important;font-size:12px!important;margin-top:13px!important}}
+/* Demo meal preview matches the compact reference card used by live meal selection */
+.demo-meal-grid{display:grid;grid-template-columns:1fr!important;gap:10px!important}
+.demo-meal-card{display:block!important;position:relative!important;padding:15px 17px!important;border:1px solid #ececf1!important;border-radius:11px!important;background:#fff!important;box-shadow:none!important;cursor:pointer}
+.demo-meal-card .demo-meal-image{display:none!important}
+.demo-meal-card .demo-meal-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;padding:0!important}
+.demo-meal-card .demo-meal-new{display:block!important;color:#d76a61!important;font-size:12px!important;font-weight:700!important;line-height:1.2!important;margin:0 0 4px!important}
+.demo-meal-card .demo-meal-copy strong{display:block!important;color:#303342!important;font-size:17px!important;font-weight:750!important;line-height:1.3!important;margin:0 0 4px!important}
+.demo-meal-card .demo-meal-copy small{display:block!important;color:#737783!important;font-size:14px!important;line-height:1.4!important;margin:0!important}
+.demo-meal-card .demo-meal-macros{display:flex!important;align-items:center!important;gap:18px!important;flex-wrap:wrap!important;margin-top:17px!important;color:#303342!important;font-size:13px!important;font-weight:500!important}
+.demo-meal-card .macro-item{display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap}
+.demo-meal-card .macro-item i{width:10px;height:10px;border-radius:50%;display:inline-block;background:#9b83d8}
+.demo-meal-card .macro-item.carbs i{background:#f1b84b}.demo-meal-card .macro-item.fat i{background:#69aee0}
+.demo-meal-card:has(input:checked){border:2px solid #6b7fff!important;background:#fff!important;box-shadow:0 3px 12px rgba(32,36,56,.06)!important}
+.demo-meal-card .demo-select-label{display:block!important;margin-top:12px!important;padding-top:0!important;color:#5c6fe8!important;font-size:11px!important;font-weight:800!important}
+@media(max-width:600px){.demo-meal-card{padding:13px!important}.demo-meal-card .demo-meal-copy strong{font-size:15px!important}.demo-meal-card .demo-meal-macros{gap:12px!important;font-size:12px!important;margin-top:13px!important}}
 </style>
 </head>
 
@@ -4087,9 +4102,9 @@ $("markReadButton").addEventListener("click",async () => {
 /* Read-only sample menu preview. All choices stay in memory and never touch Supabase. */
 function renderDemoMenuPreview() {
   const demoMeals = [
-    {name:"Butter Chicken with Rice",description:"Tender chicken in a gently spiced tomato sauce with fluffy basmati rice.",image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/butter-chicken-with-rice.webp"},
-    {name:"Chicken Burrito Bowl",description:"Grilled chicken, basmati rice, black beans, sweetcorn and fresh salsa.",image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/burrito-bowl.webp"},
-    {name:"MACROS Special Chicken",description:"Persian-style grilled chicken, saffron rice, charred tomato and herb-yogurt sauce.",image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/persian%20chicken.webp"}
+    {name:"Cashew Green Chicken and Rice",description:"Your not-so-basic chicken and rice.",protein:50,carbs:49,fat:10},
+    {name:"Chicken Burrito Bowl",description:"Grilled chicken, basmati rice, black beans, sweetcorn and fresh salsa.",protein:42,carbs:48,fat:12},
+    {name:"MACROS Special Chicken",description:"Persian-style grilled chicken, saffron rice, charred tomato and herb-yogurt sauce.",protein:46,carbs:52,fat:9}
   ];
   const days=["Saturday","Sunday","Monday","Tuesday","Wednesday"];
   $("menuStatus").textContent="Demo preview";
@@ -4101,8 +4116,9 @@ function renderDemoMenuPreview() {
         <div class="demo-meal-grid">${demoMeals.map(meal=>`
           <label class="demo-meal-card">
             <input type="checkbox" data-demo-choice aria-label="Select ${meal.name}">
-            <span class="demo-meal-image"><img src="${meal.image}" alt="${meal.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('demo-image-missing')"></span>
-            <span class="demo-meal-copy"><strong>${meal.name}</strong><small>${meal.description}</small><span class="demo-select-label">＋ Select meal</span></span>
+            <span class="demo-meal-copy"><span class="demo-meal-new">New</span><strong>${meal.name}</strong><small>${meal.description}</small>
+              <span class="demo-meal-macros"><span class="macro-item protein"><i></i>${meal.protein}g Pro</span><span class="macro-item carbs"><i></i>${meal.carbs}g Carbs</span><span class="macro-item fat"><i></i>${meal.fat}g Fat</span></span>
+              <span class="demo-select-label">＋ Select meal</span></span>
           </label>`).join("")}
         </div>
         <div class="demo-day-foot"><span>🍏 Daily snack included automatically</span><span class="demo-day-state" data-demo-state>Choose 2 meals</span></div>
