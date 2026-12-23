@@ -1813,6 +1813,38 @@ body:has(.account-tabs) .welcome:after{
  #mealSelectionCard .meal-option .meal-photo-placeholder,#menuWeekContent .meal-option .meal-photo-placeholder{height:158px!important;min-height:158px!important;max-height:158px!important}
 }
 
+
+/* FINAL CUSTOMER MEAL CARD OVERRIDE — image-first cards on desktop and mobile. */
+#mealSelectionCard #menuWeekContent .meal-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;align-items:stretch!important}
+#mealSelectionCard #menuWeekContent .meal-option-wrap{display:block!important;position:relative!important;min-width:0!important;padding:0!important;overflow:hidden!important;border:1px solid #e8eaf1!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 12px rgba(32,36,56,.045)!important}
+#mealSelectionCard #menuWeekContent .meal-option{display:flex!important;position:relative!important;flex-direction:column!important;align-items:stretch!important;min-width:0!important;min-height:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#fff!important}
+#mealSelectionCard #menuWeekContent .meal-option>img.meal-photo{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:190px!important;min-height:190px!important;max-height:190px!important;flex:0 0 190px!important;object-fit:cover!important;object-position:center!important}
+#mealSelectionCard #menuWeekContent .meal-option>.meal-photo-placeholder{display:flex!important;width:100%!important;height:190px!important;min-height:190px!important;align-items:center!important;justify-content:center!important}
+#mealSelectionCard #menuWeekContent .meal-option .meal-option-body{display:block!important;min-width:0!important;padding:15px 16px 16px!important}
+#mealSelectionCard #menuWeekContent .meal-option .meal-choice{display:block!important;position:absolute!important;top:13px!important;right:13px!important;left:auto!important;z-index:10!important;width:23px!important;height:23px!important;min-height:23px!important;margin:0!important;accent-color:#667cff!important}
+#mealSelectionCard #menuWeekContent .meal-option .meal-new-label{display:block!important;margin:0 34px 5px 0!important}
+#mealSelectionCard #menuWeekContent .meal-option .meal-option-body>strong{display:block!important;margin:0 0 5px!important;font-size:17px!important;line-height:1.35!important}
+#mealSelectionCard #menuWeekContent .meal-option .meal-description{display:block!important;margin:0!important;font-size:13px!important;line-height:1.5!important}
+#mealSelectionCard #menuWeekContent .meal-option .meal-macros{display:flex!important;flex-wrap:wrap!important;gap:12px!important;margin-top:14px!important}
+#mealSelectionCard #menuWeekContent .meal-option-wrap:has(.meal-choice:checked){border:2px solid #6b7fff!important;box-shadow:0 5px 18px rgba(107,127,255,.14)!important}
+@media(max-width:760px){
+ #mealSelectionCard #menuWeekContent .meal-options{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ #mealSelectionCard #menuWeekContent .meal-option>img.meal-photo,
+ #mealSelectionCard #menuWeekContent .meal-option>.meal-photo-placeholder{height:150px!important;min-height:150px!important;max-height:150px!important;flex-basis:150px!important}
+}
+@media(max-width:480px){
+ #mealSelectionCard #menuWeekContent .meal-options{grid-template-columns:1fr!important}
+ #mealSelectionCard #menuWeekContent .meal-option{display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;grid-template-rows:auto!important;align-items:stretch!important}
+ #mealSelectionCard #menuWeekContent .meal-option>img.meal-photo,
+ #mealSelectionCard #menuWeekContent .meal-option>.meal-photo-placeholder{grid-column:1!important;grid-row:1!important;width:116px!important;height:100%!important;min-height:148px!important;max-height:none!important;flex:none!important;border-radius:0!important}
+ #mealSelectionCard #menuWeekContent .meal-option .meal-option-body{grid-column:2!important;grid-row:1!important;padding:12px 10px!important}
+ #mealSelectionCard #menuWeekContent .meal-option .meal-choice{top:8px!important;right:8px!important;width:20px!important;height:20px!important}
+ #mealSelectionCard #menuWeekContent .meal-option .meal-new-label{font-size:10px!important}
+ #mealSelectionCard #menuWeekContent .meal-option .meal-option-body>strong{font-size:14px!important}
+ #mealSelectionCard #menuWeekContent .meal-option .meal-description{font-size:11px!important}
+ #mealSelectionCard #menuWeekContent .meal-option .meal-macros{gap:7px!important;margin-top:9px!important;font-size:10px!important}
+}
+
 </style>
 </head>
 
