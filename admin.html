@@ -828,6 +828,7 @@ let menuItems = [];
 let deliveries = [];
 let notifications = [];
 let weeklyDeliveryPreferences = [];
+let dailyDeliveryPreferences = [];
 let mealSelections = [];
 let mealCustomizationChoices = [];
 let tasteProfiles = [];
@@ -1087,7 +1088,7 @@ async function loadAll() {
   const tables = [
     ["profiles","profiles"],["user roles","user_roles"],["payments","payments"],["subscriptions","subscriptions"],
     ["menu weeks","menu_weeks"],["menu items","menu_items"],["deliveries","delivery_records"],
-["notifications","notifications"],["delivery preferences","weekly_delivery_preferences"],
+["notifications","notifications"],["delivery preferences","weekly_delivery_preferences"],["daily delivery preferences","daily_delivery_preferences"],
     ["meal selections","meal_selections"],["meal customisation choices","meal_customization_choices"],["taste profiles","customer_taste_preferences"],["preparation logs","meal_prep_logs"],
     ["ingredients","ingredient_catalog"],["recipes","menu_item_ingredients"],["meal costs","menu_item_cost_settings"],["expenses","business_expenses"],
     ["loyalty accounts","loyalty_accounts"],["loyalty transactions","loyalty_transactions"],["referral codes","referral_codes"],["referrals","referral_redemptions"],
@@ -1113,6 +1114,7 @@ async function loadAll() {
     deliveries=dataFor("deliveries");
     notifications=dataFor("notifications");
     weeklyDeliveryPreferences=dataFor("delivery preferences");
+    dailyDeliveryPreferences=dataFor("daily delivery preferences");
     mealSelections=dataFor("meal selections");
     mealCustomizationChoices=dataFor("meal customisation choices");
     tasteProfiles=dataFor("taste profiles");
@@ -1278,7 +1280,7 @@ function getOperationCustomerRows(serviceDate){
     const delivery=deliveries.find(d=>d.customer_id===s.customer_id&&d.service_date===serviceDate);
     const subscription=subscriptions.find(x=>x.id===s.subscription_id);
     const weekId=item?.menu_week_id;
-    const preference=weeklyDeliveryPreferences.find(x=>x.customer_id===s.customer_id&&(!x.subscription_id||x.subscription_id===s.subscription_id)&&(!x.menu_week_id||x.menu_week_id===weekId));
+    const preference=dailyDeliveryPreferences.find(x=>x.customer_id===s.customer_id&&x.subscription_id===s.subscription_id&&x.service_date===serviceDate)||weeklyDeliveryPreferences.find(x=>x.customer_id===s.customer_id&&(!x.subscription_id||x.subscription_id===s.subscription_id)&&(!x.menu_week_id||x.menu_week_id===weekId));
     const customisations=mealCustomizationChoices.filter(c=>c.meal_selection_id===s.id).map(c=>{
       const option=customOptions.find(o=>o.id===c.option_id);
       return option?option.option_group+": "+option.option_name:null;
