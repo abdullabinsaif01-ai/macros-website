@@ -270,32 +270,16 @@ main {
   color:var(--muted);
   margin-top:8px;
 }
-/* Dedicated Choose Meals workspace */
+/* Inline Choose Meals section — stays inside My MACROS */
 .meal-selection-launch{margin-top:8px;min-width:210px}
 .meal-selection-back{margin:0 0 18px}
-body.meal-selection-open{overflow:hidden}
-#mealSelectionCard.meal-selection-focus{
-  position:fixed;inset:0;z-index:1000;overflow-y:auto;overscroll-behavior:contain;
-  width:100%;max-width:none;margin:0;border:0;border-radius:0;
-  padding:clamp(18px,3vw,34px);background:var(--bg);
-}
-#mealSelectionCard.meal-selection-focus>.section-title,
-#mealSelectionCard.meal-selection-focus>#mealSelectionIntro,
-#mealSelectionCard.meal-selection-focus>#menuContent,
-#mealSelectionCard.meal-selection-focus>#closeMealSelection{
-  width:min(100%,1120px);margin-left:auto;margin-right:auto
-}
-#mealSelectionCard.meal-selection-focus>.section-title{margin-top:8px}
-#mealSelectionCard.meal-selection-focus #menuContent{padding-bottom:45px}
-#mealSelectionCard.meal-selection-focus #menuContent .day-card{background:#fff;border-radius:18px;padding:20px}
-#mealSelectionCard.meal-selection-focus .meal-options{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-#mealSelectionCard.meal-selection-focus .meal-option .meal-photo,
-#mealSelectionCard.meal-selection-focus .meal-option .meal-photo-placeholder{height:175px}
+#mealSelectionCard.meal-selection-focus{position:relative;width:100%;max-width:none;margin:0;border:1px solid var(--border);border-radius:16px;padding:22px;background:#fff;box-shadow:var(--shadow)}
+#mealSelectionCard.meal-selection-focus #menuContent{padding-bottom:12px}
+#mealSelectionCard.meal-selection-focus #menuContent .day-card{background:#fff;border-radius:16px;padding:18px}
+#mealSelectionCard.meal-selection-focus .meal-options{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 @media(max-width:600px){
- #mealSelectionCard.meal-selection-focus{padding:16px 12px 30px}
+ #mealSelectionCard.meal-selection-focus{padding:16px 12px}
  #mealSelectionCard.meal-selection-focus .meal-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- #mealSelectionCard.meal-selection-focus .meal-option .meal-photo,
- #mealSelectionCard.meal-selection-focus .meal-option .meal-photo-placeholder{height:125px}
  #mealSelectionCard.meal-selection-focus .day-card{padding:13px}
  #mealSelectionCard.meal-selection-focus .meal-option .meal-option-body{padding:10px}
  #mealSelectionCard.meal-selection-focus .meal-option strong{font-size:12px}
@@ -2047,7 +2031,7 @@ body:has(.account-tabs) .welcome:after{
         <h2>Choose your meals</h2>
         <span class="status" id="menuStatus">Loading</span>
       </div>
-      <p class="muted" id="mealSelectionIntro">Your meal choices have their own space. Open the weekly selector to choose from photo cards, one service day at a time.</p>
+      <p class="muted" id="mealSelectionIntro">Choose your meals right here in My MACROS. Select two meals for each delivery day without leaving this page.</p>
       <button class="btn meal-selection-launch" id="launchMealSelection" type="button">Open meal selection →</button>
       <button class="btn secondary meal-selection-back hidden" id="closeMealSelection" type="button">← Back to My Account</button>
 
@@ -2145,18 +2129,16 @@ function openMealSelectionWorkspace(){
   const card=$("mealSelectionCard");
   if(!card)return;
   card.classList.add("meal-selection-focus");
-  document.body.classList.add("meal-selection-open");
   $("mealSelectionIntro")?.classList.add("hidden");
   $("launchMealSelection")?.classList.add("hidden");
   $("closeMealSelection")?.classList.remove("hidden");
   $("menuContent")?.classList.remove("hidden");
-  card.scrollTop=0;
+  requestAnimationFrame(()=>card.scrollIntoView({behavior:"smooth",block:"start"}));
 }
 function closeMealSelectionWorkspace(){
   const card=$("mealSelectionCard");
   if(!card)return;
   card.classList.remove("meal-selection-focus");
-  document.body.classList.remove("meal-selection-open");
   $("mealSelectionIntro")?.classList.remove("hidden");
   $("launchMealSelection")?.classList.remove("hidden");
   $("closeMealSelection")?.classList.add("hidden");
@@ -2181,7 +2163,7 @@ function switchAccountTab(tab,writeHistory=true){
   if(trackerCard)trackerCard.hidden=!tracker;
   if(coachCard)coachCard.hidden=!coach;
   if(mealsCard)mealsCard.hidden=!meals;
-  if(meals){closeMealSelectionWorkspace();openMealSelectionWorkspace();}
+  if(meals){openMealSelectionWorkspace();}
   else{closeMealSelectionWorkspace();}
   const trackerDate=document.getElementById('trackerTodayLabel');
   if(trackerDate)trackerDate.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
