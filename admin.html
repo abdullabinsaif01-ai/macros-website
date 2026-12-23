@@ -334,6 +334,15 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 #menuItemsPanel #menuWeekFilter{min-width:220px;max-width:100%}
 @media(max-width:600px){#menuItemsPanel .panel-head{align-items:stretch;flex-direction:column}#menuItemsPanel .panel-head>.row{width:100%;min-width:0}#menuItemsPanel #menuWeekFilter{flex:1;min-width:0}}
 </style>
+<style id="macros-admin-meal-card-reference-style">
+#itemsTable td:first-child{min-width:300px}
+.admin-meal-preview{display:flex;flex-direction:column;gap:4px;max-width:440px;padding:5px 0}
+.admin-meal-new{color:#d76a61;font-size:11px;font-weight:700;line-height:1.2}
+.admin-meal-preview>b{font-size:15px;line-height:1.3;color:#303342}
+.admin-meal-description{font-size:12px;line-height:1.4;color:#737783}
+.admin-meal-macros{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:#303342}
+.admin-meal-macros .pro{color:#7d69bd}.admin-meal-macros .carbs{color:#c38c27}.admin-meal-macros .fat{color:#4e91c4}
+</style>
 </head>
 
 <body>
@@ -1761,15 +1770,22 @@ $("addItemBtn").addEventListener("click",async()=>{
   if(!meal) return;
   const category=prompt("Category: lunch, dinner or snack","lunch");
   if(!["lunch","dinner","snack"].includes((category||"").toLowerCase())) return toast("Use lunch, dinner or snack.");
-  const description=prompt("Meal description (optional):","")||"";
+  const description=prompt("Short customer-facing description:","")||"";
+  const proteinInput=prompt("Protein in grams:","");
+  const carbsInput=prompt("Carbs in grams:","");
+  const fatInput=prompt("Fat in grams:","");
   const caloriesInput=prompt("Calories (optional):","");
-  const calories=caloriesInput===""?null:Number(caloriesInput);
-  if(calories!==null&&!Number.isFinite(calories)) return toast("Calories must be a number.");
+  const numeric=(value,label)=>{if(value.trim()==="")return null;const n=Number(value);if(!Number.isFinite(n)||n<0)throw new Error(label+" must be a non-negative number.");return n;};
+  let protein,carbohydrates,fat,calories;
+  try{protein=numeric(proteinInput,"Protein");carbohydrates=numeric(carbsInput,"Carbs");fat=numeric(fatInput,"Fat");calories=numeric(caloriesInput,"Calories");}catch(error){return toast(error.message);}
   const {error}=await db.from("menu_items").insert({
     menu_week_id:weekId,
     meal_name:meal.trim(),
     category:category.toLowerCase(),
     description,
+    protein,
+    carbohydrates,
+    fat,
     is_vegan:false,
     diet_type:"normal",
     is_available:true,
@@ -1828,7 +1844,7 @@ function renderItems() {
   const label=$("menuItemsWeekLabel");
   if(label) label.textContent=week?date(week.week_start)+" – "+date(week.week_end)+" · "+list.length+" menu items":(id?"Selected week · "+list.length+" menu items":"All menu items · "+list.length+" total");
   $("itemsTable").innerHTML=list.length?list.map(i=>`
-    <tr><td><b>${esc(i.meal_name)}</b><br><span class="small">${esc(i.description||"")}</span></td>
+    <tr><td><div class="admin-meal-preview"><span class="admin-meal-new">New</span><b>${esc(i.meal_name)}</b><span class="admin-meal-description">${esc(i.description||"")}</span><span class="admin-meal-macros"><span class="pro">● ${esc(i.protein??"—")}g Pro</span><span class="carbs">● ${esc(i.carbohydrates??i.carbs??"—")}g Carbs</span><span class="fat">● ${esc(i.fat??"—")}g Fat</span></span></div></td>
     <td>${i.image_url?`<img src="${esc(i.image_url)}" alt="${esc(i.meal_name)}" loading="lazy" style="width:58px;height:48px;object-fit:cover;border-radius:8px">`:"—"}</td>
     <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
     <td>${date(i.service_date)}</td><td>${esc(i.calories??"—")}</td>
