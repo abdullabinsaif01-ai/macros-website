@@ -121,6 +121,29 @@ table{border-collapse:separate;border-spacing:0;width:100%}th{background:#f7f8fc
 .menu-hero-copy{position:relative;z-index:1}.menu-hero-kicker{font-size:10px;letter-spacing:2px;font-weight:900;text-transform:uppercase;color:#e9edff;margin-bottom:12px}.menu-hero h1{font-size:clamp(34px,4vw,52px);line-height:1;letter-spacing:-2px;color:#fff;margin:0 0 14px}.menu-hero p{max-width:430px;color:#f3f4ff;font-size:14px;line-height:1.65;margin:0 0 20px}.menu-hero-actions{display:flex;flex-wrap:wrap;gap:10px}.menu-hero .btn{background:#fff;color:#26305f;border-radius:12px}.menu-hero .btn.secondary{background:#27346f;color:#fff}.menu-hero-art{height:220px;display:grid;grid-template-columns:1fr 1fr;gap:12px;transform:rotate(2deg)}.menu-hero-art img{width:100%;height:100%;object-fit:cover;border-radius:19px;box-shadow:0 12px 28px #202b6655}.menu-hero-art img:last-child{margin-top:22px;height:190px}
 .menu-promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 34px}.menu-promo{min-height:142px;border-radius:19px;overflow:hidden;position:relative;display:flex;align-items:center;padding:22px 24px;background:#20243a;color:#fff}.menu-promo:nth-child(2){background:#eef0ff;color:#20243a}.menu-promo-copy{position:relative;z-index:1;max-width:70%}.menu-promo small{display:block;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:900;opacity:.75;margin-bottom:7px}.menu-promo strong{display:block;font-size:20px;line-height:1.15;letter-spacing:-.5px}.menu-promo span{display:block;font-size:11px;line-height:1.45;opacity:.8;margin-top:7px}.menu-promo img{position:absolute;right:0;top:0;width:39%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 35%);opacity:.92}
 @media(max-width:700px){.menu-hero{grid-template-columns:1fr;padding:27px 22px;gap:10px;border-radius:21px}.menu-hero h1{font-size:40px}.menu-hero p{font-size:13px}.menu-hero-art{height:165px;width:90%;margin:0 auto}.menu-hero-art img:last-child{height:145px}.menu-promo-grid{grid-template-columns:1fr;gap:10px;margin-bottom:26px}.menu-promo{min-height:125px;padding:18px}.menu-promo strong{font-size:18px}.menu-promo-copy{max-width:72%}}
+
+/* MACROS CUSTOMER JOURNEY — MENU */
+:root{--cx-ink:#20243a;--cx-muted:#737b91;--cx-line:#e7eaf2;--cx-soft:#f0f2ff;--cx-blue:#6b7fff}
+body{background:#f7f8fc;color:var(--cx-ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{height:72px!important;padding:0 clamp(16px,5vw,64px)!important;border-bottom:1px solid var(--cx-line);box-shadow:0 4px 20px rgba(32,36,56,.035)}
+main{max-width:1180px!important;padding:28px clamp(14px,3vw,28px) 64px!important}
+.menu-hero{border:1px solid #e5e9ff!important;border-radius:24px!important;background:linear-gradient(120deg,#fff 0%,#f0f2ff 100%)!important;box-shadow:0 12px 34px rgba(32,36,56,.045)}
+.menu-hero h1{letter-spacing:-1.5px!important;line-height:1.08!important}
+.menu-promo{border:1px solid var(--cx-line)!important;border-radius:18px!important;box-shadow:0 5px 20px rgba(32,36,56,.035)!important}
+.intro{padding:24px 0 15px!important}
+.intro h2{letter-spacing:-.7px}
+.grid{gap:16px!important}
+.meal{overflow:hidden;border:1px solid var(--cx-line)!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 18px rgba(32,36,56,.04)!important;transition:transform .2s,box-shadow .2s}
+.meal:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(32,36,56,.09)!important}
+.meal .photo{background:#eef0f8}
+.meal .details{padding:16px!important}
+.meal h3{font-size:16px!important;letter-spacing:-.2px}
+.nutrition span,.nutrition strong{border-radius:8px!important}
+.bottom,.review-summary{border-radius:18px!important}
+button,.btn{border-radius:11px!important;min-height:42px}
+@media(max-width:700px){header{height:64px!important;padding:0 14px!important}main{padding:17px 12px 45px!important}.menu-hero{border-radius:18px!important;padding:22px 17px!important}.menu-promo-grid{gap:10px!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.meal .details{padding:11px!important}.meal h3{font-size:13px!important}}
+@media(max-width:390px){.grid{grid-template-columns:1fr!important}}
+
 </style>
 
 </head>
