@@ -1671,6 +1671,7 @@ button:disabled{opacity:.58;cursor:not-allowed}
   <nav class="my-macros-categories" id="myMacrosCategories" aria-label="My MACROS sections">
     <button type="button" class="my-macros-category active" data-my-category="profile">👤 My details</button>
     <button type="button" class="my-macros-category" data-my-category="meals">🍽️ Meals</button>
+    <button type="button" class="my-macros-category" data-my-category="meals">🍽️ Meals</button>
     <button type="button" class="my-macros-category" data-my-category="preferences">🥗 Food preferences</button>
     <button type="button" class="my-macros-category" data-my-category="subscription">📦 Subscription</button>
     <button type="button" class="my-macros-category" data-my-category="payments">💳 Payments</button>
@@ -1679,6 +1680,7 @@ button:disabled{opacity:.58;cursor:not-allowed}
     <button type="button" class="my-macros-category" data-my-category="coach">🏋️ MACROS Coach</button>
     <button type="button" class="my-macros-category" data-my-category="rewards">🎁 Rewards</button>
     <button type="button" class="my-macros-category" data-my-category="reviews">⭐ Meal feedback</button>
+    <button type="button" class="my-macros-category" data-my-category="notifications">🔔 Notifications</button>
     <button type="button" class="my-macros-category" data-my-category="notifications">🔔 Notifications</button>
   </nav>
   <div class="grid">
@@ -3661,7 +3663,7 @@ function wireWorkoutInteractions(){
    const open=details.hidden;
    details.hidden=!open;
    button.setAttribute("aria-expanded",String(open));
-   button.textContent=open?"Hide workout details":"View workout details";
+   button.textContent=open?"Hide details":"Details";
   });
  });
  const today=bahrainToday();
@@ -4590,7 +4592,7 @@ function renderDeliveryPreference() {
   $("preferenceContent").innerHTML='<p class="muted">Choose a delivery window separately for every delivery day. MACROS delivers Saturday through Wednesday. Changes close Friday at 3 PM Bahrain time.</p>'+dates.map(date=>{
     const slot=byDate.get(date)?.delivery_slot||"";
     const label=new Date(date+"T12:00:00").toLocaleDateString("en-BH",{weekday:"long",day:"numeric",month:"short",timeZone:"Asia/Bahrain"});
-    return '<div class="daily-delivery-row" data-delivery-date="'+date+'"><div class="daily-delivery-heading"><strong>'+escapeHTML(label)+'</strong><span class="status '+(slot?"active":"pending")+'">'+(slot?(slot==="morning"?"Saved · Morning":"Saved · Evening"):"Choose a window")+'</span></div><div class="daily-delivery-controls"><select data-delivery-slot aria-label="Delivery window for '+escapeHTML(label)+'" '+(editable?"":"disabled")+'><option value="">Choose a window</option><option value="morning" '+(slot==="morning"?"selected":"")+'">🌅 Morning · 8 AM – 1 PM</option><option value="evening" '+(slot==="evening"?"selected":"")+'">🌙 Evening · 4 PM – 9 PM</option></select><button type="button" class="btn" data-save-delivery-date="'+date+'" '+(editable?"":"disabled")+'">'+(slot?"Update":"Save")+'</button></div></div>';
+    return '<div class="daily-delivery-row" data-delivery-date="'+date+'"><div class="daily-delivery-heading"><strong>'+escapeHTML(label)+'</strong><span class="status '+(slot?"active":"pending")+'>'+(slot?(slot==="morning"?"Saved · Morning":"Saved · Evening"):"Choose a window")+'</span></div><div class="daily-delivery-controls"><select data-delivery-slot aria-label="Delivery window for '+escapeHTML(label)+'" '+(editable?"":"disabled")+'><option value="">Choose a window</option><option value="morning" '+(slot==="morning"?"selected":"")+'>🌅 Morning · 8 AM – 1 PM</option><option value="evening" '+(slot==="evening"?"selected":"")+'>🌙 Evening · 4 PM – 9 PM</option></select><button type="button" class="btn" data-save-delivery-date="'+date+'" '+(editable?"":"disabled")+'>'+(slot?"Update":"Save")+'</button></div></div>';
   }).join("")+(editable?"":'<p class="muted">The editing period for this week is closed.</p>');
   $("preferenceContent").querySelectorAll("[data-save-delivery-date]").forEach(button=>button.addEventListener("click",()=>saveDeliveryPreference(button.dataset.saveDeliveryDate,button)));
 }
