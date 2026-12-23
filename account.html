@@ -2611,7 +2611,7 @@ function renderPayments() {
         ${statusBadge(payment.status)}
       </div>
       <div class="item-detail">
-        Method: ${escapeHTML(payment.payment_method || "—")}<br>Reference: ${escapeHTML(payment.transaction_reference || "—")}<br>Submitted: ${formatDateTime(payment.submitted_at)}
+        Method: ${escapeHTML(payment.payment_method || "—")}<br>Reference: ${escapeHTML(payment.transaction_reference || "—")}<br>Submitted: ${formatDateTime(payment.submitted_at)}${payment.approved_at ? `<br>Approved: ${formatDateTime(payment.approved_at)}` : ""}${payment.receipt_url && /^https?:\/\//i.test(payment.receipt_url) ? `<br><a href="${escapeHTML(payment.receipt_url)}" target="_blank" rel="noopener noreferrer">View receipt ↗</a>` : ""}
         ${payment.admin_notes ? `<br>Admin note: ${escapeHTML(payment.admin_notes)}` : ""}
         ${payment.rejection_reason ? `<br>Rejection reason: ${escapeHTML(payment.rejection_reason)}` : ""}
       </div>
