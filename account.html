@@ -1568,6 +1568,62 @@ body:has(.account-tabs) .btn{min-height:40px!important;padding:10px 14px!importa
   #mealSelectionCard.meal-selection-focus #menuWeekContent .meal-action-row { gap: 5px !important; padding-inline: 9px !important; }
   #mealSelectionCard.meal-selection-focus #menuWeekContent .meal-action-row button { padding-inline: 7px !important; font-size: 10px !important; }
 }
+
+/* CUSTOMER EXPERIENCE REFRESH — CALO-INSPIRED, MACROS-BRANDED */
+:root{--cx-ink:#20243a;--cx-muted:#747b90;--cx-line:#e8eaf2;--cx-brand:#6b7fff;--cx-soft:#f0f2ff;--cx-green:#29a36a}
+body{background:#f6f7fb;color:var(--cx-ink)}
+header{height:72px;padding-inline:clamp(16px,5vw,72px);box-shadow:0 2px 16px rgba(32,36,56,.045)}
+main{max-width:1240px;padding:clamp(22px,4vw,42px) clamp(14px,3vw,28px) 72px}
+.welcome{position:relative;overflow:hidden;padding:26px 28px;margin:0 0 22px;border:1px solid #e7eaff;border-radius:22px;background:linear-gradient(115deg,#fff 0%,#f0f2ff 100%);box-shadow:0 8px 28px rgba(32,36,56,.035)}
+.welcome:after{content:"";position:absolute;width:190px;height:190px;border:28px solid rgba(107,127,255,.07);border-radius:50%;right:-48px;top:-82px;pointer-events:none}
+.welcome h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px;margin:0 0 8px}
+.welcome p{font-size:14px;color:var(--cx-muted);line-height:1.6}
+.account-tabs{width:100%;max-width:100%;display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:6px;margin:0 0 22px;background:#fff;border:1px solid var(--cx-line);border-radius:15px;box-shadow:0 4px 18px rgba(32,36,56,.035);scrollbar-width:none}
+.account-tabs::-webkit-scrollbar{display:none}
+.account-tab{flex:0 0 auto;min-height:42px;padding:10px 16px;border-radius:10px!important;font-size:12px;white-space:nowrap}
+.account-tab.active{background:var(--cx-soft)!important;color:#4e61df!important;border-color:#dce2ff!important;box-shadow:none!important}
+.grid{gap:18px}
+.card{border:1px solid var(--cx-line);border-radius:18px;background:#fff;box-shadow:0 5px 22px rgba(32,36,56,.035);padding:clamp(17px,2.2vw,25px)}
+.card h2{font-size:17px;letter-spacing:-.25px}
+.info-row{padding:14px 0}
+.delivery-item,.payment-item,.notification-item,.day-card{border:1px solid var(--cx-line);border-radius:14px;background:#fff}
+.btn{min-height:43px;border-radius:11px}
+.empty{background:#f8f9fc;border:1px dashed #dfe3ef;border-radius:13px}
+.status{border-radius:30px;padding:6px 10px}
+#pageMessage:not(:empty){padding:12px 15px;border-radius:12px;background:#fff;border:1px solid var(--cx-line)}
+/* Meal selection is deliberately text-only: hide meal and ingredient photography. */
+#mealSelectionCard .meal-photo,#mealSelectionCard .meal-photo-placeholder,
+#menuWeekContent .meal-photo,#menuWeekContent .meal-photo-placeholder,
+#mealSelectionCard .meal-builder-option img,#mealSelectionCard .ingredient-placeholder,
+#menuWeekContent .meal-builder-option img,#menuWeekContent .ingredient-placeholder{display:none!important}
+#mealSelectionCard .meal-options,#menuWeekContent .meal-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#mealSelectionCard .meal-option-wrap,#menuWeekContent .meal-option-wrap{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;border:1px solid var(--cx-line)!important;border-radius:14px!important;background:#fff!important;overflow:hidden!important;box-shadow:0 3px 12px rgba(32,36,56,.025)}
+#mealSelectionCard .meal-option,#menuWeekContent .meal-option{display:block!important;padding:0!important;border:0!important;background:transparent!important;min-height:100%}
+#mealSelectionCard .meal-option-body,#menuWeekContent .meal-option-body{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;padding:15px!important}
+#mealSelectionCard .meal-option-body>strong,#menuWeekContent .meal-option-body>strong{font-size:14px!important;line-height:1.4!important;color:var(--cx-ink)!important}
+#mealSelectionCard .meal-option-body .meal-description,#menuWeekContent .meal-option-body .meal-description{font-size:12px!important;line-height:1.55!important;color:#697087!important}
+#mealSelectionCard .meal-option:has(input:checked),#menuWeekContent .meal-option:has(input:checked){outline:2px solid var(--cx-brand)!important;outline-offset:-2px!important;background:#f8f9ff!important}
+#mealSelectionCard .meal-option .meal-choice,#menuWeekContent .meal-option .meal-choice{position:static!important;margin:0 0 8px!important}
+#mealSelectionCard .meal-action-row,#menuWeekContent .meal-action-row{display:flex!important;flex-wrap:wrap!important;gap:7px!important;padding:0 12px 12px!important;margin:0!important}
+#mealSelectionCard .meal-action-row button,#menuWeekContent .meal-action-row button{min-height:39px!important;border-radius:9px!important}
+#mealSelectionCard .meal-builder-option,#menuWeekContent .meal-builder-option{grid-template-columns:minmax(0,1fr) 28px!important;min-height:60px!important}
+#mealSelectionCard .meal-builder-option>div,#menuWeekContent .meal-builder-option>div{min-width:0}
+@media(max-width:760px){
+ header{height:64px;padding-inline:13px}
+ .header-right{gap:7px}
+ .header-right span{display:none}
+ .header-right .btn{padding:9px 11px;font-size:11px}
+ main{padding:18px 12px 52px}
+ .welcome{padding:21px 18px;border-radius:17px;margin-bottom:15px}
+ .account-tabs{position:sticky!important;top:64px!important;z-index:9;margin:0 -12px 16px;width:calc(100% + 24px)!important;max-width:none;padding:7px 12px;border-radius:0;border-left:0;border-right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
+ .account-tab{padding:10px 13px;min-height:40px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .card{padding:17px;border-radius:15px}
+ #mealSelectionCard .meal-options,#menuWeekContent .meal-options{grid-template-columns:minmax(0,1fr)!important}
+ #mealSelectionCard .meal-option-body,#menuWeekContent .meal-option-body{padding:14px!important}
+}
+@media(prefers-reduced-motion:reduce){.welcome:after{display:none}}
+
 </style>
 </head>
 
