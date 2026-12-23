@@ -4095,10 +4095,11 @@ $("markReadButton").addEventListener("click",async () => {
 
 /* Read-only sample menu preview. All choices stay in memory and never touch Supabase. */
 function renderDemoMenuPreview() {
+  // Demo cards use real MACROS catalogue items and their saved food photos/macros.
   const demoMeals = [
-    {name:"Cashew Green Chicken and Rice",description:"Your not-so-basic chicken and rice.",protein:50,carbs:49,fat:10},
-    {name:"Chicken Burrito Bowl",description:"Grilled chicken, basmati rice, black beans, sweetcorn and fresh salsa.",protein:42,carbs:48,fat:12},
-    {name:"MACROS Special Chicken",description:"Persian-style grilled chicken, saffron rice, charred tomato and herb-yogurt sauce.",protein:46,carbs:52,fat:9}
+    {name:"Chicken Burrito Bowl",description:"Grilled chicken with basmati rice, black beans, sweetcorn, tomato salsa and fresh vegetables.",protein:34,carbs:52.7,fat:11.1,image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/burrito-bowl.webp"},
+    {name:"Chicken Bukhari",description:"Fragrant Bukhari-spiced basmati rice served with tender chicken, tomato and carrot.",protein:34,carbs:56.1,fat:10.2,image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/Golden%20Chicken%20Rice%20with%20Carrots%20and%20Almonds.webp"},
+    {name:"Chicken Rosé Pasta",description:"Chicken pasta in a tomato-cream sauce.",protein:32.3,carbs:49.3,fat:13.6,image:"https://bzgrctwyhionpxahckie.supabase.co/storage/v1/object/public/menu-images/food/chicken-rose-pasta.webp"}
   ];
   const days=["Saturday","Sunday","Monday","Tuesday","Wednesday"];
   $("menuStatus").textContent="Demo preview";
@@ -4110,6 +4111,7 @@ function renderDemoMenuPreview() {
         <div class="demo-meal-grid">${demoMeals.map(meal=>`
           <label class="demo-meal-card">
             <input type="checkbox" data-demo-choice aria-label="Select ${meal.name}">
+            <span class="demo-meal-image"><img src="${meal.image}" alt="${meal.name}" loading="lazy" onerror="this.parentElement.classList.add('demo-image-missing');this.remove()"></span>
             <span class="demo-meal-copy"><span class="demo-meal-new">New</span><strong>${meal.name}</strong><small>${meal.description}</small>
               <span class="demo-meal-macros"><span class="macro-item protein"><i></i>${meal.protein}g Pro</span><span class="macro-item carbs"><i></i>${meal.carbs}g Carbs</span><span class="macro-item fat"><i></i>${meal.fat}g Fat</span></span>
               <span class="demo-select-label">＋ Select meal</span></span>
