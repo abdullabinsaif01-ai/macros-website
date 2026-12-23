@@ -4942,5 +4942,49 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
+
+<style id="macros-iphone-meal-reactions">
+/* Keep the five reactions in one clean horizontal row on desktop and mobile. */
+#mealReviewCard .meal-reaction-picker{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:stretch;width:100%;min-width:0;gap:10px;margin:4px 0 2px;
+}
+#mealReviewCard .meal-reaction-picker button{
+  appearance:none;-webkit-appearance:none;display:flex!important;flex:1 1 0;
+  flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  min-width:0;min-height:96px;padding:12px 5px;border:1px solid #e6e9f1;
+  border-radius:16px;background:linear-gradient(180deg,#fff 0%,#fafbff 100%);
+  color:#697188;cursor:pointer;transition:transform .16s ease,border-color .16s ease,
+  background .16s ease,box-shadow .16s ease;
+}
+#mealReviewCard .meal-reaction-picker button span{
+  display:block;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+  font-size:34px;line-height:1.15;font-weight:400;
+}
+#mealReviewCard .meal-reaction-picker button small{
+  display:block;font-size:10px;line-height:1.25;font-weight:750;
+  text-align:center;white-space:normal;
+}
+#mealReviewCard .meal-reaction-picker button.active,
+#mealReviewCard .meal-reaction-picker button[aria-pressed="true"]{
+  border:2px solid #6b7fff;background:#f1f3ff;color:#465bd1;
+  box-shadow:0 5px 15px rgba(89,106,218,.13);padding:11px 4px;
+  transform:translateY(-2px);
+}
+#mealReviewCard .meal-reaction-picker button:focus-visible{outline:3px solid #9ba8ff;outline-offset:2px}
+#mealReviewCard .meal-reaction-picker button:active{transform:scale(.97)}
+@media(max-width:600px){
+  #mealReviewCard .meal-reaction-picker{gap:6px}
+  #mealReviewCard .meal-reaction-picker button{min-height:86px;padding:9px 2px;border-radius:13px}
+  #mealReviewCard .meal-reaction-picker button span{font-size:29px}
+  #mealReviewCard .meal-reaction-picker button small{font-size:9px}
+}
+@media(max-width:360px){
+  #mealReviewCard .meal-reaction-picker{gap:4px}
+  #mealReviewCard .meal-reaction-picker button{min-height:80px;padding:8px 1px}
+  #mealReviewCard .meal-reaction-picker button span{font-size:25px}
+  #mealReviewCard .meal-reaction-picker button small{font-size:8px}
+}
+</style>
 </body>
 </html>
