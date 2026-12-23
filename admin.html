@@ -1849,7 +1849,7 @@ function renderItems() {
     <td>${esc(i.category)}</td><td>${i.is_vegan?"Vegan":esc(i.diet_type||"Normal")}</td>
     <td>${date(i.service_date)}</td><td>${esc(i.calories??"—")}</td>
     <td>${badge(i.is_available?"Available":"Unavailable")}</td>
-    <td><div class="actions"><button class="btn secondary" data-image-item="${i.id}">${i.image_url?"Change photo":"Add photo"}</button><button class="btn secondary" data-toggle-item="${i.id}" data-available="${i.is_available}">${i.is_available?"Disable":"Enable"}</button></div></td></tr>
+    <td><div class="actions"><button class="btn secondary" data-edit-item="${i.id}">Edit meal details</button><button class="btn secondary" data-image-item="${i.id}">${i.image_url?"Change photo":"Add photo"}</button><button class="btn secondary" data-toggle-item="${i.id}" data-available="${i.is_available}">${i.is_available?"Disable":"Enable"}</button></div></td></tr>
   `).join(""):emptyRow(8,"No menu items for this selection.");
 }
 
@@ -2120,6 +2120,34 @@ document.addEventListener("click",async e=>{
     renderItems();
     $("menuItemsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
     return;
+  }
+  if(b.dataset.editItem) {
+    const item=menuItems.find(x=>String(x.id)===String(b.dataset.editItem));
+    if(!item) return;
+    const meal=prompt("Meal name:",item.meal_name||"");
+    if(meal===null) return;
+    if(!meal.trim()) return toast("Meal name is required.");
+    const description=prompt("Short customer-facing description:",item.description||"");
+    if(description===null) return;
+    const proteinText=prompt("Protein in grams:",item.protein??"");
+    if(proteinText===null) return;
+    const carbsText=prompt("Carbs in grams:",item.carbohydrates??item.carbs??"");
+    if(carbsText===null) return;
+    const fatText=prompt("Fat in grams:",item.fat??"");
+    if(fatText===null) return;
+    const parseMacro=(value,label)=>{
+      if(String(value).trim()==="") return null;
+      const number=Number(value);
+      if(!Number.isFinite(number)||number<0) throw new Error(label+" must be a non-negative number.");
+      return number;
+    };
+    let protein,carbohydrates,fat;
+    try { protein=parseMacro(proteinText,"Protein"); carbohydrates=parseMacro(carbsText,"Carbs"); fat=parseMacro(fatText,"Fat"); }
+    catch(error) { return toast(error.message); }
+    const {error}=await db.from("menu_items").update({meal_name:meal.trim(),description:description.trim(),protein,carbohydrates,fat}).eq("id",item.id);
+    if(error) return fail(error);
+    toast("Meal details updated. Customer menu will show the same name, description and macros.");
+    return loadAll();
   }
   if(b.dataset.imageItem) {
     const item=menuItems.find(x=>x.id===b.dataset.imageItem);
