@@ -2086,10 +2086,10 @@ body:has(.account-tabs) .welcome:after{
     <!-- PERSONAL NUTRITION & SPORTS COACH -->
     <section class="card full" id="fitnessCoachCard">
       <div class="section-title">
-        <h2>MACROS COACH</h2>
+        <h2>TRAINING PLANS</h2>
         <span class="status" id="fitnessAccessBadge">Approved MACROS subscription</span>
       </div>
-      <p class="muted">Choose your sport, experience level and weekly availability. MACROS builds your training programme from its own exercise library and training rules.</p>
+      <p class="muted">Choose your sport, experience level and weekly availability. Build a self-guided training programme around your sport, goals, schedule and available equipment.</p>
       <div id="fitnessLocked" class="fitness-day"><strong>Training Plans access</strong><p>Coach unlocks automatically when your subscription is active and its payment is approved. If you have just been approved, refresh this page. Managers retain access.</p><a class="btn" href="account.html">Refresh account</a></div>
       <form hidden id="fitnessProfileForm" class="coach-setup-form">
         <div class="coach-setup-grid">
@@ -2127,7 +2127,7 @@ body:has(.account-tabs) .welcome:after{
           </div>
           
         </div>
-        <p class="fitness-note">MACROS Coach creates a structured training plan using MACROS' exercise library and training rules. No AI API.</p>
+        <p class="fitness-note">Your training plan is created from the MACROS exercise library and training guidelines.</p>
         <button class="btn" type="submit" id="saveFitnessButton">Build my programme</button>
         <span id="fitnessSaveMessage" class="muted" role="status"></span>
       </form>      <div id="fitnessResults" class="fitness-results" hidden><div class="calorie-empty">Your workout schedule will appear here after you complete and save your fitness profile above. Scroll down after saving to see your weekly plan.</div></div>
@@ -3957,7 +3957,7 @@ function buildWorkoutSchedule(p){
  const y3tNote=isGym?'<div class="coach-wave-note"><b>'+escapeHTML(wave.wave)+'</b> · '+escapeHTML(wave.sets)+' working sets · '+escapeHTML(wave.reps)+' · Tempo '+escapeHTML(wave.tempo)+' · Rest '+escapeHTML(wave.rest)+' · '+escapeHTML(wave.rir)+'.<p>Y3T rotates tension, volume and high-intensity work with a deload in week 4 and week 8. Week 12 is a clean-rep peak assessment.</p></div>':'<div class="coach-wave-note"><b>'+escapeHTML(discipline.rules.philosophy)+'</b><p>This discipline uses its own performance-specific session structure and progression rules. Y3T and FST-7 remain specific to bodybuilding work where they fit the goal.</p></div>';
  const previousNote=previousFeedback==="too_hard"?"Your previous check-in was “too hard”. Suitable strength and circuit blocks have one set removed this week.":previousFeedback==="too_easy"?"Your previous check-in was “too easy”. Suitable strength and circuit blocks have one set added this week.":previousFeedback==="pain"?"You reported pain last week. Do not repeat painful movements; choose a pain-free regression and seek qualified advice if pain persists.":"";
  const track=Array.from({length:12},(_,i)=>'<span class="'+(i+1<=week?'is-passed':'')+'"></span>').join("");
- return '<section class="fitness-day coach-week-summary"><div class="fitness-session-kicker">MACROS COACH · YOUR PERSONAL TRAINING PLAN</div><h3>Week '+week+' of 12 · '+escapeHTML(wave.phase)+'</h3><p>'+escapeHTML(phaseDescription)+'</p><p><b>Discipline:</b> '+escapeHTML(primaryLabel)+' · <b>Level:</b> '+escapeHTML(level)+' · <b>Training frequency:</b> '+sessionsPerWeek+' days.</p>'+y3tNote+'<div class="coach-week-track" aria-label="12-week programme progress">'+track+'</div>'+(previousNote?'<p class="coach-adjustment-note">'+escapeHTML(previousNote)+'</p>':'')+'<p><b>Available equipment:</b> '+escapeHTML((p.equipment||["bodyweight"]).filter(x=>x!=="all_equipment").map(x=>({bodyweight:"Bodyweight",dumbbells:"Dumbbells",kettlebells:"Kettlebells",barbells:"Barbells & plates",resistance_bands:"Resistance bands",cables:"Cables & pulleys",machines:"Gym machines"}[x]||x)).join(" · "))+'</p></section>'+sessionHtml.join("")+'<section class="fitness-day coach-progression-card"><strong>How your programme progresses</strong><ul>'+progress+'</ul><p>Mark each exercise complete and give your session feedback. Progress only when technique and recovery are consistent. Stop any movement that causes pain, dizziness, chest discomfort or unusual shortness of breath.</p></section>';
+ return '<section class="fitness-day coach-week-summary"><div class="fitness-session-kicker">YOUR MACROS TRAINING PLAN</div><h3>Week '+week+' of 12 · '+escapeHTML(wave.phase)+'</h3><p>'+escapeHTML(phaseDescription)+'</p><p><b>Discipline:</b> '+escapeHTML(primaryLabel)+' · <b>Level:</b> '+escapeHTML(level)+' · <b>Training frequency:</b> '+sessionsPerWeek+' days.</p>'+y3tNote+'<div class="coach-week-track" aria-label="12-week programme progress">'+track+'</div>'+(previousNote?'<p class="coach-adjustment-note">'+escapeHTML(previousNote)+'</p>':'')+'<p><b>Available equipment:</b> '+escapeHTML((p.equipment||["bodyweight"]).filter(x=>x!=="all_equipment").map(x=>({bodyweight:"Bodyweight",dumbbells:"Dumbbells",kettlebells:"Kettlebells",barbells:"Barbells & plates",resistance_bands:"Resistance bands",cables:"Cables & pulleys",machines:"Gym machines"}[x]||x)).join(" · "))+'</p></section>'+sessionHtml.join("")+'<section class="fitness-day coach-progression-card"><strong>How your programme progresses</strong><ul>'+progress+'</ul><p>Mark each exercise complete and give your session feedback. Progress only when technique and recovery are consistent. Stop any movement that causes pain, dizziness, chest discomfort or unusual shortness of breath.</p></section>';
 }
 
 
@@ -3970,7 +3970,7 @@ function renderFitnessPlan(){
  const dayLabels=(p.available_days||[]).slice(0,normalizeCoachSessions(p.sessions_per_week)).join(" · ");
  const weekOptions=Array.from({length:12},(_,i)=>{const n=i+1;const phase=n<=4?"Foundation":n<=8?"Development":"Performance";return '<option value="'+n+'" '+(n===week?'selected':'')+'>Week '+n+' · '+phase+'</option>';}).join("");
  $("fitnessResults").hidden=false;
- $("fitnessResults").innerHTML='<div class="coach-plan-overview"><div><span class="tracker-kicker">MACROS COACH · PERSONAL TRAINER</span><h3>'+escapeHTML(sportLabel)+'</h3><p>'+levelLabel+' · '+normalizeCoachSessions(p.sessions_per_week)+' sessions / week · '+p.session_minutes+' min</p></div><span class="coach-plan-status">12-week plan</span></div><div class="coach-week-select-wrap"><label for="coachProgramWeek">Select training week</label><select id="coachProgramWeek">'+weekOptions+'</select></div><div class="coach-plan-days"><b>Training days</b><span>'+escapeHTML(dayLabels)+'</span></div>'+buildWorkoutSchedule(p);
+ $("fitnessResults").innerHTML='<div class="coach-plan-overview"><div><span class="tracker-kicker">YOUR TRAINING PLAN</span><h3>'+escapeHTML(sportLabel)+'</h3><p>'+levelLabel+' · '+normalizeCoachSessions(p.sessions_per_week)+' sessions / week · '+p.session_minutes+' min</p></div><span class="coach-plan-status">12-week plan</span></div><div class="coach-week-select-wrap"><label for="coachProgramWeek">Select training week</label><select id="coachProgramWeek">'+weekOptions+'</select></div><div class="coach-plan-days"><b>Training days</b><span>'+escapeHTML(dayLabels)+'</span></div>'+buildWorkoutSchedule(p);
  const select=$("coachProgramWeek");
  if(select)select.addEventListener("change",()=>{p.selected_week=Number(select.value)||1;try{localStorage.setItem("macros-coach-week-"+(currentUser?.id||"guest"),String(p.selected_week));}catch(e){}renderFitnessPlan();});
  wireWorkoutInteractions();
@@ -4048,7 +4048,7 @@ function wireWorkoutInteractions(){
    try{localStorage.setItem(feedbackKey,value);}catch(e){}
    button.parentElement.querySelectorAll(".coach-feedback-button").forEach(other=>other.classList.toggle("is-selected",other===button));
    const status=button.closest(".coach-session-checkin")?.querySelector(".coach-feedback-status");
-   if(status)status.textContent=value==="pain"?"Stop painful movements. Do not train through pain; use a pain-free alternative and seek qualified advice if it persists.":"Feedback saved. MACROS Coach will use it to adjust next week's suitable training blocks.";
+   if(status)status.textContent=value==="pain"?"Stop painful movements. Do not train through pain; use a pain-free alternative and seek qualified advice if it persists.":"Feedback saved. Your next training plan will reflect your progress and feedback.";
   });
  });
 }
