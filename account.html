@@ -1846,6 +1846,52 @@ body:has(.account-tabs) .welcome:after{
 }
 
 </style>
+<style id="macros-ecosystem-hub-v1">
+.ecosystem-hub{margin:0 0 24px;padding:clamp(18px,3vw,28px);border:1px solid var(--brand-accent-border);border-radius:20px;background:linear-gradient(135deg,#fff 0%,var(--brand-accent-soft) 100%);box-shadow:0 10px 28px rgba(32,36,56,.045)}
+.ecosystem-hub-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}
+.ecosystem-eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:900;color:var(--brand-accent-dark)}
+.ecosystem-hub-heading h2{font-size:clamp(20px,3vw,27px);letter-spacing:-.7px;margin:7px 0}
+.ecosystem-hub-heading p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;max-width:570px}
+.ecosystem-hub-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:var(--brand-accent);color:#fff;font-size:23px;font-weight:950;letter-spacing:2px}
+.ecosystem-launch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ecosystem-launch-card{min-width:0;min-height:104px;display:flex;align-items:center;gap:11px;padding:15px;border:1px solid rgba(115,121,141,.15);border-radius:14px;background:#fff;color:var(--dark);text-decoration:none;text-align:left;cursor:pointer}
+.ecosystem-launch-card:hover{border-color:var(--brand-accent-border);transform:translateY(-1px);box-shadow:0 8px 18px rgba(32,36,56,.06)}
+.ecosystem-launch-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:var(--brand-accent-soft);font-size:19px}
+.ecosystem-launch-copy{display:grid;gap:5px;min-width:0;flex:1}
+.ecosystem-launch-copy strong{font-size:12px;line-height:1.35}
+.ecosystem-launch-copy small{font-size:10px;line-height:1.45;color:var(--muted)}
+.ecosystem-launch-arrow{align-self:flex-start;color:var(--brand-accent-dark);font-size:16px;font-weight:800}
+.ecosystem-roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px;padding-top:15px;border-top:1px solid rgba(115,121,141,.17)}
+.ecosystem-roadmap>div{display:grid;gap:4px;min-width:0}
+.ecosystem-roadmap-label{font-size:8px;letter-spacing:1.1px;font-weight:900;color:var(--brand-accent-dark)}
+.ecosystem-roadmap strong{font-size:11px}
+.ecosystem-roadmap small{font-size:10px;line-height:1.45;color:var(--muted)}
+@media(max-width:760px){.ecosystem-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ecosystem-launch-card{min-height:96px;padding:12px;gap:9px}.ecosystem-roadmap{grid-template-columns:1fr;gap:12px}}
+@media(max-width:420px){.ecosystem-hub{padding:15px}.ecosystem-launch-grid{gap:8px}.ecosystem-launch-card{align-items:flex-start;min-height:104px;flex-wrap:wrap}.ecosystem-launch-icon{width:34px;height:34px;flex-basis:34px}.ecosystem-launch-copy strong{font-size:11px}.ecosystem-launch-copy small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.ecosystem-launch-card{transition:none}}
+</style>
+<style id="macros-fitness-centre-v1">
+.fitness-centre{display:grid;gap:16px}.fitness-centre-hero{padding:clamp(20px,3vw,30px);border-radius:20px;background:linear-gradient(135deg,#eef1ff,#f4fff8);border:1px solid #dfe4ff}
+.fitness-centre-hero h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.8px;margin:9px 0}.fitness-centre-hero p{max-width:650px;color:#697188;font-size:13px;line-height:1.7;margin:0}
+.fitness-centre-hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.fitness-centre-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fitness-centre-card{background:#fff;border:1px solid var(--border);border-radius:17px;padding:19px;min-width:0}.fitness-centre-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fitness-centre-card-top>span{width:38px;height:38px;border-radius:12px;background:var(--brand-accent-soft);display:grid;place-items:center;font-size:19px}.fitness-centre-card-top small{font-size:9px;font-weight:900;letter-spacing:1px;color:var(--brand-accent-dark)}
+.fitness-centre-card h2{font-size:18px;margin:14px 0 6px}.fitness-centre-card p{font-size:12px;line-height:1.6;color:var(--muted);min-height:40px;margin:0}
+.fitness-centre-metric-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}.fitness-centre-metric-row>div{padding:12px;border-radius:11px;background:#f7f8fc;min-width:0}
+.fitness-centre-metric-row strong{display:block;font-size:17px;overflow-wrap:anywhere}.fitness-centre-metric-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.fitness-centre-link{border:0;background:none;color:var(--brand-accent-dark);font-size:12px;font-weight:850;padding:7px 0;cursor:pointer}
+.fitness-centre-note{border:1px solid #e4e7f0;background:#fafbff;border-radius:12px;padding:13px 15px;font-size:12px;line-height:1.6;color:#596078}
+.fitness-centre-disclaimer{font-size:10px;line-height:1.6;color:var(--muted);margin:0}.fitness-centre [disabled]{opacity:.48;cursor:not-allowed}
+@media(max-width:620px){.fitness-centre-grid{grid-template-columns:1fr}.fitness-centre-hero-actions>*{flex:1 1 100%;text-align:center}.fitness-centre-card p{min-height:0}}
+</style>
+<style id="macros-progress-feature-v1">
+.progress-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.progress-overview>div{padding:15px;border:1px solid var(--border);border-radius:13px;background:#f8f9fd;min-width:0}.progress-overview strong{display:block;font-size:21px;letter-spacing:-.5px;overflow-wrap:anywhere}.progress-overview small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.progress-challenge{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px;border:1px solid #dfe6ff;border-radius:14px;background:linear-gradient(120deg,#f1f3ff,#f3fff8);margin:14px 0 20px}.progress-challenge h3{font-size:15px;margin:6px 0}.progress-challenge p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.progress-challenge>strong{font-size:20px;white-space:nowrap;color:var(--brand-accent-dark)}
+.progress-form{padding:16px;border:1px solid var(--border);border-radius:14px;background:#fff}.progress-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.progress-form .field{margin-bottom:12px}.progress-form .field input{width:100%}
+.progress-history-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px}.progress-history-heading h3{font-size:15px;margin:0}.progress-history-heading small{font-size:10px;color:var(--muted)}
+.progress-log{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--border)}.progress-log:last-child{border-bottom:0}.progress-log strong{display:block;font-size:13px}.progress-log small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:4px}.progress-log-values{text-align:right;font-size:12px;font-weight:750;white-space:nowrap}
+@media(max-width:600px){.progress-form-grid{grid-template-columns:1fr}.progress-overview>div{padding:11px}.progress-overview strong{font-size:17px}.progress-challenge{align-items:flex-start}.progress-log{align-items:flex-start}}
+</style>
 </head>
 
 <body>
@@ -1865,11 +1911,64 @@ body:has(.account-tabs) .welcome:after{
     <h1>Welcome back, <span id="customerName">Customer</span></h1>
     <p>Manage your subscription, meals and personal progress.</p>
   </div>
+  <section class="ecosystem-hub" aria-labelledby="ecosystemHubTitle">
+    <div class="ecosystem-hub-heading">
+      <div>
+        <span class="ecosystem-eyebrow">THE MACROS ECOSYSTEM</span>
+        <h2 id="ecosystemHubTitle">Your health journey, in one place.</h2>
+        <p>Food, nutrition and training — connected through your MACROS account.</p>
+      </div>
+      <span class="ecosystem-hub-mark" aria-hidden="true">M</span>
+    </div>
+    <div class="ecosystem-launch-grid">
+      <a class="ecosystem-launch-card ecosystem-meals" href="account.html?tab=meals">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🍽️</span>
+        <span class="ecosystem-launch-copy"><strong>My meals</strong><small>View your meal plan and make selections.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="ecosystem-launch-card ecosystem-nutrition" href="account.html?tab=tracker">
+        <span class="ecosystem-launch-icon" aria-hidden="true">📊</span>
+        <span class="ecosystem-launch-copy"><strong>Nutrition tracker</strong><small>Log food and follow your daily nutrition.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="ecosystem-launch-card ecosystem-coach" href="account.html?tab=fitness">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🏋️</span>
+        <span class="ecosystem-launch-copy"><strong>Fitness &amp; Nutrition</strong><small>Your food diary, nutrition and training in one place.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </a>
+      <button class="ecosystem-launch-card" type="button" data-ecosystem-category="subscription-payments">
+        <span class="ecosystem-launch-icon" aria-hidden="true">💳</span>
+        <span class="ecosystem-launch-copy"><strong>Subscription &amp; payments</strong><small>Review your plan and payment history.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button class="ecosystem-launch-card" type="button" data-ecosystem-category="delivery">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🚚</span>
+        <span class="ecosystem-launch-copy"><strong>My delivery</strong><small>Check your saved delivery details.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </button>
+      <a class="ecosystem-launch-card" href="magazine.html">
+        <span class="ecosystem-launch-icon" aria-hidden="true">📚</span><span class="ecosystem-launch-copy"><strong>MACROS Magazine</strong><small>Explore practical food, fitness and lifestyle guides.</small></span><span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </a>
+      <button class="ecosystem-launch-card" type="button" data-ecosystem-category="progress">
+        <span class="ecosystem-launch-icon" aria-hidden="true">📈</span><span class="ecosystem-launch-copy"><strong>My progress</strong><small>Record check-ins and follow your milestones.</small></span><span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button class="ecosystem-launch-card" type="button" data-ecosystem-category="rewards">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🎁</span>
+        <span class="ecosystem-launch-copy"><strong>Rewards</strong><small>See your available MACROS rewards.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div class="ecosystem-roadmap" aria-label="Future MACROS ecosystem features">
+      <div><span class="ecosystem-roadmap-label">IN DEVELOPMENT</span><strong>Community</strong><small>Groups, challenges and shared progress.</small></div>
+      <div><span class="ecosystem-roadmap-label">IN DEVELOPMENT</span><strong>MACROS Magazine</strong><small>Nutrition, fitness and useful everyday guides.</small></div>
+      <div><span class="ecosystem-roadmap-label">IN DEVELOPMENT</span><strong>Progress &amp; Challenges</strong><small>Track milestones, join challenges and celebrate progress.</small></div>
+    </div>
+  </section>
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
     <button type="button" class="account-tab" data-account-tab="meals">Choose meals</button>
     <button type="button" class="account-tab" data-account-tab="tracker" hidden>Food Tracker</button>
-    <button type="button" class="account-tab" data-account-tab="coach" hidden>MACROS Coach</button>
+    <button type="button" class="account-tab" data-account-tab="coach" hidden>Training Plans</button>
   </nav>
 
   <div id="pageMessage"></div>
@@ -1881,7 +1980,8 @@ body:has(.account-tabs) .welcome:after{
     <button type="button" class="my-macros-category" data-my-category="subscription-payments">💳 Subscription &amp; Payments</button>
     <button type="button" class="my-macros-category" data-my-category="delivery">🚚 Delivery</button>
     <button type="button" class="my-macros-category" data-my-category="nutrition">📊 Food tracker</button>
-    <button type="button" class="my-macros-category" data-my-category="coach">🏋️ MACROS Coach</button>
+    <button type="button" class="my-macros-category" data-my-category="coach">🏋️ Training Plans</button>
+    <button type="button" class="my-macros-category" data-my-category="progress">📈 My progress</button>
     <button type="button" class="my-macros-category" data-my-category="rewards">🎁 Rewards</button>
     <button type="button" class="my-macros-category" data-my-category="reviews">⭐ Meal feedback</button>
     <button type="button" class="my-macros-category" data-my-category="notifications">🔔 Notifications</button>
@@ -2001,11 +2101,11 @@ body:has(.account-tabs) .welcome:after{
     <!-- PERSONAL NUTRITION & SPORTS COACH -->
     <section class="card full" id="fitnessCoachCard">
       <div class="section-title">
-        <h2>MACROS COACH</h2>
+        <h2>TRAINING PLANS</h2>
         <span class="status" id="fitnessAccessBadge">Approved MACROS subscription</span>
       </div>
-      <p class="muted">Choose your sport, experience level and weekly availability. MACROS builds your training programme from its own exercise library and training rules.</p>
-      <div id="fitnessLocked" class="fitness-day"><strong>MACROS Coach access</strong><p>Coach unlocks automatically when your subscription is active and its payment is approved. If you have just been approved, refresh this page. Managers retain access.</p><a class="btn" href="account.html">Refresh account</a></div>
+      <p class="muted">Choose your sport, experience level and weekly availability. Build a self-guided training programme around your sport, goals, schedule and available equipment.</p>
+      <div id="fitnessLocked" class="fitness-day"><strong>Training Plans access</strong><p>Coach unlocks automatically when your subscription is active and its payment is approved. If you have just been approved, refresh this page. Managers retain access.</p><a class="btn" href="account.html">Refresh account</a></div>
       <form hidden id="fitnessProfileForm" class="coach-setup-form">
         <div class="coach-setup-grid">
           <div class="fitness-field coach-wide"><label>What do you train?</label>
@@ -2042,10 +2142,36 @@ body:has(.account-tabs) .welcome:after{
           </div>
           
         </div>
-        <p class="fitness-note">MACROS Coach creates a structured training plan using MACROS' exercise library and training rules. No AI API.</p>
+        <p class="fitness-note">Your training plan is created from the MACROS exercise library and training guidelines.</p>
         <button class="btn" type="submit" id="saveFitnessButton">Build my programme</button>
         <span id="fitnessSaveMessage" class="muted" role="status"></span>
       </form>      <div id="fitnessResults" class="fitness-results" hidden><div class="calorie-empty">Your workout schedule will appear here after you complete and save your fitness profile above. Scroll down after saving to see your weekly plan.</div></div>
+    </section>
+
+    <section class="card full" id="customerProgressCard">
+      <div class="section-title"><h2>My progress</h2><span class="status">Private check-ins</span></div>
+      <p class="muted">Record your measurements when you choose. Your check-ins are private to your MACROS account and are not shared with the community.</p>
+      <div class="progress-overview">
+        <div><strong id="progressLatestWeight">—</strong><small>Latest weight</small></div>
+        <div><strong id="progressWeightChange">—</strong><small>Change since first log</small></div>
+        <div><strong id="progressCheckinCount">0</strong><small>Total check-ins</small></div>
+      </div>
+      <div class="progress-challenge">
+        <div><span class="ecosystem-roadmap-label">PERSONAL CONSISTENCY CHALLENGE</span><h3>Four-week check-in milestone</h3><p id="progressChallengeText">Your weekly check-ins will count toward this personal milestone.</p></div>
+        <strong id="progressChallengeCount">0 / 4</strong>
+      </div>
+      <form id="customerProgressForm" class="progress-form">
+        <div class="progress-form-grid">
+          <div class="field"><label for="progressRecordedOn">Check-in date</label><input id="progressRecordedOn" type="date" required></div>
+          <div class="field"><label for="progressWeight">Weight (kg) · optional</label><input id="progressWeight" type="number" min="1" max="500" step="0.1" inputmode="decimal" placeholder="e.g. 82.5"></div>
+          <div class="field"><label for="progressWaist">Waist (cm) · optional</label><input id="progressWaist" type="number" min="20" max="250" step="0.1" inputmode="decimal" placeholder="e.g. 91"></div>
+        </div>
+        <div class="field"><label for="progressNote">Note · optional</label><input id="progressNote" maxlength="240" placeholder="Energy, consistency or a personal milestone"></div>
+        <button class="btn" type="submit" id="saveProgressCheckin">Save check-in</button>
+        <span id="progressSaveMessage" class="muted" role="status"></span>
+      </form>
+      <div class="progress-history-heading"><h3>Check-in history</h3><small>Only visible to you</small></div>
+      <div id="customerProgressHistory"><div class="loading">Loading your progress…</div></div>
     </section>
 
     <section class="card full" id="customerGrowthCard">
@@ -2115,8 +2241,17 @@ body:has(.account-tabs) .welcome:after{
   <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS tools" hidden>
     <div class="account-tool-toolbar">
       <button type="button" class="tool-back" id="accountToolsBack">← Back to My MACROS</button>
-      <div class="account-tool-switch"><button type="button" data-account-tab="tracker">Food Tracker</button><button type="button" data-account-tab="coach">MACROS Coach</button></div>
+      <div class="account-tool-switch"><button type="button" data-account-tab="fitness">Centre</button><button type="button" data-account-tab="tracker">Food Tracker</button><button type="button" data-account-tab="coach">Training Plans</button></div>
     </div>
+    <section id="fitnessNutritionCentre" class="fitness-centre" hidden aria-labelledby="fitnessCentreTitle">
+      <div class="fitness-centre-hero"><span class="tracker-kicker">MACROS · YOUR HEALTH JOURNEY</span><h1 id="fitnessCentreTitle">Your Fitness &amp; Nutrition</h1><p>Your nutrition and training tools, connected in one place. Your entries and programme are private to your account.</p><div class="fitness-centre-hero-actions"><button type="button" class="btn" data-open-fitness-tool="tracker">Open Food Tracker</button><button type="button" class="secondary-btn" data-open-fitness-tool="coach">Open Training Plans</button></div></div>
+      <div class="fitness-centre-grid">
+        <article class="fitness-centre-card"><div class="fitness-centre-card-top"><span>🥗</span><small>DAILY NUTRITION</small></div><h2>Food Tracker</h2><p>Log everyday food, record MACROS meals and follow your nutrition history.</p><div class="fitness-centre-metric-row"><div><strong id="fitnessCentreCalories">—</strong><small>Calories today</small></div><div><strong id="fitnessCentreProtein">—</strong><small>Protein today</small></div></div><button type="button" class="fitness-centre-link" data-open-fitness-tool="tracker">View nutrition →</button></article>
+        <article class="fitness-centre-card"><div class="fitness-centre-card-top"><span>🏋️</span><small>TRAINING &amp; PERFORMANCE</small></div><h2>Training Plans</h2><p>Build a training programme around your goals, sport, schedule and equipment.</p><div class="fitness-centre-metric-row"><div><strong id="fitnessCentreGoal">Not set</strong><small>Training goal</small></div><div><strong id="fitnessCentreDays">—</strong><small>Days per week</small></div></div><button type="button" class="fitness-centre-link" data-open-fitness-tool="coach">View training →</button></article>
+      </div>
+      <div class="fitness-centre-note" id="fitnessCentreAccessNote" role="status">Your approved MACROS subscription unlocks Food Tracker and Training Plans.</div>
+      <p class="fitness-centre-disclaimer">Nutrition estimates and training suggestions are informational tools, not a substitute for individual advice from a qualified healthcare or fitness professional.</p>
+    </section>
     <div id="accountToolContent"></div>
   </section>
 </main>
@@ -2199,12 +2334,14 @@ document.addEventListener("DOMContentLoaded",()=>{
 const nativeTrackerCard=document.getElementById('caloriesHistoryCard');
 const nativeCoachCard=document.getElementById('fitnessCoachCard');
 function switchAccountTab(tab,writeHistory=true){
-  const tracker=tab==='tracker',coach=tab==='coach',meals=tab==='meals';
-  const activeTab=tracker?'tracker':coach?'coach':meals?'meals':'dashboard';
-  document.body.dataset.toolPage=tracker?'food':coach?'coach':'';
+  const tracker=tab==='tracker',coach=tab==='coach',fitness=tab==='fitness',meals=tab==='meals';
+  const activeTab=tracker?'tracker':coach?'coach':fitness?'fitness':meals?'meals':'dashboard';
+  document.body.dataset.toolPage=tracker?'food':coach?'coach':fitness?'fitness':'';
   document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===activeTab));
   const toolbar=document.getElementById('accountTrackerPanel');
-  if(toolbar){toolbar.hidden=!(tracker||coach);toolbar.classList.toggle('active',tracker||coach);}
+  if(toolbar){toolbar.hidden=!(tracker||coach||fitness);toolbar.classList.toggle('active',tracker||coach||fitness);}
+  const centre=document.getElementById('fitnessNutritionCentre');
+  if(centre)centre.hidden=!fitness;
   const trackerCard=document.getElementById('caloriesHistoryCard');
   const coachCard=document.getElementById('fitnessCoachCard');
   const mealsCard=document.getElementById('mealSelectionCard');
@@ -2223,7 +2360,7 @@ function switchAccountTab(tab,writeHistory=true){
   if(trackerDate)trackerDate.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
   if(writeHistory){
     const url=new URL(location.href);
-    if(tracker||coach||meals)url.searchParams.set('tab',activeTab);else url.searchParams.delete('tab');
+    if(tracker||coach||fitness||meals)url.searchParams.set('tab',activeTab);else url.searchParams.delete('tab');
     history.pushState({accountTab:activeTab},'',url);
   }
   window.scrollTo({top:0,behavior:'instant'});
@@ -2232,12 +2369,30 @@ document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventL
 document.getElementById('accountToolsBack')?.addEventListener('click',()=>switchAccountTab('dashboard'));
 window.addEventListener('popstate',()=>{
   const tab=new URLSearchParams(location.search).get('tab');
-  switchAccountTab(tab==='tracker'||tab==='coach'?tab:'dashboard',false);
+  switchAccountTab(tab==='tracker'||tab==='coach'||tab==='fitness'?tab:'dashboard',false);
 });
 const requestedTab=new URLSearchParams(location.search).get('tab');
-if(requestedTab==='tracker'||requestedTab==='coach'||requestedTab==='meals')switchAccountTab(requestedTab,false);
-const accountToolMode=requestedTab==='coach'?'coach':requestedTab==='tracker'?'food':null;
+if(requestedTab==='tracker'||requestedTab==='coach'||requestedTab==='fitness'||requestedTab==='meals')switchAccountTab(requestedTab,false);
+const accountToolMode=requestedTab==='coach'?'coach':requestedTab==='tracker'?'food':requestedTab==='fitness'?'fitness':null;
 
+function renderFitnessNutritionCentre(allowed){
+ const note=$("fitnessCentreAccessNote");
+ if(!allowed){
+  if(note)note.textContent="An active, payment-approved MACROS subscription is required to access Food Tracker and Training Plans.";
+  ["fitnessCentreCalories","fitnessCentreProtein","fitnessCentreGoal","fitnessCentreDays"].forEach(id=>$(id).textContent="Locked");
+  document.querySelectorAll("[data-open-fitness-tool]").forEach(button=>{button.disabled=true;button.setAttribute("aria-disabled","true");});return;
+ }
+ document.querySelectorAll("[data-open-fitness-tool]").forEach(button=>{button.disabled=false;button.removeAttribute("aria-disabled");});
+ if(note)note.textContent="Your MACROS subscription access is active. Your tracker and training programme are ready to explore.";
+ const today=bahrainToday(),diaryToday=(typeof foodDiaryRows!=="undefined"?foodDiaryRows:[]).filter(row=>diaryDate(row)===today),consumedToday=(typeof calorieHistoryRows!=="undefined"?calorieHistoryRows:[]).filter(row=>row.date===today&&row.consumed);
+ const calories=diaryToday.reduce((s,r)=>s+Number(r.calories||0),0)+consumedToday.reduce((s,r)=>s+Number(r.calories||0),0);
+ const protein=diaryToday.reduce((s,r)=>s+Number(r.protein_g||0),0)+consumedToday.reduce((s,r)=>s+Number(r.protein||0),0);
+ $("fitnessCentreCalories").textContent=calories.toLocaleString("en-US")+" kcal";$("fitnessCentreProtein").textContent=Math.round(protein)+" g";
+ const labels={improve_performance:"Performance",build_muscle:"Build muscle",lose_fat:"Fat loss",maintain:"General fitness"};
+ $("fitnessCentreGoal").textContent=fitnessProfileConfigured&&fitnessProfile?labels[fitnessProfile.fitness_goal]||"Personal goal":"Not set";
+ $("fitnessCentreDays").textContent=fitnessProfileConfigured&&fitnessProfile?String(fitnessProfile.sessions_per_week)+" days":"Not set";
+}
+document.addEventListener("click",event=>{const button=event.target.closest("[data-open-fitness-tool]");if(button&&!button.disabled)switchAccountTab(button.dataset.openFitnessTool);});
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -2302,17 +2457,17 @@ async function initialize() {
     currentUser=data.session.user;
     const savedGender=currentUser.user_metadata?.macros_gender||"male";
     if(savedGender==="male"||savedGender==="female"){localStorage.setItem("macros_gender",savedGender);document.documentElement.setAttribute("data-macros-gender",savedGender);}
-    if(accountToolMode==="coach"||accountToolMode==="food"){
-      switchAccountTab(accountToolMode==="coach"?"coach":"tracker",false);
+    if(accountToolMode==="coach"||accountToolMode==="food"||accountToolMode==="fitness"){
+      switchAccountTab(accountToolMode==="coach"?"coach":accountToolMode==="food"?"tracker":"fitness",false);
       const profileResult=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
       if(!profileResult.error)profile=profileResult.data||null;
-      if(accountToolMode==="coach"){
-        await loadFitnessProfile();
-      } else {
-        await loadCaloriesHistory();
-        await loadFoodDiary();
-        await loadPopularFoodCatalogue();
-        renderCaloriesHistory();
+      if(accountToolMode==="coach")await loadFitnessProfile();
+      else if(accountToolMode==="food"){
+        await loadCaloriesHistory();await loadFoodDiary();await loadPopularFoodCatalogue();renderCaloriesHistory();
+      }else{
+        const allowed=await hasCoachAccess();
+        if(allowed){await Promise.all([loadCaloriesHistory(),loadFitnessProfile(),loadFoodDiary(),loadPopularFoodCatalogue()]);renderCaloriesHistory();}
+        renderFitnessNutritionCentre(allowed);
       }
       return;
     }
@@ -2350,15 +2505,16 @@ async function loadDashboard() {
     loadTastePreferences(),
     loadCustomerGrowthTools(),
     loadCustomerServiceRequests(),
-    loadCustomPlanBalance()
+    loadCustomPlanBalance(),
+    loadCustomerProgress()
   ]);
   renderSubscription();
 
   const toolsAllowed = await hasCoachAccess();
-  document.querySelectorAll('[data-account-tab="tracker"],[data-account-tab="coach"]').forEach(tab => {
+  document.querySelectorAll('[data-account-tab="tracker"],[data-account-tab="coach"],[data-account-tab="fitness"]').forEach(tab => {
     tab.hidden = !toolsAllowed;
   });
-  if (toolsAllowed && ["tracker","coach"].includes(requestedTab)) {
+  if (toolsAllowed && ["tracker","coach","fitness"].includes(requestedTab)) {
     switchAccountTab(requestedTab,false);
   } else {
     switchAccountTab("dashboard",false);
@@ -3211,7 +3367,7 @@ function renderFoodDiary(){
    (rows.length?rows.map(row=>'<div class="tracker-food-row"><div><b>'+escapeHTML(row.food_name)+'</b><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g'+(row.serving_description?' · '+escapeHTML(row.serving_description):'')+'</small></div><button type="button" data-delete-diary="'+row.id+'" aria-label="Delete '+escapeHTML(row.food_name)+'">×</button></div>').join(""):'<p class="tracker-empty-meal">Nothing added yet</p>')+
    '<button type="button" class="tracker-add-meal" data-add-meal="'+key+'">＋ Add '+label.toLowerCase()+'</button></section>';
  }).join("");
- target.innerHTML='<div class="tracker-summary"><div class="tracker-calories"><span>Calories eaten</span><strong>'+Math.round(totals.calories).toLocaleString("en-US")+'</strong><small>'+(goal?Math.round(remaining).toLocaleString("en-US")+' kcal remaining of '+Math.round(goal).toLocaleString("en-US"):'Set a calorie target in MACROS Coach')+'</small></div><div class="tracker-macros">'+bars+'</div></div><div class="tracker-meal-list">'+mealCards+'</div>';
+ target.innerHTML='<div class="tracker-summary"><div class="tracker-calories"><span>Calories eaten</span><strong>'+Math.round(totals.calories).toLocaleString("en-US")+'</strong><small>'+(goal?Math.round(remaining).toLocaleString("en-US")+' kcal remaining of '+Math.round(goal).toLocaleString("en-US"):'Set a calorie target in Training Plans')+'</small></div><div class="tracker-macros">'+bars+'</div></div><div class="tracker-meal-list">'+mealCards+'</div>';
  target.querySelectorAll("[data-delete-diary]").forEach(button=>button.addEventListener("click",()=>deleteFoodDiaryEntry(button)));
  target.querySelectorAll("[data-add-meal]").forEach(button=>button.addEventListener("click",()=>{
   $("diaryMealType").value=button.dataset.addMeal;
@@ -3418,6 +3574,7 @@ async function toggleConsumedMeal(button) {
 
 /* FITNESS COACH CALCULATIONS */
 let fitnessProfile=null;
+let fitnessProfileConfigured=false;
 const FITNESS_SPORTS={
  racket_sports:{label:"Racket sports",met:7,focus:"Court movement, acceleration, deceleration, lateral strength, rotational power, shoulder durability and repeat-effort conditioning.",warm:"Progressive pulse raiser, ankle/hip mobility, lateral shuffles, split-step reactions and progressive racket drills."},
  grappling:{label:"Grappling",met:8,focus:"Whole-body pulling strength, grip endurance, hip drive, trunk stiffness, mobility and repeat-effort conditioning.",warm:"Easy movement, hip escapes, bridges, scapular activation and progressive technical drills."},
@@ -3528,11 +3685,12 @@ function refreshPrimarySportOptions(selected){
 }
 document.querySelectorAll('#fitnessSports input[type="checkbox"]').forEach(input=>input.addEventListener("change",()=>refreshPrimarySportOptions()));
 async function loadFitnessProfile(){
- if(!(await hasCoachAccess())){fitnessProfile=null;setCoachAccessUI(false);return;}
+ if(!(await hasCoachAccess())){fitnessProfile=null;fitnessProfileConfigured=false;setCoachAccessUI(false);return;}
  setCoachAccessUI(true,fitnessManagerAccess);
  const {data,error}=await db.from("macro_training_plans").select("payload").eq("user_id",currentUser.id).maybeSingle();
  if(error){console.warn("MACROS Coach plan:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Your programme could not be loaded. Please refresh and try again.</div>';return;}
  const saved=data?.payload?.profile||{};
+ fitnessProfileConfigured=Object.keys(saved).length>0||!!data?.payload?.plan;
  let selectedCoachWeek=1;try{selectedCoachWeek=Number(localStorage.getItem("macros-coach-week-"+(currentUser?.id||"guest")))||1;}catch(e){}
  const savedEquipment=saved.equipment;
  const equipmentValues=Array.isArray(savedEquipment)?savedEquipment:(typeof savedEquipment==="string"?savedEquipment.split(/[,;+|/]+/):(savedEquipment&&typeof savedEquipment==="object"?Object.entries(savedEquipment).filter(([,enabled])=>enabled===true).map(([key])=>key):[]));
@@ -3841,7 +3999,7 @@ function buildWorkoutSchedule(p){
  const y3tNote=isGym?'<div class="coach-wave-note"><b>'+escapeHTML(wave.wave)+'</b> · '+escapeHTML(wave.sets)+' working sets · '+escapeHTML(wave.reps)+' · Tempo '+escapeHTML(wave.tempo)+' · Rest '+escapeHTML(wave.rest)+' · '+escapeHTML(wave.rir)+'.<p>Y3T rotates tension, volume and high-intensity work with a deload in week 4 and week 8. Week 12 is a clean-rep peak assessment.</p></div>':'<div class="coach-wave-note"><b>'+escapeHTML(discipline.rules.philosophy)+'</b><p>This discipline uses its own performance-specific session structure and progression rules. Y3T and FST-7 remain specific to bodybuilding work where they fit the goal.</p></div>';
  const previousNote=previousFeedback==="too_hard"?"Your previous check-in was “too hard”. Suitable strength and circuit blocks have one set removed this week.":previousFeedback==="too_easy"?"Your previous check-in was “too easy”. Suitable strength and circuit blocks have one set added this week.":previousFeedback==="pain"?"You reported pain last week. Do not repeat painful movements; choose a pain-free regression and seek qualified advice if pain persists.":"";
  const track=Array.from({length:12},(_,i)=>'<span class="'+(i+1<=week?'is-passed':'')+'"></span>').join("");
- return '<section class="fitness-day coach-week-summary"><div class="fitness-session-kicker">MACROS COACH · YOUR PERSONAL TRAINING PLAN</div><h3>Week '+week+' of 12 · '+escapeHTML(wave.phase)+'</h3><p>'+escapeHTML(phaseDescription)+'</p><p><b>Discipline:</b> '+escapeHTML(primaryLabel)+' · <b>Level:</b> '+escapeHTML(level)+' · <b>Training frequency:</b> '+sessionsPerWeek+' days.</p>'+y3tNote+'<div class="coach-week-track" aria-label="12-week programme progress">'+track+'</div>'+(previousNote?'<p class="coach-adjustment-note">'+escapeHTML(previousNote)+'</p>':'')+'<p><b>Available equipment:</b> '+escapeHTML((p.equipment||["bodyweight"]).filter(x=>x!=="all_equipment").map(x=>({bodyweight:"Bodyweight",dumbbells:"Dumbbells",kettlebells:"Kettlebells",barbells:"Barbells & plates",resistance_bands:"Resistance bands",cables:"Cables & pulleys",machines:"Gym machines"}[x]||x)).join(" · "))+'</p></section>'+sessionHtml.join("")+'<section class="fitness-day coach-progression-card"><strong>How your programme progresses</strong><ul>'+progress+'</ul><p>Mark each exercise complete and give your session feedback. Progress only when technique and recovery are consistent. Stop any movement that causes pain, dizziness, chest discomfort or unusual shortness of breath.</p></section>';
+ return '<section class="fitness-day coach-week-summary"><div class="fitness-session-kicker">YOUR MACROS TRAINING PLAN</div><h3>Week '+week+' of 12 · '+escapeHTML(wave.phase)+'</h3><p>'+escapeHTML(phaseDescription)+'</p><p><b>Discipline:</b> '+escapeHTML(primaryLabel)+' · <b>Level:</b> '+escapeHTML(level)+' · <b>Training frequency:</b> '+sessionsPerWeek+' days.</p>'+y3tNote+'<div class="coach-week-track" aria-label="12-week programme progress">'+track+'</div>'+(previousNote?'<p class="coach-adjustment-note">'+escapeHTML(previousNote)+'</p>':'')+'<p><b>Available equipment:</b> '+escapeHTML((p.equipment||["bodyweight"]).filter(x=>x!=="all_equipment").map(x=>({bodyweight:"Bodyweight",dumbbells:"Dumbbells",kettlebells:"Kettlebells",barbells:"Barbells & plates",resistance_bands:"Resistance bands",cables:"Cables & pulleys",machines:"Gym machines"}[x]||x)).join(" · "))+'</p></section>'+sessionHtml.join("")+'<section class="fitness-day coach-progression-card"><strong>How your programme progresses</strong><ul>'+progress+'</ul><p>Mark each exercise complete and give your session feedback. Progress only when technique and recovery are consistent. Stop any movement that causes pain, dizziness, chest discomfort or unusual shortness of breath.</p></section>';
 }
 
 
@@ -3854,7 +4012,7 @@ function renderFitnessPlan(){
  const dayLabels=(p.available_days||[]).slice(0,normalizeCoachSessions(p.sessions_per_week)).join(" · ");
  const weekOptions=Array.from({length:12},(_,i)=>{const n=i+1;const phase=n<=4?"Foundation":n<=8?"Development":"Performance";return '<option value="'+n+'" '+(n===week?'selected':'')+'>Week '+n+' · '+phase+'</option>';}).join("");
  $("fitnessResults").hidden=false;
- $("fitnessResults").innerHTML='<div class="coach-plan-overview"><div><span class="tracker-kicker">MACROS COACH · PERSONAL TRAINER</span><h3>'+escapeHTML(sportLabel)+'</h3><p>'+levelLabel+' · '+normalizeCoachSessions(p.sessions_per_week)+' sessions / week · '+p.session_minutes+' min</p></div><span class="coach-plan-status">12-week plan</span></div><div class="coach-week-select-wrap"><label for="coachProgramWeek">Select training week</label><select id="coachProgramWeek">'+weekOptions+'</select></div><div class="coach-plan-days"><b>Training days</b><span>'+escapeHTML(dayLabels)+'</span></div>'+buildWorkoutSchedule(p);
+ $("fitnessResults").innerHTML='<div class="coach-plan-overview"><div><span class="tracker-kicker">YOUR TRAINING PLAN</span><h3>'+escapeHTML(sportLabel)+'</h3><p>'+levelLabel+' · '+normalizeCoachSessions(p.sessions_per_week)+' sessions / week · '+p.session_minutes+' min</p></div><span class="coach-plan-status">12-week plan</span></div><div class="coach-week-select-wrap"><label for="coachProgramWeek">Select training week</label><select id="coachProgramWeek">'+weekOptions+'</select></div><div class="coach-plan-days"><b>Training days</b><span>'+escapeHTML(dayLabels)+'</span></div>'+buildWorkoutSchedule(p);
  const select=$("coachProgramWeek");
  if(select)select.addEventListener("change",()=>{p.selected_week=Number(select.value)||1;try{localStorage.setItem("macros-coach-week-"+(currentUser?.id||"guest"),String(p.selected_week));}catch(e){}renderFitnessPlan();});
  wireWorkoutInteractions();
@@ -3932,7 +4090,7 @@ function wireWorkoutInteractions(){
    try{localStorage.setItem(feedbackKey,value);}catch(e){}
    button.parentElement.querySelectorAll(".coach-feedback-button").forEach(other=>other.classList.toggle("is-selected",other===button));
    const status=button.closest(".coach-session-checkin")?.querySelector(".coach-feedback-status");
-   if(status)status.textContent=value==="pain"?"Stop painful movements. Do not train through pain; use a pain-free alternative and seek qualified advice if it persists.":"Feedback saved. MACROS Coach will use it to adjust next week's suitable training blocks.";
+   if(status)status.textContent=value==="pain"?"Stop painful movements. Do not train through pain; use a pain-free alternative and seek qualified advice if it persists.":"Feedback saved. Your next training plan will reflect your progress and feedback.";
   });
  });
 }
@@ -4870,6 +5028,54 @@ async function saveDeliveryPreference(serviceDate,button) {
   }catch(error){showMessage("Could not save this delivery window: "+(error?.message||"Please try again."));button.disabled=false;button.textContent=original;}
 }
 /* =========================================
+   CUSTOMER PROGRESS CHECK-INS
+========================================= */
+let customerProgressRows=[];
+function bahrainTodayISO(){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bahrain",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return values.year+"-"+values.month+"-"+values.day;
+}
+async function loadCustomerProgress(){
+  if(!currentUser)return;
+  const host=$("customerProgressHistory");
+  if(host)host.innerHTML='<div class="loading">Loading your progress…</div>';
+  const {data,error}=await db.from("customer_progress_logs").select("id,customer_id,recorded_on,weight_kg,waist_cm,note,created_at").eq("customer_id",currentUser.id).order("recorded_on",{ascending:false}).order("created_at",{ascending:false}).limit(100);
+  if(error){if(host)host.innerHTML='<div class="empty">Your progress history could not load. Please refresh and try again.</div>';console.error("MACROS progress load:",error);return;}
+  customerProgressRows=data||[];renderCustomerProgress();
+  const dateInput=$("progressRecordedOn");if(dateInput){dateInput.max=bahrainTodayISO();if(!dateInput.value)dateInput.value=bahrainTodayISO();}
+}
+function renderCustomerProgress(){
+  const rows=customerProgressRows||[],latest=rows[0]||null,chronological=[...rows].reverse();
+  const firstWithWeight=chronological.find(row=>row.weight_kg!==null&&row.weight_kg!==undefined);
+  const latestWithWeight=rows.find(row=>row.weight_kg!==null&&row.weight_kg!==undefined);
+  $("progressLatestWeight").textContent=latestWithWeight?Number(latestWithWeight.weight_kg).toFixed(1)+" kg":"—";
+  if(firstWithWeight&&latestWithWeight&&firstWithWeight.id!==latestWithWeight.id){const delta=Number(latestWithWeight.weight_kg)-Number(firstWithWeight.weight_kg);$("progressWeightChange").textContent=(delta>0?"+":"")+delta.toFixed(1)+" kg";}
+  else $("progressWeightChange").textContent=firstWithWeight?"Baseline":"—";
+  $("progressCheckinCount").textContent=String(rows.length);
+  const today=new Date(bahrainTodayISO()+"T12:00:00"),monthStart=new Date(today.getFullYear(),today.getMonth(),1);
+  const weeks=new Set(rows.filter(row=>new Date(row.recorded_on+"T12:00:00")>=monthStart).map(row=>{const date=new Date(row.recorded_on+"T12:00:00");date.setDate(date.getDate()-(date.getDay()+6)%7);return date.getFullYear()+"-"+date.getMonth()+"-"+date.getDate();}));
+  const count=Math.min(4,weeks.size);$("progressChallengeCount").textContent=count+" / 4";
+  $("progressChallengeText").textContent=count>=4?"Milestone reached — four different weeks checked in this month.":"Log at least once in a different week. "+(4-count)+" weekly milestone"+(4-count===1?"":"s")+" remaining this month.";
+  const host=$("customerProgressHistory");if(!host)return;
+  if(!rows.length){host.innerHTML='<div class="empty">Your progress starts with your first check-in. Add weight, waist measurement or a short note whenever you want.</div>';return;}
+  host.innerHTML=rows.map(row=>{const values=[];if(row.weight_kg!==null&&row.weight_kg!==undefined)values.push(Number(row.weight_kg).toFixed(1)+" kg");if(row.waist_cm!==null&&row.waist_cm!==undefined)values.push(Number(row.waist_cm).toFixed(1)+" cm waist");return '<div class="progress-log"><div><strong>'+escapeHTML(formatDate(row.recorded_on))+'</strong><small>'+escapeHTML(row.note||"Personal check-in")+'</small></div><div class="progress-log-values">'+escapeHTML(values.join(" · ")||"Note saved")+'</div></div>';}).join("");
+}
+$("customerProgressForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();if(!currentUser)return;
+  const date=$("progressRecordedOn").value,weight=$("progressWeight").value.trim(),waist=$("progressWaist").value.trim(),note=$("progressNote").value.trim();
+  if(!weight&&!waist&&!note){$("progressSaveMessage").textContent="Add at least one measurement or a note.";return;}
+  if(!date||date>bahrainTodayISO()){$("progressSaveMessage").textContent="Choose today or an earlier date.";return;}
+  const button=$("saveProgressCheckin");button.disabled=true;button.textContent="Saving…";$("progressSaveMessage").textContent="";
+  try{
+    const {error}=await db.from("customer_progress_logs").insert({customer_id:currentUser.id,recorded_on:date,weight_kg:weight?Number(weight):null,waist_cm:waist?Number(waist):null,note:note||null});
+    if(error)throw error;
+    $("progressWeight").value="";$("progressWaist").value="";$("progressNote").value="";$("progressSaveMessage").textContent="Your private check-in has been saved.";await loadCustomerProgress();
+  }catch(error){$("progressSaveMessage").textContent=error?.message||"Could not save this check-in. Please try again.";}
+  finally{button.disabled=false;button.textContent="Save check-in";}
+});
+
+/* =========================================
    START
 ========================================= */
 
@@ -4905,6 +5111,7 @@ async function saveDeliveryPreference(serviceDate,button) {
   if(card.id==="notificationsCard")return "notifications";
   if(card.id==="caloriesHistoryCard")return "nutrition";
   if(card.id==="fitnessCoachCard")return "coach";
+  if(card.id==="customerProgressCard")return "progress";
   if(card.id==="customerGrowthCard")return "rewards";
   if(card.id==="mealReviewCard")return "reviews";
   if(card.id==="deliveryPreferenceCard")return "delivery";
@@ -5010,6 +5217,19 @@ if ("serviceWorker" in navigator) {
 </style>
 <script id="macros-apple-emoji-fallback">
 (()=>{document.querySelectorAll('#mealReviewCard .macros-apple-emoji img[data-fallback]').forEach(img=>{img.loading='eager';img.addEventListener('error',()=>{if(img.dataset.fallback&&img.src!==img.dataset.fallback){img.src=img.dataset.fallback;img.dataset.fallback='';}}, {once:true});});})();
+</script>
+<script id="macros-ecosystem-hub-actions">
+document.addEventListener("click",function(event){
+  const button=event.target.closest("[data-ecosystem-category]");
+  if(!button)return;
+  const category=button.getAttribute("data-ecosystem-category");
+  const target=document.querySelector('#myMacrosCategories [data-my-category="'+category+'"]');
+  if(target){
+    target.click();
+    target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+    document.getElementById("myMacrosCategories")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+});
 </script>
 </body>
 </html>
