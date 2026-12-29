@@ -2348,8 +2348,8 @@ function renderFitnessNutritionCentre(allowed){
  const protein=diaryToday.reduce((s,r)=>s+Number(r.protein_g||0),0)+consumedToday.reduce((s,r)=>s+Number(r.protein||0),0);
  $("fitnessCentreCalories").textContent=calories.toLocaleString("en-US")+" kcal";$("fitnessCentreProtein").textContent=Math.round(protein)+" g";
  const labels={improve_performance:"Performance",build_muscle:"Build muscle",lose_fat:"Fat loss",maintain:"General fitness"};
- $("fitnessCentreGoal").textContent=fitnessProfile?labels[fitnessProfile.fitness_goal]||"Personal goal":"Not set";
- $("fitnessCentreDays").textContent=fitnessProfile?String(fitnessProfile.sessions_per_week)+" days":"Not set";
+ $("fitnessCentreGoal").textContent=fitnessProfileConfigured&&fitnessProfile?labels[fitnessProfile.fitness_goal]||"Personal goal":"Not set";
+ $("fitnessCentreDays").textContent=fitnessProfileConfigured&&fitnessProfile?String(fitnessProfile.sessions_per_week)+" days":"Not set";
 }
 document.addEventListener("click",event=>{const button=event.target.closest("[data-open-fitness-tool]");if(button&&!button.disabled)switchAccountTab(button.dataset.openFitnessTool);});
 function escapeHTML(value) {
@@ -3532,6 +3532,7 @@ async function toggleConsumedMeal(button) {
 
 /* FITNESS COACH CALCULATIONS */
 let fitnessProfile=null;
+let fitnessProfileConfigured=false;
 const FITNESS_SPORTS={
  racket_sports:{label:"Racket sports",met:7,focus:"Court movement, acceleration, deceleration, lateral strength, rotational power, shoulder durability and repeat-effort conditioning.",warm:"Progressive pulse raiser, ankle/hip mobility, lateral shuffles, split-step reactions and progressive racket drills."},
  grappling:{label:"Grappling",met:8,focus:"Whole-body pulling strength, grip endurance, hip drive, trunk stiffness, mobility and repeat-effort conditioning.",warm:"Easy movement, hip escapes, bridges, scapular activation and progressive technical drills."},
@@ -3642,11 +3643,12 @@ function refreshPrimarySportOptions(selected){
 }
 document.querySelectorAll('#fitnessSports input[type="checkbox"]').forEach(input=>input.addEventListener("change",()=>refreshPrimarySportOptions()));
 async function loadFitnessProfile(){
- if(!(await hasCoachAccess())){fitnessProfile=null;setCoachAccessUI(false);return;}
+ if(!(await hasCoachAccess())){fitnessProfile=null;fitnessProfileConfigured=false;setCoachAccessUI(false);return;}
  setCoachAccessUI(true,fitnessManagerAccess);
  const {data,error}=await db.from("macro_training_plans").select("payload").eq("user_id",currentUser.id).maybeSingle();
  if(error){console.warn("MACROS Coach plan:",error);$("fitnessResults").innerHTML='<div class="calorie-empty">Your programme could not be loaded. Please refresh and try again.</div>';return;}
  const saved=data?.payload?.profile||{};
+ fitnessProfileConfigured=Object.keys(saved).length>0||!!data?.payload?.plan;
  let selectedCoachWeek=1;try{selectedCoachWeek=Number(localStorage.getItem("macros-coach-week-"+(currentUser?.id||"guest")))||1;}catch(e){}
  const savedEquipment=saved.equipment;
  const equipmentValues=Array.isArray(savedEquipment)?savedEquipment:(typeof savedEquipment==="string"?savedEquipment.split(/[,;+|/]+/):(savedEquipment&&typeof savedEquipment==="object"?Object.entries(savedEquipment).filter(([,enabled])=>enabled===true).map(([key])=>key):[]));
