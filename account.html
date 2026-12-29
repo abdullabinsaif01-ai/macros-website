@@ -1870,6 +1870,20 @@ body:has(.account-tabs) .welcome:after{
 @media(max-width:420px){.ecosystem-hub{padding:15px}.ecosystem-launch-grid{gap:8px}.ecosystem-launch-card{align-items:flex-start;min-height:104px;flex-wrap:wrap}.ecosystem-launch-icon{width:34px;height:34px;flex-basis:34px}.ecosystem-launch-copy strong{font-size:11px}.ecosystem-launch-copy small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.ecosystem-launch-card{transition:none}}
 </style>
+<style id="macros-fitness-centre-v1">
+.fitness-centre{display:grid;gap:16px}.fitness-centre-hero{padding:clamp(20px,3vw,30px);border-radius:20px;background:linear-gradient(135deg,#eef1ff,#f4fff8);border:1px solid #dfe4ff}
+.fitness-centre-hero h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.8px;margin:9px 0}.fitness-centre-hero p{max-width:650px;color:#697188;font-size:13px;line-height:1.7;margin:0}
+.fitness-centre-hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.fitness-centre-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fitness-centre-card{background:#fff;border:1px solid var(--border);border-radius:17px;padding:19px;min-width:0}.fitness-centre-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fitness-centre-card-top>span{width:38px;height:38px;border-radius:12px;background:var(--brand-accent-soft);display:grid;place-items:center;font-size:19px}.fitness-centre-card-top small{font-size:9px;font-weight:900;letter-spacing:1px;color:var(--brand-accent-dark)}
+.fitness-centre-card h2{font-size:18px;margin:14px 0 6px}.fitness-centre-card p{font-size:12px;line-height:1.6;color:var(--muted);min-height:40px;margin:0}
+.fitness-centre-metric-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}.fitness-centre-metric-row>div{padding:12px;border-radius:11px;background:#f7f8fc;min-width:0}
+.fitness-centre-metric-row strong{display:block;font-size:17px;overflow-wrap:anywhere}.fitness-centre-metric-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.fitness-centre-link{border:0;background:none;color:var(--brand-accent-dark);font-size:12px;font-weight:850;padding:7px 0;cursor:pointer}
+.fitness-centre-note{border:1px solid #e4e7f0;background:#fafbff;border-radius:12px;padding:13px 15px;font-size:12px;line-height:1.6;color:#596078}
+.fitness-centre-disclaimer{font-size:10px;line-height:1.6;color:var(--muted);margin:0}.fitness-centre [disabled]{opacity:.48;cursor:not-allowed}
+@media(max-width:620px){.fitness-centre-grid{grid-template-columns:1fr}.fitness-centre-hero-actions>*{flex:1 1 100%;text-align:center}.fitness-centre-card p{min-height:0}}
+</style>
 </head>
 
 <body>
@@ -1909,9 +1923,9 @@ body:has(.account-tabs) .welcome:after{
         <span class="ecosystem-launch-copy"><strong>Nutrition tracker</strong><small>Log food and follow your daily nutrition.</small></span>
         <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
       </a>
-      <a class="ecosystem-launch-card ecosystem-coach" href="account.html?tab=coach">
+      <a class="ecosystem-launch-card ecosystem-coach" href="account.html?tab=fitness">
         <span class="ecosystem-launch-icon" aria-hidden="true">🏋️</span>
-        <span class="ecosystem-launch-copy"><strong>MACROS Coach</strong><small>Explore your training programme.</small></span>
+        <span class="ecosystem-launch-copy"><strong>Fitness &amp; Nutrition Centre</strong><small>Your food diary, nutrition and training in one place.</small></span>
         <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
       </a>
       <button class="ecosystem-launch-card" type="button" data-ecosystem-category="subscription-payments">
@@ -2186,8 +2200,17 @@ body:has(.account-tabs) .welcome:after{
   <section id="accountTrackerPanel" class="account-tracker-panel" aria-label="MACROS tools" hidden>
     <div class="account-tool-toolbar">
       <button type="button" class="tool-back" id="accountToolsBack">← Back to My MACROS</button>
-      <div class="account-tool-switch"><button type="button" data-account-tab="tracker">Food Tracker</button><button type="button" data-account-tab="coach">MACROS Coach</button></div>
+      <div class="account-tool-switch"><button type="button" data-account-tab="fitness">Centre</button><button type="button" data-account-tab="tracker">Food Tracker</button><button type="button" data-account-tab="coach">MACROS Coach</button></div>
     </div>
+    <section id="fitnessNutritionCentre" class="fitness-centre" hidden aria-labelledby="fitnessCentreTitle">
+      <div class="fitness-centre-hero"><span class="tracker-kicker">MACROS · YOUR HEALTH JOURNEY</span><h1 id="fitnessCentreTitle">Fitness &amp; Nutrition Centre</h1><p>Your nutrition and training tools, connected in one place. Your entries and programme are private to your account.</p><div class="fitness-centre-hero-actions"><button type="button" class="btn" data-open-fitness-tool="tracker">Open Food Tracker</button><button type="button" class="secondary-btn" data-open-fitness-tool="coach">Open MACROS Coach</button></div></div>
+      <div class="fitness-centre-grid">
+        <article class="fitness-centre-card"><div class="fitness-centre-card-top"><span>🥗</span><small>DAILY NUTRITION</small></div><h2>Food Tracker</h2><p>Log everyday food, record MACROS meals and follow your nutrition history.</p><div class="fitness-centre-metric-row"><div><strong id="fitnessCentreCalories">—</strong><small>Calories today</small></div><div><strong id="fitnessCentreProtein">—</strong><small>Protein today</small></div></div><button type="button" class="fitness-centre-link" data-open-fitness-tool="tracker">View nutrition →</button></article>
+        <article class="fitness-centre-card"><div class="fitness-centre-card-top"><span>🏋️</span><small>TRAINING &amp; PERFORMANCE</small></div><h2>MACROS Coach</h2><p>Build a training programme around your goals, sport, schedule and equipment.</p><div class="fitness-centre-metric-row"><div><strong id="fitnessCentreGoal">Not set</strong><small>Training goal</small></div><div><strong id="fitnessCentreDays">—</strong><small>Days per week</small></div></div><button type="button" class="fitness-centre-link" data-open-fitness-tool="coach">View training →</button></article>
+      </div>
+      <div class="fitness-centre-note" id="fitnessCentreAccessNote" role="status">Your approved MACROS subscription unlocks the Food Tracker and MACROS Coach.</div>
+      <p class="fitness-centre-disclaimer">Nutrition estimates and training suggestions are informational tools, not a substitute for individual advice from a qualified healthcare or fitness professional.</p>
+    </section>
     <div id="accountToolContent"></div>
   </section>
 </main>
@@ -2270,12 +2293,14 @@ document.addEventListener("DOMContentLoaded",()=>{
 const nativeTrackerCard=document.getElementById('caloriesHistoryCard');
 const nativeCoachCard=document.getElementById('fitnessCoachCard');
 function switchAccountTab(tab,writeHistory=true){
-  const tracker=tab==='tracker',coach=tab==='coach',meals=tab==='meals';
-  const activeTab=tracker?'tracker':coach?'coach':meals?'meals':'dashboard';
-  document.body.dataset.toolPage=tracker?'food':coach?'coach':'';
+  const tracker=tab==='tracker',coach=tab==='coach',fitness=tab==='fitness',meals=tab==='meals';
+  const activeTab=tracker?'tracker':coach?'coach':fitness?'fitness':meals?'meals':'dashboard';
+  document.body.dataset.toolPage=tracker?'food':coach?'coach':fitness?'fitness':'';
   document.querySelectorAll('[data-account-tab]').forEach(button=>button.classList.toggle('active',button.dataset.accountTab===activeTab));
   const toolbar=document.getElementById('accountTrackerPanel');
-  if(toolbar){toolbar.hidden=!(tracker||coach);toolbar.classList.toggle('active',tracker||coach);}
+  if(toolbar){toolbar.hidden=!(tracker||coach||fitness);toolbar.classList.toggle('active',tracker||coach||fitness);}
+  const centre=document.getElementById('fitnessNutritionCentre');
+  if(centre)centre.hidden=!fitness;
   const trackerCard=document.getElementById('caloriesHistoryCard');
   const coachCard=document.getElementById('fitnessCoachCard');
   const mealsCard=document.getElementById('mealSelectionCard');
@@ -2303,12 +2328,30 @@ document.querySelectorAll('[data-account-tab]').forEach(button=>button.addEventL
 document.getElementById('accountToolsBack')?.addEventListener('click',()=>switchAccountTab('dashboard'));
 window.addEventListener('popstate',()=>{
   const tab=new URLSearchParams(location.search).get('tab');
-  switchAccountTab(tab==='tracker'||tab==='coach'?tab:'dashboard',false);
+  switchAccountTab(tab==='tracker'||tab==='coach'||tab==='fitness'?tab:'dashboard',false);
 });
 const requestedTab=new URLSearchParams(location.search).get('tab');
-if(requestedTab==='tracker'||requestedTab==='coach'||requestedTab==='meals')switchAccountTab(requestedTab,false);
-const accountToolMode=requestedTab==='coach'?'coach':requestedTab==='tracker'?'food':null;
+if(requestedTab==='tracker'||requestedTab==='coach'||requestedTab==='fitness'||requestedTab==='meals')switchAccountTab(requestedTab,false);
+const accountToolMode=requestedTab==='coach'?'coach':requestedTab==='tracker'?'food':requestedTab==='fitness'?'fitness':null;
 
+function renderFitnessNutritionCentre(allowed){
+ const note=$("fitnessCentreAccessNote");
+ if(!allowed){
+  if(note)note.textContent="An active, payment-approved MACROS subscription is required to access the Food Tracker and MACROS Coach.";
+  ["fitnessCentreCalories","fitnessCentreProtein","fitnessCentreGoal","fitnessCentreDays"].forEach(id=>$(id).textContent="Locked");
+  document.querySelectorAll("[data-open-fitness-tool]").forEach(button=>{button.disabled=true;button.setAttribute("aria-disabled","true");});return;
+ }
+ document.querySelectorAll("[data-open-fitness-tool]").forEach(button=>{button.disabled=false;button.removeAttribute("aria-disabled");});
+ if(note)note.textContent="Your MACROS subscription access is active. Your tracker and training programme are ready to explore.";
+ const today=bahrainToday(),diaryToday=(typeof foodDiaryRows!=="undefined"?foodDiaryRows:[]).filter(row=>diaryDate(row)===today),consumedToday=(typeof calorieHistoryRows!=="undefined"?calorieHistoryRows:[]).filter(row=>row.date===today&&row.consumed);
+ const calories=diaryToday.reduce((s,r)=>s+Number(r.calories||0),0)+consumedToday.reduce((s,r)=>s+Number(r.calories||0),0);
+ const protein=diaryToday.reduce((s,r)=>s+Number(r.protein_g||0),0)+consumedToday.reduce((s,r)=>s+Number(r.protein||0),0);
+ $("fitnessCentreCalories").textContent=calories.toLocaleString("en-US")+" kcal";$("fitnessCentreProtein").textContent=Math.round(protein)+" g";
+ const labels={improve_performance:"Performance",build_muscle:"Build muscle",lose_fat:"Fat loss",maintain:"General fitness"};
+ $("fitnessCentreGoal").textContent=fitnessProfile?labels[fitnessProfile.fitness_goal]||"Personal goal":"Not set";
+ $("fitnessCentreDays").textContent=fitnessProfile?String(fitnessProfile.sessions_per_week)+" days":"Not set";
+}
+document.addEventListener("click",event=>{const button=event.target.closest("[data-open-fitness-tool]");if(button&&!button.disabled)switchAccountTab(button.dataset.openFitnessTool);});
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -2373,17 +2416,17 @@ async function initialize() {
     currentUser=data.session.user;
     const savedGender=currentUser.user_metadata?.macros_gender||"male";
     if(savedGender==="male"||savedGender==="female"){localStorage.setItem("macros_gender",savedGender);document.documentElement.setAttribute("data-macros-gender",savedGender);}
-    if(accountToolMode==="coach"||accountToolMode==="food"){
-      switchAccountTab(accountToolMode==="coach"?"coach":"tracker",false);
+    if(accountToolMode==="coach"||accountToolMode==="food"||accountToolMode==="fitness"){
+      switchAccountTab(accountToolMode==="coach"?"coach":accountToolMode==="food"?"tracker":"fitness",false);
       const profileResult=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
       if(!profileResult.error)profile=profileResult.data||null;
-      if(accountToolMode==="coach"){
-        await loadFitnessProfile();
-      } else {
-        await loadCaloriesHistory();
-        await loadFoodDiary();
-        await loadPopularFoodCatalogue();
-        renderCaloriesHistory();
+      if(accountToolMode==="coach")await loadFitnessProfile();
+      else if(accountToolMode==="food"){
+        await loadCaloriesHistory();await loadFoodDiary();await loadPopularFoodCatalogue();renderCaloriesHistory();
+      }else{
+        const allowed=await hasCoachAccess();
+        if(allowed){await Promise.all([loadCaloriesHistory(),loadFitnessProfile(),loadFoodDiary(),loadPopularFoodCatalogue()]);renderCaloriesHistory();}
+        renderFitnessNutritionCentre(allowed);
       }
       return;
     }
@@ -2426,10 +2469,10 @@ async function loadDashboard() {
   renderSubscription();
 
   const toolsAllowed = await hasCoachAccess();
-  document.querySelectorAll('[data-account-tab="tracker"],[data-account-tab="coach"]').forEach(tab => {
+  document.querySelectorAll('[data-account-tab="tracker"],[data-account-tab="coach"],[data-account-tab="fitness"]').forEach(tab => {
     tab.hidden = !toolsAllowed;
   });
-  if (toolsAllowed && ["tracker","coach"].includes(requestedTab)) {
+  if (toolsAllowed && ["tracker","coach","fitness"].includes(requestedTab)) {
     switchAccountTab(requestedTab,false);
   } else {
     switchAccountTab("dashboard",false);
