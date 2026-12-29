@@ -1,6 +1,6 @@
 # MACROS Community — Backend and Product Design
 
-Status: design only. No production schema has been changed and no community feature is exposed yet.
+Status: Phase 1 database foundation has been applied to the linked Supabase project. Community UI is not yet connected or exposed. The site remains closed and this work does not publish or deploy anything.
 
 ## Product principles
 - A customer community, not a coach marketplace or coach-management product.
@@ -56,3 +56,39 @@ Status: design only. No production schema has been changed and no community feat
 
 ## Important boundary
 The existing customer_progress_logs table remains private. A community challenge check-in stores participation only; it must not read or expose weight, waist, food diary, subscription, delivery or payment details.
+
+
+## Applied database foundation (2026-12-29)
+
+Supabase migration ledger entries:
+- `20261229082710` — `20261229_community_foundation`
+- `20261229082743` — `20261229_community_policy_hardening`
+- `20261229082827` — `20261229_community_foreign_key_indexes`
+
+Tables created with RLS enabled (13):
+- `community_profiles`, `community_groups`, `community_group_members`
+- `community_posts`, `community_comments`, `community_reactions`
+- `community_reports`, `community_user_blocks`, `community_member_suspensions`
+- `community_challenges`, `community_challenge_members`, `community_challenge_checkins`
+- `community_moderation_actions`
+
+Access rules now enforced in Postgres:
+- Community membership requires an active profile plus an active subscription with approved payment and current Bahrain-date validity. Existing admin/manager roles are exempt from subscription eligibility.
+- Suspended accounts are denied community access. Admin/manager roles manage suspensions and the moderation audit.
+- All community tables have RLS; no `anon` SELECT grants are present.
+- Member posts, comments, reactions, reports, blocks and challenge participation are constrained to the signed-in user and visible content.
+- Group feeds require membership. Only admins/managers can create groups and assign group moderator/owner roles; designated group moderators can moderate their own group content.
+- Challenge check-ins contain only participation notes and dates; they do not store or expose weight, waist, food diary, subscription, payment or delivery information.
+
+Validation completed:
+- 13/13 community tables report RLS enabled; 43 policies are present.
+- No anonymous SELECT grants on community tables.
+- Transactional tests verified approved-member post creation, denial for an ineligible account, denial of group-feed visibility and group joining for an ineligible account, admin group creation, and suspension blocking. Test transactions were rolled back; no sample community content remains.
+- Supabase security advisor reported no findings for the new private community helper functions. Existing unrelated security warnings remain elsewhere in the project.
+- Performance advisor no longer reports unindexed community foreign keys or duplicate permissive community policies. Newly added indexes may be flagged as unused until real traffic exists.
+
+Phase 1 limitations:
+- No customer-facing Community page, feed UI, composer, group browser, challenge UI or moderation console is connected yet.
+- No media uploads or public storage bucket have been enabled; `media_path` is reserved but text-only posting is the safe first implementation.
+- No groups or challenges have been seeded; admins must create approved content before customers see anything.
+- The production website remains hidden; this is database foundation only.
