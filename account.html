@@ -1966,7 +1966,7 @@ body:has(.account-tabs) .welcome:after{
     <button type="button" class="my-macros-category" data-my-category="subscription-payments">💳 Subscription &amp; Payments</button>
     <button type="button" class="my-macros-category" data-my-category="delivery">🚚 Delivery</button>
     <button type="button" class="my-macros-category" data-my-category="nutrition">📊 Food tracker</button>
-    <button type="button" class="my-macros-category" data-my-category="coach">🏋️ MACROS Coach</button>
+    <button type="button" class="my-macros-category" data-my-category="coach">🏋️ Training Plans</button>
     <button type="button" class="my-macros-category" data-my-category="rewards">🎁 Rewards</button>
     <button type="button" class="my-macros-category" data-my-category="reviews">⭐ Meal feedback</button>
     <button type="button" class="my-macros-category" data-my-category="notifications">🔔 Notifications</button>
@@ -2090,7 +2090,7 @@ body:has(.account-tabs) .welcome:after{
         <span class="status" id="fitnessAccessBadge">Approved MACROS subscription</span>
       </div>
       <p class="muted">Choose your sport, experience level and weekly availability. MACROS builds your training programme from its own exercise library and training rules.</p>
-      <div id="fitnessLocked" class="fitness-day"><strong>MACROS Coach access</strong><p>Coach unlocks automatically when your subscription is active and its payment is approved. If you have just been approved, refresh this page. Managers retain access.</p><a class="btn" href="account.html">Refresh account</a></div>
+      <div id="fitnessLocked" class="fitness-day"><strong>Training Plans access</strong><p>Coach unlocks automatically when your subscription is active and its payment is approved. If you have just been approved, refresh this page. Managers retain access.</p><a class="btn" href="account.html">Refresh account</a></div>
       <form hidden id="fitnessProfileForm" class="coach-setup-form">
         <div class="coach-setup-grid">
           <div class="fitness-field coach-wide"><label>What do you train?</label>
@@ -2203,12 +2203,12 @@ body:has(.account-tabs) .welcome:after{
       <div class="account-tool-switch"><button type="button" data-account-tab="fitness">Centre</button><button type="button" data-account-tab="tracker">Food Tracker</button><button type="button" data-account-tab="coach">Training Plans</button></div>
     </div>
     <section id="fitnessNutritionCentre" class="fitness-centre" hidden aria-labelledby="fitnessCentreTitle">
-      <div class="fitness-centre-hero"><span class="tracker-kicker">MACROS · YOUR HEALTH JOURNEY</span><h1 id="fitnessCentreTitle">Your Fitness &amp; Nutrition</h1><p>Your nutrition and training tools, connected in one place. Your entries and programme are private to your account.</p><div class="fitness-centre-hero-actions"><button type="button" class="btn" data-open-fitness-tool="tracker">Open Food Tracker</button><button type="button" class="secondary-btn" data-open-fitness-tool="coach">Open MACROS Coach</button></div></div>
+      <div class="fitness-centre-hero"><span class="tracker-kicker">MACROS · YOUR HEALTH JOURNEY</span><h1 id="fitnessCentreTitle">Your Fitness &amp; Nutrition</h1><p>Your nutrition and training tools, connected in one place. Your entries and programme are private to your account.</p><div class="fitness-centre-hero-actions"><button type="button" class="btn" data-open-fitness-tool="tracker">Open Food Tracker</button><button type="button" class="secondary-btn" data-open-fitness-tool="coach">Open Training Plans</button></div></div>
       <div class="fitness-centre-grid">
         <article class="fitness-centre-card"><div class="fitness-centre-card-top"><span>🥗</span><small>DAILY NUTRITION</small></div><h2>Food Tracker</h2><p>Log everyday food, record MACROS meals and follow your nutrition history.</p><div class="fitness-centre-metric-row"><div><strong id="fitnessCentreCalories">—</strong><small>Calories today</small></div><div><strong id="fitnessCentreProtein">—</strong><small>Protein today</small></div></div><button type="button" class="fitness-centre-link" data-open-fitness-tool="tracker">View nutrition →</button></article>
         <article class="fitness-centre-card"><div class="fitness-centre-card-top"><span>🏋️</span><small>TRAINING &amp; PERFORMANCE</small></div><h2>Training Plans</h2><p>Build a training programme around your goals, sport, schedule and equipment.</p><div class="fitness-centre-metric-row"><div><strong id="fitnessCentreGoal">Not set</strong><small>Training goal</small></div><div><strong id="fitnessCentreDays">—</strong><small>Days per week</small></div></div><button type="button" class="fitness-centre-link" data-open-fitness-tool="coach">View training →</button></article>
       </div>
-      <div class="fitness-centre-note" id="fitnessCentreAccessNote" role="status">Your approved MACROS subscription unlocks the Food Tracker and MACROS Coach.</div>
+      <div class="fitness-centre-note" id="fitnessCentreAccessNote" role="status">Your approved MACROS subscription unlocks Food Tracker and Training Plans.</div>
       <p class="fitness-centre-disclaimer">Nutrition estimates and training suggestions are informational tools, not a substitute for individual advice from a qualified healthcare or fitness professional.</p>
     </section>
     <div id="accountToolContent"></div>
@@ -2337,7 +2337,7 @@ const accountToolMode=requestedTab==='coach'?'coach':requestedTab==='tracker'?'f
 function renderFitnessNutritionCentre(allowed){
  const note=$("fitnessCentreAccessNote");
  if(!allowed){
-  if(note)note.textContent="An active, payment-approved MACROS subscription is required to access the Food Tracker and MACROS Coach.";
+  if(note)note.textContent="An active, payment-approved MACROS subscription is required to access Food Tracker and Training Plans.";
   ["fitnessCentreCalories","fitnessCentreProtein","fitnessCentreGoal","fitnessCentreDays"].forEach(id=>$(id).textContent="Locked");
   document.querySelectorAll("[data-open-fitness-tool]").forEach(button=>{button.disabled=true;button.setAttribute("aria-disabled","true");});return;
  }
@@ -3325,7 +3325,7 @@ function renderFoodDiary(){
    (rows.length?rows.map(row=>'<div class="tracker-food-row"><div><b>'+escapeHTML(row.food_name)+'</b><small>'+Math.round(row.calories)+' kcal · P '+Number(row.protein_g)+'g · C '+Number(row.carbohydrates_g)+'g · F '+Number(row.fat_g)+'g'+(row.serving_description?' · '+escapeHTML(row.serving_description):'')+'</small></div><button type="button" data-delete-diary="'+row.id+'" aria-label="Delete '+escapeHTML(row.food_name)+'">×</button></div>').join(""):'<p class="tracker-empty-meal">Nothing added yet</p>')+
    '<button type="button" class="tracker-add-meal" data-add-meal="'+key+'">＋ Add '+label.toLowerCase()+'</button></section>';
  }).join("");
- target.innerHTML='<div class="tracker-summary"><div class="tracker-calories"><span>Calories eaten</span><strong>'+Math.round(totals.calories).toLocaleString("en-US")+'</strong><small>'+(goal?Math.round(remaining).toLocaleString("en-US")+' kcal remaining of '+Math.round(goal).toLocaleString("en-US"):'Set a calorie target in MACROS Coach')+'</small></div><div class="tracker-macros">'+bars+'</div></div><div class="tracker-meal-list">'+mealCards+'</div>';
+ target.innerHTML='<div class="tracker-summary"><div class="tracker-calories"><span>Calories eaten</span><strong>'+Math.round(totals.calories).toLocaleString("en-US")+'</strong><small>'+(goal?Math.round(remaining).toLocaleString("en-US")+' kcal remaining of '+Math.round(goal).toLocaleString("en-US"):'Set a calorie target in Training Plans')+'</small></div><div class="tracker-macros">'+bars+'</div></div><div class="tracker-meal-list">'+mealCards+'</div>';
  target.querySelectorAll("[data-delete-diary]").forEach(button=>button.addEventListener("click",()=>deleteFoodDiaryEntry(button)));
  target.querySelectorAll("[data-add-meal]").forEach(button=>button.addEventListener("click",()=>{
   $("diaryMealType").value=button.dataset.addMeal;
