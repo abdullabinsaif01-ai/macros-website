@@ -1846,6 +1846,30 @@ body:has(.account-tabs) .welcome:after{
 }
 
 </style>
+<style id="macros-ecosystem-hub-v1">
+.ecosystem-hub{margin:0 0 24px;padding:clamp(18px,3vw,28px);border:1px solid var(--brand-accent-border);border-radius:20px;background:linear-gradient(135deg,#fff 0%,var(--brand-accent-soft) 100%);box-shadow:0 10px 28px rgba(32,36,56,.045)}
+.ecosystem-hub-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}
+.ecosystem-eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:900;color:var(--brand-accent-dark)}
+.ecosystem-hub-heading h2{font-size:clamp(20px,3vw,27px);letter-spacing:-.7px;margin:7px 0}
+.ecosystem-hub-heading p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;max-width:570px}
+.ecosystem-hub-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:var(--brand-accent);color:#fff;font-size:23px;font-weight:950;letter-spacing:2px}
+.ecosystem-launch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ecosystem-launch-card{min-width:0;min-height:104px;display:flex;align-items:center;gap:11px;padding:15px;border:1px solid rgba(115,121,141,.15);border-radius:14px;background:#fff;color:var(--dark);text-decoration:none;text-align:left;cursor:pointer}
+.ecosystem-launch-card:hover{border-color:var(--brand-accent-border);transform:translateY(-1px);box-shadow:0 8px 18px rgba(32,36,56,.06)}
+.ecosystem-launch-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:var(--brand-accent-soft);font-size:19px}
+.ecosystem-launch-copy{display:grid;gap:5px;min-width:0;flex:1}
+.ecosystem-launch-copy strong{font-size:12px;line-height:1.35}
+.ecosystem-launch-copy small{font-size:10px;line-height:1.45;color:var(--muted)}
+.ecosystem-launch-arrow{align-self:flex-start;color:var(--brand-accent-dark);font-size:16px;font-weight:800}
+.ecosystem-roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px;padding-top:15px;border-top:1px solid rgba(115,121,141,.17)}
+.ecosystem-roadmap>div{display:grid;gap:4px;min-width:0}
+.ecosystem-roadmap-label{font-size:8px;letter-spacing:1.1px;font-weight:900;color:var(--brand-accent-dark)}
+.ecosystem-roadmap strong{font-size:11px}
+.ecosystem-roadmap small{font-size:10px;line-height:1.45;color:var(--muted)}
+@media(max-width:760px){.ecosystem-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ecosystem-launch-card{min-height:96px;padding:12px;gap:9px}.ecosystem-roadmap{grid-template-columns:1fr;gap:12px}}
+@media(max-width:420px){.ecosystem-hub{padding:15px}.ecosystem-launch-grid{gap:8px}.ecosystem-launch-card{align-items:flex-start;min-height:104px;flex-wrap:wrap}.ecosystem-launch-icon{width:34px;height:34px;flex-basis:34px}.ecosystem-launch-copy strong{font-size:11px}.ecosystem-launch-copy small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.ecosystem-launch-card{transition:none}}
+</style>
 </head>
 
 <body>
@@ -1865,6 +1889,53 @@ body:has(.account-tabs) .welcome:after{
     <h1>Welcome back, <span id="customerName">Customer</span></h1>
     <p>Manage your subscription, meals and personal progress.</p>
   </div>
+  <section class="ecosystem-hub" aria-labelledby="ecosystemHubTitle">
+    <div class="ecosystem-hub-heading">
+      <div>
+        <span class="ecosystem-eyebrow">THE MACROS ECOSYSTEM</span>
+        <h2 id="ecosystemHubTitle">Your health journey, in one place.</h2>
+        <p>Food, nutrition and training — connected through your MACROS account.</p>
+      </div>
+      <span class="ecosystem-hub-mark" aria-hidden="true">M</span>
+    </div>
+    <div class="ecosystem-launch-grid">
+      <a class="ecosystem-launch-card ecosystem-meals" href="account.html?tab=meals">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🍽️</span>
+        <span class="ecosystem-launch-copy"><strong>My meals</strong><small>View your meal plan and make selections.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="ecosystem-launch-card ecosystem-nutrition" href="account.html?tab=tracker">
+        <span class="ecosystem-launch-icon" aria-hidden="true">📊</span>
+        <span class="ecosystem-launch-copy"><strong>Nutrition tracker</strong><small>Log food and follow your daily nutrition.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="ecosystem-launch-card ecosystem-coach" href="account.html?tab=coach">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🏋️</span>
+        <span class="ecosystem-launch-copy"><strong>MACROS Coach</strong><small>Explore your training programme.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </a>
+      <button class="ecosystem-launch-card" type="button" data-ecosystem-category="subscription-payments">
+        <span class="ecosystem-launch-icon" aria-hidden="true">💳</span>
+        <span class="ecosystem-launch-copy"><strong>Subscription &amp; payments</strong><small>Review your plan and payment history.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button class="ecosystem-launch-card" type="button" data-ecosystem-category="delivery">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🚚</span>
+        <span class="ecosystem-launch-copy"><strong>My delivery</strong><small>Check your saved delivery details.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button class="ecosystem-launch-card" type="button" data-ecosystem-category="rewards">
+        <span class="ecosystem-launch-icon" aria-hidden="true">🎁</span>
+        <span class="ecosystem-launch-copy"><strong>Rewards</strong><small>See your available MACROS rewards.</small></span>
+        <span class="ecosystem-launch-arrow" aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div class="ecosystem-roadmap" aria-label="Future MACROS ecosystem features">
+      <div><span class="ecosystem-roadmap-label">IN DEVELOPMENT</span><strong>Community</strong><small>Groups, challenges and shared progress.</small></div>
+      <div><span class="ecosystem-roadmap-label">IN DEVELOPMENT</span><strong>MACROS Magazine</strong><small>Nutrition, fitness and useful everyday guides.</small></div>
+      <div><span class="ecosystem-roadmap-label">IN DEVELOPMENT</span><strong>Professional coaching</strong><small>Coach-led support and progress reviews.</small></div>
+    </div>
+  </section>
   <nav class="account-tabs" aria-label="My MACROS sections">
     <button type="button" class="account-tab active" data-account-tab="dashboard">My MACROS</button>
     <button type="button" class="account-tab" data-account-tab="meals">Choose meals</button>
@@ -5010,6 +5081,19 @@ if ("serviceWorker" in navigator) {
 </style>
 <script id="macros-apple-emoji-fallback">
 (()=>{document.querySelectorAll('#mealReviewCard .macros-apple-emoji img[data-fallback]').forEach(img=>{img.loading='eager';img.addEventListener('error',()=>{if(img.dataset.fallback&&img.src!==img.dataset.fallback){img.src=img.dataset.fallback;img.dataset.fallback='';}}, {once:true});});})();
+</script>
+<script id="macros-ecosystem-hub-actions">
+document.addEventListener("click",function(event){
+  const button=event.target.closest("[data-ecosystem-category]");
+  if(!button)return;
+  const category=button.getAttribute("data-ecosystem-category");
+  const target=document.querySelector('#myMacrosCategories [data-my-category="'+category+'"]');
+  if(target){
+    target.click();
+    target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+    document.getElementById("myMacrosCategories")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+});
 </script>
 </body>
 </html>
