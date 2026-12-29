@@ -2319,7 +2319,7 @@ function switchAccountTab(tab,writeHistory=true){
   if(trackerDate)trackerDate.textContent=new Date().toLocaleDateString('en-BH',{weekday:'long',day:'numeric',month:'short'});
   if(writeHistory){
     const url=new URL(location.href);
-    if(tracker||coach||meals)url.searchParams.set('tab',activeTab);else url.searchParams.delete('tab');
+    if(tracker||coach||fitness||meals)url.searchParams.set('tab',activeTab);else url.searchParams.delete('tab');
     history.pushState({accountTab:activeTab},'',url);
   }
   window.scrollTo({top:0,behavior:'instant'});
